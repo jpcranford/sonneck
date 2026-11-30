@@ -98,7 +98,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'Reference sample for the Piece Details page (§14). Play opens the Sheet Viewer mockup; the list icon adds the piece to the Practice List. ⋯ › Manage Pages skips pages at the start and end: the sample begins on a skipped title page, marked Skipped.',
         testing: [
           "In Chrome's full screen, Esc closes an open window first, and only then leaves full screen.",
-          'Manage Pages on the real Piece Details: drag the handles by finger on the iPad; check the Skipped badge.',
         ],
       },
       {
@@ -165,13 +164,8 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         name: 'Practice Dashboard',
         note: 'Where the sidebar’s Practice lands: gigs under 4 weeks away, shelves to add from (+, drag, right-click; Show more opens one up), and the week and Practice List pinned at the right. Customize switches the week to a weekly target; the Mockup line switches the gigs, the practice history and Track practice, which pick the heading.',
         testing: [
-          'The real Practice page on the iPad: + and × always shown, long-press menu, Show more.',
           'Drag a piece from a shelf into the list with a mouse; it lands where the gap shows.',
           'Customize the week on one device; it shows the same on another.',
-          'On the real Practice page, a gig’s +N beside Practice adds its missing pieces; tap it on the iPad.',
-          'On the real Practice page, each shelf’s shuffle button on the iPad: a new order each time it’s turned on.',
-          'The heading by context: try each practice history with and without gigs; ticking or clearing the list leaves it as loaded.',
-          'Track practice Off: no week box, list checks or Other Recently Played; the heading follows the gig and list.',
         ],
       },
       {
@@ -186,9 +180,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'The full-screen practice and performance mode on a piece you pick: toolbar, tap zones and keys, clock, metronome, Info, Practice Notes, Display (more pages on bigger screens, Piece Preparation: skipped pages, trimming), the Practice List and Annotate. Benedictus opens past its cover. The Mockup panel picks the piece, theme and entry point.',
         testing: [
           "In Chrome's full screen, Esc closes a panel, then arms Exit; F leaves full screen.",
-          'Practice Notes: tap your notes to edit them; a link inside them still opens.',
-          "Practice Notes' banner switch shows or hides the banner behind the open panel.",
-          'Pinched in on the iPad, tapping the zoomed Annotate bar and its circle keeps the view where it is.',
         ],
       },
     ],

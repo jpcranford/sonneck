@@ -319,11 +319,6 @@ const SLOW_PAGE_MS = 300
 // applies it this long after the page shows, so you see it happen — or
 // after UNDO_WAIT_MS if the page never shows.
 const UNDO_TURN_MS = 450
-// TEMPORARY (turn-speed diagnosis on the iPad): ?turntime shows each turn's
-// time from the tap or key to the new page painted; ?nomarks leaves the
-// marks layer out; ?parentfilter puts the photo filter back on the page's
-// container. Remove once measured.
-let lastInputAt = 0
 const UNDO_WAIT_MS = 10_000
 // Page-turner pedals pair as keyboards sending this fixed set; no remapping.
 const BACK_KEYS = ['ArrowLeft', 'ArrowUp', 'PageUp']
@@ -4524,19 +4519,6 @@ function SheetViewer({
       {(!toolsInline || toolsAllRight) && undoRedo}
     </>
   )
-  const [turnDebug] = useState(() => new URLSearchParams(window.location.search))
-  useEffect(() => {
-    if (!turnDebug.has('turntime')) return
-    const mark = (event: Event) => {
-      lastInputAt = event.timeStamp
-    }
-    window.addEventListener('pointerup', mark, true)
-    window.addEventListener('keydown', mark, true)
-    return () => {
-      window.removeEventListener('pointerup', mark, true)
-      window.removeEventListener('keydown', mark, true)
-    }
-  }, [turnDebug])
   const drawingTool = markTool() !== null
   // The stage's inset from the screen's edges: the edge margin, else just
   // the home indicator. The marks layer takes the same, so it lines up.
@@ -5249,7 +5231,7 @@ function SheetViewer({
         </div>
       )
     }
-    if (!turnDebug.has('nomarks') && cells)
+    if (cells)
       marksLayer = (
         <div
           data-slide-strip
@@ -5306,11 +5288,6 @@ function SheetViewer({
                       sharp={zoomed && shown.includes(p)}
                       lift={p === markPage ? lift : 0}
                       mirror={`${pieceId}:${p}`}
-                      onPainted={
-                        p === shown[0] && turnDebug.has('turntime')
-                          ? (ms) => flash(`Turn ${Math.round(ms)} ms`)
-                          : undefined
-                      }
                     />,
                   )}
                 </div>
@@ -6052,7 +6029,6 @@ function ShownPage({
   sharp,
   lift,
   mirror,
-  onPainted,
 }: {
   drawing: HTMLCanvasElement
   src: string
@@ -6063,24 +6039,7 @@ function ShownPage({
   // The marks layer's box for this page (its data-marks-for value), kept
   // on exactly the page's size and place.
   mirror: string
-  // TEMPORARY: told how long after the last tap or key the page painted.
-  onPainted?: (ms: number) => void
 }) {
-  const painted = useRef(onPainted)
-  useEffect(() => {
-    painted.current = onPainted
-  })
-  useEffect(() => {
-    if (!painted.current || !lastInputAt) return
-    let timer = 0
-    const frame = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => painted.current?.(performance.now() - lastInputAt), 0)
-    })
-    return () => {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(timer)
-    }
-  }, [drawing])
   const wrapRef = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLCanvasElement>(null)
   // The drawing's pixels, copied in. A drawing freed by a resize, its
