@@ -153,6 +153,21 @@ import {
   type Subdivision,
 } from '../lib/metronome'
 
+/** Keeps the picked tool's circle in view in a tools row that scrolls
+ * sideways (narrow screens). Scrolls that row only, never the page:
+ * `scrollIntoView` also scrolls the page, and pinch-zoomed in it pulled the
+ * zoomed view up to the toolbar's circle at the top. A module-level
+ * function, so React calls it once when the circle appears rather than on
+ * every render (an inline ref runs again each time). */
+function keepCircleInRow(el: HTMLElement | null) {
+  const row = el?.closest<HTMLElement>('.overflow-x-auto')
+  if (!el || !row) return
+  const r = row.getBoundingClientRect()
+  const c = el.getBoundingClientRect()
+  if (c.left < r.left) row.scrollLeft -= r.left - c.left
+  else if (c.right > r.right) row.scrollLeft += c.right - r.right
+}
+
 // Sheet Viewer, Phase 2 of its plan: the mode's working page — score and
 // toolbar — with no annotations and no new backend. Built from the Phase 1
 // picks (https://claude.ai/artifact/5s44AKhdG75qTVCazN3A7d): a top bar in
@@ -4776,10 +4791,7 @@ export function SheetViewerMockup() {
             </div>
             {picked && (
               // Kept in view when the tools' own row scrolls.
-              <div
-                className="shrink-0"
-                ref={(el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
-              >
+              <div className="shrink-0" ref={keepCircleInRow}>
                 {toolOptionButtons(false)}
               </div>
             )}
