@@ -134,9 +134,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/setlist-details',
         name: 'Setlist Details',
         note: "Setlist Details: gig date, roles, custom entries (one with a note, one counted as music with a role), a piece with a description, each row's right-click menu and the Archive confirmation. Play Set opens the Sheet Viewer mockup on the set; its caret adds every piece to the Practice List.",
-        testing: [
-          'Copy program as image in the real Setlist Details: pastes into Messages or Mail; Save over plain HTTP.',
-        ],
       },
       {
         to: '/mockup/edit-setlist',
@@ -163,10 +160,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/practice-dashboard',
         name: 'Practice Dashboard',
         note: 'Where the sidebar’s Practice lands: gigs under 4 weeks away, shelves to add from (+, drag, right-click; Show more opens one up), and the week and Practice List pinned at the right. Customize switches the week to a weekly target; the Mockup line switches the gigs, the practice history and Track practice, which pick the heading.',
-        testing: [
-          'Drag a piece from a shelf into the list with a mouse; it lands where the gap shows.',
-          'Customize the week on one device; it shows the same on another.',
-        ],
+        testing: ['Customize the week on one device; it shows the same on another.'],
       },
       {
         to: '/mockup/pen-playground',
