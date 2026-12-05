@@ -36,6 +36,10 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/shortcut-help',
         name: 'Shortcut Help',
         note: "Hold / or ? for about a second to see a corner card of the page's keyboard shortcuts; let go to hide it. Pick a page and the viewer's permissions: keys they can't use are left off.",
+        testing: [
+          'Option+1–9 opens sidebar items in the real app; a plain digit does nothing.',
+          'On Windows, Alt+1–9 does the same, and the help card says Alt.',
+        ],
       },
       {
         to: '/mockup/mobile-nav-drawer',

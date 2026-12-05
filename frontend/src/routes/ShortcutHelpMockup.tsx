@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Checkbox } from '../components/Checkbox'
 import { useMockupTitle } from '../lib/useMockupTitle'
-import { useShortcutBlocker } from '../lib/shortcuts'
+import { OPTION_KEY, useShortcutBlocker } from '../lib/shortcuts'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — the shortcut help: hold / or ? for about a second (not
@@ -200,7 +200,14 @@ function ShortcutCard({
         </>
       )}
       <div className="mt-1.5 border-t border-border pt-2">
-        <KeyRow keys={['1', String(sidebarKeys)]} label="Sidebar, top to bottom" />
+        <div className="flex items-center gap-2.5 py-0.5 text-sm text-ink">
+          <span className="inline-flex shrink-0 items-center gap-[3px]">
+            <Key>{OPTION_KEY}</Key>
+            <span className="text-ink-faint">+</span>
+            <Keys keys={['1', String(sidebarKeys)]} />
+          </span>
+          <span>Sidebar, top to bottom</span>
+        </div>
         <KeyRow keys={['F']} label="Toggle fullscreen" />
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">

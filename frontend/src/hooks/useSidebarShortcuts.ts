@@ -5,7 +5,7 @@ import { hasPermission, useAuth } from '../lib/AuthContext'
 import { NAV_ITEMS, SECONDARY_NAV_ITEMS, visibleNavItems } from '../lib/navItems'
 import { useShortcuts } from '../lib/shortcuts'
 
-/** 1–9 go to the sidebar's items in their order on screen — so Books
+/** Option+1–9 (Alt elsewhere) go to the sidebar's items in their order on screen — so Books
  * hidden in User Settings, or Upload without the upload permission, moves
  * everything after it up one — and the next
  * number after them opens the Setlists library, when the sidebar shows

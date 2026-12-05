@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   HOLD_MS,
+  OPTION_KEY,
   PILL_DELAY_MS,
   shortcutRegistrations,
   useShortcutHold,
@@ -15,7 +16,7 @@ import {
 // While the key is held, a "Keep holding" pill fills first, centered on
 // the content area (right of the sidebar). Keys the viewer can't use are
 // left off; the page's edit window keys are listed for reference; the
-// sidebar's number keys fold into one "1–N" line, with the app-wide keys
+// sidebar's number keys fold into one "⌥ + 1–N" line, with the app-wide keys
 // (full screen) beside it. Rendered once in
 // AppShell, and by the Sheet Viewer (outside AppShell) for itself; the
 // lists come from lib/shortcuts.ts's registry.
@@ -76,6 +77,20 @@ function Section({ section, first }: { section: ShortcutSection; first: boolean 
   )
 }
 
+// The sidebar's keys: Option (Alt) with 1 to N.
+function SidebarRow({ count }: { count: number }) {
+  return (
+    <div className="flex items-center gap-2.5 py-0.5 text-sm text-ink">
+      <span className="inline-flex shrink-0 items-center gap-[3px]">
+        <Key>{OPTION_KEY}</Key>
+        <span className="text-ink-faint">+</span>
+        <Keys keys={count > 1 ? ['1', String(count)] : ['1']} />
+      </span>
+      <span>Sidebar, top to bottom</span>
+    </div>
+  )
+}
+
 const SECTION = 'mb-1.5 text-[0.7rem] tracking-[0.08em] text-ink-muted uppercase'
 
 // A page with no shortcuts of its own (Settings, Admin, Upload) is named
@@ -130,9 +145,7 @@ function ShortcutCard({ heldKey }: { heldKey: string }) {
       ))}
       {(sidebarCount > 0 || global.length > 0) && (
         <div className="mt-1.5 border-t border-border pt-2">
-          {sidebarCount > 0 && (
-            <KeyRow keys={['1', String(sidebarCount)]} label="Sidebar, top to bottom" />
-          )}
+          {sidebarCount > 0 && <SidebarRow count={sidebarCount} />}
           {global.map((row) => (
             <KeyRow key={row.keys[0]} {...row} />
           ))}

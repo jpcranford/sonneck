@@ -30,7 +30,7 @@ export interface NavItem {
 
 /** The items the sidebar shows, in order: without one the viewer lacks the
  * permission for, and without Books when "Hide Books in sidebar" is on.
- * Sidebar.tsx, MobileNav.tsx and the 1–9 shortcuts (useSidebarShortcuts)
+ * Sidebar.tsx, MobileNav.tsx and the Option+1–9 shortcuts (useSidebarShortcuts)
  * all go through this, so the numbers always match what's on screen. */
 export function visibleNavItems(items: NavItem[], me: AuthMe, showBooks: boolean): NavItem[] {
   return items.filter(

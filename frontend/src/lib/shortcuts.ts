@@ -7,7 +7,9 @@ import { isMultilineField } from './multilineField'
 // shortcut follows the same rules and the shortcut help
 // (components/ShortcutHelp.tsx) can list what's live on the current page.
 //
-// A shortcut fires only with no ⌘/Ctrl/Alt held, not on a held key's
+// A shortcut fires only with no ⌘/Ctrl/Alt held (the sidebar's number
+// keys are the exception: they take Option/Alt, so a plain digit never
+// leaves the page), not on a held key's
 // repeats, never while typing in a field, and never while something sits
 // on top of the page: a window (Modal), or anything holding
 // useShortcutBlocker (the page viewer, drawers, open menus).
@@ -51,7 +53,8 @@ export interface ShortcutSection {
 export interface ShortcutOptions {
   /** The page's name in the shortcut help ("Piece Details"). */
   title?: string
-  /** The sidebar's number keys — the help folds them into one line. */
+  /** The sidebar's number keys, pressed with Option (Alt elsewhere) — the
+   * help folds them into one line. */
   sidebar?: boolean
   /** App-wide keys (full screen): listed at the foot of the help, beside
    * the sidebar line, not under the page's title. A page's own use of the
@@ -70,6 +73,10 @@ export interface ShortcutOptions {
  * for listing a shortcut that takes either. */
 export const COMMAND_KEY =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl'
+
+/** ⌥ on Apple devices, Alt elsewhere — the sidebar keys' modifier. */
+export const OPTION_KEY =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌥' : 'Alt'
 
 export const HOLD_MS = 1000
 /** The "Keep holding" pill waits this long into a hold of / — a tap of /
@@ -107,12 +114,21 @@ export function shortcutRegistrations(): Registration[] {
   return entries.map((entry) => entry.current())
 }
 
-function find(key: string): Shortcut | undefined {
+function find(key: string, sidebar = false): Shortcut | undefined {
   // The latest registration wins — a page's own over the app-wide ones.
   return [...entries]
     .reverse()
-    .flatMap((entry) => entry.current().shortcuts)
+    .map((entry) => entry.current())
+    .filter((r) => !!r.options.sidebar === sidebar)
+    .flatMap((r) => r.shortcuts)
     .find((s) => s.key === key)
+}
+
+/** The digit of an Option+1–9 press (Alt elsewhere), by the physical key:
+ * on a Mac, Option turns the typed character into a symbol (⌥1 is ¡). */
+function sidebarDigit(event: KeyboardEvent): string | null {
+  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null
+  return /^Digit([1-9])$/.exec(event.code)?.[1] ?? null
 }
 
 /** Registers `shortcuts` while the calling component is mounted. Pass a
@@ -229,7 +245,14 @@ function endHold(): number {
 
 export function installShortcuts() {
   document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || blocked(event)) return
+    if (event.defaultPrevented) return
+    const digit = sidebarDigit(event)
+    if (digit) {
+      if (event.repeat || isTypingTarget(event.target) || blockers > 0 || isAnyModalOpen()) return
+      run(find(digit, true), event)
+      return
+    }
+    if (blocked(event)) return
     if (event.key === '/' || event.key === '?') {
       // Claimed even on a page without search, so Firefox's quick find
       // never opens over the app.
