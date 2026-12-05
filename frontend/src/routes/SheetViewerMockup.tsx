@@ -4157,7 +4157,18 @@ export function SheetViewerMockup() {
   const annotateCyclersCentered =
     annotateHalfSpare >= 4 + annotateWidths.left && annotateHalfSpare >= 4 + annotateWidths.right
 
-  const cyclers = (
+  // A piece of one page, with no neighbor in a queue to move to (or in the
+  // Trim mode, which stays on its piece), has nothing for the page cyclers
+  // to do: they're left out, an empty placeholder keeping each layout's
+  // columns, and in Play the title takes their room. Only once the piece
+  // has loaded (its page count falls back to 1 until then).
+  const lonePage =
+    (!!custom || !!piece) &&
+    shownCount <= 1 &&
+    (trimming || !(queueIndex > 0 || (queueIndex >= 0 && queueIndex < queueIds.length - 1)))
+  const cyclers = lonePage ? (
+    <span aria-hidden="true" />
+  ) : (
     <div className="flex items-center">
       <HitButton
         label="Previous page"
@@ -5112,8 +5123,15 @@ export function SheetViewerMockup() {
           ) : (
             /* Three columns, the outer two equal, so the cyclers in the
                middle sit at exactly the same spot in Play and Annotate
-               (Phase 1). */
-            <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
+               (Phase 1). With no cyclers (lonePage), Play's title takes
+               all the room the tools on the right leave. */
+            <div
+              className={`grid h-14 items-center px-1 ${
+                lonePage && !annotating
+                  ? 'grid-cols-[minmax(0,1fr)_0_auto]'
+                  : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]'
+              }`}
+            >
               <div className="flex min-w-0 items-center">
                 {closeButton}
                 {queueButton}
