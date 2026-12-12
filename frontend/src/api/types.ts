@@ -188,6 +188,10 @@ export interface Piece {
   /** Piece Preparation's Reset switched the trims off: the pages show
    * untrimmed, and Trim Margins starts from these frames. */
   pageTrimsOff: boolean
+  /** Adjust Note Size: the space between staff lines as a share of the
+   * page's height, for all pages and any page measured on its own
+   * (lib/sheetViewerNoteSize.ts). Shared by everyone. */
+  noteSizes: NoteSizes
   // Public Domain Badge feature (migration 00022) — copyrightYear/Holder/
   // Slug are book-inheritable (same EffectiveField family as every other
   // such field); copyrightStatus additionally carries the *effective*
@@ -500,6 +504,12 @@ export interface PieceSetlistMembership {
   /** The setlist's effectiveArchived: the "in an upcoming set" indicator
    * counts only sets that aren't. */
   setlistArchived: boolean
+}
+
+/** Adjust Note Size's measurements (lib/sheetViewerNoteSize.ts). */
+export interface NoteSizes {
+  all: number | null
+  pages: Record<number, number>
 }
 
 /** One page's Trim Margins frame: its edges as shares of the page, 0–1. */

@@ -7,7 +7,7 @@ import {
   apiUpload,
   apiUploadWithStatus,
 } from './client'
-import type { PageTrim, Piece, PieceWriteRequest } from './types'
+import type { NoteSizes, PageTrim, Piece, PieceWriteRequest } from './types'
 import type { MetronomeSettings } from '../lib/metronome'
 
 /**
@@ -172,6 +172,11 @@ export function setPieceSkippedPages(
  * switched on. */
 export function setPieceTrims(id: number, trims: PageTrim[]): Promise<Piece> {
   return apiPut<Piece>(`/api/pieces/${id}/page-trims`, { trims })
+}
+
+/** Adjust Note Size: the piece's measurements, replacing what was there. */
+export function setPieceNoteSizes(id: number, sizes: NoteSizes): Promise<Piece> {
+  return apiPut<Piece>(`/api/pieces/${id}/note-sizes`, sizes)
 }
 
 /** Piece Preparation's Reset: the trims switched off but kept, so Trim

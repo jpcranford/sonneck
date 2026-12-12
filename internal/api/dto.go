@@ -90,6 +90,9 @@ type PieceResponse struct {
 	// kept as Trim Margins' starting point, but the pages show untrimmed.
 	PageTrims    []repo.PageTrim `json:"pageTrims"`
 	PageTrimsOff bool            `json:"pageTrimsOff"`
+	// NoteSizes: Adjust Note Size's staff-line spacing, for all pages and
+	// any page measured on its own.
+	NoteSizes repo.NoteSizes `json:"noteSizes"`
 	// CopyrightYear/CopyrightHolder/CopyrightSlug (Public Domain Badge
 	// feature, migration 00022) are book-inheritable, same EffectiveField
 	// shape as every other such field. CopyrightStatus carries both the
@@ -140,6 +143,10 @@ func BuildPieceResponse(ctx context.Context, q repo.Queryer, p *models.Piece, re
 	if err != nil {
 		return nil, err
 	}
+	noteSizes, err := repo.GetNoteSizes(ctx, q, p.ID)
+	if err != nil {
+		return nil, err
+	}
 
 	resp := &PieceResponse{
 		ID:              p.ID,
@@ -177,6 +184,7 @@ func BuildPieceResponse(ctx context.Context, q repo.Queryer, p *models.Piece, re
 		SkipEnd:          p.SkipEnd,
 		PageTrims:        pageTrims,
 		PageTrimsOff:     pageTrimsOff,
+		NoteSizes:        noteSizes,
 		CreatedAt:        p.CreatedAt,
 		UpdatedAt:        p.UpdatedAt,
 		Keys:             []repo.Tag{},

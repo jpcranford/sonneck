@@ -1179,3 +1179,61 @@ func TestSetPieceTrims(t *testing.T) {
 		t.Errorf("after replace: %+v, want none", piece.PageTrims)
 	}
 }
+
+func TestSetPieceNoteSizes(t *testing.T) {
+	h := newTestServer(t)
+	dir := t.TempDir()
+	path := dir + "/piece.pdf"
+	writeFixturePDF(t, path, 3)
+	type sizes struct {
+		All   *float64           `json:"all"`
+		Pages map[string]float64 `json:"pages"`
+	}
+	var piece struct {
+		ID        int64 `json:"id"`
+		NoteSizes sizes `json:"noteSizes"`
+	}
+	decodeData(t, recordRequest(h, multipartUpload(t, "/api/pieces", "piece.pdf", readAll(t, path))), &piece)
+	if piece.NoteSizes.All != nil || piece.NoteSizes.Pages == nil || len(piece.NoteSizes.Pages) != 0 {
+		t.Fatalf("new piece: %+v, want no measurements and an empty pages map", piece.NoteSizes)
+	}
+	url := apiPiecesURL(piece.ID) + "/note-sizes"
+
+	rec := doJSON(t, h, http.MethodPut, url, map[string]any{"all": 0.01, "pages": map[string]float64{"3": 0.008}})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("set: status %d, body %s", rec.Code, rec.Body.String())
+	}
+	decodeData(t, doJSON(t, h, http.MethodGet, apiPiecesURL(piece.ID), nil), &piece)
+	if piece.NoteSizes.All == nil || *piece.NoteSizes.All != 0.01 || piece.NoteSizes.Pages["3"] != 0.008 || len(piece.NoteSizes.Pages) != 1 {
+		t.Errorf("after set: %+v, want all 0.01 and page 3 at 0.008", piece.NoteSizes)
+	}
+
+	for name, bad := range map[string]map[string]any{
+		"page without all": {"pages": map[string]float64{"1": 0.01}},
+		"page 0":           {"all": 0.01, "pages": map[string]float64{"0": 0.01}},
+		"past the end":     {"all": 0.01, "pages": map[string]float64{"4": 0.01}},
+		"too small":        {"all": 0.0001},
+		"too large":        {"all": 0.2},
+	} {
+		if rec := doJSON(t, h, http.MethodPut, url, bad); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: status %d, want 400", name, rec.Code)
+		}
+	}
+
+	// Nothing clears them.
+	piece.NoteSizes = sizes{}
+	decodeData(t, doJSON(t, h, http.MethodPut, url, map[string]any{}), &piece)
+	if piece.NoteSizes.All != nil || len(piece.NoteSizes.Pages) != 0 {
+		t.Errorf("after an empty save: %+v, want none", piece.NoteSizes)
+	}
+
+	// A new file clears them too.
+	doJSON(t, h, http.MethodPut, url, map[string]any{"all": 0.01})
+	writeFixturePDF(t, dir+"/new.pdf", 3)
+	rec = recordRequest(h, multipartUpload(t, apiPiecesURL(piece.ID)+"/replace-file", "new.pdf", readAll(t, dir+"/new.pdf")))
+	piece.NoteSizes = sizes{}
+	decodeData(t, rec, &piece)
+	if piece.NoteSizes.All != nil {
+		t.Errorf("after replace: %+v, want none", piece.NoteSizes)
+	}
+}

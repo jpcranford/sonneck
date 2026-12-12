@@ -44,6 +44,7 @@ function fixturePiece(overrides: Partial<Piece> = {}): Piece {
     skipStart: 0,
     pageTrims: [],
     pageTrimsOff: false,
+    noteSizes: { all: null, pages: {} },
     skipEnd: 0,
     copyrightYear: { value: null, inherited: false },
     copyrightHolder: { value: '', inherited: false },

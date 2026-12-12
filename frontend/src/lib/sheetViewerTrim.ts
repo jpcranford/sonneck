@@ -21,14 +21,21 @@ export const TRIM_MIN = 0.1
 
 /** The trims' shared extent: the widest frame's width and the tallest
  * frame's height, as shares of the page (possibly from two different
- * pages). A page with no frame counts as the whole page. */
-export function trimExtent(boxes: readonly TrimBox[]): { width: number; height: number } {
+ * pages). A page with no frame counts as the whole page. `scales` (Note
+ * Size's noteScales, one per box) draws a page that much larger, so its
+ * frame counts that much larger too. */
+export function trimExtent(
+  boxes: readonly TrimBox[],
+  scales?: readonly number[],
+): { width: number; height: number } {
   let width = 0
   let height = 0
-  for (const b of boxes.length ? boxes : [FULL_PAGE]) {
-    width = Math.max(width, b.right - b.left)
-    height = Math.max(height, b.bottom - b.top)
-  }
+  const list = boxes.length ? boxes : [FULL_PAGE]
+  list.forEach((b, i) => {
+    const k = scales?.[i] ?? 1
+    width = Math.max(width, (b.right - b.left) * k)
+    height = Math.max(height, (b.bottom - b.top) * k)
+  })
   return { width, height }
 }
 
@@ -39,17 +46,18 @@ export function trimmedAspect(pageAspect: number, extent: { width: number; heigh
 }
 
 /** Where a trimmed page goes in its slot (a box of trimmedAspect's shape):
- * every page at the one scale the extent sets, its frame centered. `clip`
- * is the frame in the slot's pixels; `page` the whole page image in the
- * clip's pixels (mostly outside it, so the clip hides the trimmed-away
- * part, marks included). */
+ * every page at the one scale the extent sets (times its own `scale`, from
+ * Note Size), its frame centered. `clip` is the frame in the slot's
+ * pixels; `page` the whole page image in the clip's pixels (mostly outside
+ * it, so the clip hides the trimmed-away part, marks included). */
 export function placeTrimmed(
   slot: { width: number; height: number },
   box: TrimBox,
   extent: { width: number; height: number },
+  scale = 1,
 ) {
-  const pageW = slot.width / extent.width
-  const pageH = slot.height / extent.height
+  const pageW = (slot.width / extent.width) * scale
+  const pageH = (slot.height / extent.height) * scale
   const width = (box.right - box.left) * pageW
   const height = (box.bottom - box.top) * pageH
   return {
@@ -67,13 +75,14 @@ export function placeTrimmedInCell(
   box: TrimBox,
   extent: { width: number; height: number },
   pageAspect: number,
+  scale = 1,
 ) {
   const shape = trimmedAspect(pageAspect, extent)
   const width = Math.min(cell.width, cell.height * shape)
   const height = width / shape
   const left = (cell.width - width) / 2
   const top = (cell.height - height) / 2
-  const p = placeTrimmed({ width, height }, box, extent)
+  const p = placeTrimmed({ width, height }, box, extent, scale)
   const clip = {
     left: Math.round(left + p.clip.left),
     top: Math.round(top + p.clip.top),

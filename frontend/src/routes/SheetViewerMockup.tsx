@@ -62,6 +62,7 @@ import {
   IconStack2,
   IconCrop,
   IconCopy,
+  IconRuler2,
 } from '@tabler/icons-react'
 import type { Piece } from '../api/types'
 import { getPiece, getPiecePageUrl, getPieceThumbnailUrl, searchPieces } from '../api/pieces'
@@ -94,6 +95,18 @@ import {
 } from '../lib/sheetViewerSpreads'
 import { ManagePagesWindow } from './ManagePagesMockup'
 import { TrimFrame } from '../components/SheetViewerTrimFrame'
+import { StaffRulerOverlay } from '../components/SheetViewerStaffRuler'
+import {
+  NO_NOTE_SIZES,
+  RULER_START,
+  noteScales,
+  noteSizeFor,
+  ownSizeCount,
+  rulerFor,
+  rulerSpace,
+  type NoteSizes,
+  type StaffRuler,
+} from '../lib/sheetViewerNoteSize'
 import {
   FULL_PAGE,
   TRIMMED_GAP,
@@ -1326,6 +1339,20 @@ export function SheetViewerMockup() {
   // The Trim mode's advice shows until the first drag.
   const [trimAdvice, setTrimAdvice] = useState(false)
   const trimming = trimDraft !== null
+  // Note Size (design B of https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8):
+  // each piece's staff-line spacing, for all pages and any page measured
+  // on its own (shared by everyone in the real thing), and the
+  // measurements being made while its mode is open.
+  const [noteSizesByPiece, setNoteSizesByPiece] = useState<Record<number, NoteSizes>>({})
+  const [noteDraft, setNoteDraft] = useState<NoteSizes | null>(null)
+  const [ruler, setRuler] = useState<StaffRuler>(RULER_START)
+  // Its advice shows until the ruler is first moved.
+  const [noteAdvice, setNoteAdvice] = useState(false)
+  const noting = noteDraft !== null
+  // Either Piece Preparation mode: one page, the edge margin on, and the
+  // piece's own pages only.
+  const preparing = trimming || noting
+  const noteSizes = (activeId !== null && !custom && noteSizesByPiece[activeId]) || NO_NOTE_SIZES
   const savedTrims = (activeId !== null && !custom && trimsByPiece[activeId]) || {}
   const trims = activeId !== null && trimsOff.includes(activeId) ? {} : savedTrims
   // The pages this piece runs through: `first` to `last`. The viewer counts
@@ -1347,10 +1374,24 @@ export function SheetViewerMockup() {
     (_, i) => trims[pageRange.first + i] ?? FULL_PAGE,
   )
   const trimmedCount = shownTrims.filter(isTrimmed).length
+  const noteOwnCount = ownSizeCount(noteSizes, pageRange.first, pageRange.last)
   const prepared = Object.keys(trims).length > 0
   const showOriginal = activeId === null || (originalByPiece[activeId] ?? true)
-  const trimView = prepared && !showOriginal && !trimming
-  const extent = trimExtent(shownTrims)
+  const trimView = prepared && !showOriginal && !preparing
+  // Note Size draws a page with smaller notes larger, so every page's
+  // notes come out one size; the page that grows most sets the extent.
+  const pageScale = (n: number) =>
+    noteScales(noteSizes, [
+      n,
+      ...Array.from({ length: shownCount }, (_, i) => pageRange.first + i),
+    ])[0]
+  const extent = trimExtent(
+    shownTrims,
+    noteScales(
+      noteSizes,
+      shownTrims.map((_, i) => pageRange.first + i),
+    ),
+  )
   const [mode, setMode] = useState<'play' | 'annotate'>('play')
   const [tool, setTool] = useState<Tool | null>(null)
   // Each tool's own color and size (B2: a tool remembers what it last used).
@@ -1523,11 +1564,11 @@ export function SheetViewerMockup() {
   const slotAspect = trimView ? trimmedAspect(pageAspect, extent) : pageAspect
   // The Trim mode keeps the margin too, so a handle at the page's edge is
   // never at the screen's.
-  const margin = photo.margin || trimView || trimming
+  const margin = photo.margin || trimView || preparing
   const pageGap = trimView ? TRIMMED_GAP : SPREAD_GAP
   const fit = fitPages(stageSize, slotAspect, custom ? 1 : shownCount, pageGap)
   // The Trim mode shows one page at a time.
-  const perScreen = custom || photo.pages === 'one' || trimming ? 1 : fit.count
+  const perScreen = custom || photo.pages === 'one' || preparing ? 1 : fit.count
   const sliding = photo.turn === 'slide' && perScreen > 1
   const spreads = groupSpreads(
     pageRange.last,
@@ -1692,7 +1733,7 @@ export function SheetViewerMockup() {
       // In a queue (the Practice List or a setlist), turning past a piece's
       // end goes on to the next piece; back from its start, to the previous
       // piece's last page. Not in the Trim mode, which stays on its piece.
-      const neighbor = queueIndex >= 0 && !trimming ? queueIds[queueIndex + dir] : undefined
+      const neighbor = queueIndex >= 0 && !preparing ? queueIds[queueIndex + dir] : undefined
       if (neighbor !== undefined) {
         const target = typeof neighbor === 'number' ? byId.get(neighbor) : undefined
         goToPiece(neighbor, dir > 0 ? 1 : (target?.pageCount ?? 1))
@@ -1700,7 +1741,9 @@ export function SheetViewerMockup() {
         flash(`${dir > 0 ? 'Next' : 'Previous'}: ${name ?? 'entry'}`)
         return
       }
-      flash(dir < 0 ? 'First page' : queueIds.length && !trimming ? 'End of the list' : 'Last page')
+      flash(
+        dir < 0 ? 'First page' : queueIds.length && !preparing ? 'End of the list' : 'Last page',
+      )
       return
     }
     setPage(next)
@@ -1960,6 +2003,57 @@ export function SheetViewerMockup() {
     setTrimDraft(all)
     flash(`This frame on all ${shownCount} pages`)
   }
+  // The Note Size mode (design B): its own bar, the page whole with a
+  // five-line ruler on it. All pages starts it: one measurement for the
+  // piece; This page gives the page on screen its own (only once all pages
+  // have one). Done keeps the measurements, Cancel drops them.
+  function enterNoteSize() {
+    if (activeId === null || custom) return
+    if (mode === 'annotate') leaveAnnotate()
+    setMenu(null)
+    setNoteDraft({ all: noteSizes.all, pages: { ...noteSizes.pages } })
+    setNoteAdvice(true)
+  }
+  function finishNoteSize() {
+    if (activeId === null || !noteDraft) return
+    setNoteDraft(null)
+    if (noteDraft.all === null) {
+      flash('Nothing measured')
+      return
+    }
+    setNoteSizesByPiece({ ...noteSizesByPiece, [activeId]: noteDraft })
+    setOriginalByPiece({ ...originalByPiece, [activeId]: false })
+    flash('Note size saved (mockup: nothing is written)')
+  }
+  const notePage = shown[0]
+  const noteOwn = !!noteDraft && notePage in noteDraft.pages
+  // The ruler on screen takes the page's measurement, where it has one.
+  const shownRuler = noteDraft ? rulerFor(ruler, noteSizeFor(noteDraft, notePage)) : ruler
+  function changeRuler(next: StaffRuler) {
+    if (!noteDraft) return
+    setRuler(next)
+    setNoteAdvice(false)
+    const space = rulerSpace(next)
+    setNoteDraft(
+      noteOwn
+        ? { ...noteDraft, pages: { ...noteDraft.pages, [notePage]: space } }
+        : { ...noteDraft, all: space },
+    )
+  }
+  function setNoteScope(own: boolean) {
+    if (!noteDraft || own === noteOwn) return
+    if (own) {
+      if (noteDraft.all === null) return
+      setNoteDraft({ ...noteDraft, pages: { ...noteDraft.pages, [notePage]: noteDraft.all } })
+      flash(`Page ${viewerNumber(notePage)} measured on its own`)
+    } else {
+      const { [notePage]: _, ...rest } = noteDraft.pages
+      void _
+      setNoteDraft({ ...noteDraft, pages: rest })
+      flash(`Page ${viewerNumber(notePage)} same as all pages`)
+    }
+  }
+
   // Reset undoes Trim onward (skipped pages stay), after a second tap.
   const resetTimer = useRef(0)
   function pressReset() {
@@ -1990,9 +2084,13 @@ export function SheetViewerMockup() {
       setMenu(null)
       return true
     }
-    // In the Trim mode, Esc is Cancel.
+    // In the Trim and Note Size modes, Esc is Cancel.
     if (trimming) {
       cancelTrim()
+      return true
+    }
+    if (noting) {
+      setNoteDraft(null)
       return true
     }
     // In Annotate, step back one thing at a time — the tool, then Annotate
@@ -2065,7 +2163,7 @@ export function SheetViewerMockup() {
   }
   function stepPiece(dir: -1 | 1) {
     finishText()
-    if (trimming) return
+    if (preparing) return
     const neighbor = queueIndex >= 0 ? queueIds[queueIndex + dir] : undefined
     if (neighbor === undefined) {
       if (queueIds.length) flash(dir < 0 ? 'Start of the list' : 'End of the list')
@@ -2964,7 +3062,13 @@ export function SheetViewerMockup() {
     n: number,
     label: string,
     done: boolean,
-    { trailing, onClick, start }: { trailing: string; onClick?: () => void; start?: boolean },
+    {
+      hint,
+      trailing,
+      onClick,
+      start,
+      last,
+    }: { hint: string; trailing: string; onClick?: () => void; start?: boolean; last?: boolean },
   ) {
     return (
       <button
@@ -2972,10 +3076,17 @@ export function SheetViewerMockup() {
         data-hit
         onClick={onClick}
         aria-disabled={!onClick || undefined}
-        className={`${HIT} w-full group/b ${onClick ? '' : 'cursor-default'}`}
+        className={`group/b relative block w-full py-1 text-left ${onClick ? 'cursor-pointer' : 'cursor-default'}`}
       >
+        {/* The line joining this step's circle to the next one's. */}
+        {!last && (
+          <span
+            aria-hidden="true"
+            className="absolute top-[34px] -bottom-3 left-[22.25px] w-[1.5px] bg-border"
+          />
+        )}
         <span
-          className={`${FACE} ${onClick ? FACE_HOVER : 'text-ink-fainter'} w-full justify-start gap-3 px-3`}
+          className={`flex w-full items-start gap-3 rounded-[10px] py-2 pr-2 pl-3 ${onClick ? FACE_HOVER : 'text-ink-fainter'}`}
         >
           <span
             className={`relative flex size-[22px] shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
@@ -2986,11 +3097,18 @@ export function SheetViewerMockup() {
           >
             {done ? <IconCheck size={14} stroke={2.5} /> : n}
           </span>
-          {label}
-          <span
-            className={`ml-auto text-xs ${start ? 'font-medium text-accent' : onClick ? 'text-ink-faint' : ''}`}
-          >
-            {trailing}
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex items-baseline gap-1.5">
+              <span className="whitespace-nowrap">{label}</span>
+              <span
+                className={`ml-auto min-w-0 truncate text-xs ${start ? 'font-medium text-accent' : onClick ? 'text-ink-faint' : ''}`}
+              >
+                {trailing}
+              </span>
+            </span>
+            <span className={`text-xs leading-snug ${onClick ? 'text-ink-muted' : ''}`}>
+              {hint}
+            </span>
           </span>
         </span>
       </button>
@@ -3088,12 +3206,9 @@ export function SheetViewerMockup() {
               </span>
             </button>
           </div>
-          <div className="relative">
-            <span
-              aria-hidden="true"
-              className="absolute top-6 bottom-6 left-[22.25px] w-[1.5px] bg-border"
-            />
+          <div>
             {prepStep(1, 'Manage pages', skippedCount > 0, {
+              hint: 'Skip covers, title pages and catalogues.',
               trailing: `Optional • ${skippedCount ? `${skippedCount} skipped` : 'none skipped'}`,
               onClick: () => {
                 openDisplay(false)
@@ -3101,12 +3216,28 @@ export function SheetViewerMockup() {
               },
             })}
             {prepStep(2, 'Trim margins', prepared, {
+              hint: 'Crop the blank margins around the music.',
               trailing: prepared ? `${trimmedCount} of ${shownCount} pages` : 'Start',
               start: !prepared,
               onClick: enterTrim,
             })}
-            {prepStep(3, 'Note size', false, { trailing: 'Coming soon' })}
-            {prepStep(4, 'Slice & reflow', false, { trailing: 'Coming soon' })}
+            {prepStep(3, 'Note size', prepared && noteSizes.all !== null, {
+              hint: 'Even out note sizes between pages.',
+              trailing: !prepared
+                ? 'After trimming'
+                : noteSizes.all === null
+                  ? 'Start'
+                  : noteOwnCount
+                    ? `${noteOwnCount} ${noteOwnCount === 1 ? 'page differs' : 'pages differ'}`
+                    : 'Same on all pages',
+              start: prepared && noteSizes.all === null,
+              onClick: prepared ? enterNoteSize : undefined,
+            })}
+            {prepStep(4, 'Slice & reflow', false, {
+              hint: 'Cut systems apart to fill the screen.',
+              trailing: 'Coming soon',
+              last: true,
+            })}
           </div>
           {skippedCount > 0 &&
             switchRow('Show skipped pages', showSkipped, (on) =>
@@ -4165,7 +4296,7 @@ export function SheetViewerMockup() {
   const lonePage =
     (!!custom || !!piece) &&
     shownCount <= 1 &&
-    (trimming || !(queueIndex > 0 || (queueIndex >= 0 && queueIndex < queueIds.length - 1)))
+    (preparing || !(queueIndex > 0 || (queueIndex >= 0 && queueIndex < queueIds.length - 1)))
   const cyclers = lonePage ? (
     <span aria-hidden="true" />
   ) : (
@@ -4173,7 +4304,7 @@ export function SheetViewerMockup() {
       <HitButton
         label="Previous page"
         onClick={() => turn(-1)}
-        disabled={shown[0] <= pageRange.first && !(queueIndex > 0 && !trimming)}
+        disabled={shown[0] <= pageRange.first && !(queueIndex > 0 && !preparing)}
       >
         <IconChevronLeft size={22} />
       </HitButton>
@@ -4188,7 +4319,7 @@ export function SheetViewerMockup() {
         onClick={() => turn(1)}
         disabled={
           shown.at(-1)! >= pageRange.last &&
-          !(queueIndex >= 0 && queueIndex < queueIds.length - 1 && !trimming)
+          !(queueIndex >= 0 && queueIndex < queueIds.length - 1 && !preparing)
         }
       >
         <IconChevronRight size={22} />
@@ -4295,6 +4426,7 @@ export function SheetViewerMockup() {
           { width: Number(place.width), height: Number(place.height) },
           trims[n] ?? FULL_PAGE,
           extent,
+          pageScale(n),
         )
       : null
     const pageBox = (children: ReactNode) =>
@@ -4334,6 +4466,13 @@ export function SheetViewerMockup() {
         >
           {children}
           {trimming && n === trimPage && <TrimFrame box={trimBox} onChange={setTrimBox} />}
+          {noting && n === notePage && (
+            <StaffRulerOverlay
+              ruler={shownRuler}
+              onChange={changeRuler}
+              src={getPieceThumbnailUrl(activeId, n)}
+            />
+          )}
         </div>
       )
     return pageBox(
@@ -4946,6 +5085,79 @@ export function SheetViewerMockup() {
         </div>
       </div>
     )
+  // The Note Size mode's bar: its name, All pages / This page, the page
+  // cyclers, Cancel and Done.
+  const noteName = (
+    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium text-accent">
+      <IconRuler2 size={20} />
+      Note size
+    </span>
+  )
+  const noteScope = (
+    <div className="flex items-center">
+      {([false, true] as const).map((own) => (
+        <HitButton
+          key={String(own)}
+          label={own ? 'Measure this page on its own' : 'Same as all pages'}
+          onClick={() => setNoteScope(own)}
+          disabled={own && noteDraft?.all == null}
+          inset
+          faceClassName={`px-3 ${
+            own === noteOwn
+              ? 'bg-paper-raised font-medium text-ink shadow-sm'
+              : `${FACE_HOVER} text-ink-soft`
+          }`}
+        >
+          {own ? 'This page' : 'All pages'}
+        </HitButton>
+      ))}
+    </div>
+  )
+  const noteDone = (
+    <>
+      <HitButton
+        label="Cancel note size"
+        onClick={() => setNoteDraft(null)}
+        inset
+        faceClassName={`${FACE_HOVER} px-3`}
+      >
+        Cancel
+      </HitButton>
+      <HitButton
+        label="Done with note size"
+        onClick={finishNoteSize}
+        inset
+        faceClassName="bg-accent-fill px-3 font-medium text-white group-hover/b:bg-accent-fill/90"
+      >
+        <IconCheck size={20} />
+        Done
+      </HitButton>
+    </>
+  )
+  const noteBar =
+    tier === 'phone' ? (
+      <>
+        <div className="flex h-14 items-center px-1">
+          {noteName}
+          <span className="flex-1" />
+          {noteDone}
+        </div>
+        <div className="flex h-14 items-center border-t border-accent/30 px-1">
+          <div className="flex min-w-0 flex-1 items-center">{noteScope}</div>
+          {cyclers}
+        </div>
+      </>
+    ) : (
+      <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
+        <div className="flex min-w-0 items-center">
+          {noteName}
+          <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
+          {noteScope}
+        </div>
+        {cyclers}
+        <div className="flex min-w-0 items-center justify-end">{noteDone}</div>
+      </div>
+    )
   const moreButton = (
     <div ref={moreAnchorRef} className="relative">
       <HitButton label="More" onClick={() => setMenu(menu === 'more' ? null : 'more')}>
@@ -5052,7 +5264,7 @@ export function SheetViewerMockup() {
       />
       <header
         className={`relative z-20 shrink-0 border-b pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] ${
-          annotating || trimming
+          annotating || preparing
             ? 'border-accent/30 bg-accent-soft [--sv-hover:var(--color-accent-soft-hover)]'
             : 'border-border bg-paper [--sv-hover:var(--color-paper-hover)]'
         }`}
@@ -5062,6 +5274,8 @@ export function SheetViewerMockup() {
         <div className="relative z-40">
           {trimming ? (
             trimBar
+          ) : noting ? (
+            noteBar
           ) : annotating && !toolsInline ? (
             // Annotate without room for the tools in this row (under 720px,
             // phones included): back, the page cyclers and Done, the tools
@@ -5345,6 +5559,11 @@ export function SheetViewerMockup() {
           <div className="pointer-events-none absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
             Trim it as close as possible, as a small margin will be applied to keep the image off
             the edge of your screen.
+          </div>
+        )}
+        {noting && noteAdvice && (
+          <div className="pointer-events-none absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
+            Lay the ruler on a staff, then stretch it until its five lines sit on the staff’s lines.
           </div>
         )}
         {hint && (
