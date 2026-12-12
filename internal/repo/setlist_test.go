@@ -2,6 +2,7 @@ package repo_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/jpcranford/sonneck/internal/models"
@@ -308,6 +309,49 @@ func TestRemoveSetlistEntry_LeavesRemainingOrderIntact(t *testing.T) {
 	}
 	if len(entries) != 2 || entries[0].ID != e3 || entries[0].SortOrder != 0 || entries[1].ID != e1 || entries[1].SortOrder != 1 {
 		t.Errorf("ListSetlistEntries after reorder = %+v, want [e3@0, e1@1]", entries)
+	}
+}
+
+// TestAddSetlistEntry_AfterRemovalGoesToTheEnd: removing an entry leaves a
+// gap in sort_order, so the next one added must go after the highest
+// position, not at the remaining count — which lands it mid-program.
+func TestAddSetlistEntry_AfterRemovalGoesToTheEnd(t *testing.T) {
+	ctx := context.Background()
+	dbConn := newTestDB(t)
+	setlistID, err := repo.CreateSetlist(ctx, dbConn, 1, "Program", nil, nil)
+	if err != nil {
+		t.Fatalf("CreateSetlist: %v", err)
+	}
+	var ids []int64
+	for _, title := range []string{"One", "Two", "Three", "Four"} {
+		p := createTestPiece(t, dbConn, title)
+		id, err := repo.AddSetlistEntry(ctx, dbConn, setlistID, repo.AddSetlistEntryParams{PieceID: &p})
+		if err != nil {
+			t.Fatalf("AddSetlistEntry: %v", err)
+		}
+		ids = append(ids, id)
+	}
+	for _, id := range ids[:2] {
+		if err := repo.RemoveSetlistEntry(ctx, dbConn, setlistID, id); err != nil {
+			t.Fatalf("RemoveSetlistEntry: %v", err)
+		}
+	}
+	p := createTestPiece(t, dbConn, "Five")
+	added, err := repo.AddSetlistEntry(ctx, dbConn, setlistID, repo.AddSetlistEntryParams{PieceID: &p})
+	if err != nil {
+		t.Fatalf("AddSetlistEntry: %v", err)
+	}
+	entries, err := repo.ListSetlistEntries(ctx, dbConn, setlistID)
+	if err != nil {
+		t.Fatalf("ListSetlistEntries: %v", err)
+	}
+	got := []int64{}
+	for _, e := range entries {
+		got = append(got, e.ID)
+	}
+	want := []int64{ids[2], ids[3], added}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Errorf("order after removing two and adding one = %v, want %v (the new one last)", got, want)
 	}
 }
 

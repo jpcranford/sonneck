@@ -198,7 +198,7 @@ func ListSetlistEntries(ctx context.Context, q Queryer, setlistID int64) ([]Setl
 		FROM setlist_entries se
 		LEFT JOIN pieces p ON p.id = se.piece_id
 		WHERE se.setlist_id = ?
-		ORDER BY se.sort_order`, setlistID,
+		ORDER BY se.sort_order, se.id`, setlistID,
 	)
 	if err != nil {
 		return nil, err
@@ -314,13 +314,15 @@ type AddSetlistEntryParams struct {
 }
 
 // AddSetlistEntry appends one entry to the end of setlistID's own
-// program — sort_order is `COUNT(*)` of the existing rows, so entries
-// added one at a time (the mockup's own "+ Piece"/"+ Custom Entry" flow)
-// always land in the order they were added, with no gap-filling logic
-// needed. Caller must have already confirmed ownership (repo.GetSetlist).
+// program: its sort_order is one past the highest there, never the count
+// of entries — a removal leaves a gap, so the count can fall below the
+// highest position and land the new entry mid-program. Caller must have
+// already confirmed ownership (repo.GetSetlist).
 func AddSetlistEntry(ctx context.Context, q Queryer, setlistID int64, p AddSetlistEntryParams) (int64, error) {
 	var nextOrder int
-	if err := q.QueryRowContext(ctx, `SELECT COUNT(*) FROM setlist_entries WHERE setlist_id = ?`, setlistID).Scan(&nextOrder); err != nil {
+	if err := q.QueryRowContext(ctx,
+		`SELECT COALESCE(MAX(sort_order) + 1, 0) FROM setlist_entries WHERE setlist_id = ?`, setlistID,
+	).Scan(&nextOrder); err != nil {
 		return 0, err
 	}
 	countsAsMusic := 0
