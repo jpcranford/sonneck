@@ -75,6 +75,7 @@ import { SingleSelect } from '../components/SingleSelect'
 import { Toggle } from '../components/Toggle'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { useNoPageScroll } from '../hooks/useNoPageScroll'
+import { useKeepScreenAwake } from '../hooks/useKeepScreenAwake'
 import { useNoContextMenu } from '../hooks/useNoContextMenu'
 import { stageTurn, type StagePoint } from '../lib/sheetViewerGestures'
 import { sortPracticeStatuses } from '../lib/practiceStatusOrder'
@@ -1195,6 +1196,9 @@ export function SheetViewerMockup() {
   useMockupTitle('Sheet Viewer')
   // Nothing here scrolls: no page bounce, no browser pull-to-refresh.
   useNoPageScroll()
+  // The screen stays awake, as in the real viewer (User Settings' switch
+  // is on by default).
+  useKeepScreenAwake(true)
   useNoContextMenu()
   const navigate = useNavigate()
   const width = useWindowWidth()

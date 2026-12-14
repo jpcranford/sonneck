@@ -724,6 +724,19 @@ export function UserSettingsPage() {
                 />
               }
             />
+            <SettingsRow
+              label="Keep the screen awake"
+              help="While a piece is open, your device's screen won't dim or go to sleep. Turn off to save battery."
+              control={
+                <Toggle
+                  checked={settings?.keepAwake ?? true}
+                  onChange={(checked) => patchSettings({ keepAwake: checked })}
+                  label=""
+                  id="keep-awake"
+                  disabled={settingsLoading}
+                />
+              }
+            />
             {/* Tips are counted in this browser (lib/sheetViewerTips.ts):
                 they're about this device's taps and gestures. */}
             <SettingsRow

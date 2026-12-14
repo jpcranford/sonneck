@@ -385,6 +385,7 @@ export function UserSettingsMockup() {
   const [trackPractice, setTrackPractice] = useState(true)
   const [tipsReset, setTipsReset] = useState(false)
   const [ghostMarks, setGhostMarks] = useState(true)
+  const [keepAwake, setKeepAwake] = useState(true)
   const [notesBarDefault, setNotesBarDefault] = useState(false)
   // The Sheet Viewer Display panel's page layout defaults.
   const [layoutPages, setLayoutPages] = useState('auto')
@@ -636,6 +637,13 @@ export function UserSettingsMockup() {
             help="When you hide a color in Annotate, its marks stay on the page as faint gray ghosts, so you can tell something is there; in Annotate, tap one to show its color again. Turned off, hidden marks don't show at all."
             control={
               <Toggle checked={ghostMarks} onChange={setGhostMarks} label="" id="ghost-marks" />
+            }
+          />
+          <SettingsRow
+            label="Keep the screen awake"
+            help="While a piece is open, your device's screen won't dim or go to sleep. Turn off to save battery."
+            control={
+              <Toggle checked={keepAwake} onChange={setKeepAwake} label="" id="keep-awake" />
             }
           />
           <SettingsRow

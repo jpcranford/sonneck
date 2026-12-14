@@ -475,6 +475,9 @@ type UserSettings struct {
 	// GhostMarks (migration 00035): a hidden annotation color's marks stay
 	// as faint ghosts.
 	GhostMarks bool `json:"ghostMarks"`
+	// KeepAwake (migration 00046): while the Sheet Viewer is open, the
+	// device's display doesn't dim or sleep. Applied in the frontend.
+	KeepAwake bool `json:"keepAwake"`
 	// MetronomeShow (migration 00037): what the Sheet Viewer metronome's
 	// toolbar button shows beside its icon, one of MetronomeShows.
 	MetronomeShow string `json:"metronomeShow"`
@@ -518,12 +521,12 @@ func GetUserSettings(ctx context.Context, q Queryer, userID int64) (*UserSetting
 			sheet_viewer_turn_guard_ms, sheet_viewer_clock_shown, sheet_viewer_clock_mode,
 			sheet_viewer_clock_seconds, track_practice, sheet_viewer_notes_bar_default,
 			sheet_viewer_ghost_marks, sheet_viewer_metronome_show, sheet_viewer_pages, sheet_viewer_turn,
-			practice_history_mode, practice_target_days, practice_week_start
+			practice_history_mode, practice_target_days, practice_week_start, sheet_viewer_keep_awake
 		FROM user_settings WHERE user_id = ?`, userID,
 	).Scan(&s.ShowBooksInSidebar, &s.ThemePreference, &s.ContentViewMode, &s.DarkModeScores, &s.TurnGuardMs,
 		&s.ClockShown, &s.ClockMode, &s.ClockSeconds, &s.TrackPractice, &s.NotesBarDefault, &s.GhostMarks,
 		&s.MetronomeShow, &s.SheetViewerPages, &s.SheetViewerTurn,
-		&s.PracticeHistoryMode, &s.PracticeTargetDays, &s.PracticeWeekStart)
+		&s.PracticeHistoryMode, &s.PracticeTargetDays, &s.PracticeWeekStart, &s.KeepAwake)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -542,12 +545,13 @@ func UpdateUserSettings(ctx context.Context, q Queryer, userID int64, s UserSett
 			sheet_viewer_clock_mode = ?, sheet_viewer_clock_seconds = ?, track_practice = ?,
 			sheet_viewer_notes_bar_default = ?, sheet_viewer_ghost_marks = ?, sheet_viewer_metronome_show = ?,
 			sheet_viewer_pages = ?, sheet_viewer_turn = ?,
-			practice_history_mode = ?, practice_target_days = ?, practice_week_start = ?
+			practice_history_mode = ?, practice_target_days = ?, practice_week_start = ?,
+			sheet_viewer_keep_awake = ?
 		WHERE user_id = ?`,
 		s.ShowBooksInSidebar, s.ThemePreference, s.ContentViewMode, s.DarkModeScores, s.TurnGuardMs,
 		s.ClockShown, s.ClockMode, s.ClockSeconds, s.TrackPractice, s.NotesBarDefault, s.GhostMarks,
 		s.MetronomeShow, s.SheetViewerPages, s.SheetViewerTurn,
-		s.PracticeHistoryMode, s.PracticeTargetDays, s.PracticeWeekStart, userID,
+		s.PracticeHistoryMode, s.PracticeTargetDays, s.PracticeWeekStart, s.KeepAwake, userID,
 	)
 	return err
 }

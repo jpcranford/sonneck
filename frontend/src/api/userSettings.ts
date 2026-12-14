@@ -26,6 +26,9 @@ export interface UserSettings {
   // User Settings › Sheet Viewer › Show hidden colors faintly: a hidden
   // annotation color's marks stay as faint ghosts.
   ghostMarks: boolean
+  // User Settings › Sheet Viewer › Keep the screen awake: while the viewer
+  // is open, the display doesn't dim or sleep (hooks/useKeepScreenAwake.ts).
+  keepAwake: boolean
   // What the Sheet Viewer metronome's toolbar button shows beside its icon:
   // the beat playing, the tempo, or the icon alone.
   metronomeShow: MetronomeShow

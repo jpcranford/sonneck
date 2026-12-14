@@ -141,6 +141,7 @@ import { Toggle } from '../components/Toggle'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { useNoPageScroll } from '../hooks/useNoPageScroll'
+import { useKeepScreenAwake } from '../hooks/useKeepScreenAwake'
 import { useNoContextMenu } from '../hooks/useNoContextMenu'
 import { useToday } from '../hooks/useToday'
 import { stageTurn, type StagePoint } from '../lib/sheetViewerGestures'
@@ -1469,6 +1470,10 @@ function useSessionShared(hint: string | null): SessionShared {
     spent.current.set(pieceId, spentOn(pieceId) + ms)
   }
   const annotations = useAnnotationSession()
+  // The screen stays awake for the whole session, from item to item
+  // (User Settings › Sheet Viewer › Keep the screen awake).
+  const { data: settings } = useQuery({ queryKey: ['user-settings'], queryFn: getUserSettings })
+  useKeepScreenAwake(settings?.keepAwake ?? true)
   return { swStart, swAcc, setSwStart, setSwAcc, allowTurn, spentOn, addSpent, hint, annotations }
 }
 

@@ -139,6 +139,23 @@ func TestUserSettings_GhostMarks(t *testing.T) {
 	}
 }
 
+// Keep the screen awake (User Settings) is on by default and saves.
+func TestUserSettings_KeepAwake(t *testing.T) {
+	h := newTestServer(t)
+	var s repo.UserSettings
+	decodeData(t, doJSON(t, h, http.MethodGet, "/api/user-settings", nil), &s)
+	if !s.KeepAwake {
+		t.Fatal("keepAwake should default to true")
+	}
+	if rec := doJSON(t, h, http.MethodPatch, "/api/user-settings", map[string]any{"keepAwake": false}); rec.Code != http.StatusOK {
+		t.Fatalf("PATCH: status %d", rec.Code)
+	}
+	decodeData(t, doJSON(t, h, http.MethodGet, "/api/user-settings", nil), &s)
+	if s.KeepAwake {
+		t.Error("keepAwake didn't save as off")
+	}
+}
+
 // "Has annotations" (Filter Drawer): the pieces the caller has marked or
 // written notes on — their own only — as a tri-state filter with its live
 // count.

@@ -180,6 +180,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
           "In Chrome's full screen, Esc closes a panel, then arms Exit; F leaves full screen.",
           'Note size on an iPad (real viewer): ruler handles and the magnifier under a finger.',
           'Give one page its own smaller size: after Done its notes match the other pages.',
+          'Screen stays awake over your home-network address: leave a page open past auto-lock, Low Power Mode too.',
         ],
       },
     ],
