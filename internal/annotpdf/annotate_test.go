@@ -2,9 +2,11 @@ package annotpdf
 
 import (
 	"bytes"
+	"compress/zlib"
 	"encoding/json"
 	"errors"
 	"image/png"
+	"io"
 	"math"
 	"os"
 	"os/exec"
@@ -137,6 +139,47 @@ func TestHiddenColorsLeftOut(t *testing.T) {
 	}
 	if shown != 4 || hidden != 4 {
 		t.Errorf("Count = %d shown, %d hidden; want 4, 4", shown, hidden)
+	}
+}
+
+// Every appearance sets a plain graphics state before drawing: without one,
+// iOS's renderer washes a colored fill out to pale grey.
+func TestAppearancesSetGraphicsState(t *testing.T) {
+	var out bytes.Buffer
+	if err := Write(bytes.NewReader(blankPage(t)), &out, map[int]json.RawMessage{1: sampleMarks()}, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	pdf := out.Bytes()
+	drawings := 0
+	for i := 0; ; {
+		at := bytes.Index(pdf[i:], []byte("stream"))
+		if at < 0 {
+			break
+		}
+		start := i + at + len("stream")
+		for start < len(pdf) && (pdf[start] == '\r' || pdf[start] == '\n') {
+			start++
+		}
+		end := bytes.Index(pdf[start:], []byte("endstream"))
+		if end < 0 {
+			break
+		}
+		i = start + end + len("endstream")
+		r, err := zlib.NewReader(bytes.NewReader(pdf[start : start+end]))
+		if err != nil {
+			continue
+		}
+		body, err := io.ReadAll(r)
+		if err != nil || !bytes.Contains(body, []byte("re W n\n")) {
+			continue
+		}
+		drawings++
+		if !bytes.Contains(body, []byte("re W n\n/N gs\n")) {
+			t.Errorf("an appearance draws without setting the graphics state first: %.60q", body)
+		}
+	}
+	if drawings < 3 {
+		t.Fatalf("found %d appearances, want one per sample mark", drawings)
 	}
 }
 

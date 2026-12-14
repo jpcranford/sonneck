@@ -416,7 +416,26 @@ func (a annotation) textDict(x *model.XRefTable, d types.Dict, color [3]float64)
 // content clipped to it.
 func appearance(x *model.XRefTable, g geometry, ll, ur vec, content string, res types.Dict) (*types.IndirectRef, error) {
 	ll, ur = g.clamp(ll, ur)
-	content = fmt.Sprintf("0 0 %s %s re W n\n", num(g.width), num(g.height)) + content
+	// Every drawing sets a plain graphics state first (normal blending, full
+	// strength): Apple's iOS renderer (Preview, Quick Look) otherwise draws
+	// an annotation's colored fill washed out to a pale grey — near-black
+	// survives, so only colored marks showed it. It changes nothing in any
+	// other viewer, or in print. Checked on an iPhone against the same
+	// stroke written nine ways; only a drawing that set a graphics state
+	// kept its color.
+	if res == nil {
+		res = types.Dict{}
+	}
+	states, _ := res["ExtGState"].(types.Dict)
+	if states == nil {
+		states = types.Dict{}
+		res["ExtGState"] = states
+	}
+	states["N"] = types.Dict{
+		"Type": types.Name("ExtGState"), "BM": types.Name("Normal"),
+		"ca": types.Float(1), "CA": types.Float(1),
+	}
+	content = fmt.Sprintf("0 0 %s %s re W n\n/N gs\n", num(g.width), num(g.height)) + content
 	sd, err := x.NewStreamDictForBuf([]byte(content))
 	if err != nil {
 		return nil, err
@@ -426,9 +445,7 @@ func appearance(x *model.XRefTable, g geometry, ll, ur vec, content string, res 
 	sd.Insert("BBox", types.NewNumberArray(ll[0], ll[1], ur[0], ur[1]))
 	m := g.matrix
 	sd.Insert("Matrix", types.NewNumberArray(m[0], m[1], m[2], m[3], m[4], m[5]))
-	if res != nil {
-		sd.Insert("Resources", res)
-	}
+	sd.Insert("Resources", res)
 	if err := sd.Encode(); err != nil {
 		return nil, err
 	}
