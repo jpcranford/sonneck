@@ -1232,7 +1232,16 @@ type ClockMode = 'clock' | 'stopwatch'
 // placeholder pages. The viewer below shows one item at a time, remounted
 // per item; what has to carry across items lives here.
 type QueueItem =
-  | { kind: 'piece'; key: string; id: number; title: string; credit: string; pageCount: number }
+  | {
+      kind: 'piece'
+      key: string
+      id: number
+      title: string
+      credit: string
+      pageCount: number
+      // Its role in a setlist (Prelude…), shown before the credit.
+      role?: string | null
+    }
   | {
       kind: 'custom'
       key: string
@@ -1463,10 +1472,11 @@ function useSessionShared(hint: string | null): SessionShared {
   return { swStart, swAcc, setSwStart, setSwAcc, allowTurn, spentOn, addSpent, hint, annotations }
 }
 
-function pieceItem(piece: SetlistPieceSummary, key: string): QueueItem {
+function pieceItem(piece: SetlistPieceSummary, key: string, role?: string | null): QueueItem {
   return {
     kind: 'piece',
     key,
+    role,
     id: piece.id,
     title: piece.title,
     credit: [
@@ -1631,7 +1641,7 @@ function SetlistSession({ setlistId }: { setlistId: number }) {
   if (!setlist && !error) return <div className="fixed inset-0 bg-paper" />
   const items: QueueItem[] = (setlist?.entries ?? []).map((e) =>
     e.kind === 'piece' && e.piece
-      ? pieceItem(e.piece, `e:${e.id}`)
+      ? pieceItem(e.piece, `e:${e.id}`, e.role)
       : {
           kind: 'custom',
           key: `e:${e.id}`,
@@ -4940,7 +4950,11 @@ function SheetViewer({
                     <span
                       className={`truncate text-xs ${done && !current ? 'text-ink-faint' : 'text-ink-soft'}`}
                     >
-                      {current ? 'Now open' : q.credit || `${q.pageCount} pp.`}
+                      {current
+                        ? 'Now open'
+                        : [q.role, q.credit || `${q.pageCount} pp.`]
+                            .filter(Boolean)
+                            .join(' \u2022 ')}
                     </span>
                   </span>
                 </span>

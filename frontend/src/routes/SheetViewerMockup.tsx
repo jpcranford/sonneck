@@ -1282,6 +1282,10 @@ export function SheetViewerMockup() {
     ...setlistPieces.slice(2),
     'c:benediction',
   ]
+  // The setlist pieces' roles, in order (fixtures; the last has none).
+  const SETLIST_PIECE_ROLES = ['Prelude', 'Opening Hymn', 'Anthem', 'Hymn of Response']
+  const setlistRole = (id: number) =>
+    sessionKind === 'setlist' ? (SETLIST_PIECE_ROLES[setlistPieces.indexOf(id)] ?? null) : null
   const SETLIST_NAME = 'Sunday Service (example)'
   const queueIds: QueueKey[] =
     sessionKind === 'list' ? practiceList : sessionKind === 'setlist' ? setlistQueue : []
@@ -4127,7 +4131,11 @@ export function SheetViewerMockup() {
                     <span
                       className={`truncate text-xs ${done && !current ? 'text-ink-faint' : 'text-ink-soft'}`}
                     >
-                      {current ? 'Now open' : who || `${p?.pageCount ?? ''} pp.`}
+                      {current
+                        ? 'Now open'
+                        : [setlistRole(id), who || `${p?.pageCount ?? ''} pp.`]
+                            .filter(Boolean)
+                            .join(' \u2022 ')}
                     </span>
                   </span>
                 </span>
