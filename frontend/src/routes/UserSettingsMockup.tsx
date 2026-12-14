@@ -634,7 +634,7 @@ export function UserSettingsMockup() {
           />
           <SettingsRow
             label="Show hidden colors faintly"
-            help="When you hide a color in Annotate, its marks stay on the page as faint gray ghosts, so you can tell something is there; in Annotate, tap one to show its color again. Turned off, hidden marks don't show at all."
+            help="When you hide a color in Annotate, its marks stay on the page as faint gray ghosts, so you can tell something is there; show it again from Annotate's Layers menu. Turned off, hidden marks don't show at all."
             control={
               <Toggle checked={ghostMarks} onChange={setGhostMarks} label="" id="ghost-marks" />
             }

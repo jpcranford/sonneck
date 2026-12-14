@@ -179,14 +179,6 @@ export function strokeTouchesPage(mark: StrokeMark) {
   return mark.points.some(([x, y]) => x >= 0 && x <= 1 && y >= 0 && y <= 1)
 }
 
-// Where a mark's "show this layer" tap area goes: the middle of a stroke's
-// path, the middle of a text's line.
-export function markAnchor(mark: Mark): [number, number] {
-  if (mark.kind === 'text') return [mark.x + textWidth(mark) / 2, mark.y - mark.size / 300]
-  const p = mark.points[Math.floor(mark.points.length / 2)]
-  return [p[0], p[1]]
-}
-
 // A text's rough width, as a share of the page width (about half an em a
 // character, its longest line), for when its drawn box isn't known.
 const textLines = (mark: TextMark) => mark.text.split('\n')

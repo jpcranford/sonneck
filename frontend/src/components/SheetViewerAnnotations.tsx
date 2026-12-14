@@ -2,14 +2,13 @@ import type { ReactNode } from 'react'
 import { useRef } from 'react'
 import { MarkdownText } from './MarkdownText'
 import {
-  markAnchor,
   strokePath,
   TEXT_LINE_HEIGHT,
   type Mark,
   type StrokeMark,
   type TextMark,
 } from '../lib/sheetViewerMarks'
-import { LAYER_COLORS, layerColor, textBoxStyle, type PageLook } from '../lib/sheetViewerTools'
+import { layerColor, textBoxStyle, type PageLook } from '../lib/sheetViewerTools'
 
 // The Sheet Viewer's annotation layer (routes/SheetViewerPage.tsx): the
 // marks drawn over a page — strokes, and text as real text. Ported from
@@ -138,9 +137,8 @@ export function TextMarks({
 
 // The page's marks over it, in each layer's color for the page's look. A
 // hidden layer's marks stay as a faint gray ghost (H2) in Play and
-// Annotate, so hiding never reads as "nothing here"; in Annotate each ghost
-// is a 48pt tap area that shows its layer again (I). Those taps never turn
-// the page. The stroke being drawn, and the eraser's reach while it's down,
+// Annotate, so hiding never reads as "nothing here" (the Layers menu shows
+// them again). The stroke being drawn, and the eraser's reach while it's down,
 // draw on top.
 export function PageMarks({
   marks,
@@ -151,7 +149,6 @@ export function PageMarks({
   ghosts,
   aspect,
   look,
-  onShowLayer,
 }: {
   marks: Mark[]
   live: StrokeMark | null
@@ -162,7 +159,6 @@ export function PageMarks({
   ghosts: boolean
   aspect: number
   look: PageLook
-  onShowLayer?: (layer: number) => void
 }) {
   const w = MARKS_W
   const h = w / aspect
@@ -207,24 +203,6 @@ export function PageMarks({
           />
         )}
       </svg>
-      {onShowLayer &&
-        shown.map((m) => {
-          if (!hidden.includes(m.layer)) return null
-          const [x, y] = markAnchor(m)
-          return (
-            <button
-              key={m.id}
-              type="button"
-              data-hit
-              aria-label={`Show ${LAYER_COLORS[m.layer].name}`}
-              onPointerDown={(event) => event.stopPropagation()}
-              onPointerUp={(event) => event.stopPropagation()}
-              onClick={() => onShowLayer(m.layer)}
-              className="absolute size-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full hover:bg-ink/5"
-              style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-            />
-          )
-        })}
     </>
   )
 }

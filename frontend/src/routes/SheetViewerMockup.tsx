@@ -123,7 +123,6 @@ import {
   easeMousePoint,
   applyChange,
   eraserTouches,
-  markAnchor,
   removedSince,
   strokePath,
   strokeTouchesPage,
@@ -1946,9 +1945,11 @@ export function SheetViewerMockup() {
 
   function enterAnnotate() {
     setMode('annotate')
-    setTool(null)
+    // A tool is always picked in Annotate — the drawing tool last used —
+    // and only ever switched; leaving Annotate is how it's put down.
+    setTool(lastDrawTool)
     setMenu(null)
-    tip('annotate', 'Annotate: pick a tool to mark; until then taps turn pages')
+    tip('annotate', 'Annotate: draw on the page; turn with the arrows or a pedal')
   }
   function leaveAnnotate() {
     finishText()
@@ -2101,20 +2102,16 @@ export function SheetViewerMockup() {
       setNoteDraft(null)
       return true
     }
-    // In Annotate, step back one thing at a time — the tool, then Annotate
-    // itself — never arming Exit.
+    // In Annotate (a panel already closed above) Esc leaves it — a tool is
+    // never put down any other way — and never arms Exit.
     if (mode === 'annotate') {
-      if (tool) {
-        finishText()
-        setTool(null)
-        flash('No tool: taps turn pages')
-      } else leaveAnnotate()
+      leaveAnnotate()
       return true
     }
     pressClose()
     return true
   }
-  // Annotate's keys: D/H/T/E pick a tool (its own key again puts it down),
+  // Annotate's keys: D/H/T/E pick a tool (its own key again opens its color and size),
   // 1–6 the picked tool's color, - and = its size, L the Layers menu.
   // Returns whether the key was one of them.
   const TOOL_KEYS: Record<string, Tool> = { d: 'pen', h: 'highlighter', t: 'text', e: 'eraser' }
@@ -2128,12 +2125,8 @@ export function SheetViewerMockup() {
     if (mode !== 'annotate') return false
     const picked = TOOL_KEYS[key]
     if (picked) {
-      if (tool === picked) {
-        finishText()
-        setTool(null)
-        setMenu(null)
-        flash('No tool: taps turn pages')
-      } else {
+      if (tool === picked) pickTool(picked)
+      else {
         pickTool(picked)
         flash(TOOLS.find((t) => t.key === picked)?.label ?? '')
       }
@@ -2264,14 +2257,14 @@ export function SheetViewerMockup() {
           keys: ['Esc'],
           label:
             mode === 'annotate'
-              ? 'Close a panel, put the tool down, then leave Annotate'
+              ? 'Close a panel, then leave Annotate'
               : 'Close a panel, or exit (twice)',
         },
       ],
     },
   ]
-  // Tapping the picked tool again puts it down, so taps turn pages again;
-  // its color and size are in the row under the toolbar (toolStrip).
+  // A tool is never put down in Annotate, only switched: tapping the picked
+  // one again opens its color and size, as the circle beside it does.
   // The drawing tool last picked (Pen, Highlighter or Text), for the zoomed
   // Annotate bar's tool button.
   const [lastDrawTool, setLastDrawTool] = useState<ColorTool>(
@@ -2292,12 +2285,8 @@ export function SheetViewerMockup() {
           : `${TOOLS.find((t) => t.key === key)?.label}: taps mark the page`,
       )
     } else {
-      // Its color and size are always showing in the row under the
-      // toolbar, so tapping it again just puts it down.
-      finishText()
-      setTool(null)
-      setMenu(null)
-      tip('no-tool', 'No tool: taps turn pages')
+      const panel = key === 'eraser' ? 'size' : 'style'
+      setMenu(menu === panel ? null : panel)
     }
   }
 
@@ -4514,7 +4503,6 @@ export function SheetViewerMockup() {
           look={pageLook}
           // In Annotate with no tool, a faint mark brings its layer
           // back (I); with a tool picked, a touch there marks.
-          onShowLayer={annotating && !tool ? unhideFromGhost : undefined}
         />
         <TextMarks
           marks={marks.filter(
@@ -4596,11 +4584,6 @@ export function SheetViewerMockup() {
         ? hiddenLayers.filter((l) => l !== layer)
         : [...hiddenLayers, layer],
     )
-  }
-  // Tapping a ghost mark unhides its layer, and says so.
-  function unhideFromGhost(layer: number) {
-    setHiddenLayers(hiddenLayers.filter((l) => l !== layer))
-    flash(`${LAYER_COLORS[layer].name} unhidden`)
   }
   // A color's dot: filled, or (hidden) the crossed-out circle in its color.
   const colorDot = (layer: number, hidden: boolean, picked = false) =>
@@ -4870,7 +4853,7 @@ export function SheetViewerMockup() {
   // bar holds steady at the top right at its normal size (design B of
   // https://claude.ai/artifact/45Cv8tYpwo5Bef9E9E5g5F): the last drawing
   // tool, the Eraser, and Undo. Each tool button works as on the toolbar
-  // (tap to pick, again to put down); the picked tool's colors and sizes
+  // (tap to pick, again for its color and size); the picked tool's colors and sizes
   // float under the bar. Held on a full-screen layer by lib/pinchZoom.ts'
   // holdWhileZoomed, which hides it while not zoomed.
   const zoomedBarTool = (key: Tool) => {
@@ -4880,7 +4863,7 @@ export function SheetViewerMockup() {
     return (
       <div onMouseDown={(event) => key === 'text' && textEdit && event.preventDefault()}>
         <HitButton
-          label={picked ? `${label} (tap to put down)` : label}
+          label={picked ? `${label} (tap for color and size)` : label}
           onClick={() => pickTool(key)}
           faceClassName={picked ? 'bg-accent-fill text-white' : ''}
         >
@@ -4935,7 +4918,7 @@ export function SheetViewerMockup() {
               className="relative"
             >
               <HitButton
-                label={picked ? `${label} (tap to put down)` : label}
+                label={picked ? `${label} (tap for color and size)` : label}
                 onClick={() => pickTool(key)}
                 faceClassName={picked ? 'bg-accent-fill text-white' : ''}
               >
@@ -5937,9 +5920,8 @@ function TextMarks({
 
 // The page's marks over it, in each layer's color for the page's look. A
 // hidden layer's marks stay as a faint gray ghost (H2) in Play and
-// Annotate, so hiding never reads as "nothing here"; in Annotate each ghost
-// is a 48pt tap area that shows its layer again (I). Those taps never turn
-// the page. The stroke being drawn, and the eraser's reach while it's down,
+// Annotate, so hiding never reads as "nothing here" (the Layers menu shows
+// them again). The stroke being drawn, and the eraser's reach while it's down,
 // draw on top.
 function PageMarks({
   marks,
@@ -5950,7 +5932,6 @@ function PageMarks({
   ghosts,
   aspect,
   look,
-  onShowLayer,
 }: {
   marks: Mark[]
   live: StrokeMark | null
@@ -5961,7 +5942,6 @@ function PageMarks({
   ghosts: boolean
   aspect: number
   look: PageLook
-  onShowLayer?: (layer: number) => void
 }) {
   const w = MARKS_W
   const h = w / aspect
@@ -6006,24 +5986,6 @@ function PageMarks({
           />
         )}
       </svg>
-      {onShowLayer &&
-        shown.map((m) => {
-          if (!hidden.includes(m.layer)) return null
-          const [x, y] = markAnchor(m)
-          return (
-            <button
-              key={m.id}
-              type="button"
-              data-hit
-              aria-label={`Show ${LAYER_COLORS[m.layer].name}`}
-              onPointerDown={(event) => event.stopPropagation()}
-              onPointerUp={(event) => event.stopPropagation()}
-              onClick={() => onShowLayer(m.layer)}
-              className="absolute size-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full hover:bg-ink/5"
-              style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-            />
-          )
-        })}
     </>
   )
 }
