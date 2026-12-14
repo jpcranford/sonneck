@@ -343,6 +343,41 @@ func TestSearchPieces_AmpersandMatchesAnd(t *testing.T) {
 	}
 }
 
+// TestSearchPieces_NumberSpellingsMatch: a number spelled out and in digits
+// find each other ("Old Hundredth" / "Old 100th", "Psalm Twenty-Three" /
+// "Psalm 23"), and a partial word still finds the title by prefix.
+func TestSearchPieces_NumberSpellingsMatch(t *testing.T) {
+	h := newTestServer(t)
+	words := createTestPiece(t, h, map[string]any{"title": "Old Hundredth", "composers": []string{"Bourgeois"}})
+	digits := createTestPiece(t, h, map[string]any{"title": "Psalm 23", "composers": []string{"Gelineau"}})
+	unrelated := createTestPiece(t, h, map[string]any{"title": "Fughetta", "composers": []string{"Bach"}})
+
+	for _, tc := range []struct {
+		query  string
+		wantID int64
+	}{
+		{"Old 100th", words.ID},
+		{"old hund", words.ID},
+		{"Psalm Twenty-Three", digits.ID},
+		{"psalm twenty", digits.ID},
+		{"Psalm 23", digits.ID},
+	} {
+		rec := doJSON(t, h, http.MethodGet, "/api/pieces?query="+url.QueryEscape(tc.query), nil)
+		var results []pieceResponse
+		decodeData(t, rec, &results)
+		gotIDs := map[int64]bool{}
+		for _, r := range results {
+			gotIDs[r.ID] = true
+		}
+		if !gotIDs[tc.wantID] {
+			t.Errorf("search for %q returned %+v, want it to include piece id %d", tc.query, results, tc.wantID)
+		}
+		if gotIDs[unrelated.ID] {
+			t.Errorf("search for %q incorrectly matched the unrelated piece %d", tc.query, unrelated.ID)
+		}
+	}
+}
+
 // TestSearchPieces_QueryMatchesSourceBookTitle covers migration 00021 —
 // pieces_fts's own book_title column. A piece imported from a book must be
 // findable by that book's own title, not just the piece's own fields

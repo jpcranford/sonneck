@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 	"errors"
+	"github.com/jpcranford/sonneck/internal/numwords"
 	"strings"
 )
 
@@ -144,6 +145,11 @@ func ResyncSearchIndex(ctx context.Context, q Queryer, pieceID int64) error {
 	// comment) — sanitizeFTSQuery/sanitizeTrigramFTSQuery
 	// (internal/handlers/search.go) apply the identical normalization to the
 	// incoming query, so both sides land on the same canonical text.
+	// The title and book title are indexed in every spelling of their
+	// numbers too (numwords.Forms: "Old Hundredth" also as "old 100th",
+	// "Psalm 23" also as "psalm twenty three"), so a search in either form
+	// finds the other while the query itself stays as typed — a partial
+	// "Old Hund" still finds it by prefix.
 	// Identifier/fixed-vocabulary fields (publisher_id, imslp_number,
 	// year_written, work_opus_number, key_name, sheet_type_name) are left
 	// alone — an ampersand there, if it ever occurred, isn't standing in for
@@ -159,10 +165,10 @@ func ResyncSearchIndex(ctx context.Context, q Queryer, pieceID int64) error {
 	// drop-recreate migration per 00019's own constraint) for a value that
 	// no longer has any single well-defined content to index anyway.
 	insertArgs := []any{
-		p.ID, NormalizeAmpersand(p.Title), NormalizeAmpersand(strings.Join(composerNames, " ")), NormalizeAmpersand(strings.Join(arrangerNames, " ")),
+		p.ID, numwords.Forms(NormalizeAmpersand(p.Title)), NormalizeAmpersand(strings.Join(composerNames, " ")), NormalizeAmpersand(strings.Join(arrangerNames, " ")),
 		NormalizeAmpersand(eff.Publisher.Value), eff.PublisherID.Value,
 		eff.ImslpNumber.Value, eff.YearWritten.Value, eff.WorkOpusNumber.Value, NormalizeAmpersand(eff.Description.Value), "",
-		strings.Join(keyNames, " "), sheetTypeName, NormalizeAmpersand(strings.Join(instrumentNames, " ")), "", NormalizeAmpersand(bookTitle),
+		strings.Join(keyNames, " "), sheetTypeName, NormalizeAmpersand(strings.Join(instrumentNames, " ")), "", numwords.Forms(NormalizeAmpersand(bookTitle)),
 	}
 	const insertColumns = `
 		piece_id, title, composer, arranger, publisher, publisher_id,
