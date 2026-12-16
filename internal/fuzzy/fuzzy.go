@@ -13,7 +13,10 @@
 // SQL-sortable).
 package fuzzy
 
-import "strings"
+import (
+	"strings"
+	"unicode"
+)
 
 // DamerauLevenshtein computes the restricted edit distance (the "Optimal
 // String Alignment" variant — Levenshtein plus one adjacent-transposition
@@ -125,4 +128,58 @@ func MaxDistance(query string) int {
 		d = 3
 	}
 	return d
+}
+
+// Matches reports whether query is close enough to text to count as a
+// typo of it: the whole query near the whole text or one word of it
+// (MinWordDistance within MaxDistance), or else every word of the query
+// near some word of the text, in any order — so a typo inside a search of
+// several words ("led zepelin", "bach prelduium") is caught, not just a
+// search of one. A query word is near a text word when that word starts
+// with it, or when the word, or its start cut to the query word's length
+// (a word still being typed), is within MaxDistance of it; a word of one
+// or two letters only counts by starting the text word, since a typo
+// allowance that size would match almost anything. Words are split at
+// anything that isn't a letter or digit, so punctuation never costs an
+// edit. Case-insensitive, as DamerauLevenshtein is.
+func Matches(text, query string) bool {
+	if MinWordDistance(text, query) <= MaxDistance(query) {
+		return true
+	}
+	split := func(s string) []string {
+		return strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+		})
+	}
+	textWords := split(text)
+	queryWords := split(query)
+	if len(textWords) == 0 || len(queryWords) == 0 {
+		return false
+	}
+	for _, q := range queryWords {
+		max := MaxDistance(q)
+		short := len([]rune(q)) <= 2
+		found := false
+		for _, t := range textWords {
+			if strings.HasPrefix(t, q) {
+				found = true
+				break
+			}
+			if short {
+				continue
+			}
+			if DamerauLevenshtein(t, q) <= max {
+				found = true
+				break
+			}
+			if rt := []rune(t); len(rt) > len([]rune(q)) && DamerauLevenshtein(string(rt[:len([]rune(q))]), q) <= max {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
 }

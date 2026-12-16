@@ -474,7 +474,7 @@ func TestSearchPieces_QueryFallsBackToTrigramForMidWordMatch(t *testing.T) {
 }
 
 // TestSearchPieces_QueryFallsBackToFuzzyForTypos covers the third and last
-// search tier — internal/fuzzy's fuzzydist() SQL function (CLAUDE.md >
+// search tier — internal/fuzzy's fuzzymatch() SQL function (CLAUDE.md >
 // Search) — reached only when neither prefix (pieces_fts) nor substring
 // (pieces_fts_trigram) find anything at all. Real typos, not substrings:
 // none of these queries are contained anywhere in the target text, so
@@ -497,6 +497,10 @@ func TestSearchPieces_QueryFallsBackToFuzzyForTypos(t *testing.T) {
 		// this (2 real edits: the diaeresis, "u" for "y") — fixed by
 		// switching to ceiling division (internal/fuzzy.go).
 		{"boelu", boely.ID},
+		// A typo inside a search of several words, across title and
+		// composer, in any order.
+		{"tchaikovski nutcraker", nutcracker.ID},
+		{"pieces boelu", boely.ID},
 	} {
 		rec := doJSON(t, h, http.MethodGet, "/api/pieces?query="+url.QueryEscape(tc.query), nil)
 		var results []pieceResponse

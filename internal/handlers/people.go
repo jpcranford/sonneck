@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/jpcranford/sonneck/internal/api"
-	"github.com/jpcranford/sonneck/internal/fuzzy"
 	"github.com/jpcranford/sonneck/internal/models"
 	"github.com/jpcranford/sonneck/internal/repo"
 	"github.com/jpcranford/sonneck/internal/searchfold"
@@ -102,8 +101,8 @@ func (s *Server) handleListPeople(w http.ResponseWriter, r *http.Request) {
 	// both sides folded (searchfold — accents, case, curly apostrophes, "&"
 	// as "and"), every word of the query found somewhere in the name, in
 	// any order ("bach johann" finds "Johann Sebastian Bach"); and when
-	// that finds no one, typo tolerance (fuzzydist, the same threshold as
-	// piece search's last tier: "Shostakovitch", "Dvorack").
+	// that finds no one, typo tolerance (fuzzymatch, as piece search's last
+	// tier: "Shostakovitch", "Dvorack", "dvorack antonin").
 	run := func(where string, args []any) ([]int64, error) {
 		sqlStr := `SELECT id FROM people`
 		if where != "" {
@@ -134,7 +133,7 @@ func (s *Server) handleListPeople(w http.ResponseWriter, r *http.Request) {
 	}
 	ids, err := run(strings.Join(where, " AND "), args)
 	if err == nil && len(ids) == 0 && len(where) > 0 {
-		ids, err = run(`fuzzydist(search_fold(name), ?) <= ?`, []any{query, fuzzy.MaxDistance(query)})
+		ids, err = run(`fuzzymatch(search_fold(name), ?)`, []any{query})
 	}
 	if err != nil {
 		s.writeError(w, err)

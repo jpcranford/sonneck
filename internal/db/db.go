@@ -18,7 +18,7 @@ import (
 //go:embed migrations/*.sql
 var migrationsFS embed.FS
 
-// init registers fuzzydist as a real SQLite scalar function, callable from
+// init registers fuzzymatch (fuzzy.Matches) as a real SQLite scalar function, callable from
 // any query issued through this package's "sqlite" driver — the
 // pieces-search fuzzy-matching tier (CLAUDE.md > Search, internal/
 // handlers/search.go) calls it as a plain WHERE/ORDER BY predicate against
@@ -32,7 +32,7 @@ var migrationsFS embed.FS
 // > Concurrency), but even if that changes, a global scalar function
 // registration is the correct behavior, not an accident of it.
 //
-// Deterministic: MinWordDistance has no side effects and always returns
+// Deterministic: Matches has no side effects and always returns
 // the same output for the same input — the semantically correct
 // registration, independent of whether it measurably changes query
 // planning (confirmed no meaningful difference either way before
@@ -63,11 +63,14 @@ func init() {
 			return searchfold.Fold(text), nil
 		},
 	)
-	sqlite.RegisterDeterministicScalarFunction("fuzzydist", 2,
+	sqlite.RegisterDeterministicScalarFunction("fuzzymatch", 2,
 		func(ctx *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
 			text, _ := args[0].(string)
 			query, _ := args[1].(string)
-			return int64(fuzzy.MinWordDistance(text, query)), nil
+			if fuzzy.Matches(text, query) {
+				return int64(1), nil
+			}
+			return int64(0), nil
 		},
 	)
 	sqlite.RegisterDeterministicScalarFunction("leading_year", 1,

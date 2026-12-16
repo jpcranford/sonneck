@@ -516,6 +516,8 @@ func TestListPeople_SearchMatchesLikePieceSearch(t *testing.T) {
 		{"o'brien", obrien.ID},
 		{"saens", saens.ID},
 		{"dvorack", dvorak.ID},
+		{"antonnin dvorack", dvorak.ID},
+		{"bach johan", bach.ID},
 	} {
 		var got []personResponse
 		decodeData(t, doJSON(t, h, http.MethodGet, "/api/people?query="+url.QueryEscape(c.query), nil), &got)

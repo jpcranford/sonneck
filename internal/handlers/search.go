@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/jpcranford/sonneck/internal/api"
-	"github.com/jpcranford/sonneck/internal/fuzzy"
 	"github.com/jpcranford/sonneck/internal/models"
 	"github.com/jpcranford/sonneck/internal/repo"
+	"github.com/jpcranford/sonneck/internal/searchfold"
 )
 
 // pieceSortColumns: sort=title strips a leading "A"/"An"/"The" via
@@ -88,7 +88,7 @@ var pieceSortColumns = map[string]sortColumnFunc{
 // have nothing to offer:
 //  1. pieces_fts, prefix matching (sanitizeFTSQuery).
 //  2. pieces_fts_trigram, substring-anywhere matching (migration 00019).
-//  3. fuzzydist(), real typo tolerance (internal/fuzzy) — a SQLite scalar
+//  3. fuzzymatch(), real typo tolerance (internal/fuzzy) — a SQLite scalar
 //     function, not another FTS5 table; see runFuzzyQuery below.
 //
 // This is why the non-free-text filters/sort/pagination below are built
@@ -286,7 +286,7 @@ func (s *Server) searchPieces(w http.ResponseWriter, r *http.Request, countOnly 
 	// runFuzzyQuery is the third and last tier — real typo tolerance
 	// (internal/fuzzy, CLAUDE.md > Search), not just substring matching.
 	// Its shape genuinely differs from runQuery above (no MATCH, no second
-	// FTS table — fuzzydist() is a plain WHERE predicate against
+	// FTS table — fuzzymatch() is a plain WHERE predicate against
 	// pieces_fts's own already-denormalized title/composer/arranger
 	// columns, real SQLite scalar function registered in internal/db),
 	// so it's its own closure rather than a third case forced into
@@ -299,22 +299,21 @@ func (s *Server) searchPieces(w http.ResponseWriter, r *http.Request, countOnly 
 	// reasoning that already applies to the trigram tier not ranking by
 	// bm25.
 	runFuzzyQuery := func() ([]int64, int, error) {
-		// Same repo.NormalizeAmpersand as the prefix/trigram tiers above —
-		// this tier doesn't route through sanitizeFTSQuery at all (a plain
-		// fuzzydist() WHERE predicate, not a MATCH query), so it needs its
-		// own call rather than inheriting theirs. pieces_fts.title/composer/
-		// arranger are already normalized at write time (repo.
-		// ResyncSearchIndex), so comparing against a normalized query here
-		// keeps this tier's "&"/"and" equivalence consistent with the other
-		// two.
-		fuzzyQuery := repo.NormalizeAmpersand(query)
-		maxDist := fuzzy.MaxDistance(fuzzyQuery)
+		// Not a MATCH query, so the query doesn't go through
+		// sanitizeFTSQuery: both sides are folded instead (searchfold —
+		// accents, case, apostrophes, "&" as "and"), the index's text by
+		// search_fold.
+		fuzzyQuery := searchfold.Fold(query)
 		sqlStr := `SELECT ` + selectCols + ` FROM pieces p JOIN pieces_fts ON pieces_fts.piece_id = p.id`
 		if needsBookJoin {
 			sqlStr += ` LEFT JOIN books b ON b.id = p.source_book_id`
 		}
-		qWhere := []string{`(fuzzydist(pieces_fts.title, ?) <= ? OR fuzzydist(pieces_fts.composer, ?) <= ? OR fuzzydist(pieces_fts.arranger, ?) <= ?)`}
-		qArgs := []any{fuzzyQuery, maxDist, fuzzyQuery, maxDist, fuzzyQuery, maxDist}
+		// Title, composer, arranger and book title as one text, so a search
+		// of several words may find them across the four (fuzzy.Matches:
+		// every word near one in the text, in any order), folded like the
+		// query.
+		qWhere := []string{`fuzzymatch(search_fold(COALESCE(pieces_fts.title, '') || ' ' || COALESCE(pieces_fts.composer, '') || ' ' || COALESCE(pieces_fts.arranger, '') || ' ' || COALESCE(pieces_fts.book_title, '')), ?)`}
+		qArgs := []any{fuzzyQuery}
 		qWhere = append(qWhere, where...)
 		qArgs = append(qArgs, args...)
 		sqlStr += " WHERE " + strings.Join(qWhere, " AND ")

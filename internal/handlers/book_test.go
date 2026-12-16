@@ -868,6 +868,8 @@ func TestListBooks_SearchMatchesLikePieceSearch(t *testing.T) {
 		{"24 preludes", preludes.ID},
 		{"dances dvorak", slavonic.ID},
 		{"slavonik", slavonic.ID},
+		{"slavonik dances", slavonic.ID},
+		{"dvorak slavonik", slavonic.ID},
 	} {
 		var got []bookResponse
 		decodeData(t, doJSON(t, h, http.MethodGet, "/api/books?query="+url.QueryEscape(c.query), nil), &got)

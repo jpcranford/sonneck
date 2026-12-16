@@ -69,3 +69,33 @@ func TestMaxDistance(t *testing.T) {
 		}
 	}
 }
+
+func TestMatches(t *testing.T) {
+	for _, tc := range []struct {
+		text, query string
+		want        bool
+	}{
+		// One word, as MinWordDistance alone already allowed.
+		{"Andante Sostenuto", "sostenato", true},
+		{"Nutcracker Suite", "nutkracker suite", true},
+		// A typo in a search of several words, in any order.
+		{"Off the Record: Led Zeppelin I", "led zepelin", true},
+		{"Off the Record: Led Zeppelin I", "zepelin record", true},
+		{"Prelude in C Major Johann Sebastian Bach", "bach prelduium", false},
+		{"Prelude in C Major Johann Sebastian Bach", "bach preludde", true},
+		// A word still being typed, with a typo.
+		{"Off the Record: Led Zeppelin I", "led zepp", true},
+		{"Off the Record: Led Zeppelin I", "led zepl", true},
+		// Every word has to be near something.
+		{"Off the Record: Led Zeppelin I", "led zepelin xylophone", false},
+		// A word of one or two letters only by starting a word.
+		{"Nocturne in B Flat", "nocturne qz flat", false},
+		{"Nocturne in B Flat", "nocturne b", true},
+		{"", "anything", false},
+		{"Something", "", false},
+	} {
+		if got := fuzzy.Matches(tc.text, tc.query); got != tc.want {
+			t.Errorf("Matches(%q, %q) = %v, want %v", tc.text, tc.query, got, tc.want)
+		}
+	}
+}
