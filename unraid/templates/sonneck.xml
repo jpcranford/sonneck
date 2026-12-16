@@ -21,7 +21,7 @@
   <Overview>An intuitive sheet music organizer, made by a musician for musicians. Import, tag, search and download pieces and whole books of sheet music (a built-in book splitter turns one PDF into its pieces), practice and perform from a full-screen sheet viewer with annotations, a metronome and a Practice List, and plan setlists with one combined PDF. Important: Sonneck first starts with no password. Open the web UI right away and choose a sign-in method on the setup screen (or set Sign-in method below) before exposing it to your network.</Overview>
   <Category>MediaServer:Books MediaServer:Music Productivity:</Category>
   <WebUI>http://[IP]:[PORT:8080]/</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/jpcranford/unraid-templates/main/templates/sonneck.xml</TemplateURL>
+  <TemplateURL>https://raw.githubusercontent.com/jpcranford/sonneck/main/unraid/templates/sonneck.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/jpcranford/sonneck/main/frontend/public/icon-512.png</Icon>
   <License>GPL-3.0</License>
   <ReadMe>https://github.com/jpcranford/sonneck#readme</ReadMe>
