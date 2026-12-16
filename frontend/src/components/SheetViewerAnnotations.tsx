@@ -27,6 +27,8 @@ export function TextMarks({
   ghosts,
   look,
   drag,
+  selected = [],
+  shift = null,
   onDragStart,
   onDragMove,
   onDragEnd,
@@ -38,6 +40,10 @@ export function TextMarks({
   ghosts: boolean
   look: PageLook
   drag: { id: string; dx: number; dy: number } | null
+  // Select: the selected marks glow, and move by `shift` (shares of the
+  // page) mid-drag.
+  selected?: string[]
+  shift?: [number, number] | null
   // With the Text tool picked: a press on a text mark, its drag, its lift
   // (moved, or a tap) and a cancel. Without them, text marks ignore the
   // pointer.
@@ -56,7 +62,13 @@ export function TextMarks({
       {shown.map((m) => {
         const ghost = hidden.includes(m.layer)
         const live = !!onDragEnd && !ghost
-        const at = drag?.id === m.id ? { ...m, x: m.x + drag.dx, y: m.y + drag.dy } : m
+        const picked = selected.includes(m.id)
+        const at =
+          drag?.id === m.id
+            ? { ...m, x: m.x + drag.dx, y: m.y + drag.dy }
+            : picked && shift
+              ? { ...m, x: m.x + shift[0], y: m.y + shift[1] }
+              : m
         return (
           <div
             key={m.id}
@@ -70,6 +82,7 @@ export function TextMarks({
               color: ghost ? '#7a746e' : layerColor(m.layer, look),
               opacity: ghost ? GHOST_OPACITY : 1,
               fontStyle: m.italic ? 'italic' : undefined,
+              textShadow: picked ? SELECTED_TEXT_GLOW : undefined,
             }}
             onPointerDown={
               live
@@ -135,16 +148,24 @@ export function TextMarks({
   )
 }
 
+// Select's look (2 of https://claude.ai/artifact/JY84LH3NnTLwv3T7MKYcZh): a
+// soft accent glow on each selected mark.
+const SELECTED_TEXT_GLOW =
+  '0 0 0.15em color-mix(in srgb, var(--color-accent) 60%, transparent), 0 0 0.35em color-mix(in srgb, var(--color-accent) 45%, transparent)'
+
 // The page's marks over it, in each layer's color for the page's look. A
 // hidden layer's marks stay as a faint gray ghost (H2) in Play and
 // Annotate, so hiding never reads as "nothing here" (the Layers menu shows
-// them again). The stroke being drawn, and the eraser's reach while it's down,
-// draw on top.
+// them again). The stroke being drawn, the eraser's reach while it's down,
+// and Select's loop draw on top.
 export function PageMarks({
   marks,
   live,
   eraserAt,
   eraserRadius,
+  selected = [],
+  shift = null,
+  lasso = null,
   hidden,
   ghosts,
   aspect,
@@ -154,6 +175,11 @@ export function PageMarks({
   live: StrokeMark | null
   eraserAt: [number, number] | null
   eraserRadius: number
+  // Select: the selected marks (glowing, and moved by `shift` mid-drag, as
+  // shares of the page) and the loop being drawn.
+  selected?: string[]
+  shift?: [number, number] | null
+  lasso?: [number, number][] | null
   hidden: number[]
   // Hidden colors' marks as faint ghosts; off (User Settings), not at all.
   ghosts: boolean
@@ -171,17 +197,34 @@ export function PageMarks({
         className="pointer-events-none absolute inset-0 h-full w-full"
         aria-hidden="true"
       >
-        {shown.map(
-          (m) =>
-            m.kind === 'stroke' && (
+        {shown.map((m) => {
+          if (m.kind !== 'stroke') return null
+          const picked = selected.includes(m.id)
+          return (
+            <g
+              key={m.id}
+              transform={picked && shift ? `translate(${shift[0] * w} ${shift[1] * h})` : undefined}
+            >
               <MarkShape
-                key={m.id}
                 mark={m}
                 ghost={hidden.includes(m.layer)}
                 look={look}
                 aspect={aspect}
+                glow={picked}
               />
-            ),
+            </g>
+          )
+        })}
+        {lasso && lasso.length > 1 && (
+          <path
+            d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
+            style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+            fillOpacity={0.06}
+            strokeWidth={2}
+            strokeDasharray="7 5"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
         )}
         {live && (
           <MarkShape
@@ -220,26 +263,44 @@ function MarkShape({
   look,
   aspect,
   live = false,
+  glow = false,
 }: {
   mark: Mark
   ghost: boolean
   look: PageLook
   aspect: number
   live?: boolean
+  // Selected (Select's look 2): a soft accent glow under it.
+  glow?: boolean
 }) {
   const w = MARKS_W
   const color = ghost ? '#7a746e' : layerColor(m.layer, look)
   if (m.kind === 'text') return null
   const highlight = m.tool === 'highlighter'
+  const d = strokePath(m, w, aspect, !live)
   return (
-    <path
-      d={strokePath(m, w, aspect, !live)}
-      fill={color}
-      opacity={ghost ? GHOST_OPACITY : highlight ? (look === 'dark' ? 0.55 : 0.42) : 1}
-      // Highlighter: multiplied on light pages, screened on dark ones.
-      style={
-        highlight && !ghost ? { mixBlendMode: look === 'dark' ? 'screen' : 'multiply' } : undefined
-      }
-    />
+    <>
+      {glow && (
+        <path
+          d={d}
+          style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+          opacity={0.35}
+          strokeWidth={10}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+      <path
+        d={d}
+        fill={color}
+        opacity={ghost ? GHOST_OPACITY : highlight ? (look === 'dark' ? 0.55 : 0.42) : 1}
+        // Highlighter: multiplied on light pages, screened on dark ones.
+        style={
+          highlight && !ghost
+            ? { mixBlendMode: look === 'dark' ? 'screen' : 'multiply' }
+            : undefined
+        }
+      />
+    </>
   )
 }

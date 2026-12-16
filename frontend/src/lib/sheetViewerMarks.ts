@@ -200,26 +200,8 @@ export function eraserTouches(
   const u = (p: readonly number[]): Vec => [p[0], p[1] / aspect]
   const ea = u(a)
   const eb = u(b)
-  if (mark.kind === 'text') {
-    const s = mark.size / 100
-    const box = textBox
-      ? {
-          left: textBox.left,
-          right: textBox.right,
-          top: textBox.top / aspect,
-          bottom: textBox.bottom / aspect,
-        }
-      : (() => {
-          const top = u([0, mark.y])[1] - s
-          return {
-            left: mark.x,
-            right: mark.x + textWidth(mark),
-            top,
-            bottom: top + s * TEXT_LINE_HEIGHT * textLines(mark).length,
-          }
-        })()
-    return segmentBoxDistance(ea, eb, box) <= radius
-  }
+  if (mark.kind === 'text')
+    return segmentBoxDistance(ea, eb, textBoxUnits(mark, aspect, textBox)) <= radius
   const reach = radius + mark.size / 200
   const pts = mark.points.map(u)
   if (pts.length === 1) return pointSegmentDistance(pts[0], ea, eb) <= reach
@@ -227,6 +209,26 @@ export function eraserTouches(
     if (segmentDistance(ea, eb, pts[i], pts[i + 1]) <= reach) return true
   }
   return false
+}
+
+// A text mark's box in page-width units (y divided by the aspect): its
+// drawn box when known, else the estimate.
+function textBoxUnits(mark: TextMark, aspect: number, textBox?: PageBox) {
+  if (textBox)
+    return {
+      left: textBox.left,
+      right: textBox.right,
+      top: textBox.top / aspect,
+      bottom: textBox.bottom / aspect,
+    }
+  const s = mark.size / 100
+  const top = mark.y / aspect - s
+  return {
+    left: mark.x,
+    right: mark.x + textWidth(mark),
+    top,
+    bottom: top + s * TEXT_LINE_HEIGHT * textLines(mark).length,
+  }
 }
 
 type Vec = [number, number]
@@ -279,12 +281,16 @@ function segmentBoxDistance(
 }
 
 // One step of the undo history: the marks a stroke added, or the marks an
-// eraser gesture removed with where each sat in the page's list (so an undo
+// eraser gesture removed (a selection moved or recolored is both: the old
+// marks removed, the new ones, with the same ids, added on top) with where each sat in the page's list (so an undo
 // puts it back at the same depth). `key` names the page it happened on.
 export type MarkChange = {
   key: string
   added: Mark[]
   removed: { mark: Mark; index: number }[]
+  // What it was, for the Undo/Redo pill, when the marks alone don't say
+  // (a selection moved, recolored, duplicated or deleted).
+  what?: string
 }
 
 // The page's marks with a change undone or redone.
@@ -305,4 +311,123 @@ export function applyChange(marks: Mark[], change: MarkChange, direction: 'undo'
 // began (`before`) that are no longer there, with their places in it.
 export function removedSince(before: Mark[], removedIds: ReadonlySet<string>) {
   return before.map((mark, index) => ({ mark, index })).filter((r) => removedIds.has(r.mark.id))
+}
+
+// Select (the lasso). A loop is the points the finger or pen went through,
+// as shares of the page, closed from its last point back to its first.
+
+function insideLoop(p: Vec, loop: Vec[]) {
+  let inside = false
+  for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+    const [xi, yi] = loop[i]
+    const [xj, yj] = loop[j]
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi)
+      inside = !inside
+  }
+  return inside
+}
+
+/** Does the loop touch the mark: enclose any part of it, or cross it? A
+ * text mark goes by its box (its drawn one when known). */
+export function lassoTouches(
+  mark: Mark,
+  loop: [number, number][],
+  aspect: number,
+  textBox?: PageBox,
+) {
+  if (loop.length < 3) return false
+  const u = (p: readonly number[]): Vec => [p[0], p[1] / aspect]
+  const poly = loop.map(u)
+  const edges = poly.map((p, i) => [p, poly[(i + 1) % poly.length]] as const)
+  if (mark.kind === 'text') {
+    const box = textBoxUnits(mark, aspect, textBox)
+    const corners: Vec[] = [
+      [box.left, box.top],
+      [box.right, box.top],
+      [box.right, box.bottom],
+      [box.left, box.bottom],
+    ]
+    if (corners.some((c) => insideLoop(c, poly))) return true
+    return edges.some(([a, b]) => segmentBoxDistance(a, b, box) === 0)
+  }
+  const pts = mark.points.map(u)
+  if (pts.some((p) => insideLoop(p, poly))) return true
+  const reach = mark.size / 200
+  return edges.some(([a, b]) =>
+    pts.length === 1
+      ? pointSegmentDistance(pts[0], a, b) <= reach
+      : pts.some((p, i) => i > 0 && segmentDistance(a, b, pts[i - 1], p) <= reach),
+  )
+}
+
+/** The topmost mark at a point (page shares) within `reach` (a share of
+ * the page's width), skipping any the filter leaves out. */
+export function markAt(
+  marks: Mark[],
+  p: [number, number],
+  reach: number,
+  aspect: number,
+  textBoxes?: ReadonlyMap<string, PageBox>,
+  include: (m: Mark) => boolean = () => true,
+) {
+  for (let i = marks.length - 1; i >= 0; i--) {
+    const m = marks[i]
+    if (include(m) && eraserTouches(m, p, p, reach, aspect, textBoxes?.get(m.id))) return m
+  }
+  return null
+}
+
+/** The box around marks, as shares of the page (a stroke's width included;
+ * a text mark's drawn box when known). Null for no marks. */
+export function marksBounds(
+  marks: Mark[],
+  aspect: number,
+  textBoxes?: ReadonlyMap<string, PageBox>,
+): PageBox | null {
+  let box: PageBox | null = null
+  const grow = (b: PageBox) => {
+    box = box
+      ? {
+          left: Math.min(box.left, b.left),
+          top: Math.min(box.top, b.top),
+          right: Math.max(box.right, b.right),
+          bottom: Math.max(box.bottom, b.bottom),
+        }
+      : b
+  }
+  for (const m of marks) {
+    if (m.kind === 'text') {
+      const drawn = textBoxes?.get(m.id)
+      const t = textBoxUnits(m, aspect)
+      grow(
+        drawn ?? { left: t.left, right: t.right, top: t.top * aspect, bottom: t.bottom * aspect },
+      )
+      continue
+    }
+    const half = m.size / 200
+    for (const [x, y] of m.points)
+      grow({
+        left: x - half,
+        right: x + half,
+        top: y - half * aspect,
+        bottom: y + half * aspect,
+      })
+  }
+  return box
+}
+
+/** A mark moved by dx, dy (shares of the page). */
+export function offsetMark(mark: Mark, dx: number, dy: number): Mark {
+  if (mark.kind === 'text') return { ...mark, x: mark.x + dx, y: mark.y + dy }
+  return { ...mark, points: mark.points.map(([x, y, p]): MarkPoint => [x + dx, y + dy, p]) }
+}
+
+/** A move kept on the page: the box may go up to each edge, never past it
+ * (a box already past an edge may stay there, not go further). */
+export function clampMove(box: PageBox, dx: number, dy: number): [number, number] {
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+  return [
+    clamp(dx, Math.min(0, -box.left), Math.max(0, 1 - box.right)),
+    clamp(dy, Math.min(0, -box.top), Math.max(0, 1 - box.bottom)),
+  ]
 }

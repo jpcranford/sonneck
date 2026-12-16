@@ -20,6 +20,7 @@ import {
   IconArrowLeft,
   IconArrowRight,
   IconBallpen,
+  IconLasso,
   IconCheck,
   IconChevronLeft,
   IconChevronRight,
@@ -62,6 +63,7 @@ import {
   IconStack2,
   IconCrop,
   IconCopy,
+  IconTrash,
   IconRuler2,
 } from '@tabler/icons-react'
 import type { Piece } from '../api/types'
@@ -122,7 +124,12 @@ import { holdWhileZoomed } from '../lib/pinchZoom'
 import {
   easeMousePoint,
   applyChange,
+  clampMove,
   eraserTouches,
+  lassoTouches,
+  markAt,
+  marksBounds,
+  offsetMark,
   removedSince,
   strokePath,
   strokeTouchesPage,
@@ -213,14 +220,32 @@ const TOOLS = [
   { key: 'pen', label: 'Pen', Icon: IconBallpen },
   { key: 'highlighter', label: 'Highlighter', Icon: IconHighlight },
   { key: 'text', label: 'Text', Icon: IconTypography },
-  // Last, after the three tools that draw in a color.
+  // After the three tools that draw in a color.
   { key: 'eraser', label: 'Eraser', Icon: IconEraser },
+  // Select (the lasso): picks marks up to move, recolor, duplicate or
+  // delete. It draws nothing and has no color or size.
+  { key: 'select', label: 'Select', Icon: IconLasso },
 ] as const
 type Tool = (typeof TOOLS)[number]['key']
 // See toolsInline.
-const TOOLS_INLINE_MIN_WIDTH = 720
+const TOOLS_INLINE_MIN_WIDTH = 900
+// Below TOOLS_INLINE_MIN_WIDTH the tools take a second row: at the left on a
+// phone, at the right from this width (every iPad in portrait).
+const TOOLS_ROW_RIGHT_MIN_WIDTH = 720
 // See toolsAllRight.
-const TOOLS_ALL_RIGHT_MIN_WIDTH = 1100
+const TOOLS_ALL_RIGHT_MIN_WIDTH = 1300
+// Select: a press this near the selection's box drags it; a press that
+// moves less than TAP_PX is a tap, taking a mark within TAP_REACH_PX;
+// copies land DUPLICATE_STEP_PX down and to the right; the box sits
+// SELECT_PAD_PX outside the marks.
+const SELECT_GRAB_PX = 14
+const TAP_PX = 8
+const TAP_REACH_PX = 12
+const DUPLICATE_STEP_PX = 24
+const SELECT_PAD_PX = 8
+// The action bar goes under the selection when less room than this is
+// above it on the page.
+const SELECT_BAR_ROOM_PX = 72
 // The annotation palette (Phases 11–13): six colors, each its own layer.
 // Each is tuned so a mark reads as well where it crosses a note as on blank
 // paper, which lands on nearly the same value on a white page and on Dark
@@ -256,6 +281,7 @@ const SIZES: Record<Tool, Partial<Record<Size, number>>> = {
   highlighter: { S: 1.2, M: 2, L: 3 },
   text: { S: 1.4, M: 1.8, L: 2.4 },
   eraser: { S: 1.9, M: 3, L: 5, XL: 8 },
+  select: {},
 }
 /** A tool's sizes, smallest first. */
 const sizesOf = (tool: Tool) => Object.keys(SIZES[tool]) as Size[]
@@ -1435,6 +1461,18 @@ export function SheetViewerMockup() {
   const [textEdit, setTextEdit] = useState<TextEdit | null>(null)
   const [lift, setLift] = useState(0)
   const [textDrag, setTextDrag] = useState<{ id: string; dx: number; dy: number } | null>(null)
+  // Select: the marks picked on a page, the loop being drawn, how far a
+  // drag has moved them (shares of the page), and the color choice open.
+  // Its text marks' drawn boxes are kept with it (measured when it's made,
+  // moved with it), since a text's size is only known from the page.
+  const [selection, setSelection] = useState<{
+    key: string
+    ids: string[]
+    boxes: Map<string, PageBox>
+  } | null>(null)
+  const [lasso, setLasso] = useState<[number, number][] | null>(null)
+  const [selectDrag, setSelectDrag] = useState<[number, number] | null>(null)
+  const [selectColors, setSelectColors] = useState(false)
   // An on-screen keyboard is only real on a device (the Mockup panel's
   // pretend one came out once the text box's lift was settled).
   const fakeKeyboard = false
@@ -1953,6 +1991,7 @@ export function SheetViewerMockup() {
   }
   function leaveAnnotate() {
     finishText()
+    clearSelection()
     setMode('play')
     setTool(null)
     tip('play', 'Play: taps turn pages')
@@ -2093,6 +2132,15 @@ export function SheetViewerMockup() {
       setMenu(null)
       return true
     }
+    // With Select, Esc closes the color choice, then clears the selection.
+    if (selectColors) {
+      setSelectColors(false)
+      return true
+    }
+    if (selectedIds.length) {
+      clearSelection()
+      return true
+    }
     // In the Trim and Note Size modes, Esc is Cancel.
     if (trimming) {
       cancelTrim()
@@ -2114,7 +2162,13 @@ export function SheetViewerMockup() {
   // Annotate's keys: D/H/T/E pick a tool (its own key again opens its color and size),
   // 1–6 the picked tool's color, - and = its size, L the Layers menu.
   // Returns whether the key was one of them.
-  const TOOL_KEYS: Record<string, Tool> = { d: 'pen', h: 'highlighter', t: 'text', e: 'eraser' }
+  const TOOL_KEYS: Record<string, Tool> = {
+    d: 'pen',
+    h: 'highlighter',
+    t: 'text',
+    e: 'eraser',
+    s: 'select',
+  }
   const SIZE_NAMES: Record<Size, string> = {
     S: 'Small',
     M: 'Medium',
@@ -2132,16 +2186,25 @@ export function SheetViewerMockup() {
       }
       return true
     }
+    // With a selection, Delete or Backspace deletes it, and 1–6 recolor it.
+    if ((key === 'delete' || key === 'backspace') && tool === 'select') {
+      if (selectedIds.length) deleteSelection()
+      return true
+    }
+    if (/^[1-6]$/.test(key) && tool === 'select') {
+      if (selectedIds.length) recolorSelection(Number(key) - 1)
+      return true
+    }
     if (/^[1-6]$/.test(key)) {
       const color = Number(key) - 1
-      if (!tool || tool === 'eraser') return true
+      if (!tool || tool === 'eraser' || tool === 'select') return true
       setToolStyle({ ...toolStyle, [tool]: { ...toolStyle[tool], color } })
       if (tool === 'text' && textEdit) setTextEdit({ ...textEdit, layer: color })
       flash(`${TOOLS.find((t) => t.key === tool)?.label}: ${LAYER_COLORS[color].name}`)
       return true
     }
     if (key === '-' || key === '=') {
-      if (!tool) return true
+      if (!tool || tool === 'select') return true
       const current = tool === 'eraser' ? eraserSize : toolStyle[tool].size
       const order = sizesOf(tool)
       const at = order.indexOf(current) + (key === '=' ? 1 : -1)
@@ -2237,9 +2300,11 @@ export function SheetViewerMockup() {
               { keys: ['H'], label: 'Highlighter' },
               { keys: ['T'], label: 'Text' },
               { keys: ['E'], label: 'Eraser' },
+              { keys: ['S'], label: 'Select' },
               { keys: ['1', '6'], label: 'Color: Red, Yellow, Blue, Green, Purple, Ink' },
               { keys: ['-'], or: [['=']], label: 'Smaller / larger' },
               { keys: ['L'], label: 'Layers' },
+              { keys: ['Delete'], label: 'Delete the selection' },
               { keys: ['Shift', 'Enter'], or: [['Esc']], label: 'Finish a text box' },
             ],
           },
@@ -2257,7 +2322,7 @@ export function SheetViewerMockup() {
           keys: ['Esc'],
           label:
             mode === 'annotate'
-              ? 'Close a panel, then leave Annotate'
+              ? 'Close a panel or clear the selection, then leave Annotate'
               : 'Close a panel, or exit (twice)',
         },
       ],
@@ -2270,21 +2335,24 @@ export function SheetViewerMockup() {
   const [lastDrawTool, setLastDrawTool] = useState<ColorTool>(
     () => loadToolMemory(TOOL_MEMORY_START).lastDrawTool,
   )
-  if (tool && tool !== 'eraser' && tool !== lastDrawTool) setLastDrawTool(tool)
+  if (tool && tool !== 'eraser' && tool !== 'select' && tool !== lastDrawTool) setLastDrawTool(tool)
   useEffect(() => saveToolMemory({ lastDrawTool }), [lastDrawTool])
 
   function pickTool(key: Tool) {
     if (tool !== key) {
       finishText()
+      clearSelection()
       setTool(key)
       setMenu(null)
       tip(
         `tool-${key}`,
         key === 'text'
           ? 'Text: tap the page to write; tap text to edit it, or drag it to move it'
-          : `${TOOLS.find((t) => t.key === key)?.label}: taps mark the page`,
+          : key === 'select'
+            ? 'Select: draw a loop around marks, or tap one'
+            : `${TOOLS.find((t) => t.key === key)?.label}: taps mark the page`,
       )
-    } else {
+    } else if (key !== 'select') {
       const panel = key === 'eraser' ? 'size' : 'style'
       setMenu(menu === panel ? null : panel)
     }
@@ -2327,6 +2395,11 @@ export function SheetViewerMockup() {
       startMark(event)
       return
     }
+    // Select picked: a loop, a tap, or a drag of the selection.
+    if (selectTool()) {
+      startSelect(event)
+      return
+    }
     // Zoomed in, a drag pans the page; leave it to the browser.
     if (zoomed) return
     fingers.current.add(event.pointerId)
@@ -2343,6 +2416,7 @@ export function SheetViewerMockup() {
   })
   function onStagePointerUp(event: React.PointerEvent<HTMLDivElement>) {
     if (finishMark(event)) return
+    if (finishSelect(event)) return
     fingers.current.delete(event.pointerId)
     const start = down.current
     down.current = null
@@ -2362,6 +2436,7 @@ export function SheetViewerMockup() {
   }
   function onStagePointerCancel(event: React.PointerEvent<HTMLDivElement>) {
     if (marking.current?.id === event.pointerId) cancelMark()
+    if (selecting.current?.id === event.pointerId) cancelSelect()
     fingers.current.delete(event.pointerId)
     down.current = null
   }
@@ -2454,6 +2529,10 @@ export function SheetViewerMockup() {
     setLive(mark)
   }
   function onStagePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (selecting.current?.id === event.pointerId) {
+      moveSelect(event)
+      return
+    }
     if (marking.current?.id !== event.pointerId) return
     // A Pencil reports far more often than the screen draws; take every
     // point it sent since the last frame.
@@ -2557,6 +2636,199 @@ export function SheetViewerMockup() {
       setEraserAt(null)
       setMarksByPage((prev) => ({ ...prev, [e.key]: e.before }))
     }
+  }
+
+  // Select (the lasso; action bar A and look 2 of
+  // https://claude.ai/artifact/JY84LH3NnTLwv3T7MKYcZh). A loop takes every
+  // visible mark it touches (crosses or encloses); a tap takes the topmost
+  // one under it, or clears; a drag that starts on the selection moves it,
+  // kept on the page. A floating bar over the selection recolors,
+  // duplicates or deletes it. Each is one undo step. The selection lives on
+  // the marked page and goes with a page turn, another tool or leaving
+  // Annotate.
+  if (selection && (selection.key !== pageKey || tool !== 'select')) setSelection(null)
+  const visibleMark = (m: Mark) => !hiddenLayers.includes(m.layer)
+  const selectedIds =
+    selection && selection.key === pageKey && tool === 'select'
+      ? selection.ids.filter((id) => marksFor(pageKey).some((m) => m.id === id && visibleMark(m)))
+      : []
+  const selecting = useRef<{
+    id: number
+    start: [number, number]
+    startClient: [number, number]
+    // The selection's box when the press began on it (a drag), else null
+    // (a loop or a tap).
+    drag: PageBox | null
+    loop: [number, number][]
+    textBoxes: Map<string, PageBox>
+    moved: boolean
+  } | null>(null)
+  function selectTool() {
+    return mode === 'annotate' && !custom && activeId !== null && tool === 'select'
+  }
+  function clearSelection() {
+    setSelection(null)
+    setSelectColors(false)
+    setSelectDrag(null)
+  }
+  // Pixels to page shares of its width.
+  function pxToPage(px: number) {
+    const w = pageBoxRef.current?.getBoundingClientRect().width
+    return w ? px / w : 0
+  }
+  function startSelect(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || selecting.current) return
+    const p = pagePoint(event)
+    if (!p) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setSelectColors(false)
+    const textBoxes = drawnTextBoxes()
+    const box = marksBounds(
+      marksFor(pageKey).filter((m) => selectedIds.includes(m.id)),
+      pageAspect,
+      textBoxes,
+    )
+    const gx = pxToPage(SELECT_GRAB_PX)
+    const gy = gx * pageAspect
+    const onBox =
+      !!box &&
+      p[0] >= box.left - gx &&
+      p[0] <= box.right + gx &&
+      p[1] >= box.top - gy &&
+      p[1] <= box.bottom + gy
+    selecting.current = {
+      id: event.pointerId,
+      start: p,
+      startClient: [event.clientX, event.clientY],
+      drag: onBox ? box : null,
+      loop: [p],
+      textBoxes,
+      moved: false,
+    }
+    if (!onBox) setLasso([p])
+  }
+  function moveSelect(event: React.PointerEvent<HTMLDivElement>) {
+    const sel = selecting.current
+    if (!sel) return
+    if (
+      !sel.moved &&
+      Math.hypot(event.clientX - sel.startClient[0], event.clientY - sel.startClient[1]) > TAP_PX
+    )
+      sel.moved = true
+    if (sel.drag) {
+      const p = pagePoint(event)
+      if (p && sel.moved)
+        setSelectDrag(clampMove(sel.drag, p[0] - sel.start[0], p[1] - sel.start[1]))
+      return
+    }
+    const events = event.nativeEvent.getCoalescedEvents?.() ?? []
+    for (const e of events.length ? events : [event.nativeEvent]) {
+      const p = pagePoint(e)
+      if (p) sel.loop.push(p)
+    }
+    setLasso([...sel.loop])
+  }
+  function finishSelect(event: React.PointerEvent<HTMLDivElement>) {
+    const sel = selecting.current
+    if (sel?.id !== event.pointerId) return false
+    selecting.current = null
+    setLasso(null)
+    setSelectDrag(null)
+    const list = marksFor(pageKey)
+    if (sel.drag && sel.moved) {
+      const p = pagePoint(event)
+      const [dx, dy] = p ? clampMove(sel.drag, p[0] - sel.start[0], p[1] - sel.start[1]) : [0, 0]
+      if (dx || dy) {
+        replaceSelection((m) => offsetMark(m, dx, dy), 'move')
+        if (selection)
+          setSelection({ ...selection, boxes: shiftBoxes(selection.boxes, selectedIds, dx, dy) })
+      }
+      return true
+    }
+    if (!sel.moved) {
+      // A tap: the topmost visible mark under it, or nothing.
+      const hit = markAt(
+        list,
+        sel.start,
+        pxToPage(TAP_REACH_PX),
+        pageAspect,
+        sel.textBoxes,
+        visibleMark,
+      )
+      setSelection(hit ? { key: pageKey, ids: [hit.id], boxes: sel.textBoxes } : null)
+      return true
+    }
+    const ids = list
+      .filter(
+        (m) => visibleMark(m) && lassoTouches(m, sel.loop, pageAspect, sel.textBoxes.get(m.id)),
+      )
+      .map((m) => m.id)
+    setSelection(ids.length ? { key: pageKey, ids, boxes: sel.textBoxes } : null)
+    return true
+  }
+  function cancelSelect() {
+    selecting.current = null
+    setLasso(null)
+    setSelectDrag(null)
+  }
+  // The selected marks, each with its place in the page's list.
+  function selectedEntries() {
+    return marksFor(pageKey)
+      .map((mark, index) => ({ mark, index }))
+      .filter((r) => selectedIds.includes(r.mark.id))
+  }
+  // Apply a change to this page and keep it for Undo.
+  function applySelectChange(change: MarkChange) {
+    const key = change.key
+    setMarksByPage((prev) => ({
+      ...prev,
+      [key]: applyChange(prev[key] ?? marksFor(key), change, 'redo'),
+    }))
+    record(change)
+  }
+  // A move or a recolor: the marks keep their ids and go on top.
+  function replaceSelection(f: (m: Mark) => Mark, what: string) {
+    const removed = selectedEntries()
+    if (!removed.length) return
+    applySelectChange({ key: pageKey, added: removed.map((r) => f(r.mark)), removed, what })
+  }
+  // Recoloring to a hidden color shows that color again.
+  function recolorSelection(layer: number) {
+    setSelectColors(false)
+    if (hiddenLayers.includes(layer)) {
+      setHiddenLayers(hiddenLayers.filter((l) => l !== layer))
+      flash(`${LAYER_COLORS[layer].name} unhidden`)
+    }
+    replaceSelection((m) => ({ ...m, layer }), 'color change')
+  }
+  function deleteSelection() {
+    const removed = selectedEntries()
+    if (!removed.length) return
+    applySelectChange({ key: pageKey, added: [], removed, what: 'delete' })
+    clearSelection()
+  }
+  // Copies land a little down and to the right (up or left at the page's
+  // edge), and become the selection.
+  function duplicateSelection() {
+    setSelectColors(false)
+    const picked = selectedEntries().map((r) => r.mark)
+    const box = marksBounds(picked, pageAspect, drawnTextBoxes())
+    if (!box) return
+    const step = pxToPage(DUPLICATE_STEP_PX)
+    let [dx, dy] = clampMove(box, step, step * pageAspect)
+    if (!dx) dx = clampMove(box, -step, 0)[0]
+    if (!dy) dy = clampMove(box, 0, -step * pageAspect)[1]
+    const added = picked.map((m) => {
+      markCount.current += 1
+      return { ...offsetMark(m, dx, dy), id: `c${markCount.current}` }
+    })
+    applySelectChange({ key: pageKey, added, removed: [], what: 'duplicate' })
+    const boxes = new Map(selection?.boxes)
+    picked.forEach((m, i) => {
+      const b = boxes.get(m.id)
+      if (b) boxes.set(added[i].id, shiftBox(b, dx, dy))
+    })
+    setSelection({ key: pageKey, ids: added.map((m) => m.id), boxes })
   }
 
   // Text marks (Phase 17). One text field stays mounted while the Text tool
@@ -2745,6 +3017,7 @@ export function SheetViewerMockup() {
     if (mode !== 'annotate' || undoPending.current || marking.current) return
     const change = (direction === 'undo' ? history.done : history.undone).at(-1)
     if (!change) return
+    clearSelection()
     // A pill names what's undone or redone, so a press always shows; one
     // elsewhere says where, since the view turns there first.
     const [changePiece, changePage] = change.key.split(':').map(Number)
@@ -4328,16 +4601,17 @@ export function SheetViewerMockup() {
     </div>
   )
 
-  // From 720px (every iPad, portrait included) the Annotate tools share the
-  // one toolbar row: Layers, Undo and Redo left of the page cyclers, the
-  // tools beside Done on the right (until toolsAllRight). Narrower, they take
-  // a second row. The tools' side first fits at 712px.
+  // From 900px the Annotate tools share the one toolbar row: Layers, Undo
+  // and Redo left of the page cyclers, the tools beside Done on the right
+  // (until toolsAllRight). Narrower (an iPad in portrait, since Select made
+  // five tools; phones), they take a second row. With a drawing tool's
+  // circle, the tools' side keeps 10px from the cyclers from 888px.
   const toolsInline = width >= TOOLS_INLINE_MIN_WIDTH
   // Wider still, Layers, Undo and Redo join the tools on the right, in the
   // narrow tools row's order: the tools, a divider, Layers, Undo, Redo, then
-  // a divider before Done. The
-  // whole group (with a tool's circle) first clears the page cyclers at
-  // 1080px; from 1100 it keeps 10px from them.
+  // a divider before Done. The whole group (with a tool's circle, and
+  // Done's label, shown from about 1200px) keeps 10px from the page
+  // cyclers from 1292px.
   const toolsAllRight = width >= TOOLS_ALL_RIGHT_MIN_WIDTH
   // Undo and Redo fade (disabled) when there's nothing to undo or redo.
   const canUndo = history.done.length > 0
@@ -4358,6 +4632,83 @@ export function SheetViewerMockup() {
     invertHidden || photo.invert ? 'dark' : theme === 'dark' ? 'dim' : 'light'
   // The marks on this page. A custom setlist entry has none.
   const pageMarks = custom || activeId === null ? [] : marksFor(pageKey)
+  // Select's look (2): a soft accent glow on the selected marks and a dashed
+  // box around them, both following a drag; its action bar (A) floats over
+  // the box (under it near the page's top) and hides while dragging.
+  const selectBounds = selection
+    ? marksBounds(
+        pageMarks.filter((m) => selectedIds.includes(m.id)),
+        pageAspect,
+        selection.boxes,
+      )
+    : null
+  const selectBox = selectBounds && shiftBox(selectBounds, ...(selectDrag ?? [0, 0]))
+  const selectLayers = [
+    ...new Set(pageMarks.filter((m) => selectedIds.includes(m.id)).map((m) => m.layer)),
+  ]
+  const selectBar = (box: PageBox, pageHeight: number) => {
+    const below = box.top * pageHeight < SELECT_BAR_ROOM_PX
+    const dot =
+      selectLayers.length === 1
+        ? layerColor(selectLayers[0], pageLook)
+        : `conic-gradient(${LAYER_COLORS.map((c, i) => `${c[pageLook]} ${i * 60}deg ${(i + 1) * 60}deg`).join(', ')})`
+    return (
+      <div
+        onPointerDown={(event) => event.stopPropagation()}
+        onPointerUp={(event) => event.stopPropagation()}
+        className="pointer-events-auto absolute z-10 flex items-center rounded-xl border border-border bg-paper-raised p-[3px] font-sans text-ink shadow-lg [--sv-hover:var(--color-paper-hover)]"
+        style={{
+          left: `clamp(76px, ${((box.left + box.right) / 2) * 100}%, calc(100% - 76px))`,
+          top: below
+            ? `calc(${box.bottom * 100}% + ${SELECT_PAD_PX + 8}px)`
+            : `calc(${box.top * 100}% - ${SELECT_PAD_PX + 8}px)`,
+          transform: below ? 'translateX(-50%)' : 'translate(-50%, -100%)',
+        }}
+      >
+        <HitButton
+          label="Change color"
+          onClick={() => setSelectColors(!selectColors)}
+          faceClassName={selectColors ? 'bg-(--sv-hover)' : ''}
+        >
+          <span
+            className="size-[22px] rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25)]"
+            style={{ background: dot }}
+          />
+        </HitButton>
+        <HitButton label="Duplicate" onClick={duplicateSelection}>
+          <IconCopy size={22} />
+        </HitButton>
+        <HitButton label="Delete" onClick={deleteSelection}>
+          <IconTrash size={22} />
+        </HitButton>
+        {selectColors && (
+          <div
+            className={`absolute left-1/2 flex -translate-x-1/2 rounded-xl border border-border bg-paper-raised p-1 shadow-lg ${below ? 'top-full mt-2' : 'bottom-full mb-2'}`}
+          >
+            {LAYER_COLORS.map((c, i) => (
+              <button
+                key={c.name}
+                type="button"
+                data-hit
+                aria-label={c.name}
+                onClick={() => recolorSelection(i)}
+                className={`${HIT} group/b`}
+              >
+                <span
+                  className={`size-8 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.2)] ${
+                    selectLayers.length === 1 && selectLayers[0] === i
+                      ? 'outline-2 outline-offset-2 outline-accent'
+                      : ''
+                  }`}
+                  style={{ background: c[pageLook] }}
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   // With Reduce Motion a slide is instant, so the pages fade in quickly
   // instead, still showing the turn without moving. Only on a turn.
@@ -4497,6 +4848,9 @@ export function SheetViewerMockup() {
           live={focused ? live : null}
           eraserAt={focused ? eraserAt : null}
           eraserRadius={eraserRadius}
+          selected={focused ? selectedIds : []}
+          shift={focused ? selectDrag : null}
+          lasso={focused ? lasso : null}
           hidden={hiddenLayers}
           ghosts={ghostsOn}
           aspect={pageAspect}
@@ -4512,6 +4866,8 @@ export function SheetViewerMockup() {
           ghosts={ghostsOn}
           look={pageLook}
           drag={textDrag}
+          selected={focused ? selectedIds : []}
+          shift={focused ? selectDrag : null}
           onDrag={
             focused && annotating && tool === 'text'
               ? {
@@ -4575,6 +4931,21 @@ export function SheetViewerMockup() {
             </div>
           )}
         </TextMarks>
+        {focused && selectBox && (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute rounded-lg border-2 border-dashed border-accent bg-accent/5"
+              style={{
+                left: `calc(${selectBox.left * 100}% - ${SELECT_PAD_PX}px)`,
+                top: `calc(${selectBox.top * 100}% - ${SELECT_PAD_PX}px)`,
+                width: `calc(${(selectBox.right - selectBox.left) * 100}% + ${2 * SELECT_PAD_PX}px)`,
+                height: `calc(${(selectBox.bottom - selectBox.top) * 100}% + ${2 * SELECT_PAD_PX}px)`,
+              }}
+            />
+            {!selectDrag && selectBar(selectBox, Number((fitted ? fitted.page : place).height))}
+          </>
+        )}
       </>,
     )
   }
@@ -4664,7 +5035,7 @@ export function SheetViewerMockup() {
   // The picked tool's options: its six colors and S / M / L (the eraser:
   // just S / M / L). Picking a hidden color is allowed — it shows again as
   // soon as you mark with it.
-  const optionsTool = tool
+  const optionsTool = tool === 'select' ? null : tool
   const optionsStyle = optionsTool
     ? optionsTool === 'eraser'
       ? { color: null, size: eraserSize }
@@ -4859,11 +5230,11 @@ export function SheetViewerMockup() {
   const zoomedBarTool = (key: Tool) => {
     const { label, Icon } = TOOLS.find((t) => t.key === key)!
     const picked = tool === key
-    const own = key !== 'eraser' ? toolStyle[key] : null
+    const own = key !== 'eraser' && key !== 'select' ? toolStyle[key] : null
     return (
       <div onMouseDown={(event) => key === 'text' && textEdit && event.preventDefault()}>
         <HitButton
-          label={picked ? `${label} (tap for color and size)` : label}
+          label={picked && key !== 'select' ? `${label} (tap for color and size)` : label}
           onClick={() => pickTool(key)}
           faceClassName={picked ? 'bg-accent-fill text-white' : ''}
         >
@@ -4888,6 +5259,7 @@ export function SheetViewerMockup() {
         {tool === lastDrawTool && toolOptionButtons(true)}
         {zoomedBarTool('eraser')}
         {tool === 'eraser' && toolOptionButtons(true)}
+        {zoomedBarTool('select')}
         <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
         <HitButton label="Undo" onClick={() => stepHistory('undo')} disabled={!canUndo}>
           <IconArrowBackUp size={22} />
@@ -4909,8 +5281,8 @@ export function SheetViewerMockup() {
       {TOOLS.map(({ key, label, Icon }) => {
         const picked = tool === key
         // Pen, highlighter and text carry a bar of their own color under
-        // the icon; the eraser has none.
-        const own = key !== 'eraser' ? toolStyle[key] : null
+        // the icon; the eraser and Select have none.
+        const own = key !== 'eraser' && key !== 'select' ? toolStyle[key] : null
         return (
           <Fragment key={key}>
             <div
@@ -4918,7 +5290,7 @@ export function SheetViewerMockup() {
               className="relative"
             >
               <HitButton
-                label={picked ? `${label} (tap for color and size)` : label}
+                label={picked && key !== 'select' ? `${label} (tap for color and size)` : label}
                 onClick={() => pickTool(key)}
                 faceClassName={picked ? 'bg-accent-fill text-white' : ''}
               >
@@ -5180,7 +5552,13 @@ export function SheetViewerMockup() {
             enabled: inQueue && mode !== 'annotate',
           },
           { key: 'c', label: 'Clock', run: () => setMenu(menu === 'clock' ? null : 'clock') },
-          { key: 's', label: 'Start or pause the stopwatch', run: toggleStopwatch },
+          // In Annotate S is Select, so only outside it.
+          {
+            key: 's',
+            label: 'Start or pause the stopwatch',
+            run: toggleStopwatch,
+            enabled: mode !== 'annotate',
+          },
           {
             key: 'n',
             label: 'Practice Notes',
@@ -5396,6 +5774,11 @@ export function SheetViewerMockup() {
             // Scrolls sideways within itself when the picked tool's button
             // doesn't leave room (a phone): the button stays beside its tool.
             <div className="flex items-center overflow-x-auto border-t border-accent/30 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {/* On an iPad (two rows from TOOLS_ROW_RIGHT_MIN_WIDTH), the
+                  row sits at the right, under Done, where the hand already
+                  is. A spacer, not justify-end, so a row that overflows
+                  still scrolls from its start. */}
+              {width >= TOOLS_ROW_RIGHT_MIN_WIDTH && <span className="flex-1" />}
               {toolButtons}
             </div>
           )}
@@ -5756,9 +6139,27 @@ const LETTER = { w: 612, h: 792 }
 // are shares of the viewer's width.
 const PAGE_WIDTH = `min(100cqw, calc(100cqh * ${LETTER.w} / ${LETTER.h}))`
 const pt = (n: number) => `calc(${n} * ${PAGE_WIDTH} / ${LETTER.w})`
+// A box moved by dx, dy (shares of the page), and a selection's text
+// boxes with the selected ones moved.
+const shiftBox = (b: PageBox, dx: number, dy: number): PageBox => ({
+  left: b.left + dx,
+  right: b.right + dx,
+  top: b.top + dy,
+  bottom: b.bottom + dy,
+})
+function shiftBoxes(boxes: Map<string, PageBox>, ids: string[], dx: number, dy: number) {
+  const out = new Map(boxes)
+  for (const id of ids) {
+    const b = out.get(id)
+    if (b) out.set(id, shiftBox(b, dx, dy))
+  }
+  return out
+}
+
 // What an undo step did, for its pill: marks added, erased, or a text mark
 // edited or moved (one replaced by another).
 function describeChange(change: MarkChange) {
+  if (change.what) return change.what
   const added = change.added[0]
   if (change.added.length && change.removed.length) return 'text edit'
   if (!added)
@@ -5814,6 +6215,8 @@ function TextMarks({
   ghosts,
   look,
   drag,
+  selected = [],
+  shift = null,
   onDrag,
   children,
 }: {
@@ -5822,6 +6225,9 @@ function TextMarks({
   ghosts: boolean
   look: PageLook
   drag: { id: string; dx: number; dy: number } | null
+  // Select: the selected marks glow, and move by `shift` mid-drag.
+  selected?: string[]
+  shift?: [number, number] | null
   onDrag?: {
     start: () => void
     move: (id: string, dx: number, dy: number) => void
@@ -5839,7 +6245,13 @@ function TextMarks({
       {shown.map((m) => {
         const ghost = hidden.includes(m.layer)
         const live = onDrag && !ghost
-        const at = drag?.id === m.id ? { ...m, x: m.x + drag.dx, y: m.y + drag.dy } : m
+        const picked = selected.includes(m.id)
+        const at =
+          drag?.id === m.id
+            ? { ...m, x: m.x + drag.dx, y: m.y + drag.dy }
+            : picked && shift
+              ? { ...m, x: m.x + shift[0], y: m.y + shift[1] }
+              : m
         return (
           <div
             key={m.id}
@@ -5853,6 +6265,9 @@ function TextMarks({
               color: ghost ? '#7a746e' : layerColor(m.layer, look),
               opacity: ghost ? GHOST_OPACITY : 1,
               fontStyle: m.italic ? 'italic' : undefined,
+              textShadow: picked
+                ? '0 0 0.15em color-mix(in srgb, var(--color-accent) 60%, transparent), 0 0 0.35em color-mix(in srgb, var(--color-accent) 45%, transparent)'
+                : undefined,
             }}
             onPointerDown={
               live
@@ -5928,6 +6343,9 @@ function PageMarks({
   live,
   eraserAt,
   eraserRadius,
+  selected,
+  shift,
+  lasso,
   hidden,
   ghosts,
   aspect,
@@ -5937,6 +6355,11 @@ function PageMarks({
   live: StrokeMark | null
   eraserAt: [number, number] | null
   eraserRadius: number
+  // Select: the selected marks (glowing, and moved by `shift` mid-drag, as
+  // shares of the page) and the loop being drawn.
+  selected: string[]
+  shift: [number, number] | null
+  lasso: [number, number][] | null
   hidden: number[]
   // Hidden colors' marks as faint ghosts; off (User Settings), not at all.
   ghosts: boolean
@@ -5954,17 +6377,34 @@ function PageMarks({
         className="pointer-events-none absolute inset-0 h-full w-full"
         aria-hidden="true"
       >
-        {shown.map(
-          (m) =>
-            m.kind === 'stroke' && (
+        {shown.map((m) => {
+          if (m.kind !== 'stroke') return null
+          const picked = selected.includes(m.id)
+          return (
+            <g
+              key={m.id}
+              transform={picked && shift ? `translate(${shift[0] * w} ${shift[1] * h})` : undefined}
+            >
               <MarkShape
-                key={m.id}
                 mark={m}
                 ghost={hidden.includes(m.layer)}
                 look={look}
                 aspect={aspect}
+                glow={picked}
               />
-            ),
+            </g>
+          )
+        })}
+        {lasso && lasso.length > 1 && (
+          <path
+            d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
+            style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+            fillOpacity={0.06}
+            strokeWidth={2}
+            strokeDasharray="7 5"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
         )}
         {live && (
           <MarkShape
@@ -6003,27 +6443,45 @@ function MarkShape({
   look,
   aspect,
   live = false,
+  glow = false,
 }: {
   mark: Mark
   ghost: boolean
   look: PageLook
   aspect: number
   live?: boolean
+  // Selected (Select's look 2): a soft accent glow under it.
+  glow?: boolean
 }) {
   const w = MARKS_W
   const color = ghost ? '#7a746e' : layerColor(m.layer, look)
   if (m.kind === 'text') return null
   const highlight = m.tool === 'highlighter'
+  const d = strokePath(m, w, aspect, !live)
   return (
-    <path
-      d={strokePath(m, w, aspect, !live)}
-      fill={color}
-      opacity={ghost ? GHOST_OPACITY : highlight ? (look === 'dark' ? 0.55 : 0.42) : 1}
-      // Highlighter: multiplied on light pages, screened on dark ones.
-      style={
-        highlight && !ghost ? { mixBlendMode: look === 'dark' ? 'screen' : 'multiply' } : undefined
-      }
-    />
+    <>
+      {glow && (
+        <path
+          d={d}
+          style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+          opacity={0.35}
+          strokeWidth={10}
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
+      <path
+        d={d}
+        fill={color}
+        opacity={ghost ? GHOST_OPACITY : highlight ? (look === 'dark' ? 0.55 : 0.42) : 1}
+        // Highlighter: multiplied on light pages, screened on dark ones.
+        style={
+          highlight && !ghost
+            ? { mixBlendMode: look === 'dark' ? 'screen' : 'multiply' }
+            : undefined
+        }
+      />
+    </>
   )
 }
 

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyChange,
+  clampMove,
   easeMousePoint,
+  lassoTouches,
+  markAt,
+  marksBounds,
+  offsetMark,
   MOUSE_PRESSURE_SWING,
   eraserTouches,
   removedSince,
@@ -184,5 +189,127 @@ describe('easeMousePoint', () => {
     // 0.02 of its width: past a pen width, so it's barely lagged.
     const p = easeMousePoint([0.5, 0.5, 0.5], [0.5, 0.5 + 0.01], size, 0.5)
     expect(p[1] - 0.5).toBeCloseTo(0.01 * 0.8, 10)
+  })
+})
+
+describe('lassoTouches', () => {
+  // A loop round the middle of the page.
+  const loop: [number, number][] = [
+    [0.4, 0.4],
+    [0.6, 0.4],
+    [0.6, 0.6],
+    [0.4, 0.6],
+  ]
+  it('takes a stroke it encloses', () => {
+    const inside = stroke('a', [
+      [0.45, 0.5],
+      [0.55, 0.5],
+    ])
+    expect(lassoTouches(inside, loop, ASPECT)).toBe(true)
+  })
+  it('takes a stroke it crosses, though no point is inside', () => {
+    const across = stroke('a', [
+      [0.1, 0.5],
+      [0.9, 0.5],
+    ])
+    expect(lassoTouches(across, loop, ASPECT)).toBe(true)
+  })
+  it('counts the closing edge, last point back to the first', () => {
+    // Crosses only the left edge, which the loop never drew.
+    const left = stroke('a', [
+      [0.3, 0.5],
+      [0.42, 0.5],
+    ])
+    expect(lassoTouches(left, loop.slice(1).concat([loop[0]]), ASPECT)).toBe(true)
+  })
+  it('leaves a stroke outside it', () => {
+    const away = stroke('a', [
+      [0.1, 0.1],
+      [0.2, 0.2],
+    ])
+    expect(lassoTouches(away, loop, ASPECT)).toBe(false)
+  })
+  it('takes a text mark it crosses or encloses', () => {
+    const box = { left: 0.55, right: 0.7, top: 0.45, bottom: 0.5 }
+    expect(lassoTouches(text, loop, ASPECT, box)).toBe(true)
+    const far = { left: 0.75, right: 0.9, top: 0.8, bottom: 0.85 }
+    expect(lassoTouches(text, loop, ASPECT, far)).toBe(false)
+  })
+  it('needs a loop, not a line', () => {
+    expect(lassoTouches(stroke('a', [[0.5, 0.5]]), loop.slice(0, 2), ASPECT)).toBe(false)
+  })
+})
+
+describe('markAt', () => {
+  const low = stroke('low', [
+    [0.2, 0.5],
+    [0.8, 0.5],
+  ])
+  const high = stroke('high', [
+    [0.5, 0.2],
+    [0.5, 0.8],
+  ])
+  it('finds the topmost mark at the point', () => {
+    expect(markAt([low, high], [0.5, 0.5], 0.01, ASPECT)?.id).toBe('high')
+  })
+  it('skips marks the filter leaves out', () => {
+    expect(
+      markAt([low, high], [0.5, 0.5], 0.01, ASPECT, undefined, (m) => m.id !== 'high')?.id,
+    ).toBe('low')
+  })
+  it('finds nothing on blank paper', () => {
+    expect(markAt([low, high], [0.1, 0.1], 0.01, ASPECT)).toBeNull()
+  })
+})
+
+describe('marksBounds', () => {
+  it('reaches a stroke’s edges, its width included', () => {
+    const box = marksBounds(
+      [
+        stroke(
+          'a',
+          [
+            [0.2, 0.3],
+            [0.4, 0.5],
+          ],
+          2,
+        ),
+      ],
+      ASPECT,
+    )!
+    expect(box.left).toBeCloseTo(0.19)
+    expect(box.right).toBeCloseTo(0.41)
+    expect(box.top).toBeCloseTo(0.3 - 0.01 * ASPECT)
+    expect(box.bottom).toBeCloseTo(0.5 + 0.01 * ASPECT)
+  })
+  it('takes a text mark’s drawn box', () => {
+    const drawn = { left: 0.5, right: 0.6, top: 0.48, bottom: 0.51 }
+    expect(marksBounds([text], ASPECT, new Map([['t', drawn]]))).toEqual(drawn)
+  })
+  it('is null for no marks', () => {
+    expect(marksBounds([], ASPECT)).toBeNull()
+  })
+})
+
+describe('offsetMark and clampMove', () => {
+  it('moves a stroke’s points, keeping their pressure', () => {
+    const moved = offsetMark(stroke('a', [[0.2, 0.3]]), 0.1, -0.1) as StrokeMark
+    expect(moved.points[0][0]).toBeCloseTo(0.3)
+    expect(moved.points[0][1]).toBeCloseTo(0.2)
+    expect(moved.points[0][2]).toBe(0.5)
+  })
+  it('moves a text mark’s place', () => {
+    expect(offsetMark(text, 0.1, 0.1)).toMatchObject({ x: 0.6, y: 0.6 })
+  })
+  it('stops a box at the page’s edges', () => {
+    const box = { left: 0.1, right: 0.3, top: 0.8, bottom: 0.9 }
+    const [dx, dy] = clampMove(box, -0.5, 0.5)
+    expect(dx).toBeCloseTo(-0.1)
+    expect(dy).toBeCloseTo(0.1)
+  })
+  it('lets a box already past an edge stay, not go further', () => {
+    const box = { left: -0.05, right: 0.2, top: 0.4, bottom: 0.5 }
+    const [dx] = clampMove(box, -0.1, 0)
+    expect(dx).toBe(0)
   })
 })
