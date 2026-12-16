@@ -14,22 +14,34 @@
 // only (see below), so a title like "Somewhere (reprise)" has "(reprise)"
 // as one whole token — without "(" in this set, nothing inside ever
 // followed one of the other recognized separators, so it stayed entirely
-// lowercase, not just under-capitalized. After an apostrophe (straight or
-// curly) only when it follows a single opening letter — O'Brien, D'Arcy,
-// L'Amour — never in a contraction or possessive ("Charlie's", "You're",
-// "Don't" became "Charlie'S"/"You'Re"/"Don'T" when every apostrophe
-// counted). Lowercases everything else first, so this also normalizes
-// ALL-CAPS or sTrAnGe-CaSe input, not just plain lowercase.
+// lowercase, not just under-capitalized.
+//
+// A word may open with apostrophes or quotes ("'Twas", "'Tis", "“Ave”"):
+// the first letter after them is the one capitalized. A lone letter
+// between apostrophes stays as typed ("Rock 'n' Roll").
+//
+// After an apostrophe (straight or curly) only when it follows a single
+// opening letter — O'Brien, D'Arcy, L'Amour — never in a contraction or
+// possessive ("Charlie's", "You're", "Don't" became "Charlie'S"/"You'Re"/
+// "Don'T" when every apostrophe counted), and not when what follows the
+// apostrophe is itself a contraction's ending: "I've", "I'll", "I'm",
+// "I'd", "O'er", "Y'all" (ELISION_TAILS). Lowercases everything else
+// first, so this also normalizes ALL-CAPS or sTrAnGe-CaSe input, not just
+// plain lowercase.
+const LETTER = 'a-zà-öø-ÿ'
+const ELISION_TAILS = new Set(['s', 'd', 'm', 't', 'll', 've', 're', 'er', 'en', 'all'])
 function capitalizeWord(word: string): string {
   return word
     .toLowerCase()
     .replace(
-      /(^|[-.(])([a-zà-öø-ÿ])/g,
-      (_, sep: string, letter: string) => sep + letter.toUpperCase(),
+      new RegExp(`(^['‘’"“]*|[-.(])([${LETTER}])([${LETTER}]*)`, 'g'),
+      (whole, sep: string, letter: string, rest: string) =>
+        /['‘’]/.test(sep) && !rest ? whole : sep + letter.toUpperCase() + rest,
     )
     .replace(
-      /(^|[-.(])([a-zà-öø-ÿA-ZÀ-ÖØ-Þ]['’])([a-zà-öø-ÿ])/g,
-      (_, sep: string, start: string, letter: string) => sep + start + letter.toUpperCase(),
+      new RegExp(`(^['‘’"“]*|[-.(])([${LETTER}A-ZÀ-ÖØ-Þ]['’])([${LETTER}])([${LETTER}]*)`, 'g'),
+      (whole, sep: string, start: string, letter: string, rest: string) =>
+        ELISION_TAILS.has(letter + rest) ? whole : sep + start + letter.toUpperCase() + rest,
     )
 }
 

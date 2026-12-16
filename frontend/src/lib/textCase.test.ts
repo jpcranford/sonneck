@@ -37,6 +37,20 @@ describe('titleCase', () => {
     expect(titleCase("rock 'n' roll")).toBe("Rock 'n' Roll")
   })
 
+  it('keeps a contraction after a single letter lowercase', () => {
+    expect(titleCase("i've got rhythm")).toBe("I've Got Rhythm")
+    expect(titleCase('I’LL BE SEEING YOU')).toBe('I’ll Be Seeing You')
+    expect(titleCase("i'm beginning to see the light")).toBe("I'm Beginning to See the Light")
+    expect(titleCase("i'd rather be blue")).toBe("I'd Rather Be Blue")
+    expect(titleCase("o'er the hills")).toBe("O'er the Hills")
+  })
+
+  it('capitalizes the first letter after a leading apostrophe or quote', () => {
+    expect(titleCase("'twas in the moon of wintertime")).toBe("'Twas in the Moon of Wintertime")
+    expect(titleCase('’tis the gift to be simple')).toBe('’Tis the Gift to Be Simple')
+    expect(titleCase('“ave maria”')).toBe('“Ave Maria”')
+  })
+
   it("capitalizes after a single-letter elision like O' or L'", () => {
     expect(titleCase("l'arlésienne suite")).toBe("L'Arlésienne Suite")
     expect(titleCase("(o'brien's song)")).toBe("(O'Brien's Song)")
