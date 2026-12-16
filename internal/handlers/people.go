@@ -8,8 +8,10 @@ import (
 	"strings"
 
 	"github.com/jpcranford/sonneck/internal/api"
+	"github.com/jpcranford/sonneck/internal/fuzzy"
 	"github.com/jpcranford/sonneck/internal/models"
 	"github.com/jpcranford/sonneck/internal/repo"
+	"github.com/jpcranford/sonneck/internal/searchfold"
 	"github.com/jpcranford/sonneck/internal/storage"
 )
 
@@ -72,6 +74,12 @@ var personSortColumns = map[string]sortColumnFunc{
 	},
 }
 
+// escapeLike makes a search word match itself literally in a LIKE
+// pattern (ESCAPE '\'): a "%" or "_" typed in the search isn't a wildcard.
+func escapeLike(s string) string {
+	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
+}
+
 // handleListPeople is the People Library's own browse/search, and — reused
 // unpaginated — the Edit Piece/Book Modal's composer/arranger TagComboBox
 // picker source (a Person is a real library entity with its own page,
@@ -86,48 +94,52 @@ func (s *Server) handleListPeople(w http.ResponseWriter, r *http.Request) {
 	}
 	q := r.URL.Query()
 
-	var where []string
-	var args []any
-	sqlStr := `SELECT id FROM people`
-
-	if query := strings.TrimSpace(q.Get("query")); query != "" {
-		// Same repo.NormalizeAmpersandForLike + column-side REPLACE
-		// treatment as handleListBooks's own text search — see that
-		// function's comment (internal/handlers/book.go) for why.
-		where = append(where, "REPLACE(name, '&', 'and') LIKE ?")
-		args = append(args, "%"+repo.NormalizeAmpersandForLike(query)+"%")
-	}
-	if len(where) > 0 {
-		sqlStr += " WHERE " + strings.Join(where, " AND ")
-	}
-
 	sortOrderBy, ok := parseSort(w, q, personSortColumns, "name")
 	if !ok {
 		return
 	}
-	sqlStr += " ORDER BY " + sortOrderBy + ", id DESC"
-
-	rows, err := s.DB.QueryContext(r.Context(), sqlStr, args...)
+	// The search matches the way piece search does, as far as a name needs:
+	// both sides folded (searchfold — accents, case, curly apostrophes, "&"
+	// as "and"), every word of the query found somewhere in the name, in
+	// any order ("bach johann" finds "Johann Sebastian Bach"); and when
+	// that finds no one, typo tolerance (fuzzydist, the same threshold as
+	// piece search's last tier: "Shostakovitch", "Dvorack").
+	run := func(where string, args []any) ([]int64, error) {
+		sqlStr := `SELECT id FROM people`
+		if where != "" {
+			sqlStr += " WHERE " + where
+		}
+		sqlStr += " ORDER BY " + sortOrderBy + ", id DESC"
+		rows, err := s.DB.QueryContext(r.Context(), sqlStr, args...)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		var ids []int64
+		for rows.Next() {
+			var id int64
+			if err := rows.Scan(&id); err != nil {
+				return nil, err
+			}
+			ids = append(ids, id)
+		}
+		return ids, rows.Err()
+	}
+	query := searchfold.Fold(strings.TrimSpace(q.Get("query")))
+	var where []string
+	var args []any
+	for _, word := range searchfold.Words(query) {
+		where = append(where, `search_fold(name) LIKE ? ESCAPE '\'`)
+		args = append(args, "%"+escapeLike(word)+"%")
+	}
+	ids, err := run(strings.Join(where, " AND "), args)
+	if err == nil && len(ids) == 0 && len(where) > 0 {
+		ids, err = run(`fuzzydist(search_fold(name), ?) <= ?`, []any{query, fuzzy.MaxDistance(query)})
+	}
 	if err != nil {
 		s.writeError(w, err)
 		return
 	}
-	var ids []int64
-	for rows.Next() {
-		var id int64
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			s.writeError(w, err)
-			return
-		}
-		ids = append(ids, id)
-	}
-	if err := rows.Err(); err != nil {
-		rows.Close()
-		s.writeError(w, err)
-		return
-	}
-	rows.Close()
 
 	results := make([]*api.PersonResponse, 0, len(ids))
 	for _, id := range ids {

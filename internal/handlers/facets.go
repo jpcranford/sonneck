@@ -10,7 +10,6 @@ import (
 
 	"github.com/jpcranford/sonneck/internal/api"
 	"github.com/jpcranford/sonneck/internal/models"
-	"github.com/jpcranford/sonneck/internal/repo"
 )
 
 // FacetCount is one selectable option in a filter drawer facet (e.g. one
@@ -369,11 +368,9 @@ func countPiecesMatching(ctx context.Context, db *sql.DB, ownCondition, textJoin
 // to (CLAUDE.md > Book-level soft inheritance) — but is otherwise the same
 // live, faceted-navigation treatment: each count reflects the *other*
 // active filter/search, same "never self-narrows against its own current
-// selection" rule as PieceFacets. bookTextMatchClause mirrors
-// handleListBooks's own plain-LIKE text search (no FTS5 table for Books,
-// CLAUDE.md > Search) rather than pieceTextMatchClause's MATCH — kept as
-// its own function since the two resources' free-text mechanisms are
-// genuinely different, not just differently named.
+// selection" rule as PieceFacets. bookTextMatchClause is the
+// Books list's own text search (booksearch.go; no FTS5 table for Books)
+// rather than pieceTextMatchClause's MATCH.
 // buildBookFilterClauses parses the Book Filter Drawer's own filter query
 // params — sheetTypeId/instrumentId — into one namedClause per active
 // filter, b.-qualified for handleBookFacets's own multi-table queries (see
@@ -458,17 +455,9 @@ func buildBookFilterClauses(w http.ResponseWriter, q url.Values) (clauses []name
 // each of which has its own `id` column, so a bare `id`/`book_title`/
 // `publisher` here would be ambiguous the moment both tables are in scope.
 func bookTextMatchClause(query string) (where string, args []any) {
-	if query == "" {
-		return "", nil
-	}
-	// Same repo.NormalizeAmpersandForLike + column-side REPLACE treatment
-	// as handleListBooks's own identical clause (internal/handlers/book.go)
-	// — see that function's comment for why.
-	like := "%" + repo.NormalizeAmpersandForLike(query) + "%"
-	return `(REPLACE(b.book_title, '&', 'and') LIKE ? OR REPLACE(b.publisher, '&', 'and') LIKE ?
-		OR b.id IN (SELECT book_id FROM book_composers bc JOIN people ppl ON ppl.id = bc.person_id WHERE REPLACE(ppl.name, '&', 'and') LIKE ?)
-		OR b.id IN (SELECT book_id FROM book_arrangers ba JOIN people ppl ON ppl.id = ba.person_id WHERE REPLACE(ppl.name, '&', 'and') LIKE ?))`,
-		[]any{like, like, like, like}
+	// The list's first tier only (booksearch.go): like piece facets, a
+	// search only its typo tier finds can show counts that don't match.
+	return bookTextMatch("b.", query)
 }
 
 func (s *Server) handleBookFacets(w http.ResponseWriter, r *http.Request) {

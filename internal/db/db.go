@@ -10,6 +10,8 @@ import (
 	sqlite "modernc.org/sqlite"
 
 	"github.com/jpcranford/sonneck/internal/fuzzy"
+	"github.com/jpcranford/sonneck/internal/numwords"
+	"github.com/jpcranford/sonneck/internal/searchfold"
 	"github.com/jpcranford/sonneck/internal/yearparse"
 )
 
@@ -43,7 +45,24 @@ var migrationsFS embed.FS
 // see internal/yearparse's own doc comment for the extraction rule itself
 // (first run of digits anywhere in the string) and CLAUDE.md > Book-level
 // soft inheritance for where its two SQL call sites are.
+// search_fold is internal/searchfold's Fold (accents, case, curly quotes,
+// "&"), for the People and Books libraries' searches, which compare plain
+// text rather than going through FTS5; search_forms is the same for a
+// title, with its numbers in every spelling first (numwords.Forms, as
+// piece search indexes a title).
 func init() {
+	sqlite.RegisterDeterministicScalarFunction("search_forms", 1,
+		func(ctx *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+			text, _ := args[0].(string)
+			return searchfold.Fold(numwords.Forms(text)), nil
+		},
+	)
+	sqlite.RegisterDeterministicScalarFunction("search_fold", 1,
+		func(ctx *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+			text, _ := args[0].(string)
+			return searchfold.Fold(text), nil
+		},
+	)
 	sqlite.RegisterDeterministicScalarFunction("fuzzydist", 2,
 		func(ctx *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
 			text, _ := args[0].(string)

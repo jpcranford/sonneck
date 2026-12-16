@@ -26,26 +26,6 @@ func NormalizeAmpersand(s string) string {
 	return strings.ReplaceAll(s, "&", " and ")
 }
 
-// NormalizeAmpersandForLike is NormalizeAmpersand's counterpart for a plain
-// SQL LIKE search (Book/People search — internal/handlers/book.go,
-// people.go, facets.go's bookTextMatchClause — none of which use FTS5, per
-// CLAUDE.md > Search's own note that Books search has always been plain
-// LIKE) — a bare replace with no padding, unlike NormalizeAmpersand's
-// space-padded version above. LIKE does literal substring matching, so
-// both sides of the comparison need to land on identical spacing: a real
-// name almost always already has a space on each side of a standalone "&"
-// ("Boosey & Hawkes"), and a bare replace preserves that spacing exactly,
-// producing the same single-spaced "and" a normally-typed query already
-// has. Padding with extra spaces here (the way the FTS-index version needs
-// to, so "Dungeons&Dragons" tokenizes into two words instead of merging)
-// would instead double an already-single space and silently break the
-// match. Callers apply this to both the query text and the compared SQL
-// column (via a SQL-level REPLACE(col, '&', 'and')) so it works in both
-// directions.
-func NormalizeAmpersandForLike(s string) string {
-	return strings.ReplaceAll(s, "&", "and")
-}
-
 // ResyncSearchIndex rebuilds pieces_fts's (and pieces_fts_trigram's — see
 // migration 00019) single row for pieceID from current Piece/Book/tag data,
 // resolving book-inheritable fields to their effective value

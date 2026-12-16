@@ -274,22 +274,9 @@ func (s *Server) listBooks(w http.ResponseWriter, r *http.Request, countOnly boo
 
 	sqlStr := `SELECT id FROM books`
 
-	if query := strings.TrimSpace(q.Get("query")); query != "" {
-		// composer/arranger are ordered join tables now (migration 00020),
-		// not a plain column — matched via an EXISTS-style IN subquery
-		// against `people.name`, same "any of this book's credited people"
-		// shape the personId filter below uses for an exact id match.
-		//
-		// Each compared column is wrapped in REPLACE(..., '&', 'and'), and
-		// the query goes through repo.NormalizeAmpersandForLike the same
-		// way — see that function's own doc comment for why LIKE needs a
-		// bare (unpadded) replace, unlike pieces_fts's space-padded version.
-		where = append(where, `(REPLACE(book_title, '&', 'and') LIKE ? OR REPLACE(publisher, '&', 'and') LIKE ?
-			OR id IN (SELECT book_id FROM book_composers bc JOIN people p ON p.id = bc.person_id WHERE REPLACE(p.name, '&', 'and') LIKE ?)
-			OR id IN (SELECT book_id FROM book_arrangers ba JOIN people p ON p.id = ba.person_id WHERE REPLACE(p.name, '&', 'and') LIKE ?))`)
-		like := "%" + repo.NormalizeAmpersandForLike(query) + "%"
-		args = append(args, like, like, like, like)
-	}
+	// The text search (booksearch.go) goes in front of the filters once
+	// it's decided which tier finds something.
+	query := strings.TrimSpace(q.Get("query"))
 
 	// Comma-separated, same OR-match multi-select convention as
 	// handleSearchPieces's own keyId/instrumentId/sheetTypeId/userTagId
@@ -356,6 +343,31 @@ func (s *Server) listBooks(w http.ResponseWriter, r *http.Request, countOnly boo
 		args = append(args, id, id)
 	}
 
+	// The search's first tier, else its typo tier when the first finds no
+	// book among the filtered ones (as piece search falls back), so the
+	// count and the list always agree.
+	if textWhere, textArgs := bookTextMatch("", query); textWhere != "" {
+		filterWhere := strings.Join(where, " AND ")
+		count := func(text string, textArgs []any) (int, error) {
+			countSQL := "SELECT COUNT(*) FROM books WHERE " + text
+			if filterWhere != "" {
+				countSQL += " AND " + filterWhere
+			}
+			var n int
+			err := s.DB.QueryRowContext(r.Context(), countSQL, append(append([]any{}, textArgs...), args...)...).Scan(&n)
+			return n, err
+		}
+		n, err := count(textWhere, textArgs)
+		if err != nil {
+			s.writeError(w, err)
+			return
+		}
+		if n == 0 {
+			textWhere, textArgs = bookFuzzyMatch("", query)
+		}
+		where = append([]string{textWhere}, where...)
+		args = append(append([]any{}, textArgs...), args...)
+	}
 	if len(where) > 0 {
 		sqlStr += " WHERE " + strings.Join(where, " AND ")
 	}

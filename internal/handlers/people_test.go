@@ -3,6 +3,7 @@ package handlers_test
 import (
 	"bytes"
 	"net/http"
+	"net/url"
 	"testing"
 )
 
@@ -260,7 +261,7 @@ func TestListPeople_SortsByPieceCountAndFiltersByQuery(t *testing.T) {
 	}
 }
 
-// TestListPeople_AmpersandMatchesAnd covers repo.NormalizeAmpersandForLike
+// TestListPeople_AmpersandMatchesAnd covers searchfold.Fold's "&" as "and"
 // — a Person credited as a duo with a bare "&" in their own name ("Rodgers
 // & Hammerstein") must be findable by a query typed with "and", in the
 // People Library's plain-LIKE search (no FTS5 here, same as Books).
@@ -489,5 +490,45 @@ func TestUploadPersonPortrait_RoundTrips(t *testing.T) {
 	}
 	if rec := recordRequest(h, httptestGet(t, apiPeopleURL(p.ID)+"/portrait")); rec.Code != http.StatusNotFound {
 		t.Errorf("GET portrait after delete: status %d, want 404", rec.Code)
+	}
+}
+
+// TestListPeople_SearchMatchesLikePieceSearch covers the People search's
+// folding and fallbacks: accents and case ignored both ways, curly and
+// straight apostrophes alike, words in any order, a typo by its last tier,
+// and a "%" typed as itself rather than a wildcard.
+func TestListPeople_SearchMatchesLikePieceSearch(t *testing.T) {
+	h := newTestServer(t)
+	dvorak := createPerson(t, h, "Antonín Dvořák")
+	bach := createPerson(t, h, "Johann Sebastian Bach")
+	obrien := createPerson(t, h, "Ellen O’Brien")
+	saens := createPerson(t, h, "Camille Saint-Saëns")
+	createPerson(t, h, "100% Unrelated")
+
+	for _, c := range []struct {
+		query string
+		want  int64
+	}{
+		{"dvorak", dvorak.ID},
+		{"DVOŘÁK", dvorak.ID},
+		{"antonin dvorak", dvorak.ID},
+		{"bach johann", bach.ID},
+		{"o'brien", obrien.ID},
+		{"saens", saens.ID},
+		{"dvorack", dvorak.ID},
+	} {
+		var got []personResponse
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/people?query="+url.QueryEscape(c.query), nil), &got)
+		if len(got) != 1 || got[0].ID != c.want {
+			t.Errorf("query=%q returned %+v, want just person %d", c.query, got, c.want)
+		}
+	}
+
+	var none []personResponse
+	decodeData(t, doJSON(t, h, http.MethodGet, "/api/people?query="+url.QueryEscape("b%h"), nil), &none)
+	for _, p := range none {
+		if p.ID == bach.ID {
+			t.Errorf(`query="b%%h" matched %q: "%%" acted as a wildcard`, p.Name)
+		}
 	}
 }

@@ -261,9 +261,9 @@ func TestListBooks_ReturnsAllAndFiltersByQuery(t *testing.T) {
 	}
 }
 
-// TestListBooks_AmpersandMatchesAnd covers repo.NormalizeAmpersandForLike —
+// TestListBooks_AmpersandMatchesAnd covers searchfold.Fold's "&" as "and" —
 // a book_title/publisher/composer with a bare "&" must be findable by a
-// query typed with "and", in the Books library's plain-LIKE search (no
+// query typed with "and", in the Books library's search (no
 // FTS5 here, unlike Piece search — CLAUDE.md > Search).
 func TestListBooks_AmpersandMatchesAnd(t *testing.T) {
 	h := newTestServer(t)
@@ -836,5 +836,53 @@ func assertSearchCount(t *testing.T, h http.Handler, query string, want int) {
 	decodeData(t, rec, &results)
 	if len(results) != want {
 		t.Errorf("search %q returned %d result(s), want %d", query, len(results), want)
+	}
+}
+
+// TestListBooks_SearchMatchesLikePieceSearch covers the Books search
+// (booksearch.go): accents and case ignored, words found across title,
+// publisher and credited names in any order, a title's numbers in either
+// spelling, a typo by the last tier — with the count agreeing with the
+// list each time, and the filter counts using the first tier.
+func TestListBooks_SearchMatchesLikePieceSearch(t *testing.T) {
+	h := newTestServer(t)
+	newBook := func(title, composer, publisher string) bookResponse {
+		var b bookResponse
+		decodeData(t, doJSON(t, h, http.MethodPost, "/api/books/manual", map[string]any{
+			"bookTitle": title, "composers": []string{composer}, "publisher": publisher,
+		}), &b)
+		return b
+	}
+	pieces := newBook("Pièces pour orgue", "Alexandre Boëly", "Éditions Musicales")
+	preludes := newBook("Twenty-Four Preludes", "Frédéric Chopin", "Henle")
+	slavonic := newBook("Slavonic Dances", "Antonín Dvořák", "Simrock")
+
+	for _, c := range []struct {
+		query string
+		want  int64
+	}{
+		{"pieces", pieces.ID},
+		{"BOELY orgue", pieces.ID},
+		{"editions musicales", pieces.ID},
+		{"chopin preludes", preludes.ID},
+		{"24 preludes", preludes.ID},
+		{"dances dvorak", slavonic.ID},
+		{"slavonik", slavonic.ID},
+	} {
+		var got []bookResponse
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/books?query="+url.QueryEscape(c.query), nil), &got)
+		if len(got) != 1 || got[0].ID != c.want {
+			t.Errorf("query=%q returned %+v, want just book %d", c.query, got, c.want)
+		}
+		var count struct{ Total int }
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/books/count?query="+url.QueryEscape(c.query), nil), &count)
+		if count.Total != len(got) {
+			t.Errorf("query=%q: count %d, list %d", c.query, count.Total, len(got))
+		}
+	}
+
+	res := doJSON(t, h, http.MethodGet, "/api/books/facets?query="+url.QueryEscape("boely"), nil)
+	if res.Code != http.StatusOK {
+		t.Errorf("facets with a folded query: status %d", res.Code)
 	}
 }
