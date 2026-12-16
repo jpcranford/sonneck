@@ -546,6 +546,19 @@ function TagComboBox({
   // highlighted — the top result by default, or the create-new row when
   // there are no matches at all, matching what's actually shown on screen.
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    // Esc closes the open list and stops there (as the real TagComboBox);
+    // typing, ArrowDown or a click opens it again.
+    if (event.key === 'Escape' && open && menuItemCount > 0) {
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+      return
+    }
+    if (!open && event.key === 'ArrowDown') {
+      event.preventDefault()
+      setOpen(true)
+      return
+    }
     if (!open || menuItemCount === 0) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -695,6 +708,7 @@ function TagComboBox({
                 setHighlightedIndex(0)
               }}
               onFocus={() => setOpen(true)}
+              onClick={() => setOpen(true)}
               onBlur={() => setTimeout(() => setOpen(false), 150)}
               onKeyDown={handleKeyDown}
               placeholder={selected.length === 0 ? 'Type to search or add…' : ''}

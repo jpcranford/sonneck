@@ -170,6 +170,20 @@ export function TagComboBox({
       removeTagAt(selected.length - 1)
       return
     }
+    // Esc closes the open list, as every dropdown does (CLAUDE.md), and
+    // stops there: a window around the field (Modal.tsx's document-level
+    // Esc) mustn't also take it. Typing, ArrowDown or a click opens it again.
+    if (event.key === 'Escape' && menuOpen) {
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+      return
+    }
+    if (!open && event.key === 'ArrowDown') {
+      event.preventDefault()
+      setOpen(true)
+      return
+    }
     if (!open || menuItemCount === 0) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -339,6 +353,7 @@ export function TagComboBox({
                 setHighlightedIndex(0)
               }}
               onFocus={() => setOpen(true)}
+              onClick={() => setOpen(true)}
               onBlur={() => setTimeout(() => setOpen(false), 150)}
               onKeyDown={handleKeyDown}
               placeholder={selected.length === 0 ? 'Type to search or add…' : ''}
