@@ -32,7 +32,11 @@ import { listPeople } from '../api/people'
 import type { Tag } from '../api/types'
 import { PageLightbox } from '../components/PageLightbox'
 import { TagComboBox } from '../components/TagComboBox'
-import { autosizeTextarea, preventTextareaNewline } from '../lib/autosizeTextarea'
+import {
+  autosizeTextarea,
+  autosizeTextareas,
+  preventTextareaNewline,
+} from '../lib/autosizeTextarea'
 import { normalizeForSearch } from '../lib/normalizeForSearch'
 import type { Piece } from '../lib/pieceSplitLogic'
 import { nameCase, titleCase } from '../lib/textCase'
@@ -138,10 +142,6 @@ function titleFieldProps(
   const registered = register(`pieces.${index}.title`, { required: true, maxLength: 255 })
   return {
     ...registered,
-    ref: (el: HTMLTextAreaElement | null) => {
-      registered.ref(el)
-      autosizeTextarea(el)
-    },
     onChange: (event: ChangeEvent<HTMLTextAreaElement>) => {
       void registered.onChange(event)
       autosizeTextarea(event.currentTarget)
@@ -734,6 +734,13 @@ export function BookUploadTitlesStep({
   // header comment for why.
   const [previewPage, setPreviewPage] = useState<number | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  // Titles already filled in (a restored draft, Back from Confirm) are
+  // sized once, all together, when the rows appear — and again when the
+  // layout switches between desktop and mobile rows — rather than each row
+  // sizing itself (see lib/autosizeTextarea.ts for why that froze Safari).
+  useLayoutEffect(() => {
+    autosizeTextareas(formRef.current?.querySelectorAll('textarea') ?? [])
+  }, [isDesktop])
   const { register, control, handleSubmit, getValues, setValue, trigger, watch } =
     useForm<FormValues>({ defaultValues: { pieces: pieceFields } })
   // Deliberately NOT destructuring `formState: { errors }` here anymore —
@@ -921,9 +928,7 @@ export function BookUploadTitlesStep({
     // never sees this — resize every field in one pass afterward instead.
     // Only Title is a <textarea> now; Composer/Arranger's TagComboBox
     // fields size themselves.
-    formRef.current
-      ?.querySelectorAll('textarea')
-      .forEach((el) => autosizeTextarea(el as HTMLTextAreaElement))
+    autosizeTextareas(formRef.current?.querySelectorAll('textarea') ?? [])
   }
 
   // Composer/Arranger's sibling-revalidation-on-change and Title's
