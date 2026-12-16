@@ -961,7 +961,7 @@ export function BooksLibrarySample() {
       { key: '/', label: 'Search (tap)', run: () => searchRef.current?.focus() },
       {
         key: 'v',
-        label: viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view',
+        label: 'Toggle grid / list view',
         run: () => setViewMode((m) => (m === 'grid' ? 'list' : 'grid')),
       },
       { key: FILTERS_KEY, label: 'Filters', run: () => setDrawerOpen(true) },

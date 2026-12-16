@@ -688,7 +688,7 @@ export function BookDetailsSample() {
       { key: 'o', label: 'Open the book’s PDF', run: () => {} },
       {
         key: 'v',
-        label: viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view',
+        label: 'Toggle grid / list view',
         run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid'),
       },
     ],

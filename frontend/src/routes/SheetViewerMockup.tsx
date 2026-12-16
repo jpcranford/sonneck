@@ -5574,7 +5574,7 @@ export function SheetViewerMockup() {
           // the library pages' grid/list key).
           {
             key: 'v',
-            label: photo.pages === 'one' ? 'Show as many pages as fit' : 'Show one page',
+            label: 'Toggle one page / multiple pages',
             run: () => {
               const pages = photo.pages === 'one' ? 'auto' : 'one'
               setPhoto({ pages })
@@ -5585,7 +5585,7 @@ export function SheetViewerMockup() {
           { key: 'i', label: 'Info', run: () => openInfo(!infoOpen), enabled: !customKey },
           {
             key: 'a',
-            label: mode === 'annotate' ? 'Leave Annotate' : 'Annotate',
+            label: 'Toggle Annotate',
             run: () => (mode === 'annotate' ? leaveAnnotate() : enterAnnotate()),
             enabled: !customKey,
           },
@@ -5620,7 +5620,7 @@ export function SheetViewerMockup() {
           // outside it.
           {
             key: 'l',
-            label: favorite ? 'Remove piece from favorites' : 'Add piece to favorites',
+            label: 'Toggle favorite',
             run: () => {
               if (activeId === null) return
               setFavoriteOverride({ ...favoriteOverride, [activeId]: !favorite })

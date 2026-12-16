@@ -478,7 +478,7 @@ export function PersonDetailsPage() {
           { key: 'e', label: 'Edit person', enabled: canEdit, run: () => setEditOpen(true) },
           {
             key: 'v',
-            label: workViewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view',
+            label: 'Toggle grid / list view',
             run: () => setWorkViewMode(workViewMode === 'grid' ? 'list' : 'grid'),
           },
         ]

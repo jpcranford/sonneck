@@ -6162,7 +6162,7 @@ function SheetViewer({
             // library pages' grid/list key).
             {
               key: 'v',
-              label: layoutPages === 'one' ? 'Show as many pages as fit' : 'Show one page',
+              label: 'Toggle one page / multiple pages',
               run: () => {
                 const pages = layoutPages === 'one' ? 'auto' : 'one'
                 setPractice({ pages })
@@ -6173,7 +6173,7 @@ function SheetViewer({
             { key: 'i', label: 'Info', run: () => openInfo(!infoOpen), enabled: !custom },
             {
               key: 'a',
-              label: annotating ? 'Leave Annotate' : 'Annotate',
+              label: 'Toggle Annotate',
               run: () => (annotating ? leaveAnnotate() : enterAnnotate()),
               enabled: !custom && pieceId !== null,
             },
@@ -6208,7 +6208,7 @@ function SheetViewer({
             // outside it; left out without `edit`, like the heart in Info.
             {
               key: 'l',
-              label: favorite ? 'Remove piece from favorites' : 'Add piece to favorites',
+              label: 'Toggle favorite',
               run: () => favoriteMutation.mutate(!favorite),
               enabled:
                 canFavorite && !annotating && !custom && !!piece && !favoriteMutation.isPending,

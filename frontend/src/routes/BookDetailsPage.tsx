@@ -520,7 +520,7 @@ export function BookDetailsPage() {
           },
           {
             key: 'v',
-            label: viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view',
+            label: 'Toggle grid / list view',
             run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid'),
           },
         ]

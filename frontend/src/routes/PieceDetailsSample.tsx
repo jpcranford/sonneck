@@ -723,7 +723,7 @@ export function PieceDetailsSample() {
       { key: 'e', label: 'Edit piece', enabled: false, run: () => {} },
       {
         key: 'l',
-        label: favorite ? 'Remove from favorites' : 'Add to favorites',
+        label: 'Toggle favorite',
         run: () => setFavorite((f) => !f),
       },
       { key: 'p', label: 'Open the page viewer', run: () => setLightboxOpen(true) },

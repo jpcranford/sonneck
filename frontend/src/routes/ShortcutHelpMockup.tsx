@@ -34,7 +34,7 @@ interface PageList {
 
 const LIBRARY_KEYS: Row[] = [
   { keys: ['/'], label: 'Search (tap)' },
-  { keys: ['V'], label: 'Switch to list view' },
+  { keys: ['V'], label: 'Toggle grid / list view' },
   { keys: ['G'], label: 'Filters' },
   { keys: ['O'], label: 'Sort by…' },
   { keys: ['R'], label: 'Reverse the sort' },
@@ -72,7 +72,7 @@ const PAGES = {
     keys: [
       { keys: ['E'], label: 'Edit book', needs: 'edit' },
       { keys: ['O'], label: 'Open the book’s PDF', needs: 'download' },
-      { keys: ['V'], label: 'Switch to list view' },
+      { keys: ['V'], label: 'Toggle grid / list view' },
     ],
     window: { title: 'In Edit Book', needs: 'edit', keys: SAVE_CLOSE },
   },

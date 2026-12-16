@@ -1108,7 +1108,7 @@ export function PersonDetailsSample() {
       { key: 'e', label: 'Edit person', run: handleEditPerson },
       {
         key: 'v',
-        label: workViewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view',
+        label: 'Toggle grid / list view',
         run: () => setWorkViewMode(workViewMode === 'grid' ? 'list' : 'grid'),
       },
     ],

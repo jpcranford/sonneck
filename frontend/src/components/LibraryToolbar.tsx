@@ -124,7 +124,7 @@ export function LibraryToolbar<Field extends string>({
       { key: '/', label: 'Search (tap)', run: () => searchRef.current?.focus() },
       {
         key: 'v',
-        label: viewMode === 'grid' ? 'Switch to list view' : 'Switch to grid view',
+        label: 'Toggle grid / list view',
         run: () => onViewModeChange(viewMode === 'grid' ? 'list' : 'grid'),
       },
       { key: FILTERS_KEY, label: 'Filters', run: onOpenFilters },

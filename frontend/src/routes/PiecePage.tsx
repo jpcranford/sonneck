@@ -506,7 +506,7 @@ export function PiecePage() {
           { key: 'e', label: 'Edit piece', enabled: canEdit, run: () => setEditOpen(true) },
           {
             key: 'l',
-            label: piece.favorite ? 'Remove from favorites' : 'Add to favorites',
+            label: 'Toggle favorite',
             // Favoriting saves the whole piece, which needs edit permission.
             enabled: canEdit,
             run: () => favoriteMutation.mutate(),
