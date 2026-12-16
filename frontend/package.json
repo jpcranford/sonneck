@@ -14,7 +14,7 @@
     "generate:music-emoji-images": "tsx scripts/generate-music-emoji-images.ts"
   },
   "dependencies": {
-    "@tabler/icons-react": "^3.46.0",
+    "@tabler/icons-react": "^3.55.0",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query": "^5.101.4",
     "@types/qrcode": "1.5.5",
