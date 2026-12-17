@@ -329,7 +329,7 @@ function HoverPagePreview({ piece, onPreview }: { piece: PieceFixture; onPreview
       {/* Masked to the same aspect-[180/132] top-of-page crop the Piece
           Library grid cards use (PieceGridCard.tsx) — same treatment as
           the mobile thumb elsewhere on this screen, just a different
-          fixed width (88px column here vs. mobile's own 115px).
+          fixed width (162px column here vs. mobile's own 115px).
           rounded-lg matches that same card's corner radius. The per-piece
           color border stays: it's this wizard's own continuity cue tying
           a piece back to its Screen 4 split color, not decorative chrome
@@ -808,7 +808,12 @@ export function UploadBookTitlesMockup() {
                   key={piece.start}
                   className={`flex gap-3.5 px-3 py-3 ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
                 >
-                  <div className="flex w-28 shrink-0 flex-col gap-1.5">
+                  {/* Sized to the fields' visible edges: the top lines up with the tops of
+                      the letters in "Title" (pt-[4.5px]), and the caption's baseline sits on
+                      the composer field's bottom edge (-mb-[3.5px], which also keeps this
+                      column from making the row taller). 162px wide at the crop's 180:132
+                      leaves the thumbnail 119px tall in the fields' 142px. */}
+                  <div className="flex w-[162px] shrink-0 flex-col gap-1.5 pt-[4.5px]">
                     {/* Desktop-only hover popover, on top of the existing
                         tap-to-open overlay rather than replacing it — a
                         mouse is guaranteed on desktop, so a hover preview
@@ -821,7 +826,7 @@ export function UploadBookTitlesMockup() {
                         measurement (not pure CSS group-hover) and why
                         it's its own component rather than inlined here. */}
                     <HoverPagePreview piece={piece} onPreview={() => setPreviewPage(piece.start)} />
-                    <span className="text-xs text-ink-soft">
+                    <span className="-mb-[3.5px] text-xs text-ink-soft">
                       Piece {index + 1} • {formatPieceLabel(piece)}
                     </span>
                   </div>
@@ -849,7 +854,7 @@ export function UploadBookTitlesMockup() {
                       <textarea
                         id={`title-desktop-${index}`}
                         rows={1}
-                        className={`w-full resize-none overflow-hidden rounded-md border bg-paper-raised px-2.5 py-[11px] text-sm text-ink ${
+                        className={`block w-full resize-none overflow-hidden rounded-md border bg-paper-raised px-2.5 py-[11px] text-sm text-ink ${
                           titleError ? 'border-danger' : 'border-border'
                         }`}
                         placeholder="Title"

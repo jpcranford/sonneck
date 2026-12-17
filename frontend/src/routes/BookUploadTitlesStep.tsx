@@ -326,7 +326,7 @@ function HoverPagePreview({
       {/* Masked to the same aspect-[180/132] top-of-page crop the Piece
           Library grid cards use (PieceGridCard.tsx) — same treatment as
           the mobile thumb elsewhere on this screen, just a different
-          fixed width (88px column here vs. mobile's own 115px). The
+          fixed width (162px column here vs. mobile's own 115px). The
           per-piece color border stays: it's this wizard's own continuity
           cue tying a piece back to its Split-step color, not decorative
           chrome to drop for the sake of matching. */}
@@ -431,13 +431,18 @@ const DesktopPieceRow = memo(function DesktopPieceRow({
 
   return (
     <div className={`flex gap-3.5 px-3 py-3 ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}>
-      <div className="flex w-28 shrink-0 flex-col gap-1.5">
+      {/* Sized to the fields' visible edges: the top lines up with the tops of
+          the letters in "Title" (pt-[4.5px]), and the caption's baseline sits on
+          the composer field's bottom edge (-mb-[3.5px], which also keeps this
+          column from making the row taller). 162px wide at the crop's 180:132
+          leaves the thumbnail 119px tall in the fields' 142px. */}
+      <div className="flex w-[162px] shrink-0 flex-col gap-1.5 pt-[4.5px]">
         <HoverPagePreview
           piece={piece}
           bookId={bookId}
           onPreview={() => setPreviewPage(piece.start)}
         />
-        <span className="text-xs text-ink-soft">
+        <span className="-mb-[3.5px] text-xs text-ink-soft">
           Piece {index + 1} • {formatPieceLabel(piece, pageOffset)}
         </span>
       </div>
@@ -449,7 +454,7 @@ const DesktopPieceRow = memo(function DesktopPieceRow({
           <textarea
             id={titleId}
             rows={1}
-            className={`w-full resize-none overflow-hidden rounded-md border bg-paper-raised px-2.5 py-[11px] text-sm text-ink ${
+            className={`block w-full resize-none overflow-hidden rounded-md border bg-paper-raised px-2.5 py-[11px] text-sm text-ink ${
               titleError ? 'border-danger' : 'border-border'
             }`}
             placeholder="Title"
