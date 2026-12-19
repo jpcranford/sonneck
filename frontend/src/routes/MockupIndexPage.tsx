@@ -120,6 +120,14 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'Book Details page (header card + pieces grid/list) design mockup.',
       },
       {
+        to: '/mockup/binder-details',
+        name: 'Binder Details',
+        note: 'A binder’s page: the library view with its title, summary line and actions above the cards. Switch binders at the top (smart, by hand, empty). Try Show on a smart binder’s summary, search within it, Pin, and Edit Binder (E), including Freeze and Delete.',
+        testing: [
+          'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
+        ],
+      },
+      {
         to: '/mockup/edit-book-modal',
         name: 'Edit Book Modal',
         note: 'Book Properties Edit Menu (§16) design mockup, incl. the animated Save-progress button.',

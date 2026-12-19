@@ -36,6 +36,7 @@ import { PeopleLibrarySample } from './routes/PeopleLibrarySample'
 import { PersonDetailsSample } from './routes/PersonDetailsSample'
 import { EditPersonModalMockup } from './routes/EditPersonModalMockup'
 import { BookDetailsSample } from './routes/BookDetailsSample'
+import { BinderDetailsMockup } from './routes/BinderDetailsMockup'
 import { EditBookModalMockup } from './routes/EditBookModalMockup'
 import { UploadPieceAboutMockup } from './routes/UploadPieceAboutMockup'
 import { UploadBookAboutMockup } from './routes/UploadBookAboutMockup'
@@ -195,6 +196,7 @@ function AppRoutes() {
         <Route path="mockup/person-details" element={<PersonDetailsSample />} />
         <Route path="mockup/edit-person-modal" element={<EditPersonModalMockup />} />
         <Route path="mockup/book-details" element={<BookDetailsSample />} />
+        <Route path="mockup/binder-details" element={<BinderDetailsMockup />} />
         <Route path="mockup/edit-book-modal" element={<EditBookModalMockup />} />
         <Route path="mockup/upload-piece-about" element={<UploadPieceAboutMockup />} />
         <Route path="mockup/upload-book-about" element={<UploadBookAboutMockup />} />

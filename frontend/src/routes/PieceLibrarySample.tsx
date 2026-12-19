@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import {
   IconFilter,
   IconFilterFilled,
@@ -26,16 +26,37 @@ import { WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { PageToolbarPortal } from '../components/PageToolbarSlot'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { EmptyState } from '../components/EmptyState'
-import { noMatchMessage } from '../lib/emptyMessages'
-import { useShortcutBlocker, useShortcuts, FILTERS_KEY } from '../lib/shortcuts'
-import { filterChipClass, filterChipRemoveClass, type FilterChipTone } from '../lib/filterChips'
+import { noMatchMessage, type EmptyMessage } from '../lib/emptyMessages'
+import { useShortcutBlocker, useShortcuts, FILTERS_KEY, type Shortcut } from '../lib/shortcuts'
+import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 import { PageRangeSlider } from '../components/PageRangeSlider'
-import { ANY_PAGES, inPageRange, isAnyPages, pageRangeText, type PageRange } from '../lib/pageRange'
-
-// lib/filterChips.ts's pieceFilterTone, for this mockup's own filter names.
-function mockFilterTone(field: string): FilterChipTone {
-  return ['status', 'userTags', 'favorite', 'hasAnnotations'].includes(field) ? 'own' : 'catalog'
-}
+import { PIECES, type MockPiece } from './mockLibraryPieces'
+import {
+  mockFilterTone,
+  KEY_OPTIONS,
+  INSTRUMENT_OPTIONS,
+  SHEET_TYPE_OPTIONS,
+  USER_TAG_OPTIONS,
+  STATUS_OPTIONS,
+  matchesFiltersExcept,
+  countMatching,
+  countTag,
+  countStatus,
+  countFavorite,
+  countBookless,
+  countHasAnnotations,
+  countHasImslp,
+  dimensionState,
+  setDimensionState,
+  EMPTY_FILTERS,
+  activeFilterCount,
+  pieceMatches,
+  filterChipEntries,
+  clearFilter,
+  type TriState,
+  type FilterState,
+} from './mockLibraryFilters'
+import { inPageRange } from '../lib/pageRange'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Piece Library sort/filter (Option B, "Filter Drawer",
@@ -58,334 +79,6 @@ function mockFilterTone(field: string): FilterChipTone {
 // behaviorally in sync per this app's standing mockup-parity convention
 // even though this fixture has no real backend to call.
 // ---------------------------------------------------------------------
-
-interface MockPiece {
-  id: number
-  title: string
-  composer: string
-  key: string
-  instrument: string
-  sheetType: string
-  userTags: string[]
-  favorite: boolean
-  // sourceBookId is optional on a real Piece (design doc §3/§5 — a piece
-  // with no book at all is a normal, first-class case, not an edge case
-  // to special-case around, e.g. a single downloaded score). true here
-  // stands in for that "no sourceBookId" case, mirroring the real field's
-  // absence rather than naming a book.
-  bookless: boolean
-  hasImslpNumber: boolean
-  // Annotated by this account: marked in the Sheet Viewer, or notes written
-  // on it (the real filter counts each account's own).
-  hasAnnotations: boolean
-  practiceStatus: 'Want to Learn' | 'Learning' | 'Stalled' | 'Learned'
-  // Drives PageCycleControl in the list view — that control renders
-  // nothing at all for a pageCount of 1 (the common single-page-upload
-  // case), so most fixture pieces stay at 1 and a couple get a real
-  // multi-page count instead, to actually demonstrate the control rather
-  // than have it silently never appear anywhere in this mockup.
-  pageCount: number
-  // Real composition years for the real pieces this fixture names — one
-  // piece (Autumn Leaves) deliberately left blank to demonstrate the "Year
-  // Written" sort's own blanks-always-trail rule, mirroring the real
-  // backend's pieceSortColumns (internal/handlers/search.go).
-  yearWritten: string
-}
-
-// Deliberately mixed, same "stress the edges" habit as this app's other
-// mockup fixtures: spans every facet type, includes a couple of pieces
-// sharing values (so filter counts are meaningfully > 1 somewhere) and a
-// couple of loners (so a filter can meaningfully narrow to 1).
-//
-// Key spelling matches this app's real convention exactly, not just the
-// symbol: Unicode ♯/♭ (never a hyphenated word or ASCII '#'/'b'), and the
-// simpler-accidental-count enharmonic spelling for the five black-key
-// pitches — see migration 00010_key_naming_and_order.sql. That's why the
-// Moonlight Sonata (piece 6) shows as "D♭ Minor," not the far more
-// familiar "C♯ minor": the migration renamed C♯ Minor into D♭ Minor
-// project-wide (fewer accidentals), with no separate C♯ Minor row left to
-// pick instead — this fixture reflects what the real key list actually
-// contains, not the spelling every musician would reach for by habit.
-const PIECES: MockPiece[] = [
-  {
-    id: 1,
-    title: 'Album für die Jugend',
-    composer: 'Schumann',
-    key: 'A Minor',
-    instrument: 'Piano',
-    sheetType: 'Solo Piece',
-    userTags: [],
-    favorite: true,
-    bookless: false,
-    hasImslpNumber: true,
-    hasAnnotations: true,
-    practiceStatus: 'Learning',
-    pageCount: 3,
-    yearWritten: '1848',
-  },
-  {
-    id: 2,
-    title: 'Prelude in C',
-    composer: 'Bach, J.S.',
-    key: 'C Major',
-    instrument: 'Piano',
-    sheetType: 'Solo Piece',
-    userTags: [],
-    favorite: true,
-    bookless: false,
-    hasImslpNumber: true,
-    hasAnnotations: false,
-    practiceStatus: 'Learned',
-    pageCount: 1,
-    yearWritten: '1722',
-  },
-  {
-    id: 3,
-    title: 'Nocturne in E♭',
-    composer: 'Chopin',
-    key: 'D Major',
-    instrument: 'Piano',
-    sheetType: 'Solo Piece',
-    userTags: ['Recital'],
-    favorite: false,
-    bookless: false,
-    hasImslpNumber: true,
-    hasAnnotations: true,
-    practiceStatus: 'Learning',
-    pageCount: 4,
-    yearWritten: '1831',
-  },
-  {
-    id: 4,
-    title: 'Clair de lune',
-    composer: 'Debussy',
-    key: 'D Major',
-    instrument: 'Piano',
-    sheetType: 'Solo Piece',
-    userTags: [],
-    favorite: false,
-    bookless: true,
-    hasImslpNumber: false,
-    hasAnnotations: false,
-    practiceStatus: 'Want to Learn',
-    pageCount: 5,
-    yearWritten: '1905',
-  },
-  {
-    id: 5,
-    title: 'Waltz for Debby',
-    composer: 'Evans',
-    key: 'C Major',
-    instrument: 'Piano',
-    sheetType: 'Lead Sheet',
-    userTags: ['Jazz'],
-    favorite: false,
-    bookless: false,
-    hasImslpNumber: false,
-    hasAnnotations: false,
-    practiceStatus: 'Learned',
-    pageCount: 1,
-    yearWritten: '1956',
-  },
-  {
-    id: 6,
-    title: 'Moonlight, I.',
-    composer: 'Beethoven',
-    key: 'D♭ Minor',
-    instrument: 'Piano',
-    sheetType: 'Solo Piece',
-    userTags: ['Recital'],
-    favorite: false,
-    bookless: false,
-    hasImslpNumber: true,
-    hasAnnotations: true,
-    practiceStatus: 'Learning',
-    pageCount: 2,
-    yearWritten: '1801',
-  },
-  {
-    id: 7,
-    title: 'Air on the G String',
-    composer: 'Bach, J.S.',
-    key: 'D Major',
-    instrument: 'Violin',
-    sheetType: 'Duet',
-    userTags: [],
-    favorite: false,
-    bookless: true,
-    hasImslpNumber: false,
-    hasAnnotations: false,
-    practiceStatus: 'Want to Learn',
-    pageCount: 1,
-    yearWritten: '1731',
-  },
-  {
-    id: 8,
-    title: 'Gymnopédie No. 1',
-    composer: 'Satie',
-    key: 'A Minor',
-    instrument: 'Piano',
-    sheetType: 'Solo Piece',
-    userTags: [],
-    favorite: true,
-    bookless: true,
-    hasImslpNumber: false,
-    hasAnnotations: false,
-    practiceStatus: 'Learned',
-    pageCount: 1,
-    yearWritten: '1888',
-  },
-  {
-    id: 9,
-    title: 'Autumn Leaves',
-    composer: 'Kosma',
-    key: 'G Minor',
-    instrument: 'Piano',
-    sheetType: 'Lead Sheet',
-    userTags: ['Jazz'],
-    favorite: false,
-    bookless: false,
-    hasImslpNumber: false,
-    hasAnnotations: false,
-    practiceStatus: 'Want to Learn',
-    pageCount: 1,
-    yearWritten: '',
-  },
-  {
-    id: 10,
-    title: 'Sonata No. 8 "Pathétique," II.',
-    composer: 'Beethoven',
-    key: 'A♭ Major',
-    instrument: 'Piano',
-    sheetType: 'Solo Piece',
-    userTags: ['Recital'],
-    favorite: true,
-    bookless: false,
-    hasImslpNumber: true,
-    hasAnnotations: false,
-    practiceStatus: 'Stalled',
-    pageCount: 3,
-    yearWritten: '1798',
-  },
-]
-
-// Distinct option lists, derived from PIECES rather than hand-listed a
-// second time — the real backend's own filter option lists (Key/
-// Instrument/SheetType/UserTags) come from the lookup tables, but this
-// fixture has no separate lookup table to read from, so deriving from the
-// fixture itself is the closest equivalent without inventing a second
-// source of truth that could drift from the first.
-function distinct<K extends keyof MockPiece>(field: K): string[] {
-  const values = new Set<string>()
-  PIECES.forEach((p) => {
-    const v = p[field]
-    if (Array.isArray(v)) v.forEach((x) => values.add(x))
-    else values.add(String(v))
-  })
-  return [...values].sort()
-}
-
-const KEY_OPTIONS = distinct('key')
-const INSTRUMENT_OPTIONS = distinct('instrument')
-const SHEET_TYPE_OPTIONS = distinct('sheetType')
-const USER_TAG_OPTIONS = distinct('userTags')
-const STATUS_OPTIONS: MockPiece['practiceStatus'][] = [
-  'Want to Learn',
-  'Learning',
-  'Stalled',
-  'Learned',
-]
-
-// Live/faceted, matching the real backend's own switch —
-// internal/handlers/facets.go: a facet's own displayed count
-// reflects every OTHER currently active filter plus the search box, but
-// never self-narrows against its own selection — the standard multi-
-// select faceted-search rule. `exclude` names the FilterState key this
-// particular facet's own count must skip when checking f, mirroring
-// combineClauses's `exclude` param on the real backend exactly.
-// matchesDimension/matchesTagDimension: 'include' entries OR together
-// exactly like the old array did (any one included value is enough);
-// 'exclude' entries are checked first and unconditionally reject a match
-// regardless of the include list — a value can't be both, since
-// setDimensionState only ever stores one state per key.
-function matchesDimension(map: Record<string, TriState>, pieceValue: string): boolean {
-  const entries = Object.entries(map)
-  if (entries.some(([v, s]) => s === 'exclude' && v === pieceValue)) return false
-  const included = entries.filter(([, s]) => s === 'include').map(([v]) => v)
-  return included.length === 0 || included.includes(pieceValue)
-}
-
-function matchesTagDimension(map: Record<string, TriState>, pieceTags: string[]): boolean {
-  const entries = Object.entries(map)
-  if (entries.some(([v, s]) => s === 'exclude' && pieceTags.includes(v))) return false
-  const included = entries.filter(([, s]) => s === 'include').map(([v]) => v)
-  return included.length === 0 || included.some((t) => pieceTags.includes(t))
-}
-
-function matchesBoolean(state: TriState, pieceValue: boolean): boolean {
-  if (state === 'include') return pieceValue
-  if (state === 'exclude') return !pieceValue
-  return true
-}
-
-function matchesFiltersExcept(
-  p: MockPiece,
-  f: FilterState,
-  exclude: keyof FilterState | null,
-  query: string,
-): boolean {
-  if (exclude !== 'key' && !matchesDimension(f.key, p.key)) return false
-  if (exclude !== 'instrument' && !matchesDimension(f.instrument, p.instrument)) return false
-  if (exclude !== 'sheetType' && !matchesDimension(f.sheetType, p.sheetType)) return false
-  if (exclude !== 'userTags' && !matchesTagDimension(f.userTags, p.userTags)) return false
-  if (exclude !== 'status' && !matchesDimension(f.status, p.practiceStatus)) return false
-  if (exclude !== 'favorite' && !matchesBoolean(f.favorite, p.favorite)) return false
-  if (exclude !== 'bookless' && !matchesBoolean(f.bookless, p.bookless)) return false
-  if (exclude !== 'hasImslpNumber' && !matchesBoolean(f.hasImslpNumber, p.hasImslpNumber))
-    return false
-  if (exclude !== 'hasAnnotations' && !matchesBoolean(f.hasAnnotations, p.hasAnnotations))
-    return false
-  // Pages counts the pages the Sheet Viewer shows; no fixture piece skips
-  // any, so that's its page count here.
-  if (exclude !== 'pages' && !inPageRange(p.pageCount, f.pages)) return false
-  if (query.trim() && !p.title.toLowerCase().includes(query.trim().toLowerCase())) return false
-  return true
-}
-
-function countMatching(
-  field: 'key' | 'instrument' | 'sheetType',
-  value: string,
-  f: FilterState,
-  query: string,
-): number {
-  return PIECES.filter((p) => p[field] === value && matchesFiltersExcept(p, f, field, query)).length
-}
-function countTag(tag: string, f: FilterState, query: string): number {
-  return PIECES.filter(
-    (p) => p.userTags.includes(tag) && matchesFiltersExcept(p, f, 'userTags', query),
-  ).length
-}
-function countStatus(status: string, f: FilterState, query: string): number {
-  return PIECES.filter(
-    (p) => p.practiceStatus === status && matchesFiltersExcept(p, f, 'status', query),
-  ).length
-}
-function countFavorite(f: FilterState, query: string): number {
-  return PIECES.filter((p) => p.favorite && matchesFiltersExcept(p, f, 'favorite', query)).length
-}
-function countBookless(f: FilterState, query: string): number {
-  return PIECES.filter((p) => p.bookless && matchesFiltersExcept(p, f, 'bookless', query)).length
-}
-function countHasAnnotations(f: FilterState, query: string): number {
-  return PIECES.filter(
-    (p) => p.hasAnnotations && matchesFiltersExcept(p, f, 'hasAnnotations', query),
-  ).length
-}
-function countHasImslp(f: FilterState, query: string): number {
-  return PIECES.filter(
-    (p) => p.hasImslpNumber && matchesFiltersExcept(p, f, 'hasImslpNumber', query),
-  ).length
-}
 
 // Stands in for a real page thumbnail (getPieceThumbnailUrl) — same
 // landscape 180:132 staff-line placeholder convention as
@@ -422,86 +115,14 @@ function PieceThumb({ seed }: { seed: number }) {
   )
 }
 
-// Three-way segmented control — replaces the
-// old plain checkbox (include-or-not) on every facet row with a real
-// exclude/neutral/include choice, so "any key but D Major" or "must not be
-// a Favorite" is expressible, not just "must be." 'neutral' is the
-// no-constraint default (the old unchecked state); 'include'/'exclude' are
-// new. A dimension's own map (see FilterState below) only ever stores its
-// non-neutral entries — 'neutral' is represented by the key's *absence*,
-// not a stored 'neutral' value, so activeFilterCount/pillEntries below can
-// stay a plain Object.keys().length / Object.entries() read, same shape
-// the old plain string[] arrays already had.
-type TriState = 'exclude' | 'neutral' | 'include'
-
-function dimensionState(map: Record<string, TriState>, value: string): TriState {
-  return map[value] ?? 'neutral'
-}
-
-// Returns a new map with `value` set to `next` — or removed entirely when
-// `next` is 'neutral', keeping the map's own invariant (only non-neutral
-// entries stored) intact rather than accumulating dead 'neutral' keys.
-function setDimensionState(
-  map: Record<string, TriState>,
-  value: string,
-  next: TriState,
-): Record<string, TriState> {
-  if (next === 'neutral') {
-    return Object.fromEntries(Object.entries(map).filter(([k]) => k !== value))
-  }
-  return { ...map, [value]: next }
-}
-
-interface FilterState {
-  key: Record<string, TriState>
-  instrument: Record<string, TriState>
-  sheetType: Record<string, TriState>
-  userTags: Record<string, TriState>
-  status: Record<string, TriState>
-  favorite: TriState
-  bookless: TriState
-  hasImslpNumber: TriState
-  hasAnnotations: TriState
-  // Shown pages, 1 to "12+" (lib/pageRange.ts).
-  pages: PageRange
-}
-
-const EMPTY_FILTERS: FilterState = {
-  key: {},
-  instrument: {},
-  sheetType: {},
-  userTags: {},
-  status: {},
-  favorite: 'neutral',
-  bookless: 'neutral',
-  hasImslpNumber: 'neutral',
-  hasAnnotations: 'neutral',
-  pages: ANY_PAGES,
-}
-
-function activeFilterCount(f: FilterState): number {
-  return (
-    Object.keys(f.key).length +
-    Object.keys(f.instrument).length +
-    Object.keys(f.sheetType).length +
-    Object.keys(f.userTags).length +
-    Object.keys(f.status).length +
-    (f.favorite !== 'neutral' ? 1 : 0) +
-    (f.bookless !== 'neutral' ? 1 : 0) +
-    (f.hasImslpNumber !== 'neutral' ? 1 : 0) +
-    (f.hasAnnotations !== 'neutral' ? 1 : 0) +
-    (isAnyPages(f.pages) ? 0 : 1)
-  )
-}
-
 // Field and direction as two separate controls (chosen from a 4-option
 // comparison — this one over two adjacent dropdowns or one
 // combined "Title A–Z"/"Title Z–A" list: most compact, and a single
 // icon toggle for a binary choice fits this app's device-aware "buttons
 // over menus" convention better than a second dropdown would).
 const SORT_FIELDS = ['Date Added', 'Title', 'Composer', 'Year Written'] as const
-type SortField = (typeof SORT_FIELDS)[number]
-type SortDirection = 'asc' | 'desc'
+export type SortField = (typeof SORT_FIELDS)[number]
+export type SortDirection = 'asc' | 'desc'
 
 // What each direction actually means depends on the field — "ascending"
 // on a title is A→Z, but on Date Added it's oldest-first. Centralized
@@ -636,7 +257,153 @@ function SortControl({
   )
 }
 
+// The Filter Drawer's sections (Show only, Your Tags, Practice Status, Sheet
+// Type, Instrument, Pages, Key), with their exclude/include controls and live
+// counts over `universe`. The drawer shows them; so does the Binder Details
+// mockup's Edit Binder, for a smart binder's filters.
+export function FilterFacets({
+  universe,
+  filters,
+  query,
+  onChange,
+}: {
+  universe: MockPiece[]
+  filters: FilterState
+  query: string
+  onChange: (next: FilterState) => void
+}) {
+  return (
+    <>
+      {/* Moved to the top — these two are whole-library
+          toggles, not a facet you narrow down within, so they read
+          better as the first thing you see rather than buried after
+          five scrollable option lists. Rendered as FacetRows (with
+          live counts) rather than the plain checkbox+label Favorites
+          used before, for the same reason every other option in this
+          drawer shows a count — "Bookless pieces (3)" tells you
+          whether it's worth checking before you check it. */}
+      <FacetSection title="Show only">
+        <FacetRow
+          label="Favorites"
+          count={countFavorite(universe, filters, query)}
+          state={filters.favorite}
+          onChange={(next) => onChange({ ...filters, favorite: next })}
+        />
+        <FacetRow
+          label="Bookless pieces"
+          count={countBookless(universe, filters, query)}
+          state={filters.bookless}
+          onChange={(next) => onChange({ ...filters, bookless: next })}
+        />
+        <FacetRow
+          label="Has IMSLP number"
+          count={countHasImslp(universe, filters, query)}
+          state={filters.hasImslpNumber}
+          onChange={(next) => onChange({ ...filters, hasImslpNumber: next })}
+        />
+        <FacetRow
+          label="Has annotations"
+          count={countHasAnnotations(universe, filters, query)}
+          state={filters.hasAnnotations}
+          onChange={(next) => onChange({ ...filters, hasAnnotations: next })}
+        />
+      </FacetSection>
+
+      <FacetSection title="Your Tags">
+        {USER_TAG_OPTIONS.map((v) => (
+          <FacetRow
+            key={v}
+            label={v}
+            count={countTag(universe, v, filters, query)}
+            state={dimensionState(filters.userTags, v)}
+            onChange={(next) =>
+              onChange({ ...filters, userTags: setDimensionState(filters.userTags, v, next) })
+            }
+          />
+        ))}
+      </FacetSection>
+
+      <FacetSection title="Practice Status">
+        {STATUS_OPTIONS.map((v) => (
+          <FacetRow
+            key={v}
+            label={v}
+            count={countStatus(universe, v, filters, query)}
+            state={dimensionState(filters.status, v)}
+            onChange={(next) =>
+              onChange({ ...filters, status: setDimensionState(filters.status, v, next) })
+            }
+          />
+        ))}
+      </FacetSection>
+
+      <FacetSection title="Sheet Type">
+        {SHEET_TYPE_OPTIONS.map((v) => (
+          <FacetRow
+            key={v}
+            label={v}
+            count={countMatching(universe, 'sheetType', v, filters, query)}
+            state={dimensionState(filters.sheetType, v)}
+            onChange={(next) =>
+              onChange({ ...filters, sheetType: setDimensionState(filters.sheetType, v, next) })
+            }
+          />
+        ))}
+      </FacetSection>
+
+      <FacetSection title="Instrument">
+        {INSTRUMENT_OPTIONS.map((v) => (
+          <FacetRow
+            key={v}
+            label={v}
+            count={countMatching(universe, 'instrument', v, filters, query)}
+            state={dimensionState(filters.instrument, v)}
+            onChange={(next) =>
+              onChange({
+                ...filters,
+                instrument: setDimensionState(filters.instrument, v, next),
+              })
+            }
+          />
+        ))}
+      </FacetSection>
+
+      {/* Pages (design A of https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP):
+          shown pages, 1 to 12+, with how many pieces the range holds
+          under every other filter. */}
+      <FacetSection title="Pages">
+        <PageRangeSlider
+          value={filters.pages}
+          onChange={(pages) => onChange({ ...filters, pages })}
+          count={
+            universe.filter(
+              (p) =>
+                inPageRange(p.pageCount, filters.pages) &&
+                matchesFiltersExcept(p, filters, 'pages', query),
+            ).length
+          }
+        />
+      </FacetSection>
+
+      <FacetSection title="Key">
+        {KEY_OPTIONS.map((k) => (
+          <FacetRow
+            key={k}
+            label={k}
+            count={countMatching(universe, 'key', k, filters, query)}
+            state={dimensionState(filters.key, k)}
+            onChange={(next) =>
+              onChange({ ...filters, key: setDimensionState(filters.key, k, next) })
+            }
+          />
+        ))}
+      </FacetSection>
+    </>
+  )
+}
+
 function FilterDrawer({
+  universe,
   open,
   filters,
   query,
@@ -644,6 +411,7 @@ function FilterDrawer({
   onClose,
   onClear,
 }: {
+  universe: MockPiece[]
   open: boolean
   filters: FilterState
   query: string
@@ -692,130 +460,7 @@ function FilterDrawer({
         </p>
 
         <div className="flex-1 overflow-y-auto px-4 py-2">
-          {/* Moved to the top — these two are whole-library
-              toggles, not a facet you narrow down within, so they read
-              better as the first thing you see rather than buried after
-              five scrollable option lists. Rendered as FacetRows (with
-              live counts) rather than the plain checkbox+label Favorites
-              used before, for the same reason every other option in this
-              drawer shows a count — "Bookless pieces (3)" tells you
-              whether it's worth checking before you check it. */}
-          <FacetSection title="Show only">
-            <FacetRow
-              label="Favorites"
-              count={countFavorite(filters, query)}
-              state={filters.favorite}
-              onChange={(next) => onChange({ ...filters, favorite: next })}
-            />
-            <FacetRow
-              label="Bookless pieces"
-              count={countBookless(filters, query)}
-              state={filters.bookless}
-              onChange={(next) => onChange({ ...filters, bookless: next })}
-            />
-            <FacetRow
-              label="Has IMSLP number"
-              count={countHasImslp(filters, query)}
-              state={filters.hasImslpNumber}
-              onChange={(next) => onChange({ ...filters, hasImslpNumber: next })}
-            />
-            <FacetRow
-              label="Has annotations"
-              count={countHasAnnotations(filters, query)}
-              state={filters.hasAnnotations}
-              onChange={(next) => onChange({ ...filters, hasAnnotations: next })}
-            />
-          </FacetSection>
-
-          <FacetSection title="Your Tags">
-            {USER_TAG_OPTIONS.map((v) => (
-              <FacetRow
-                key={v}
-                label={v}
-                count={countTag(v, filters, query)}
-                state={dimensionState(filters.userTags, v)}
-                onChange={(next) =>
-                  onChange({ ...filters, userTags: setDimensionState(filters.userTags, v, next) })
-                }
-              />
-            ))}
-          </FacetSection>
-
-          <FacetSection title="Practice Status">
-            {STATUS_OPTIONS.map((v) => (
-              <FacetRow
-                key={v}
-                label={v}
-                count={countStatus(v, filters, query)}
-                state={dimensionState(filters.status, v)}
-                onChange={(next) =>
-                  onChange({ ...filters, status: setDimensionState(filters.status, v, next) })
-                }
-              />
-            ))}
-          </FacetSection>
-
-          <FacetSection title="Sheet Type">
-            {SHEET_TYPE_OPTIONS.map((v) => (
-              <FacetRow
-                key={v}
-                label={v}
-                count={countMatching('sheetType', v, filters, query)}
-                state={dimensionState(filters.sheetType, v)}
-                onChange={(next) =>
-                  onChange({ ...filters, sheetType: setDimensionState(filters.sheetType, v, next) })
-                }
-              />
-            ))}
-          </FacetSection>
-
-          <FacetSection title="Instrument">
-            {INSTRUMENT_OPTIONS.map((v) => (
-              <FacetRow
-                key={v}
-                label={v}
-                count={countMatching('instrument', v, filters, query)}
-                state={dimensionState(filters.instrument, v)}
-                onChange={(next) =>
-                  onChange({
-                    ...filters,
-                    instrument: setDimensionState(filters.instrument, v, next),
-                  })
-                }
-              />
-            ))}
-          </FacetSection>
-
-          {/* Pages (design A of https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP):
-              shown pages, 1 to 12+, with how many pieces the range holds
-              under every other filter. */}
-          <FacetSection title="Pages">
-            <PageRangeSlider
-              value={filters.pages}
-              onChange={(pages) => onChange({ ...filters, pages })}
-              count={
-                PIECES.filter(
-                  (p) =>
-                    inPageRange(p.pageCount, filters.pages) &&
-                    matchesFiltersExcept(p, filters, 'pages', query),
-                ).length
-              }
-            />
-          </FacetSection>
-
-          <FacetSection title="Key">
-            {KEY_OPTIONS.map((k) => (
-              <FacetRow
-                key={k}
-                label={k}
-                count={countMatching('key', k, filters, query)}
-                state={dimensionState(filters.key, k)}
-                onChange={(next) =>
-                  onChange({ ...filters, key: setDimensionState(filters.key, k, next) })
-                }
-              />
-            ))}
-          </FacetSection>
+          <FilterFacets universe={universe} filters={filters} query={query} onChange={onChange} />
         </div>
 
         {/* Just Clear now — live update means there's no
@@ -935,10 +580,6 @@ function TriStateControl({
       </button>
     </div>
   )
-}
-
-function pieceMatches(p: MockPiece, f: FilterState): boolean {
-  return matchesFiltersExcept(p, f, null, '')
 }
 
 // id doubles as a stand-in for "date added" — this fixture has no real
@@ -1082,13 +723,52 @@ function PieceListRow({ piece }: { piece: MockPiece }) {
 
 type ViewMode = 'grid' | 'list'
 
-export function PieceLibrarySample() {
-  useMockupTitle('Piece Library')
-
+// The library view itself (toolbar, chips, cards, Filter Drawer), shared by
+// this mockup and the Binder Details mockup, which passes its binder's pieces,
+// a header for above the cards and its own empty and no-match wording.
+export function MockLibraryView({
+  universe = PIECES,
+  searchPlaceholder = 'Search your library…',
+  shortcutTitle = 'Library',
+  extraShortcuts = [],
+  header,
+  emptyAll,
+  noMatch,
+  ofTotal = false,
+  showCountLine = true,
+  initialSort = { field: 'Date Added', direction: 'desc' },
+  onSortChange,
+}: {
+  universe?: MockPiece[]
+  searchPlaceholder?: string
+  shortcutTitle?: string
+  extraShortcuts?: Shortcut[]
+  // Rendered at the top of the scrolling area, above the cards.
+  header?: ReactNode
+  // Shown when `universe` itself is empty.
+  emptyAll?: EmptyMessage
+  // Overrides the no-match message for a search or filter that finds nothing.
+  noMatch?: (query: string, hasFilters: boolean) => EmptyMessage
+  // The chip row's count reads "12 of 48 pieces".
+  ofTotal?: boolean
+  showCountLine?: boolean
+  initialSort?: { field: SortField; direction: SortDirection }
+  // Told every sort change, so a page can remember it (Binder Details does, per binder).
+  onSortChange?: (sort: { field: SortField; direction: SortDirection }) => void
+}) {
   const [query, setQuery] = useState('')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
-  const [sortField, setSortField] = useState<SortField>('Date Added')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
+  const [sortField, setSortField] = useState<SortField>(initialSort.field)
+  const [sortDirection, setSortDirection] = useState<SortDirection>(initialSort.direction)
+  function changeSortField(field: SortField) {
+    setSortField(field)
+    onSortChange?.({ field, direction: sortDirection })
+  }
+  function reverseSort() {
+    const direction = sortDirection === 'asc' ? 'desc' : 'asc'
+    setSortDirection(direction)
+    onSortChange?.({ field: sortField, direction })
+  }
   const [drawerOpen, setDrawerOpen] = useState(false)
   // Same keyboard shortcuts as the real LibraryToolbar.tsx (lib/shortcuts.ts).
   const searchRef = useRef<HTMLInputElement>(null)
@@ -1113,10 +793,11 @@ export function PieceLibrarySample() {
       {
         key: 'r',
         label: 'Reverse the sort',
-        run: () => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc')),
+        run: reverseSort,
       },
+      ...extraShortcuts,
     ],
-    { title: 'Library' },
+    { title: shortcutTitle },
   )
   // Live update, not draft-then-"Show results". Every checkbox writes straight to
   // appliedFilters, no separate draft state — results, the pill row, and
@@ -1128,7 +809,7 @@ export function PieceLibrarySample() {
   // succession would otherwise fire a real request per click.
   const [appliedFilters, setAppliedFilters] = useState<FilterState>(EMPTY_FILTERS)
 
-  const filtered = PIECES.filter(
+  const filtered = universe.filter(
     (p) =>
       pieceMatches(p, appliedFilters) &&
       (!query.trim() || p.title.toLowerCase().includes(query.trim().toLowerCase())),
@@ -1136,109 +817,13 @@ export function PieceLibrarySample() {
   const pieces = sortPieces(filtered, sortField, sortDirection)
   const activeCount = activeFilterCount(appliedFilters)
 
+  const pillEntries = filterChipEntries(appliedFilters)
   function clearAppliedFilter(field: keyof FilterState, value?: string) {
-    if (
-      field === 'favorite' ||
-      field === 'bookless' ||
-      field === 'hasImslpNumber' ||
-      field === 'hasAnnotations'
-    ) {
-      setAppliedFilters((f) => ({ ...f, [field]: 'neutral' }))
-      return
-    }
-    if (field === 'pages') {
-      setAppliedFilters((f) => ({ ...f, pages: ANY_PAGES }))
-      return
-    }
-    setAppliedFilters((f) => ({
-      ...f,
-      [field]: setDimensionState(f[field] as Record<string, TriState>, value!, 'neutral'),
-    }))
+    setAppliedFilters((f) => clearFilter(f, field, value))
   }
 
-  const pillEntries: {
-    field: keyof FilterState
-    value?: string
-    label: string
-    state: TriState
-  }[] = [
-    ...(appliedFilters.favorite !== 'neutral'
-      ? [{ field: 'favorite' as const, label: 'Favorites', state: appliedFilters.favorite }]
-      : []),
-    ...(appliedFilters.bookless !== 'neutral'
-      ? [{ field: 'bookless' as const, label: 'Bookless pieces', state: appliedFilters.bookless }]
-      : []),
-    ...(appliedFilters.hasImslpNumber !== 'neutral'
-      ? [
-          {
-            field: 'hasImslpNumber' as const,
-            label: 'Has IMSLP number',
-            state: appliedFilters.hasImslpNumber,
-          },
-        ]
-      : []),
-    ...(appliedFilters.hasAnnotations !== 'neutral'
-      ? [
-          {
-            field: 'hasAnnotations' as const,
-            label: 'Has annotations',
-            state: appliedFilters.hasAnnotations,
-          },
-        ]
-      : []),
-    // One gray chip for the page range: "3–8 pages".
-    ...(isAnyPages(appliedFilters.pages)
-      ? []
-      : [
-          {
-            field: 'pages' as const,
-            label: pageRangeText(appliedFilters.pages),
-            state: 'include' as TriState,
-          },
-        ]),
-    ...Object.entries(appliedFilters.key).map(([v, state]) => ({
-      field: 'key' as const,
-      value: v,
-      label: v,
-      state,
-    })),
-    ...Object.entries(appliedFilters.instrument).map(([v, state]) => ({
-      field: 'instrument' as const,
-      value: v,
-      label: v,
-      state,
-    })),
-    ...Object.entries(appliedFilters.sheetType).map(([v, state]) => ({
-      field: 'sheetType' as const,
-      value: v,
-      label: v,
-      state,
-    })),
-    ...Object.entries(appliedFilters.userTags).map(([v, state]) => ({
-      field: 'userTags' as const,
-      value: v,
-      label: v,
-      state,
-    })),
-    ...Object.entries(appliedFilters.status).map(([v, state]) => ({
-      field: 'status' as const,
-      value: v,
-      label: v,
-      state,
-    })),
-  ]
-
   return (
-    <div className="flex flex-1 flex-col">
-      <div className="p-4 pb-0">
-        <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
-          Design mockup — <span className="font-medium text-ink">Piece Library sort/filter</span>.
-          Option B (Filter Drawer) from the sort/filter comparison. Search, Filters, Sort, and the
-          grid/list toggle are all genuinely interactive against the 10 fixture pieces below; cards
-          aren't real links.
-        </div>
-      </div>
-
+    <>
       {/* z-20, matching the real PieceBrowseView.tsx fix — the
           grid's practice-status badge is z-10 with no positioned ancestor
           of its own, so it ties with (and DOM-order-wins over) a z-10
@@ -1369,7 +954,7 @@ export function PieceLibrarySample() {
                   type="text"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search your library…"
+                  placeholder={searchPlaceholder}
                   className="w-full rounded-md border border-border bg-paper-raised py-2 pr-3 pl-9 text-sm text-ink"
                 />
               </div>
@@ -1399,8 +984,8 @@ export function PieceLibrarySample() {
                   triggerRef={sortTriggerRef}
                   field={sortField}
                   direction={sortDirection}
-                  onFieldChange={setSortField}
-                  onDirectionToggle={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                  onFieldChange={changeSortField}
+                  onDirectionToggle={reverseSort}
                 />
               </div>
             </div>
@@ -1411,7 +996,9 @@ export function PieceLibrarySample() {
             {(pillEntries.length > 0 || query.trim() !== '') && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="mr-1 text-xs font-medium tabular-nums text-ink-soft">
-                  {pieces.length.toLocaleString()} {pieces.length === 1 ? 'piece' : 'pieces'}
+                  {ofTotal
+                    ? `${pieces.length.toLocaleString()} of ${universe.length.toLocaleString()} ${universe.length === 1 ? 'piece' : 'pieces'}`
+                    : `${pieces.length.toLocaleString()} ${pieces.length === 1 ? 'piece' : 'pieces'}`}
                 </span>
                 {pillEntries.map((entry) => {
                   const excluded = entry.state === 'exclude'
@@ -1448,12 +1035,21 @@ export function PieceLibrarySample() {
       </PageToolbarPortal>
 
       <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
-        <p className="mb-3 text-xs text-ink-soft tabular-nums">
-          {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'}
-        </p>
+        {header}
 
-        {pieces.length === 0 && (
-          <EmptyState {...noMatchMessage('pieces', query, activeCount > 0)} />
+        {showCountLine && (
+          <p className="mb-3 text-xs text-ink-soft tabular-nums">
+            {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'}
+          </p>
+        )}
+
+        {universe.length === 0 && emptyAll && <EmptyState {...emptyAll} />}
+        {universe.length > 0 && pieces.length === 0 && (
+          <EmptyState
+            {...(noMatch
+              ? noMatch(query, activeCount > 0)
+              : noMatchMessage('pieces', query, activeCount > 0))}
+          />
         )}
 
         {pieces.length > 0 && viewMode === 'grid' && (
@@ -1509,6 +1105,7 @@ export function PieceLibrarySample() {
       </div>
 
       <FilterDrawer
+        universe={universe}
         open={drawerOpen}
         filters={appliedFilters}
         query={query}
@@ -1516,6 +1113,24 @@ export function PieceLibrarySample() {
         onClose={() => setDrawerOpen(false)}
         onClear={() => setAppliedFilters(EMPTY_FILTERS)}
       />
+    </>
+  )
+}
+
+export function PieceLibrarySample() {
+  useMockupTitle('Piece Library')
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="p-4 pb-0">
+        <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
+          Design mockup — <span className="font-medium text-ink">Piece Library sort/filter</span>.
+          Option B (Filter Drawer) from the sort/filter comparison. Search, Filters, Sort, and the
+          grid/list toggle are all genuinely interactive against the 10 fixture pieces below; cards
+          aren't real links.
+        </div>
+      </div>
+
+      <MockLibraryView />
     </div>
   )
 }
