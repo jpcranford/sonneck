@@ -77,54 +77,51 @@ function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) 
   const Icon = q ? SmartBinderIcon : BinderIcon
   const countText = `${count} ${count === 1 ? 'piece' : 'pieces'}`
   return (
-    // Layout B of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR: the icon on
-    // a tile with the title and summary in a raised card, like Book and Person
-    // Details' header cards; the actions are in the details toolbar above it,
-    // and search, Filters, Sort and grid/list sit in a row under it.
-    <div className="mb-4 rounded-2xl border border-border bg-paper-raised shadow-sm">
-      {/* items-start: the tile stays put when Show opens the chips under the
-          summary. */}
-      <div className="flex flex-wrap items-start gap-x-5 gap-y-3 p-5 sm:px-6">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-paper-sunken text-ink-soft">
-          <Icon size={30} />
-        </span>
-        <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <h1 className="min-w-0 font-display text-2xl font-medium break-words text-ink">
-            {binder.name}
-          </h1>
-          <p className="text-sm text-ink-soft">
-            {countText}
-            {q && (
-              <>
-                {' • '}
-                {summaryText(q)}{' '}
-                <button
-                  type="button"
-                  onClick={() => setExpanded((v) => !v)}
-                  aria-expanded={expanded}
-                  className="cursor-pointer font-medium text-accent hover:underline"
-                >
-                  {expanded ? 'Hide' : 'Show'}
-                </button>
-              </>
-            )}
-          </p>
-          {q && expanded && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <SavedChips q={q} />
-              <span className="ml-1 text-xs text-ink-soft">
-                {[
-                  binder.added.length > 0 && `${binder.added.length} added by hand`,
-                  binder.hidden.length > 0 && `${binder.hidden.length} hidden`,
-                ]
-                  .filter(Boolean)
-                  .map((t) => `• ${t}`)
-                  .join(' ')}
-              </span>
-            </div>
-          )}
+    // Layout E of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR: no card.
+    // Like Setlist Details, the title sits on the page itself under a small
+    // kicker naming the kind, with the summary under it and a rule before the
+    // search, Filters, Sort and grid/list row; the actions are in the details
+    // toolbar above.
+    <div className="mb-4 flex flex-col gap-1.5 border-b border-border pt-1 pb-5">
+      <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">
+        <Icon size={15} />
+        {q ? 'Smart binder' : 'Manual binder'}
+      </span>
+      <h1 className="min-w-0 font-display text-3xl font-medium break-words text-ink">
+        {binder.name}
+      </h1>
+      <p className="text-sm text-ink-soft">
+        {countText}
+        {q && (
+          <>
+            {' • '}
+            {/* The kicker already says "Smart", so the line starts at the search. */}
+            {summaryText(q).replace(/^Smart: /, '')}{' '}
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              className="cursor-pointer font-medium text-accent hover:underline"
+            >
+              {expanded ? 'Hide' : 'Show'}
+            </button>
+          </>
+        )}
+      </p>
+      {q && expanded && (
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
+          <SavedChips q={q} />
+          <span className="ml-1 text-xs text-ink-soft">
+            {[
+              binder.added.length > 0 && `${binder.added.length} added by hand`,
+              binder.hidden.length > 0 && `${binder.hidden.length} hidden`,
+            ]
+              .filter(Boolean)
+              .map((t) => `• ${t}`)
+              .join(' ')}
+          </span>
         </div>
-      </div>
+      )}
     </div>
   )
 }
@@ -871,12 +868,12 @@ export function BinderDetailsMockup() {
         </div>
         <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           <p>
-            Design mockup — <span className="font-medium text-ink">Binder Details</span>, layout B
-            (the details pages’ toolbar, a header card, the controls under it). Search, Filters,
-            Sort and grid/list work on the binder’s pieces; each binder keeps the sort you last
-            used. Pin, Edit Binder (E) and Delete work too. In Edit Binder, Edit search and filters…
-            shows the library mockup’s own Filter Drawer sections, as the app’s Filter Drawer would.
-            Nothing is saved.
+            Design mockup — <span className="font-medium text-ink">Binder Details</span>, layout E
+            (the details pages’ toolbar, the title on the page, the controls under a rule). Search,
+            Filters, Sort and grid/list work on the binder’s pieces; each binder keeps the sort you
+            last used. Pin, Edit Binder (E) and Delete work too. In Edit Binder, Edit search and
+            filters… shows the library mockup’s own Filter Drawer sections, as the app’s Filter
+            Drawer would. Nothing is saved.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span>Binder:</span>

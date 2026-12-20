@@ -124,7 +124,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/binder-details',
         name: 'Binder Details',
-        note: 'A binder’s page, layout B: the details pages’ toolbar (Back, Delete, Pin, Edit Binder), a header card with the title and summary, then search, Filters, Sort and grid/list under it. Switch binders at the top. Try Show on a smart binder’s summary, search within it, Pin, and Edit Binder (E).',
+        note: 'A binder’s page, layout E: the details pages’ toolbar (Back, Delete, Pin, Edit Binder), the title on the page under a Smart or Manual kicker with its summary, then search, Filters, Sort and grid/list under a rule. Switch binders at the top; try Show, Pin and Edit Binder (E).',
         testing: [
           'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
         ],
