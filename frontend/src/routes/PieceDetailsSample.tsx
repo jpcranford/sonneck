@@ -707,10 +707,9 @@ export function PieceDetailsSample() {
   // Starts already in one setlist, fixture-only — demonstrates the "this
   // piece is already in a setlist" indicator next to the favorite heart
   // without needing an extra click first.
-  // Starts in two setlists (not just one) so the InfoTooltip below
-  // demonstrates the real "In X, Y" multi-setlist joined message, not just
-  // the single-name case.
-  const [pieceSetlistIds, setPieceSetlistIds] = useState<string[]>(['1', '2'])
+  // Starts in two dated setlists and the undated Spring Showcase, so the
+  // picker opens with all three ticked before the other upcoming sets.
+  const [pieceSetlistIds, setPieceSetlistIds] = useState<string[]>(['1', '2', '9'])
   // In a set that isn't archived (undated sets count).
   const inUpcomingSet = pieceSetlistIds.some((id) => {
     const set = ALL_MOCK_SETLISTS.find((s) => s.id === id)

@@ -92,7 +92,10 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/add-to-setlist',
         name: 'Add to Setlist',
         note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, Add to Binder with its checkbox picker (a smart binder's match unticks to hide), and Add to or Remove from Practice List.",
-        testing: ['New Setlist… at the foot of the setlist picker, as in Add to Binder.'],
+        testing: [
+          'New Setlist… at the foot of the setlist picker, as in Add to Binder.',
+          'The picker opens with every live set the piece is in, undated ones included.',
+        ],
       },
     ],
   },

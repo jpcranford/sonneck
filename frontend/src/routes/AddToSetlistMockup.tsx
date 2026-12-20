@@ -19,9 +19,9 @@ import { ContextMenu } from '../components/ContextMenu'
 import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
 import { MODAL_TRANSITION_MS } from '../components/Modal'
 import { EditSetlistModal } from './EditSetlistMockup'
+import { pickerOpeningList } from '../lib/setlistPickerList'
 import {
   ALL_MOCK_SETLISTS,
-  getUpcomingSetlists,
   isEffectivelyArchived,
   type MockSetlist,
 } from '../lib/setlistsMockupFixture'
@@ -76,7 +76,9 @@ const FIXTURE_PIECES: FixturePiece[] = [
     title: 'Prelude in C Major, BWV 846',
     meta: 'J.S. Bach • 1722',
     favorite: true,
-    setlistIds: ['1'],
+    // Sunday Morning Service, and the undated Spring Showcase: the picker
+    // opens with both, ticked, before the other upcoming sets.
+    setlistIds: ['1', '9'],
     practiceStatus: 'Learning',
   },
   {
@@ -216,11 +218,9 @@ function SetlistToggleRow({
 // flat checkbox list: a search bar (for reaching a setlist that isn't one
 // of the handful shown by default — "unlisted" here means "not already
 // visible below," not "doesn't exist") whose own dropdown always keeps a
-// pinned "New Setlist…" row at the bottom, and beneath it the same "5
-// soonest upcoming" quick list the real sidebar shows — computed via the
-// exact same getUpcomingSetlists call against the same fixture universe
-// (lib/setlistsMockupFixture.ts), so this popover's quick list is honestly
-// the same data as the sidebar's, not just similarly shaped. An empty quick
+// pinned "New Setlist…" row at the bottom, and beneath it the quick list:
+// every live setlist the piece is in, then the soonest upcoming ones up to
+// five (lib/setlistPickerList.ts), worked out once per open. An empty quick
 // list shows centered, de-emphasized italic text rather than nothing.
 //
 // "Present until dismissed" — opening/closing is still owned by the
@@ -253,8 +253,20 @@ export function AddToSetlistPicker({
   // stays mounted until the modal has finished closing.
   const [creating, setCreating] = useState<'no' | 'open' | 'closing'>('no')
 
-  const quickList = useMemo(() => getUpcomingSetlists(allSetlists, 5), [allSetlists])
-  const quickListIds = useMemo(() => new Set(quickList.map((s) => s.id)), [quickList])
+  // The piece's own live sets, then upcoming ones up to 5
+  // (lib/setlistPickerList.ts). Worked out once when the picker opens and
+  // kept while it's open, so an unticked set keeps its row.
+  const [quickListIds] = useState(() =>
+    pickerOpeningList(allSetlists, new Set(setlistIds), isEffectivelyArchived).map((s) => s.id),
+  )
+  const quickList = useMemo(
+    () =>
+      quickListIds.flatMap((id) => {
+        const set = allSetlists.find((s) => s.id === id)
+        return set ? [set] : []
+      }),
+    [allSetlists, quickListIds],
+  )
 
   // The search universe is deliberately "everything not already shown in
   // the quick list below" — that's what makes it a search for *unlisted*
@@ -262,7 +274,7 @@ export function AddToSetlistPicker({
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase()
     return allSetlists.filter(
-      (s) => !quickListIds.has(s.id) && (q === '' || s.name.toLowerCase().includes(q)),
+      (s) => !quickListIds.includes(s.id) && (q === '' || s.name.toLowerCase().includes(q)),
     )
   }, [allSetlists, quickListIds, query])
 
@@ -417,7 +429,7 @@ export function AddToSetlistPicker({
             <SetlistToggleRow
               key={setlist.id}
               name={setlist.name}
-              date={formatShortDate(setlist.gigDate)}
+              date={setlist.gigDate ? formatShortDate(setlist.gigDate) : undefined}
               checked={setlistIds.includes(setlist.id)}
               onToggle={() => onToggle(setlist.id)}
             />

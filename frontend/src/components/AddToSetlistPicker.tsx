@@ -12,7 +12,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { IconCalendarPlus, IconPlus, IconSearch, IconX } from '@tabler/icons-react'
 import {
   addSetlistEntry,
-  getUpcomingSetlists,
   listPieceSetlistMemberships,
   listSetlists,
   removeSetlistEntry,
@@ -20,6 +19,7 @@ import {
 import { ApiError } from '../api/client'
 import type { Setlist } from '../api/types'
 import { formatDateOnly } from '../lib/dateOnly'
+import { pickerOpeningList } from '../lib/setlistPickerList'
 import { CheckboxMark } from './Checkbox'
 import { EditSetlistModal } from './EditSetlistModal'
 import { MODAL_TRANSITION_MS } from './Modal'
@@ -122,8 +122,11 @@ export function AddToSetlistPicker({
     flipHeight: 360,
   })
 
-  const { data: allSetlists = [] } = useQuery({ queryKey: ['setlists'], queryFn: listSetlists })
-  const { data: memberships = [] } = useQuery({
+  const { data: allSetlists = [], isSuccess: setlistsLoaded } = useQuery({
+    queryKey: ['setlists'],
+    queryFn: listSetlists,
+  })
+  const { data: memberships = [], isSuccess: membershipsLoaded } = useQuery({
     queryKey: ['setlist-memberships'],
     queryFn: listPieceSetlistMemberships,
   })
@@ -167,8 +170,25 @@ export function AddToSetlistPicker({
     }
   }
 
-  const quickList = useMemo(() => getUpcomingSetlists(allSetlists, 5), [allSetlists])
-  const quickListIds = useMemo(() => new Set(quickList.map((s) => s.id)), [quickList])
+  // The piece's own live sets (the ones that turn its button green), then
+  // upcoming ones up to 5 (lib/setlistPickerList.ts). Worked out once, when
+  // both lists have loaded, and kept while the picker is open, so a set
+  // unticked here keeps its row rather than jumping out of the list.
+  const [frozenIds, setFrozenIds] = useState<number[] | null>(null)
+  if (frozenIds === null && setlistsLoaded && membershipsLoaded) {
+    setFrozenIds(
+      pickerOpeningList(allSetlists, checkedIds, (s) => s.effectiveArchived).map((s) => s.id),
+    )
+  }
+  const quickList = useMemo(
+    () =>
+      (frozenIds ?? []).flatMap((id) => {
+        const set = allSetlists.find((s) => s.id === id)
+        return set ? [set] : []
+      }),
+    [allSetlists, frozenIds],
+  )
+  const quickListIds = useMemo(() => new Set(frozenIds), [frozenIds])
 
   // The search universe is deliberately "everything not already shown in
   // the quick list below" — that's what makes it a search for *unlisted*
@@ -329,14 +349,14 @@ export function AddToSetlistPicker({
       </div>
 
       <div className="mt-2 border-t border-border pt-1">
-        {quickList.length === 0 ? (
+        {frozenIds === null ? null : quickList.length === 0 ? (
           <p className="px-3 py-3 text-center text-sm text-ink-soft/60 italic">No upcoming sets</p>
         ) : (
           quickList.map((setlist) => (
             <SetlistToggleRow
               key={setlist.id}
               name={setlist.name}
-              date={formatShortDate(setlist.gigDate)}
+              date={setlist.gigDate ? formatShortDate(setlist.gigDate) : undefined}
               checked={checkedIds.has(setlist.id)}
               pending={pending}
               onToggle={() => toggle(setlist)}
