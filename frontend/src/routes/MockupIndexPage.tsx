@@ -119,7 +119,8 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/book-details',
         name: 'Book Details',
-        note: 'Book Details: the header card, then the book’s pieces in a grid or list. Its binder button adds the whole book to a binder (it keeps following the book); a binder holding some of its pieces says how many.',
+        note: 'Book Details: the header card, then the book’s pieces in a grid or list. The cover’s camera badge uploads a cover; right-click it to remove one. Its binder button adds the whole book to a binder, which keeps following it; a binder holding some of its pieces says how many.',
+        testing: ['The cover’s camera badge, in place of the toolbar’s photo button.'],
       },
       {
         to: '/mockup/binder-details',

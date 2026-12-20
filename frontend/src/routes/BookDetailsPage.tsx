@@ -15,12 +15,12 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   IconArrowLeft,
+  IconCameraFilled,
   IconEditFilled,
   IconExternalLink,
   IconFileTypePdf,
   IconFileX,
   IconHeartFilled,
-  IconPhotoUp,
   IconTrash,
 } from '@tabler/icons-react'
 import {
@@ -712,18 +712,6 @@ export function BookDetailsPage() {
                 <IconFileTypePdf size={16} />
               </span>
             )}
-            {canEdit && (
-              <button
-                type="button"
-                onClick={openCoverFilePicker}
-                aria-label="Change cover image"
-                title="Change cover image"
-                className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
-              >
-                <HitArea />
-                <IconPhotoUp size={16} />
-              </button>
-            )}
             <input
               ref={coverFileInputRef}
               type="file"
@@ -816,14 +804,12 @@ export function BookDetailsPage() {
               own aspect ratio once the details column is taller. */}
           <div className="@container overflow-hidden rounded-2xl border border-border bg-paper-raised shadow-sm">
             <div className="flex flex-col gap-6 p-7 @min-[520px]:flex-row @min-[520px]:items-start">
-              {/* Custom cover upload — right-click (desktop) or
-                  long-press (touch) the cover to change/remove it, same
-                  ContextMenu component pieces already use. hideTriggerButton
-                  since "D" (the top toolbar's camera button) already covers
-                  the always-visible/discoverable path for the same action —
-                  no "⋯" icon needed here too. hasCustomCover joins fileHash
-                  as a second possible cover source; getBookCoverUrl resolves
-                  which one server-side. */}
+              {/* Custom cover: a camera badge on the cover's corner is its
+                  one visible trigger, as on Person Details' portrait (no
+                  toolbar button); right-click/long-press opens Change and,
+                  with a custom cover, Remove. hasCustomCover joins fileHash
+                  as a second possible cover source; getBookCoverUrl
+                  resolves which one server-side. */}
               <ContextMenu items={coverContextMenuItems} hideTriggerButton>
                 {/* Longest side capped at 150px, shorter side following the
                     image's own aspect ratio — not a fixed 110px width
@@ -842,42 +828,55 @@ export function BookDetailsPage() {
                     (IconFileX below) has no image to derive a shape from,
                     so it keeps a fixed 2:3 placeholder capped the same way
                     (height, its longer side, at 150px). */}
-                <div
-                  className={`shrink-0 overflow-hidden rounded-md border border-border bg-paper-sunken ${
-                    book.hasCustomCover || book.fileHash
-                      ? coverLoaded
-                        ? 'w-fit'
-                        : 'h-[150px] w-[150px]'
-                      : 'aspect-[2/3] h-[150px]'
-                  }`}
-                >
-                  {book.hasCustomCover || book.fileHash ? (
-                    <img
-                      key={coverSource}
-                      src={getBookCoverUrl(
-                        book.id,
-                        book.coverImageHash ?? thumbVersion(book.fileHash),
-                      )}
-                      onLoad={() => setCoverLoaded(true)}
-                      alt=""
-                      className={
-                        coverLoaded
-                          ? 'block h-auto max-h-[150px] w-auto max-w-[150px]'
-                          : 'invisible h-full w-full'
-                      }
-                    />
-                  ) : (
-                    // file-x on flat-sunken, locked in the "No-File Cover" design
-                    // review. Solid pre-blended hex, not a translucent opacity
-                    // utility — see the matching comment in BookGridCard.tsx.
-                    <div className="flex h-full w-full items-center justify-center">
-                      <IconFileX size={28} className="text-ink-fainter" />
-                    </div>
+                <div className="relative w-fit shrink-0 self-start">
+                  <div
+                    className={`shrink-0 overflow-hidden rounded-md border border-border bg-paper-sunken ${
+                      book.hasCustomCover || book.fileHash
+                        ? coverLoaded
+                          ? 'w-fit'
+                          : 'h-[150px] w-[150px]'
+                        : 'aspect-[2/3] h-[150px]'
+                    }`}
+                  >
+                    {book.hasCustomCover || book.fileHash ? (
+                      <img
+                        key={coverSource}
+                        src={getBookCoverUrl(
+                          book.id,
+                          book.coverImageHash ?? thumbVersion(book.fileHash),
+                        )}
+                        onLoad={() => setCoverLoaded(true)}
+                        alt=""
+                        className={
+                          coverLoaded
+                            ? 'block h-auto max-h-[150px] w-auto max-w-[150px]'
+                            : 'invisible h-full w-full'
+                        }
+                      />
+                    ) : (
+                      // file-x on flat-sunken, locked in the "No-File Cover" design
+                      // review. Solid pre-blended hex, not a translucent opacity
+                      // utility — see the matching comment in BookGridCard.tsx.
+                      <div className="flex h-full w-full items-center justify-center">
+                        <IconFileX size={28} className="text-ink-fainter" />
+                      </div>
+                    )}
+                  </div>
+                  {canEdit && (
+                    <button
+                      type="button"
+                      onClick={openCoverFilePicker}
+                      aria-label="Change cover image"
+                      title="Change cover image"
+                      className="absolute right-1.5 bottom-1.5 flex size-8 cursor-pointer items-center justify-center rounded-full border-2 border-paper-raised bg-scrim text-white shadow-md hover:bg-scrim/85"
+                    >
+                      <IconCameraFilled size={14} />
+                    </button>
                   )}
                 </div>
               </ContextMenu>
               <div className="min-w-0 flex-1">
-                {/* Edit/Change Cover/Open Book PDF live in the top toolbar
+                {/* Edit/Open Book PDF live in the top toolbar
                     above — this row is now just the title, no
                     longer needs its own justify-between wrapper since
                     there's nothing left to push to the opposite side. */}

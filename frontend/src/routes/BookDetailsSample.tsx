@@ -9,6 +9,7 @@ import {
 import { Link } from 'react-router-dom'
 import {
   IconArrowLeft,
+  IconCameraFilled,
   IconEditFilled,
   IconExternalLink,
   IconFileTypePdf,
@@ -18,7 +19,6 @@ import {
   IconLayoutList,
   IconLayoutListFilled,
   IconMusic,
-  IconPhotoUp,
   IconTrash,
 } from '@tabler/icons-react'
 import { hyphenateISBN, isbnSearchUrl } from '../lib/isbn'
@@ -775,15 +775,15 @@ export function BookDetailsSample() {
         fixture's data doesn't correspond to any real record, so wiring these to a real API call
         could edit or delete whatever real book happens to share its id. Custom cover upload{' '}
         <em>is</em> genuinely interactive though (same for the right-click/long-press cover menu) —
-        try the photo-upload icon in the top toolbar, or right-click/long-press the cover itself.
+        try the camera badge on the cover, or right-click/long-press the cover itself.
       </div>
 
-      {/* Edit / Change Cover / Open Book PDF live in this top toolbar row,
+      {/* Edit / Open Book PDF live in this top toolbar row,
           styled to mirror Piece Details page's own toolbar exactly
           (PiecePage.tsx: icon-only buttons first, one labeled
           ActionButton-style button last) rather than mixed styling — Open
-          Book PDF uses the same bordered-square icon-only look as Change
-          Cover instead of an accent-filled treatment, and Edit Book gets a
+          Book PDF uses the same bordered-square icon-only look as Add to
+          Binder instead of an accent-filled treatment, and Edit Book gets a
           label instead of being the odd icon-only one out. */}
       {/* flex-wrap (same fix as PieceDetailsSample's own toolbar, see that
           file's comment for the full measurement-backed reasoning): at
@@ -854,18 +854,6 @@ export function BookDetailsSample() {
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconFileTypePdf size={16} />
           </button>
-          {/* "D" from the cover-upload comparison — identical bordered-
-              square treatment to Open Book PDF right beside it. */}
-          <button
-            type="button"
-            onClick={openCoverFilePicker}
-            aria-label="Change cover image"
-            title="Change cover image"
-            className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
-          >
-            <span data-hit aria-hidden="true" className="hit-area" />
-            <IconPhotoUp size={16} />
-          </button>
           {/* Add to Binder: adds the whole book, live (every piece in it,
               now and later). Right before Edit Book, as Piece Details puts
               its organizing buttons; green while the book is in any binder,
@@ -902,7 +890,7 @@ export function BookDetailsSample() {
               below ~348px), and unlike the outer row this group has no
               second line to drop to without the divider ending up
               orphaned. Dropping the label instead — same icon-only
-              treatment its siblings (Delete/Open PDF/Change Cover) already
+              treatment its siblings (Delete/Open PDF) already
               use — shrinks it enough to fit down to 320px. max-[360px], not
               max-[348px]: per this project's own documented arbitrary-
               breakpoint gotcha (max-[Npx] is exclusive, so max-[Npx] alone
@@ -937,17 +925,10 @@ export function BookDetailsSample() {
           {/* Stacked until the card itself is 520px wide, then side by
               side — same container query as the real BookDetailsPage.tsx. */}
           <div className="flex flex-col gap-6 p-7 @min-[520px]:flex-row @min-[520px]:items-start">
-            {/* Custom cover upload, combining trigger "D" (header toolbar
-                button, below) with trigger "E" (this context menu).
-                The cover itself renders exactly as it already does either
-                way (no corner button, no dropzone styling) — "E" wraps it
-                in the same ContextMenu component piece cards already use
-                (right-click on desktop, long-press on touch), with
-                hideTriggerButton so no "⋯" icon competes with "D"'s
-                always-visible header button for the same action. Applies
-                regardless of file status — a book with a real PDF and a
-                perfectly good thumbnail can still have it overridden, not
-                just a book with no cover to begin with. */}
+            {/* Custom cover: a camera badge on the cover's corner is its
+                one visible trigger, as Person Details' portrait has (no
+                toolbar button); right-click/long-press opens Change and,
+                with a custom cover, Remove. */}
             <ContextMenu items={coverContextMenuItems} hideTriggerButton>
               {/* Longest side capped at 150px, shorter side following the
                   image's own aspect ratio — not a fixed 150px width. A
@@ -963,30 +944,41 @@ export function BookDetailsSample() {
                   loading, reserve a 150×150 square (a neutral upper bound
                   in both directions, since the real shape isn't known
                   yet) rather than guessing an orientation. */}
-              <div
-                className={`shrink-0 overflow-hidden rounded-md border border-border bg-white ${
-                  customCoverUrl
-                    ? coverLoaded
-                      ? 'w-fit'
-                      : 'h-[150px] w-[150px]'
-                    : 'aspect-[100/74] w-[150px]'
-                }`}
-              >
-                {customCoverUrl ? (
-                  <img
-                    key={customCoverUrl}
-                    src={customCoverUrl}
-                    onLoad={() => setCoverLoaded(true)}
-                    alt=""
-                    className={
-                      coverLoaded
-                        ? 'block h-auto max-h-[150px] w-auto max-w-[150px]'
-                        : 'invisible h-full w-full'
-                    }
-                  />
-                ) : (
-                  <SheetThumb />
-                )}
+              <div className="relative w-fit shrink-0 self-start">
+                <div
+                  className={`shrink-0 overflow-hidden rounded-md border border-border bg-white ${
+                    customCoverUrl
+                      ? coverLoaded
+                        ? 'w-fit'
+                        : 'h-[150px] w-[150px]'
+                      : 'aspect-[100/74] w-[150px]'
+                  }`}
+                >
+                  {customCoverUrl ? (
+                    <img
+                      key={customCoverUrl}
+                      src={customCoverUrl}
+                      onLoad={() => setCoverLoaded(true)}
+                      alt=""
+                      className={
+                        coverLoaded
+                          ? 'block h-auto max-h-[150px] w-auto max-w-[150px]'
+                          : 'invisible h-full w-full'
+                      }
+                    />
+                  ) : (
+                    <SheetThumb />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={openCoverFilePicker}
+                  aria-label="Change cover image"
+                  title="Change cover image"
+                  className="absolute right-1.5 bottom-1.5 flex size-8 cursor-pointer items-center justify-center rounded-full border-2 border-paper-raised bg-scrim text-white shadow-md hover:bg-scrim/85"
+                >
+                  <IconCameraFilled size={14} />
+                </button>
               </div>
             </ContextMenu>
             <input
@@ -997,7 +989,7 @@ export function BookDetailsSample() {
               onChange={handleCoverFileChosen}
             />
             <div className="min-w-0 flex-1">
-              {/* Edit/Change Cover/Open Book PDF live in the top toolbar
+              {/* Edit/Open Book PDF live in the top toolbar
                   above — this row is now just the title, no longer needs
                   its own justify-between wrapper since there's nothing
                   left to push to the opposite side. */}
