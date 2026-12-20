@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ANY_PAGES, isAnyPages, pageRangeText } from '../lib/pageRange'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { IconX } from '@tabler/icons-react'
@@ -8,6 +8,11 @@ import { ApiError } from '../api/client'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { PieceGridCard } from './PieceGridCard'
 import { PieceListCard } from './PieceListCard'
+import type { ContextMenuItem } from './ContextMenu'
+import { SaveAsBinderModal } from './SaveAsBinderModal'
+import { SmartBinderIcon } from './BinderIcons'
+import { savedQueryFrom } from '../lib/savedQuery'
+import type { Piece } from '../api/types'
 import { type SortDirection, type SortFieldOption } from './SortControl'
 import { MatchCount } from './MatchCount'
 import { LibraryToolbar } from './LibraryToolbar'
@@ -76,6 +81,12 @@ interface PieceBrowseViewProps {
    * so a runtime-computed `minmax(${n}px,1fr)` wouldn't actually generate
    * the CSS. */
   gridCardSize?: 'default' | 'compact'
+  /** Extra items for each piece's menu (Binder Details' Remove from
+   * <binder>). */
+  pieceMenuItems?: (piece: Piece) => ContextMenuItem[]
+  /** Offers "Save as binder" at the end of the filter-chip row while a
+   * search or filter is on (the Library, with `create`). */
+  canSaveAsBinder?: boolean
   /** This view's own nav label (e.g. "Library", "Favorites") — forwarded
    * to every card so Piece Details' Back control can say "Back to X"
    * once navigated to from here. */
@@ -137,6 +148,8 @@ export function PieceBrowseView({
   empty,
   noMatchNoun = 'pieces',
   gridCardSize = 'default',
+  pieceMenuItems,
+  canSaveAsBinder = false,
   backLabel,
   pageTitle,
   viewKey,
@@ -387,6 +400,12 @@ export function PieceBrowseView({
   // so a save that refreshes the list refreshes the count too; the last
   // number stays up while a new one loads.
   const showFilterRow = pillEntries.length > 0 || debouncedQuery.trim() !== ''
+  // Save as binder: the search and filters as the server stores them. Once
+  // saved, the row says so with a link, until the search or filters change.
+  const savedQuery = savedQueryFrom(debouncedQuery, debouncedDrawerFilters)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [saveOpens, setSaveOpens] = useState(0)
+  const [savedAs, setSavedAs] = useState<{ query: string; id: number; name: string } | null>(null)
   const { data: matchCount } = useQuery({
     queryKey: ['pieces', 'count', { query: debouncedQuery, ...debouncedDrawerFilters, ...filters }],
     queryFn: () =>
@@ -457,7 +476,52 @@ export function PieceBrowseView({
               Clear all
             </button>
           )}
+          {canSaveAsBinder &&
+            (savedAs?.query === savedQuery ? (
+              <span className="ml-1 text-xs text-ink-soft">
+                Saved as{' '}
+                <Link
+                  to={`/binders/${savedAs.id}`}
+                  className="font-semibold text-accent hover:underline"
+                >
+                  {savedAs.name}
+                </Link>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setSaveOpens((n) => n + 1)
+                  setSaveOpen(true)
+                }}
+                className="ml-1 flex cursor-pointer items-center gap-1 text-xs font-semibold text-accent hover:underline"
+              >
+                <SmartBinderIcon size={14} />
+                Save as binder
+              </button>
+            ))}
         </div>
+      )}
+      {canSaveAsBinder && (
+        <SaveAsBinderModal
+          key={`save-${saveOpens}`}
+          open={saveOpen}
+          search={debouncedQuery}
+          savedQuery={savedQuery}
+          chips={pillEntries.map((e) => ({
+            key: e.field + String(e.value ?? ''),
+            label: e.label,
+            excluded: e.state === 'exclude',
+            tone: pieceFilterTone(e.field),
+          }))}
+          count={matchCount}
+          sort={{ field: sortField, dir: sortDirection }}
+          onClose={() => setSaveOpen(false)}
+          onSaved={(b) => {
+            setSavedAs({ query: savedQuery, id: b.id, name: b.name })
+            setSaveOpen(false)
+          }}
+        />
       )}
     </LibraryToolbar>
   )
@@ -494,6 +558,7 @@ export function PieceBrowseView({
                   piece={piece}
                   backLabel={backLabel}
                   siblingPieces={pieces}
+                  extraMenuItems={pieceMenuItems?.(piece)}
                 />
               ))}
             </div>
@@ -529,6 +594,7 @@ export function PieceBrowseView({
                 piece={piece}
                 backLabel={backLabel}
                 siblingPieces={pieces}
+                extraMenuItems={pieceMenuItems?.(piece)}
               />
             ))}
           </div>

@@ -9,9 +9,10 @@ import { ApiError } from '../api/client'
 import type { Piece } from '../api/types'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { pieceToWriteRequest } from '../lib/pieceToWriteRequest'
-import { ContextMenu, type ContextMenuHandle } from './ContextMenu'
+import { ContextMenu, type ContextMenuHandle, type ContextMenuItem } from './ContextMenu'
 import { EditPieceModal } from './EditPieceModal'
 import { AddToSetlistPicker } from './AddToSetlistPicker'
+import { AddToBinderPicker } from './AddToBinderPicker'
 import { PracticeStatusStrip } from './PracticeStatusStrip'
 import { confirmAction, showAlert } from '../lib/dialogs'
 
@@ -34,6 +35,9 @@ interface PieceContextMenuProps {
   /** Called once "Add to Practice List" has saved — the Practice
    * Dashboard's nudge toward its drawer. */
   onAddedToPracticeList?: () => void
+  /** Extra items after Add to Binder (Binder Details' Remove from
+   * <binder>). */
+  extraItems?: ContextMenuItem[]
 }
 
 // Shared right-click menu for piece cards (Library grid + list, Book
@@ -41,7 +45,8 @@ interface PieceContextMenuProps {
 // without `practice`), then (the Practice Dashboard only) "Open Piece
 // Details", a favorite toggle, "Add to Practice List" or
 // "Remove from Practice List" (hidden without `practice`), "Add to Setlist"
-// (hidden without `create`), "Edit Piece", and, at the end, a destructive
+// and "Add to Binder" (hidden without `create`), a caller's own extra items,
+// "Edit Piece", and, at the end, a destructive
 // "Delete Piece".
 export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuProps>(
   function PieceContextMenu(
@@ -52,6 +57,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
       siblingPieces,
       openDetailsBackLabel,
       onAddedToPracticeList,
+      extraItems,
     },
     ref,
   ) {
@@ -63,6 +69,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
     // lists (keys, people, tags…) as live queries the page never shows.
     const [editMounted, setEditMounted] = useState(false)
     const [pickerOpen, setPickerOpen] = useState(false)
+    const [binderPickerOpen, setBinderPickerOpen] = useState(false)
     const cardRef = useRef<HTMLDivElement>(null)
     const queryClient = useQueryClient()
     const canEdit = hasPermission(useAuth(), 'edit')
@@ -201,8 +208,13 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
                 ]
               : []),
             ...(canCreate
-              ? [{ label: 'Add to Setlist', onSelect: () => setPickerOpen(true) }]
+              ? [
+                  { label: 'Add to Setlist', onSelect: () => setPickerOpen(true) },
+                  // Binders follow setlists' permissions: adding needs `create`.
+                  { label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) },
+                ]
               : []),
+            ...(extraItems ?? []),
             ...(canEdit
               ? [
                   {
@@ -247,6 +259,17 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
             pieceId={piece.id}
             anchorRef={cardRef}
             onClose={() => setPickerOpen(false)}
+          />
+        )}
+        {canCreate && binderPickerOpen && (
+          <AddToBinderPicker
+            piece={{
+              id: piece.id,
+              title: piece.title,
+              composer: piece.composer.values[0]?.name ?? '',
+            }}
+            anchorRef={cardRef}
+            onClose={() => setBinderPickerOpen(false)}
           />
         )}
       </div>

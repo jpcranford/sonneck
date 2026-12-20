@@ -116,7 +116,11 @@ export function AddToSetlistPicker({
   const [creating, setCreating] = useState<'no' | 'open' | 'closing'>('no')
   const queryClient = useQueryClient()
 
-  const position = useAnchoredPanel(anchorRef, true, 'below-center', { panelWidth: 256 })
+  const position = useAnchoredPanel(anchorRef, true, 'below-center', {
+    panelWidth: 256,
+    // Opens above its button when there's no room below.
+    flipHeight: 320,
+  })
 
   const { data: allSetlists = [] } = useQuery({ queryKey: ['setlists'], queryFn: listSetlists })
   const { data: memberships = [] } = useQuery({

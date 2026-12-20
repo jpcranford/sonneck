@@ -9,6 +9,7 @@ import { formatPieceMeta } from '../lib/formatPieceMeta'
 import { ClickableCard } from './ClickableCard'
 import { PageCycleControl } from './PageCycleControl'
 import { PieceContextMenu } from './PieceContextMenu'
+import type { ContextMenuItem } from './ContextMenu'
 import { TagPills } from './TagPills'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 
@@ -21,9 +22,16 @@ interface PieceListCardProps {
   /** Passed straight through to PieceContextMenu/EditPieceModal — see
    * PieceContextMenu's own doc comment. */
   siblingPieces?: Piece[]
+  /** Extra items for its menu (Binder Details' Remove from <binder>). */
+  extraMenuItems?: ContextMenuItem[]
 }
 
-export function PieceListCard({ piece, backLabel, siblingPieces }: PieceListCardProps) {
+export function PieceListCard({
+  piece,
+  backLabel,
+  siblingPieces,
+  extraMenuItems,
+}: PieceListCardProps) {
   const thumbVersion = useThumbnailVersion()
   const [page, setPage] = useState(piece.thumbnailPage)
   const meta = formatPieceMeta(piece)
@@ -40,7 +48,12 @@ export function PieceListCard({ piece, backLabel, siblingPieces }: PieceListCard
   return (
     // No visible "⋯" trigger, same as PieceGridCard — right-click
     // (desktop) and ContextMenu's built-in long-press (touch) cover it instead.
-    <PieceContextMenu piece={piece} hideTriggerButton siblingPieces={siblingPieces}>
+    <PieceContextMenu
+      piece={piece}
+      hideTriggerButton
+      siblingPieces={siblingPieces}
+      extraItems={extraMenuItems}
+    >
       <ClickableCard
         to={`/pieces/${piece.id}`}
         state={{ backLabel }}

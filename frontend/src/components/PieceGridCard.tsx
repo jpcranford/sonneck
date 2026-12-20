@@ -7,6 +7,7 @@ import type { Piece } from '../api/types'
 import { personCreditPart } from '../lib/joinNames'
 import { ClickableCard } from './ClickableCard'
 import { PieceContextMenu } from './PieceContextMenu'
+import type { ContextMenuItem } from './ContextMenu'
 import { PracticeStatusIcon } from './PracticeStatusIcon'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 
@@ -19,11 +20,18 @@ interface PieceGridCardProps {
   /** Passed straight through to PieceContextMenu/EditPieceModal — see
    * PieceContextMenu's own doc comment. */
   siblingPieces?: Piece[]
+  /** Extra items for its menu (Binder Details' Remove from <binder>). */
+  extraMenuItems?: ContextMenuItem[]
 }
 
 // No page-cycle control here — the locked mockup only shows it on list
 // cards (see PieceListCard). Grid always shows the piece's first page.
-export function PieceGridCard({ piece, backLabel, siblingPieces }: PieceGridCardProps) {
+export function PieceGridCard({
+  piece,
+  backLabel,
+  siblingPieces,
+  extraMenuItems,
+}: PieceGridCardProps) {
   const thumbVersion = useThumbnailVersion()
   // Composer (+ arranger) • year written only — narrower than
   // PieceListCard's formatPieceMeta (which also folds in opus number/
@@ -66,7 +74,12 @@ export function PieceGridCard({ piece, backLabel, siblingPieces }: PieceGridCard
     // desktop already has right-click). Touch users get the menu via
     // ContextMenu's built-in long-press instead; hideTriggerButton stays
     // true so the button doesn't fall back in.
-    <PieceContextMenu piece={piece} hideTriggerButton siblingPieces={siblingPieces}>
+    <PieceContextMenu
+      piece={piece}
+      hideTriggerButton
+      siblingPieces={siblingPieces}
+      extraItems={extraMenuItems}
+    >
       <ClickableCard
         to={`/pieces/${piece.id}`}
         state={{ backLabel }}

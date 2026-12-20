@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -11,6 +11,8 @@ import {
 import {
   deleteBinder,
   getBinder,
+  getBinderStandings,
+  setBinderPieceState,
   listBinders,
   markBinderOpened,
   MAX_PINNED_BINDERS,
@@ -31,9 +33,11 @@ import { confirmAction, showAlert } from '../lib/dialogs'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { filterChipClass } from '../lib/filterChips'
 import { parseSavedQuery } from '../lib/savedQuery'
+import { refreshAfterBinderChange } from '../lib/binderPieceState'
 import { savedSearchChips } from '../lib/savedSearchChips'
 import { pieceFilterApiParams } from '../lib/pieceFilterState'
 import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { hasPermission, useAuth } from '../lib/AuthContext'
 
 // Binder Details (/binders/:id), from the Binder Details mockup
 // (/mockup/binder-details): the details pages' toolbar, then layout E — the
@@ -60,6 +64,17 @@ export function BinderPage() {
   const [editOpen, setEditOpen] = useState(false)
   const [editOpens, setEditOpens] = useState(0)
   const [replacing, setReplacing] = useState(false)
+  const canCreate = hasPermission(useAuth(), 'create')
+  // Remove from <binder> (a piece's menu here): the toast offers Undo for 6
+  // seconds, putting the piece back as it was (added, or found by the search).
+  const [toast, setToast] = useState<{
+    binderId: number
+    pieceId: number
+    was: 'added' | 'none'
+    name: string
+  } | null>(null)
+  const toastTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
   // Opening the page stamps the binder (the sidebar's order after the pins).
   useEffect(() => {
@@ -102,6 +117,45 @@ export function BinderPage() {
       queryClient.invalidateQueries({ queryKey: ['binder'] })
     } catch (e) {
       showAlert(e instanceof ApiError ? e.message : 'Couldn’t change the pin.')
+    }
+  }
+
+  async function removeFromBinder(pieceId: number) {
+    if (!binder) return
+    const wasAdded = binder.added.includes(pieceId)
+    try {
+      // A manual binder takes the piece back; a smart one hides it, unless
+      // it was only there because it was added and the search doesn't find it.
+      let state: 'none' | 'hidden' = 'none'
+      if (binder.savedQuery !== null) {
+        const standing = (await getBinderStandings(pieceId)).find((x) => x.binderId === binder.id)
+        if (standing?.matches) state = 'hidden'
+      }
+      await setBinderPieceState(binder.id, pieceId, state)
+      refreshAfterBinderChange(queryClient)
+      setToast({
+        binderId: binder.id,
+        pieceId,
+        was: wasAdded ? 'added' : 'none',
+        name: binder.name,
+      })
+      window.clearTimeout(toastTimer.current)
+      toastTimer.current = window.setTimeout(() => setToast(null), 6000)
+    } catch (e) {
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t remove the piece.')
+    }
+  }
+
+  async function undoRemove() {
+    if (!toast) return
+    const { binderId: undoBinder, pieceId, was } = toast
+    setToast(null)
+    window.clearTimeout(toastTimer.current)
+    try {
+      await setBinderPieceState(undoBinder, pieceId, was)
+      refreshAfterBinderChange(queryClient)
+    } catch (e) {
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t put the piece back.')
     }
   }
 
@@ -210,6 +264,9 @@ export function BinderPage() {
               }
         }
         noMatchNoun="pieces in this binder"
+        pieceMenuItems={(piece) => [
+          { label: `Remove from ${binder.name}`, onSelect: () => void removeFromBinder(piece.id) },
+        ]}
       />
       <EditBinderModal
         key={`edit-${binder.id}-${editOpens}`}
@@ -218,6 +275,25 @@ export function BinderPage() {
         onClose={() => setEditOpen(false)}
         onDelete={() => void handleDelete()}
       />
+      {toast && (
+        // Dark in both themes, as the app's toasts are.
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-md bg-scrim px-4 py-2.5 text-sm text-white shadow-lg"
+        >
+          Removed from {toast.name}
+          {/* Putting an added piece back is adding it, which needs `create`. */}
+          {(toast.was === 'none' || canCreate) && (
+            <button
+              type="button"
+              onClick={() => void undoRemove()}
+              className="cursor-pointer font-semibold underline underline-offset-2"
+            >
+              Undo
+            </button>
+          )}
+        </div>
+      )}
       <ReplacePinModal
         binder={replacing ? binder : null}
         binders={binders ?? []}
