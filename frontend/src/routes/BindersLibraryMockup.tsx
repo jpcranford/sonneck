@@ -81,13 +81,31 @@ function PageSheet({ piece }: { piece: MockPiece }) {
 // fills a narrow phone card as it does a wide one.
 function FannedPages({ binder }: { binder: MockBinder }) {
   const pieces = binderPiecesSorted(binder).slice(0, 3)
-  const Icon = binder.smart ? SmartBinderIcon : BinderIcon
   const angles = pieces.length === 1 ? [0] : pieces.length === 2 ? [-6, 6] : [-8, 0, 8]
   if (pieces.length === 0) {
+    // B of https://claude.ai/artifact/TTB3b4rK8uaVvAunFozPK9: the fan's three
+    // pages as dashed outlines where real pages would sit, with one line
+    // saying how this kind fills.
     return (
-      <span className="absolute inset-x-[27%] inset-y-[8%] flex items-center justify-center rounded-md border-[1.5px] border-dashed border-border text-ink-faint">
-        <Icon size={28} />
-      </span>
+      <>
+        {[-8, 0, 8].map((angle, i) => (
+          <span
+            key={angle}
+            className="absolute aspect-[3/4] w-[42%] rounded-[3px] border-[1.5px] border-dashed border-ink-faint bg-paper"
+            style={{
+              left: `calc(29% + ${(i - 1) * 20}%)`,
+              bottom: angle === 0 ? '9%' : '4%',
+              transform: `rotate(${angle}deg)`,
+              zIndex: i,
+            }}
+          />
+        ))}
+        <span className="absolute inset-0 z-10 flex items-center justify-center">
+          <span className="max-w-[80%] rounded-md bg-paper px-1.5 py-0.5 text-center text-xs text-ink-muted italic">
+            {binder.smart ? 'Matches appear here' : 'Add pieces from any piece’s menu'}
+          </span>
+        </span>
+      </>
     )
   }
   return (
