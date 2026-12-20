@@ -75,6 +75,7 @@ export function AddToBinderPicker({
       binderId: b.id,
       standing: 'none',
       matches: false,
+      viaBook: false,
     }
 
   const q = query.trim().toLowerCase()
@@ -103,7 +104,15 @@ export function AddToBinderPicker({
     const next = toggledPieceState(s)
     // Shown at once; the server's answer follows.
     const shownStanding: BinderStanding['standing'] =
-      next === 'added' ? 'added' : next === 'hidden' ? 'hidden' : s.matches ? 'matched' : 'none'
+      next === 'added'
+        ? 'added'
+        : next === 'hidden'
+          ? 'hidden'
+          : s.matches
+            ? 'matched'
+            : s.viaBook
+              ? 'viaBook'
+              : 'none'
     queryClient.setQueryData<BinderStanding[]>(['binder-standings', piece.id], (old = []) => [
       ...old.filter((x) => x.binderId !== b.id),
       { ...s, standing: shownStanding },
@@ -214,16 +223,24 @@ export function AddToBinderPicker({
               }`}
             >
               <CheckboxMark checked={s === 'added' || s === 'matched'} />
-              <Icon size={15} className="shrink-0 text-ink-soft" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate">{b.name}</span>
                 {s === 'matched' && (
                   <span className="text-xs text-ink-soft">Found by its search</span>
                 )}
+                {/* In through a book the binder holds: an empty box (4C of
+                    https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD); a
+                    click adds it individually, and the line goes. */}
+                {s === 'viaBook' && (
+                  <span className="text-xs text-ink-soft">Added via its book</span>
+                )}
                 {s === 'hidden' && (
                   <span className="text-xs text-ink-muted">Hidden from this binder</span>
                 )}
               </span>
+              {/* The kind, faint at the row's end (6A), so the box sits right
+                  beside the name, as in Add to Setlist. */}
+              <Icon size={15} className="shrink-0 text-ink-faint" />
             </button>
           )
         })}

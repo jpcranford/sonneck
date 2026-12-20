@@ -79,7 +79,7 @@ import { useToday } from '../hooks/useToday'
 import { formatDateOnly } from '../lib/dateOnly'
 import { AddToSetlistPicker } from '../components/AddToSetlistPicker'
 import { AddToBinderPicker } from '../components/AddToBinderPicker'
-import { BinderIcon } from '../components/BinderIcons'
+import { BinderCheckIcon, BinderPlusIcon } from '../components/BinderIcons'
 import { getBinderStandings } from '../api/binders'
 import { ApiError } from '../api/client'
 import { pieceToWriteRequest } from '../lib/pieceToWriteRequest'
@@ -496,7 +496,9 @@ export function PiecePage() {
     queryFn: () => getBinderStandings(pieceId),
     enabled: canCreate && Number.isFinite(pieceId),
   })
-  const inABinder = binderStandings.some((s) => s.standing === 'added' || s.standing === 'matched')
+  const inABinder = binderStandings.some(
+    (s) => s.standing === 'added' || s.standing === 'matched' || s.standing === 'viaBook',
+  )
 
   const favoriteMutation = useMutation({
     mutationFn: () =>
@@ -790,7 +792,7 @@ export function PiecePage() {
                   className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${inABinder ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
                 >
                   <HitArea />
-                  <BinderIcon size={18} />
+                  {inABinder ? <BinderCheckIcon size={18} /> : <BinderPlusIcon size={18} />}
                 </button>
                 {addToBinderOpen && (
                   <AddToBinderPicker

@@ -290,6 +290,116 @@ func PieceBinderRows(ctx context.Context, q Queryer, ownerUserID, pieceID int64)
 	return out, rows.Err()
 }
 
+// int64Rows runs a query returning one id per row.
+func int64Rows(ctx context.Context, q Queryer, query string, args ...any) ([]int64, error) {
+	rows, err := q.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out = append(out, id)
+	}
+	return out, rows.Err()
+}
+
+// BinderBookRows returns the books added whole to a binder (migration
+// 00049), in the order they were added.
+func BinderBookRows(ctx context.Context, q Queryer, binderID int64) ([]int64, error) {
+	return int64Rows(ctx, q, `SELECT book_id FROM binder_books WHERE binder_id = ? ORDER BY added_at, book_id`, binderID)
+}
+
+// checkBooksExist refuses a book id that isn't one.
+func checkBooksExist(ctx context.Context, q Queryer, ids []int64) error {
+	for _, id := range ids {
+		var n int
+		if err := q.QueryRowContext(ctx, `SELECT COUNT(*) FROM books WHERE id = ?`, id).Scan(&n); err != nil {
+			return err
+		}
+		if n == 0 {
+			return ErrValidation("no book with id " + strconv.FormatInt(id, 10))
+		}
+	}
+	return nil
+}
+
+// SetBinderBooks replaces a binder's added books whole (Edit Binder's Save);
+// a book already added keeps its added_at.
+func SetBinderBooks(ctx context.Context, q Queryer, binderID int64, ids []int64) error {
+	if err := checkBooksExist(ctx, q, ids); err != nil {
+		return err
+	}
+	existing, err := BinderBookRows(ctx, q, binderID)
+	if err != nil {
+		return err
+	}
+	for _, id := range existing {
+		if !containsID(ids, id) {
+			if _, err := q.ExecContext(ctx, `DELETE FROM binder_books WHERE binder_id = ? AND book_id = ?`, binderID, id); err != nil {
+				return err
+			}
+		}
+	}
+	for _, id := range ids {
+		if _, err := q.ExecContext(ctx, `INSERT OR IGNORE INTO binder_books (binder_id, book_id) VALUES (?, ?)`, binderID, id); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// SetBinderBook adds a book to a binder whole, or takes it out (Add to
+// Binder on a book).
+func SetBinderBook(ctx context.Context, q Queryer, binderID, bookID int64, added bool) error {
+	if !added {
+		_, err := q.ExecContext(ctx, `DELETE FROM binder_books WHERE binder_id = ? AND book_id = ?`, binderID, bookID)
+		return err
+	}
+	if err := checkBooksExist(ctx, q, []int64{bookID}); err != nil {
+		return err
+	}
+	_, err := q.ExecContext(ctx, `INSERT OR IGNORE INTO binder_books (binder_id, book_id) VALUES (?, ?)`, binderID, bookID)
+	return err
+}
+
+// BookBinderIDs is which of ownerUserID's binders hold the book whole.
+func BookBinderIDs(ctx context.Context, q Queryer, ownerUserID, bookID int64) ([]int64, error) {
+	return int64Rows(ctx, q, `SELECT bb.binder_id FROM binder_books bb JOIN binders b ON b.id = bb.binder_id
+		WHERE b.owner_user_id = ? AND bb.book_id = ?`, ownerUserID, bookID)
+}
+
+// DeleteBinderHiddenExcept drops a binder's hidden rows for pieces not in
+// keep — pieces nothing would bring into the binder any more (a book taken
+// out, a search changed), so its Hidden list doesn't fill with strays.
+func DeleteBinderHiddenExcept(ctx context.Context, q Queryer, binderID int64, keep []int64) error {
+	hidden, err := int64Rows(ctx, q, `SELECT piece_id FROM binder_pieces WHERE binder_id = ? AND hidden = 1`, binderID)
+	if err != nil {
+		return err
+	}
+	for _, id := range hidden {
+		if !containsID(keep, id) {
+			if _, err := q.ExecContext(ctx, `DELETE FROM binder_pieces WHERE binder_id = ? AND piece_id = ? AND hidden = 1`, binderID, id); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func containsID(ids []int64, id int64) bool {
+	for _, x := range ids {
+		if x == id {
+			return true
+		}
+	}
+	return false
+}
+
 // RewriteBinderQueries follows a rename, merge or delete of something a saved
 // search names (a sheet type, instrument or your tag by id, a practice
 // status by name): in every saved search — only ownerUserID's when given,

@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"database/sql"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -365,5 +366,212 @@ func TestBinder_RandomCovers(t *testing.T) {
 	}
 	if rec := doJSON(t, h, http.MethodGet, "/api/binders?coverSeed=x", nil); rec.Code != http.StatusBadRequest {
 		t.Errorf("coverSeed=x: status %d, want 400", rec.Code)
+	}
+}
+
+// makeBookWithPieces is a file-less book with n pieces pointed at it.
+func makeBookWithPieces(t *testing.T, h http.Handler, conn *sql.DB, title string, n int) (int64, []int64) {
+	t.Helper()
+	var book struct {
+		ID int64 `json:"id"`
+	}
+	decodeData(t, doJSON(t, h, http.MethodPost, "/api/books/manual", map[string]any{
+		"bookTitle": title, "composers": []string{"Someone"},
+	}), &book)
+	var ids []int64
+	for i := 0; i < n; i++ {
+		id := createTestPiece(t, h, map[string]any{"title": fmt.Sprintf("%s %d", title, i+1)}).ID
+		if _, err := conn.Exec(`UPDATE pieces SET source_book_id = ? WHERE id = ?`, book.ID, id); err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	return book.ID, ids
+}
+
+type pieceStanding struct {
+	BinderID int64  `json:"binderId"`
+	Standing string `json:"standing"`
+	Matches  bool   `json:"matches"`
+	ViaBook  bool   `json:"viaBook"`
+}
+
+type bookStanding struct {
+	BinderID int64 `json:"binderId"`
+	Added    bool  `json:"added"`
+	PiecesIn int   `json:"piecesIn"`
+}
+
+type binderWithBooks struct {
+	ID         int64   `json:"id"`
+	PieceCount int     `json:"pieceCount"`
+	Added      []int64 `json:"added"`
+	Hidden     []int64 `json:"hidden"`
+	Books      []int64 `json:"books"`
+	BookList   []struct {
+		ID         int64  `json:"id"`
+		Title      string `json:"title"`
+		PieceCount int    `json:"pieceCount"`
+	} `json:"bookList"`
+}
+
+// A book added whole: every piece in it now and later, on top of a smart
+// binder's matches; its pieces stand "viaBook"; removing one hides it; taking
+// the book out clears that hidden row, but a piece also added stays.
+func TestBinder_Books(t *testing.T) {
+	h, conn := newTestServerWithDB(t)
+	bookID, bookPieces := makeBookWithPieces(t, h, conn, "Fake Book", 3)
+	match := createTestPiece(t, h, map[string]any{"title": "Lead Sheet Tune"}).ID
+	createTestPiece(t, h, map[string]any{"title": "Unrelated"})
+
+	var b binderWithBooks
+	decodeData(t, doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{
+		"name": "Smart", "savedQuery": "query=lead+sheet", "added": []int64{bookPieces[0]}, "hidden": []int64{},
+		"books": []int64{bookID},
+	}), &b)
+	if b.PieceCount != 4 || len(b.Books) != 1 || len(b.BookList) != 1 || b.BookList[0].PieceCount != 3 {
+		t.Fatalf("created = %+v, want 4 pieces (1 match + the book's 3) and the book listed", b)
+	}
+	// A piece put into the book later joins.
+	_, later := makeBookWithPieces(t, h, conn, "Other", 1)
+	if _, err := conn.Exec(`UPDATE pieces SET source_book_id = ? WHERE id = ?`, bookID, later[0]); err != nil {
+		t.Fatal(err)
+	}
+	get := func() binderWithBooks {
+		var got binderWithBooks
+		decodeData(t, doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/binders/%d", b.ID), nil), &got)
+		return got
+	}
+	if got := get(); got.PieceCount != 5 {
+		t.Errorf("after a piece joins the book: %d pieces, want 5", got.PieceCount)
+	}
+	// binderId narrows the Library to it, book pieces included.
+	var list []pieceResponse
+	decodeData(t, doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/pieces?binderId=%d", b.ID), nil), &list)
+	if len(list) != 5 {
+		t.Errorf("binderId list = %d pieces, want 5", len(list))
+	}
+
+	standing := func(pieceID int64) pieceStanding {
+		var st []pieceStanding
+		decodeData(t, doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/binders/standings?pieceId=%d", pieceID), nil), &st)
+		return st[0]
+	}
+	if st := standing(bookPieces[1]); st.Standing != "viaBook" || !st.ViaBook {
+		t.Errorf("a book's piece stands %+v, want viaBook", st)
+	}
+	if st := standing(bookPieces[0]); st.Standing != "added" || !st.ViaBook {
+		t.Errorf("an added piece also in the book stands %+v, want added (viaBook true)", st)
+	}
+
+	// Removing a book's piece hides it.
+	setPiece := func(id int64, state string) {
+		if rec := doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/pieces/%d", b.ID, id), map[string]any{"state": state}); rec.Code != http.StatusOK {
+			t.Fatalf("set %d %s: %d %s", id, state, rec.Code, rec.Body.String())
+		}
+	}
+	setPiece(bookPieces[1], "hidden")
+	if st := standing(bookPieces[1]); st.Standing != "hidden" {
+		t.Errorf("hidden book piece stands %q, want hidden", st.Standing)
+	}
+	if got := get(); got.PieceCount != 4 {
+		t.Errorf("after hiding one: %d pieces, want 4", got.PieceCount)
+	}
+
+	// The book's standings: added here; a manual binder holding one of its
+	// pieces counts it.
+	var manual binderWithBooks
+	decodeData(t, doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{
+		"name": "Manual", "savedQuery": nil, "added": []int64{bookPieces[2]}, "hidden": []int64{},
+	}), &manual)
+	var bs []bookStanding
+	decodeData(t, doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/binders/book-standings?bookId=%d", bookID), nil), &bs)
+	for _, x := range bs {
+		if x.BinderID == b.ID && !x.Added {
+			t.Errorf("smart binder: %+v, want added", x)
+		}
+		if x.BinderID == manual.ID && (x.Added || x.PiecesIn != 1) {
+			t.Errorf("manual binder: %+v, want not added, 1 piece in", x)
+		}
+	}
+
+	// Taking the book out: its pieces leave, the added one stays, the hidden
+	// row is cleared.
+	if rec := doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/books/%d", b.ID, bookID), map[string]any{"added": false}); rec.Code != http.StatusOK {
+		t.Fatalf("take book out: %d %s", rec.Code, rec.Body.String())
+	}
+	got := get()
+	if got.PieceCount != 2 || len(got.Hidden) != 0 || len(got.Books) != 0 {
+		t.Errorf("after taking the book out: %+v, want 2 pieces (the match and the added one), nothing hidden", got)
+	}
+	if !slices.Contains(got.Added, bookPieces[0]) || slices.Contains(got.Added, match) {
+		t.Errorf("added = %v, want the added piece kept", got.Added)
+	}
+	// And back, through the same endpoint.
+	if rec := doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/books/%d", b.ID, bookID), map[string]any{"added": true}); rec.Code != http.StatusOK {
+		t.Fatalf("add book: %d %s", rec.Code, rec.Body.String())
+	}
+	if got := get(); got.PieceCount != 5 {
+		t.Errorf("book added back: %d pieces, want 5", got.PieceCount)
+	}
+
+	// A save that leaves books out keeps them; an unknown book is refused.
+	rec := doJSON(t, h, http.MethodPatch, fmt.Sprintf("/api/binders/%d", b.ID), map[string]any{
+		"name": "Smart", "savedQuery": "query=lead+sheet", "added": []int64{bookPieces[0]}, "hidden": []int64{},
+	})
+	var kept binderWithBooks
+	decodeData(t, rec, &kept)
+	if len(kept.Books) != 1 {
+		t.Errorf("save without books: books %v, want kept", kept.Books)
+	}
+	if rec := doJSON(t, h, http.MethodPatch, fmt.Sprintf("/api/binders/%d", b.ID), map[string]any{
+		"name": "Smart", "savedQuery": nil, "added": []int64{}, "hidden": []int64{}, "books": []int64{9999},
+	}); rec.Code != http.StatusBadRequest {
+		t.Errorf("unknown book: status %d, want 400", rec.Code)
+	}
+
+	// The preview counts books too.
+	var p struct {
+		PieceCount int     `json:"pieceCount"`
+		ViaBook    []int64 `json:"viaBook"`
+	}
+	decodeData(t, doJSON(t, h, http.MethodPost, "/api/binders/preview", map[string]any{
+		"savedQuery": nil, "added": []int64{}, "hidden": []int64{bookPieces[1]}, "books": []int64{bookID},
+	}), &p)
+	if p.PieceCount != 3 || len(p.ViaBook) != 4 {
+		t.Errorf("preview = %+v, want 3 held (4 in the book, 1 hidden)", p)
+	}
+
+	// Deleting the book takes it out of the binder.
+	if rec := doJSON(t, h, http.MethodDelete, fmt.Sprintf("/api/books/%d", bookID), nil); rec.Code != http.StatusOK {
+		t.Fatalf("delete book: %d %s", rec.Code, rec.Body.String())
+	}
+	if got := get(); len(got.Books) != 0 {
+		t.Errorf("deleted book still listed: %v", got.Books)
+	}
+}
+
+// Adding a book needs create, as adding a piece does; taking one out doesn't.
+func TestBinder_BookNeedsCreate(t *testing.T) {
+	h, conn := newTestServerWithDB(t)
+	bookID, _ := makeBookWithPieces(t, h, conn, "Book", 1)
+	var b binderWithBooks
+	decodeData(t, doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{
+		"name": "B", "savedQuery": nil, "added": []int64{}, "hidden": []int64{}, "books": []int64{bookID},
+	}), &b)
+	if _, err := conn.Exec(`DELETE FROM user_permissions WHERE user_id = 1 AND permission IN ('admin', 'create')`); err != nil {
+		t.Fatal(err)
+	}
+	url := fmt.Sprintf("/api/binders/%d/books/%d", b.ID, bookID)
+	if rec := doJSON(t, h, http.MethodPut, url, map[string]any{"added": false}); rec.Code != http.StatusOK {
+		t.Errorf("take out without create: %d, want 200", rec.Code)
+	}
+	if rec := doJSON(t, h, http.MethodPut, url, map[string]any{"added": true}); rec.Code != http.StatusForbidden {
+		t.Errorf("add without create: %d, want 403", rec.Code)
+	}
+	if rec := doJSON(t, h, http.MethodPatch, fmt.Sprintf("/api/binders/%d", b.ID), map[string]any{
+		"name": "B", "savedQuery": nil, "added": []int64{}, "hidden": []int64{}, "books": []int64{bookID},
+	}); rec.Code != http.StatusForbidden {
+		t.Errorf("save adding a book without create: %d, want 403", rec.Code)
 	}
 }

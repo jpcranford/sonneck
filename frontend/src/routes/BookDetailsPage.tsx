@@ -1,5 +1,8 @@
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { HitArea } from '../components/HitArea'
+import { AddBookToBinderPicker } from '../components/AddBookToBinderPicker'
+import { BinderCheckIcon, BinderPlusIcon } from '../components/BinderIcons'
+import { getBookBinderStandings } from '../api/binders'
 import {
   useEffect,
   useRef,
@@ -369,9 +372,21 @@ export function BookDetailsPage() {
   const canDownload = hasPermission(me, 'download')
   const canEdit = hasPermission(me, 'edit')
   const canDelete = hasPermission(me, 'delete')
+  // Adding the book to a binder is binder-building: hidden without create.
+  const canCreate = hasPermission(me, 'create')
 
   const [viewMode, setViewMode] = useViewPreference('book-details-pieces')
   const [bookEditOpen, setBookEditOpen] = useState(false)
+  const [addToBinderOpen, setAddToBinderOpen] = useState(false)
+  const addToBinderButtonRef = useRef<HTMLButtonElement>(null)
+  // Whether the book itself is in any binder, shown on the Add to Binder
+  // button; the picker shares the query.
+  const { data: bookBinderStandings = [] } = useQuery({
+    queryKey: ['book-binder-standings', bookId],
+    queryFn: () => getBookBinderStandings(bookId),
+    enabled: canCreate && Number.isFinite(bookId),
+  })
+  const bookInABinder = bookBinderStandings.some((s) => s.added)
   const coverFileInputRef = useRef<HTMLInputElement>(null)
   // Original filename can genuinely run long (an IMSLP-sourced scan's own
   // filename convention easily clears 50+ characters) — truncated to a
@@ -716,6 +731,39 @@ export function BookDetailsPage() {
               className="hidden"
               onChange={handleCoverFileChosen}
             />
+            {/* Add to Binder (3A of
+                https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD): adds the
+                whole book, live. Right before Edit Book, as Piece Details
+                puts its organizing buttons; its binder-plus turns to a green
+                binder-check while the book is in any binder. */}
+            {canCreate && (
+              <div className="flex">
+                <button
+                  ref={addToBinderButtonRef}
+                  type="button"
+                  onClick={() => setAddToBinderOpen((o) => !o)}
+                  aria-label={bookInABinder ? 'In a binder. Add to Binder' : 'Add to Binder'}
+                  title={bookInABinder ? 'In a binder • Add to Binder' : 'Add to Binder'}
+                  className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${bookInABinder ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
+                >
+                  <HitArea />
+                  {bookInABinder ? <BinderCheckIcon size={16} /> : <BinderPlusIcon size={16} />}
+                </button>
+                {addToBinderOpen && (
+                  <AddBookToBinderPicker
+                    book={{
+                      id: book.id,
+                      title: book.bookTitle,
+                      pieceCount: book.pieceCount,
+                      coverHash:
+                        (book.hasCustomCover ? book.coverImageHash : null) ?? book.fileHash ?? '',
+                    }}
+                    anchorRef={addToBinderButtonRef}
+                    onClose={() => setAddToBinderOpen(false)}
+                  />
+                )}
+              </div>
+            )}
             {/* Collapses to icon-only below 360px — even after the outer
                 row's flex-wrap above, this group's own natural width still
                 doesn't fit the content area on the very narrowest real

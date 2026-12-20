@@ -1,4 +1,4 @@
-import { forwardRef, useState, type ReactNode } from 'react'
+import { forwardRef, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteBook } from '../api/books'
 import { ApiError } from '../api/client'
@@ -6,6 +6,7 @@ import type { Book } from '../api/types'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { ContextMenu, type ContextMenuHandle } from './ContextMenu'
 import { EditBookModal } from './EditBookModal'
+import { AddBookToBinderPicker } from './AddBookToBinderPicker'
 import { confirmAction, showAlert } from '../lib/dialogs'
 
 interface BookContextMenuProps {
@@ -26,6 +27,10 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
     const queryClient = useQueryClient()
     const canEdit = hasPermission(useAuth(), 'edit')
     const canDelete = hasPermission(useAuth(), 'delete')
+    // Binder-building: hidden without create, as for setlists.
+    const canCreate = hasPermission(useAuth(), 'create')
+    const [binderPickerOpen, setBinderPickerOpen] = useState(false)
+    const cardRef = useRef<HTMLDivElement>(null)
 
     // Cascade delete, not the lighter unlink-pieces or empty-books-only
     // alternatives: removes the Book *and* every Piece referencing it in
@@ -54,13 +59,21 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
     }
 
     return (
-      <>
+      // A one-cell grid: it anchors the Add to Binder picker, and passes the
+      // grid row's stretched height down to the card as the menu's own
+      // wrapper did (BookGridCard bottom-aligns its cover by it).
+      <div ref={cardRef} className="grid">
         <ContextMenu
           ref={ref}
           hideTriggerButton={hideTriggerButton}
           items={[
-            // Each item is left out without its permission; with neither,
-            // ContextMenu doesn't open at all.
+            // Each item is left out without its permission; with none,
+            // ContextMenu doesn't open at all. Add to Binder adds the whole
+            // book, live (3A of
+            // https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD).
+            ...(canCreate
+              ? [{ label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) }]
+              : []),
             ...(canEdit ? [{ label: 'Edit Book', onSelect: () => setEditOpen(true) }] : []),
             ...(canDelete
               ? [
@@ -83,7 +96,19 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
           {children}
         </ContextMenu>
         <EditBookModal book={book} open={editOpen} onClose={() => setEditOpen(false)} />
-      </>
+        {canCreate && binderPickerOpen && (
+          <AddBookToBinderPicker
+            book={{
+              id: book.id,
+              title: book.bookTitle,
+              pieceCount: book.pieceCount,
+              coverHash: (book.hasCustomCover ? book.coverImageHash : null) ?? book.fileHash ?? '',
+            }}
+            anchorRef={cardRef}
+            onClose={() => setBinderPickerOpen(false)}
+          />
+        )}
+      </div>
     )
   },
 )

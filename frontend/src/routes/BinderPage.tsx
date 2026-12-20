@@ -33,7 +33,7 @@ import { confirmAction, showAlert } from '../lib/dialogs'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { filterChipClass } from '../lib/filterChips'
 import { parseSavedQuery } from '../lib/savedQuery'
-import { refreshAfterBinderChange } from '../lib/binderPieceState'
+import { addedText, refreshAfterBinderChange } from '../lib/binderPieceState'
 import { savedSearchChips } from '../lib/savedSearchChips'
 import { pieceFilterApiParams } from '../lib/pieceFilterState'
 import { CONTENT_MAX_W } from '../lib/layout'
@@ -124,12 +124,12 @@ export function BinderPage() {
     if (!binder) return
     const wasAdded = binder.added.includes(pieceId)
     try {
-      // A manual binder takes the piece back; a smart one hides it, unless
-      // it was only there because it was added and the search doesn't find it.
+      // Taken back if being added was its only way in; hidden if anything
+      // would still bring it in (the search, or a book the binder holds).
       let state: 'none' | 'hidden' = 'none'
-      if (binder.savedQuery !== null) {
+      if (binder.savedQuery !== null || binder.books.length > 0) {
         const standing = (await getBinderStandings(pieceId)).find((x) => x.binderId === binder.id)
-        if (standing?.matches) state = 'hidden'
+        if (standing?.matches || standing?.viaBook) state = 'hidden'
       }
       await setBinderPieceState(binder.id, pieceId, state)
       refreshAfterBinderChange(queryClient)
@@ -366,8 +366,11 @@ function BinderTitle({ binder }: { binder: Binder }) {
               </span>
             ))}
             {!query.trim() && chips.length === 0 && <span className="italic">No search set</span>}
-            {binder.added.length > 0 && (
-              <span className="text-xs">• {binder.added.length} individually added</span>
+            {/* Books counted apart from pieces, never named. */}
+            {addedText(binder.books.length, binder.added.length) && (
+              <span className="text-xs">
+                • {addedText(binder.books.length, binder.added.length)}
+              </span>
             )}
             {binder.hidden.length > 0 && (
               <span className="text-xs">• {binder.hidden.length} hidden</span>

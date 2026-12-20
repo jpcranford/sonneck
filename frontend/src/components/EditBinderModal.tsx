@@ -19,11 +19,14 @@ import {
   previewBinder,
   updateBinder,
   type Binder,
+  type BinderBookSummary,
   type BinderPieceSummary,
   type BinderSortDir,
   type BinderSortField,
 } from '../api/binders'
 import { getPieceFacets, searchPieces } from '../api/pieces'
+import { getBookCoverUrl, listBooks } from '../api/books'
+import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { ApiError } from '../api/client'
 import { useFreshOnOpen } from '../hooks/useFreshOnOpen'
 import { useDismiss } from '../hooks/useDismiss'
@@ -43,8 +46,9 @@ import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 // Details mockup's EditBinderWindow, /mockup/binder-details): the name; for a
 // smart binder its saved search as the Library's own chips (each with ×) and
 // "Edit search and filters…", which opens the search and the Filter Drawer's
-// sections in place; "Individually added" with an Add a piece field; the
-// hidden pieces with Show. A removal or a Show waits, struck through with
+// sections in place; "Individually added" — books added whole first (1A of
+// https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD), then pieces — with an
+// "Add a piece or book" field; the hidden pieces with Show. A removal or a Show waits, struck through with
 // Undo, until Save. New Binder starts with a Smart / Manual choice (5A of
 // https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr) that `newKind` presets
 // when the split button's caret picked a kind. Nothing is saved until Save
@@ -55,6 +59,7 @@ export function EditBinderModal({
   newKind,
   initialName,
   initialAdded,
+  initialBooks,
   initialSort,
   onClose,
   onSaved,
@@ -67,6 +72,8 @@ export function EditBinderModal({
    * piece it was opened for (with its title for the row). */
   initialName?: string
   initialAdded?: BinderPieceSummary[]
+  /** New Binder from Add to Binder on a book: the book, already added. */
+  initialBooks?: BinderBookSummary[]
   /** New Binder: where the binder's page sort starts. */
   initialSort?: { field: BinderSortField; dir: BinderSortDir }
   onClose: () => void
@@ -88,6 +95,16 @@ export function EditBinderModal({
     binder?.added ?? initialAdded?.map((p) => p.id) ?? [],
   )
   const [hidden, setHidden] = useState<number[]>(binder?.hidden ?? [])
+  // Books added whole, and their rows' names and covers.
+  const [books, setBooks] = useState<number[]>(
+    binder?.books ?? initialBooks?.map((b) => b.id) ?? [],
+  )
+  const [removingBooks, setRemovingBooks] = useState<number[]>([])
+  const [bookNames, setBookNames] = useState<Record<number, BinderBookSummary>>(() =>
+    Object.fromEntries(
+      [...(binder?.bookList ?? []), ...(initialBooks ?? [])].map((b) => [b.id, b]),
+    ),
+  )
   const [removing, setRemoving] = useState<number[]>([])
   const [showing, setShowing] = useState<number[]>([])
   // Titles for the rows: the binder's own, plus any piece added here.
@@ -109,6 +126,12 @@ export function EditBinderModal({
       setFilters(q.filters)
       setAdded(fresh.added)
       setHidden(fresh.hidden)
+      setBooks(fresh.books)
+      setRemovingBooks([])
+      setBookNames((n) => ({
+        ...n,
+        ...Object.fromEntries((fresh.bookList ?? []).map((b) => [b.id, b])),
+      }))
       setRemoving([])
       setShowing([])
       setNames((n) => ({ ...n, ...Object.fromEntries((fresh.pieces ?? []).map((p) => [p.id, p])) }))
@@ -119,7 +142,13 @@ export function EditBinderModal({
   const savedQuery = smart ? savedQueryFrom(search, filters) : null
   const stillHidden = hidden.filter((id) => !showing.includes(id))
   const keptAdded = added.filter((id) => !removing.includes(id))
-  const draft = useDebouncedValue({ savedQuery, added: keptAdded, hidden: stillHidden })
+  const keptBooks = books.filter((id) => !removingBooks.includes(id))
+  const draft = useDebouncedValue({
+    savedQuery,
+    added: keptAdded,
+    hidden: stillHidden,
+    books: keptBooks,
+  })
 
   // What it would hold if saved now, and which pieces its search finds.
   const { data: preview } = useQuery({
@@ -129,7 +158,16 @@ export function EditBinderModal({
     placeholderData: keepPreviousData,
   })
   const matched = preview?.matched ?? []
+  // Pieces in through the books it keeps.
+  const viaBook = preview?.viaBook ?? []
   const holds = preview?.pieceCount ?? binder?.pieceCount ?? 0
+  // Hidden pieces still brought in another way (the search, or a book it
+  // keeps); a hidden piece of a book being taken out drops off the list, as
+  // saving clears it. Until the preview first loads, all of them.
+  const listedHidden = preview
+    ? hidden.filter((id) => matched.includes(id) || viaBook.includes(id))
+    : hidden
+  const keptHidden = listedHidden.filter((id) => !showing.includes(id))
   const holdsNow = binder?.pieceCount ?? 0
 
   // Counts across the whole library for the panel, and the names its chips
@@ -159,6 +197,11 @@ export function EditBinderModal({
   // Already in the binder, so not offered by the add field. A hidden piece
   // is offered, and adding it shows it again.
   const inBinder = new Set([...keptAdded, ...matched.filter((id) => !stillHidden.includes(id))])
+  function addBook(b: BinderBookSummary) {
+    setBookNames((n) => ({ ...n, [b.id]: b }))
+    if (removingBooks.includes(b.id)) setRemovingBooks((r) => r.filter((x) => x !== b.id))
+    else if (!books.includes(b.id)) setBooks((list) => [...list, b.id])
+  }
   function addPiece(p: BinderPieceSummary) {
     setNames((n) => ({ ...n, [p.id]: p }))
     if (stillHidden.includes(p.id)) setShowing((s) => [...s, p.id])
@@ -174,7 +217,8 @@ export function EditBinderModal({
       name: name.trim(),
       savedQuery,
       added: keptAdded,
-      hidden: smart ? stillHidden : [],
+      hidden: keptHidden,
+      books: keptBooks,
       ...(isNew ? { sortField: initialSort?.field, sortDir: initialSort?.dir } : {}),
     }
     try {
@@ -198,21 +242,23 @@ export function EditBinderModal({
     const ok = await confirmAction({
       title: `Convert "${name.trim() || binder.name}" to a manual binder?`,
       message:
-        'It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won’t appear on their own.',
+        'It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won’t appear on their own. Books it holds stay, and keep following their pieces.',
       confirmLabel: 'Convert',
       destructive: false,
     })
     if (!ok) return
-    // Its current pieces become its individually added ones.
+    // The search's matches become individually added; books stay books,
+    // and their hidden pieces stay hidden.
     const members = [...new Set([...matched, ...keptAdded])].filter(
-      (id) => !stillHidden.includes(id),
+      (id) => !keptHidden.includes(id),
     )
     try {
       const saved = await updateBinder(binder.id, {
         name: name.trim() || binder.name,
         savedQuery: null,
         added: members,
-        hidden: [],
+        hidden: keptHidden.filter((id) => viaBook.includes(id)),
+        books: keptBooks,
       })
       queryClient.setQueryData(['binder', saved.id], saved)
       queryClient.invalidateQueries({ queryKey: ['binders'] })
@@ -254,6 +300,39 @@ export function EditBinderModal({
       )}
     </span>
   )
+  // 1A: each book one plain row like a piece's, first — a tiny cover, and
+  // its piece count where a piece shows its composer.
+  const bookRows = books.map((id) => {
+    const book = bookNames[id]
+    const bookTitle = book?.title ?? 'Book'
+    const gone = removingBooks.includes(id)
+    return (
+      <div key={`book-${id}`} className={listRow}>
+        <BookMiniCover book={book} />
+        <span className={`min-w-0 flex-1 truncate ${gone ? 'text-ink-muted line-through' : ''}`}>
+          {bookTitle}
+          {book && (
+            <span className={gone ? 'text-ink-muted' : 'text-ink-soft'}>
+              {' '}
+              — {book.pieceCount} {book.pieceCount === 1 ? 'piece' : 'pieces'}
+            </span>
+          )}
+        </span>
+        {gone ? (
+          undo(() => setRemovingBooks((r) => r.filter((x) => x !== id)), `Keep ${bookTitle}`)
+        ) : (
+          <button
+            type="button"
+            onClick={() => setRemovingBooks((r) => [...r, id])}
+            aria-label={`Take ${bookTitle} out of this binder`}
+            className="cursor-pointer text-ink-faint hover:text-ink"
+          >
+            <IconX size={16} />
+          </button>
+        )}
+      </div>
+    )
+  })
   const addedRows = added.map((id) => {
     const gone = removing.includes(id)
     return (
@@ -277,8 +356,52 @@ export function EditBinderModal({
   // Adding needs create, as adding to a setlist does: without it the field
   // is left out, though pieces can still be taken out.
   const addField = canCreate ? (
-    <AddPieceField exclude={inBinder} hidden={stillHidden} onAdd={addPiece} />
+    <AddPieceField
+      exclude={inBinder}
+      hidden={stillHidden}
+      viaBook={viaBook}
+      excludeBooks={keptBooks}
+      onAdd={addPiece}
+      onAddBook={addBook}
+    />
   ) : null
+  // Books and pieces in one list, books first; the heading counts both.
+  const addedSection = (
+    <section className="flex flex-col gap-1">
+      <h3 className={sectionTitle}>
+        Individually added
+        {added.length + books.length > 0 ? ` • ${keptBooks.length + keptAdded.length}` : ''}
+      </h3>
+      {bookRows}
+      {addedRows}
+      {addField}
+    </section>
+  )
+  const hiddenSection = (
+    <section className="flex flex-col gap-1">
+      <h3 className={sectionTitle}>Hidden • {keptHidden.length}</h3>
+      {listedHidden.map((id) => {
+        const shown = showing.includes(id)
+        return (
+          <div key={id} className={listRow}>
+            <IconEyeOff size={16} className="shrink-0 text-ink-faint" />
+            {pieceLabel(id, shown)}
+            {shown ? (
+              undo(() => setShowing((s) => s.filter((x) => x !== id)), `Keep ${title(id)} hidden`)
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowing((s) => [...s, id])}
+                className="cursor-pointer text-sm font-medium text-accent hover:underline"
+              >
+                Show
+              </button>
+            )}
+          </div>
+        )
+      })}
+    </section>
+  )
   const disabled = loadingFresh || saving
 
   return (
@@ -494,52 +617,20 @@ export function EditBinderModal({
                 )}
               </div>
             </section>
-            <section className="flex flex-col gap-1">
-              <h3 className={sectionTitle}>
-                Individually added{added.length > 0 ? ` • ${keptAdded.length}` : ''}
-              </h3>
-              {addedRows}
-              {addField}
-            </section>
-            {isNew ? null : hidden.length === 0 ? (
+            {addedSection}
+            {isNew ? null : listedHidden.length === 0 ? (
               <p className={`${sectionTitle} !text-ink-muted`}>No hidden pieces</p>
             ) : (
-              <section className="flex flex-col gap-1">
-                <h3 className={sectionTitle}>Hidden • {stillHidden.length}</h3>
-                {hidden.map((id) => {
-                  const shown = showing.includes(id)
-                  return (
-                    <div key={id} className={listRow}>
-                      <IconEyeOff size={16} className="shrink-0 text-ink-faint" />
-                      {pieceLabel(id, shown)}
-                      {shown ? (
-                        undo(
-                          () => setShowing((s) => s.filter((x) => x !== id)),
-                          `Keep ${title(id)} hidden`,
-                        )
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setShowing((s) => [...s, id])}
-                          className="cursor-pointer text-sm font-medium text-accent hover:underline"
-                        >
-                          Show
-                        </button>
-                      )}
-                    </div>
-                  )
-                })}
-              </section>
+              hiddenSection
             )}
           </>
         ) : (
-          <section className="flex flex-col gap-1">
-            <h3 className={sectionTitle}>
-              Pieces{added.length > 0 ? ` • ${keptAdded.length}` : ''}
-            </h3>
-            {addedRows}
-            {addField}
-          </section>
+          <>
+            {addedSection}
+            {/* A manual binder hides only pieces of a book it holds, so it
+                shows the list only when something is hidden. */}
+            {listedHidden.length > 0 && hiddenSection}
+          </>
         )}
       </div>
     </Modal>
@@ -671,11 +762,18 @@ function MoreMenu({
 function AddPieceField({
   exclude,
   hidden,
+  viaBook,
+  excludeBooks,
   onAdd,
+  onAddBook,
 }: {
   exclude: Set<number>
   hidden: number[]
+  /** Pieces already in through a book: offered, and marked so. */
+  viaBook: number[]
+  excludeBooks: number[]
   onAdd: (p: BinderPieceSummary) => void
+  onAddBook: (b: BinderBookSummary) => void
 }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -687,11 +785,38 @@ function AddPieceField({
     enabled: debounced !== '',
     placeholderData: keepPreviousData,
   })
-  const results = (debounced ? (data ?? []) : []).filter((p) => !exclude.has(p.id)).slice(0, 6)
+  // Books on top (2A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD):
+  // up to two matching books, then pieces, in one list.
+  const { data: bookData } = useQuery({
+    queryKey: ['books', 'binder-add', debounced],
+    queryFn: () => listBooks({ query: debounced, limit: 4 }),
+    enabled: debounced !== '',
+    placeholderData: keepPreviousData,
+  })
+  const bookResults: BinderBookSummary[] = (debounced ? (bookData ?? []) : [])
+    .filter((b) => !excludeBooks.includes(b.id))
+    .slice(0, 2)
+    .map((b) => ({
+      id: b.id,
+      title: b.bookTitle,
+      pieceCount: b.pieceCount,
+      coverHash: (b.hasCustomCover ? b.coverImageHash : null) ?? b.fileHash ?? '',
+    }))
+  const pieceResults = (debounced ? (data ?? []) : []).filter((p) => !exclude.has(p.id)).slice(0, 6)
+  const results = [
+    ...bookResults.map((b) => ({ kind: 'book' as const, book: b })),
+    ...pieceResults.map((p) => ({ kind: 'piece' as const, piece: p })),
+  ]
   function pick(i: number) {
-    const p = results[i]
-    if (!p) return
-    onAdd({ id: p.id, title: p.title, composer: p.composer.values[0]?.name ?? '' })
+    const r = results[i]
+    if (!r) return
+    if (r.kind === 'book') onAddBook(r.book)
+    else
+      onAdd({
+        id: r.piece.id,
+        title: r.piece.title,
+        composer: r.piece.composer.values[0]?.name ?? '',
+      })
     setQuery('')
     setActive(0)
   }
@@ -729,16 +854,16 @@ function AddPieceField({
             setActive(0)
           }}
           onKeyDown={onKeyDown}
-          placeholder="Add a piece…"
-          aria-label="Add a piece"
+          placeholder="Add a piece or book…"
+          aria-label="Add a piece or book"
           className="w-full rounded-md border border-border bg-paper-raised py-2 pr-3 pl-9 text-sm text-ink"
         />
       </div>
       {results.length > 0 && (
         <div id={listId} role="listbox" className="flex flex-col">
-          {results.map((p, i) => (
+          {results.map((r, i) => (
             <button
-              key={p.id}
+              key={r.kind === 'book' ? `book-${r.book.id}` : r.piece.id}
               type="button"
               role="option"
               aria-selected={i === active}
@@ -748,19 +873,61 @@ function AddPieceField({
                 i === active ? 'bg-paper-hover' : ''
               }`}
             >
-              <span className="min-w-0 flex-1 truncate">
-                {p.title}
-                {p.composer.values[0] && (
-                  <span className="text-ink-soft"> — {p.composer.values[0].name}</span>
-                )}
-              </span>
-              {hidden.includes(p.id) && (
-                <span className="shrink-0 text-xs font-medium text-accent">Hidden: Show again</span>
+              {r.kind === 'book' ? (
+                <>
+                  <BookMiniCover book={r.book} />
+                  <span className="min-w-0 flex-1 truncate">
+                    {r.book.title}
+                    <span className="text-ink-soft">
+                      {' '}
+                      — book • {r.book.pieceCount} {r.book.pieceCount === 1 ? 'piece' : 'pieces'}
+                    </span>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="min-w-0 flex-1 truncate">
+                    {r.piece.title}
+                    {r.piece.composer.values[0] && (
+                      <span className="text-ink-soft"> — {r.piece.composer.values[0].name}</span>
+                    )}
+                  </span>
+                  {hidden.includes(r.piece.id) ? (
+                    <span className="shrink-0 text-xs font-medium text-accent">
+                      Hidden: Show again
+                    </span>
+                  ) : (
+                    viaBook.includes(r.piece.id) && (
+                      <span className="shrink-0 text-xs text-ink-muted">Added via its book</span>
+                    )
+                  )}
+                </>
               )}
             </button>
           ))}
         </div>
       )}
     </div>
+  )
+}
+
+// A book's tiny cover in Edit Binder's rows and search results: its own
+// cover image, else its first page; a blank page for a book with neither.
+function BookMiniCover({ book }: { book: BinderBookSummary | undefined }) {
+  const version = useThumbnailVersion()
+  if (!book?.coverHash)
+    return (
+      <span
+        aria-hidden="true"
+        className="h-5 w-[15px] shrink-0 rounded-[2px] border border-border bg-paper-sunken"
+      />
+    )
+  return (
+    <img
+      src={getBookCoverUrl(book.id, version(book.coverHash))}
+      alt=""
+      aria-hidden="true"
+      className="h-5 w-[15px] shrink-0 rounded-[2px] border border-border object-cover object-top"
+    />
   )
 }

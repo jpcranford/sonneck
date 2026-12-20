@@ -224,16 +224,8 @@ export function summaryText(q: SavedQuery): string {
   return `Smart: ${parts.join(', ')}`
 }
 
-/** Binder Details' summary line: what's individually added, books counted
- * apart from pieces and never named ("1 book and 3 pieces individually
- * added", "3 individually added", "2 books individually added"); null for
- * nothing. */
-export function addedText(books: number, pieces: number): string | null {
-  const b = `${books} ${books === 1 ? 'book' : 'books'}`
-  const p = `${pieces} ${pieces === 1 ? 'piece' : 'pieces'}`
-  if (books === 0) return pieces === 0 ? null : `${pieces} individually added`
-  return `${pieces === 0 ? b : `${b} and ${p}`} individually added`
-}
+// Binder Details' summary line's wording, shared with the real page.
+export { addedText } from '../lib/binderPieceState'
 
 export function piecesText(n: number): string {
   return `${n} ${n === 1 ? 'piece' : 'pieces'}`

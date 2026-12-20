@@ -20,9 +20,11 @@ export interface Binder {
   createdAt: string
   updatedAt: string
   pieceCount: number
-  /** Pieces added individually, and pieces its search finds but hidden. */
+  /** Pieces added individually, and pieces its search (or a book) finds but hidden. */
   added: number[]
   hidden: number[]
+  /** Books added whole: each counts for every piece in it, now and later. */
+  books: number[]
   /** Three of its pieces for the library card's fan — picked at random when
    * listed with a cover seed, else its first three in its own sort — with
    * each one's thumbnail page and file hash (the thumbnail's cache version). */
@@ -30,6 +32,16 @@ export interface Binder {
   /** A single binder only (not the list): its added and hidden pieces'
    * titles and first composers, for Edit Binder's rows. */
   pieces?: BinderPieceSummary[]
+  /** A single binder only: its added books, for Edit Binder's rows. */
+  bookList?: BinderBookSummary[]
+}
+
+export interface BinderBookSummary {
+  id: number
+  title: string
+  pieceCount: number
+  /** What its cover's URL is versioned by ('' for no cover). */
+  coverHash: string
 }
 
 export interface BinderPieceSummary {
@@ -43,6 +55,8 @@ export interface BinderWrite {
   savedQuery: string | null
   added: number[]
   hidden: number[]
+  /** Books added whole; left out, a save keeps the binder's books. */
+  books?: number[]
   /** Create only: where its page's sort starts. */
   sortField?: BinderSortField
   sortDir?: BinderSortDir
@@ -115,12 +129,14 @@ export function setBinderPieceState(
 }
 
 /** How a piece stands in a binder: added individually, found by its search,
- * found but hidden there, or not in it; `matches` is whether its search
- * finds the piece at all. */
+ * in through a book added whole, hidden there, or not in it; `matches` is
+ * whether its search finds the piece at all, `viaBook` whether a book it
+ * holds brings the piece in. */
 export interface BinderStanding {
   binderId: number
-  standing: 'added' | 'matched' | 'hidden' | 'none'
+  standing: 'added' | 'matched' | 'viaBook' | 'hidden' | 'none'
   matches: boolean
+  viaBook: boolean
 }
 
 export function getBinderStandings(pieceId: number): Promise<BinderStanding[]> {
@@ -133,8 +149,26 @@ export function previewBinder(body: {
   savedQuery: string | null
   added: number[]
   hidden: number[]
-}): Promise<{ pieceCount: number; matched: number[] }> {
+  books: number[]
+}): Promise<{ pieceCount: number; matched: number[]; viaBook: number[] }> {
   return apiPost('/api/binders/preview', body)
+}
+
+/** A book added to a binder whole, or taken out (Add to Binder on a book). */
+export function setBinderBook(binderId: number, bookId: number, added: boolean): Promise<Binder> {
+  return apiPut<Binder>(`/api/binders/${binderId}/books/${bookId}`, { added })
+}
+
+/** How a book stands in a binder: added whole, or not, and then how many
+ * of its pieces the binder holds another way. */
+export interface BookBinderStanding {
+  binderId: number
+  added: boolean
+  piecesIn: number
+}
+
+export function getBookBinderStandings(bookId: number): Promise<BookBinderStanding[]> {
+  return apiGet<BookBinderStanding[]>(`/api/binders/book-standings?bookId=${bookId}`)
 }
 
 /** Binders in the sidebar's order: your pins in your order, then the rest

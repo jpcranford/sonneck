@@ -23,7 +23,8 @@ import (
 // and deleted. A smart binder's
 // saved search is the Library's own GET /api/pieces query, so its pieces
 // come from the same filters and text tiers the Library uses
-// (pieceIDsMatching), plus the pieces added individually, less the hidden.
+// (pieceIDsMatching), plus the pieces added individually and every piece of
+// the books added whole (migration 00049), less the hidden.
 
 // savedQueryParams are what a saved search may hold: the search text and
 // every Filter Drawer param of buildPieceFilterClauses. Sort, paging and the
@@ -142,10 +143,11 @@ func queryIDs(ctx context.Context, s *Server, sqlStr string, args ...any) ([]int
 }
 
 // binderContents is what a binder holds and why: its search's matches,
-// the pieces added individually and the hidden ones, and the result —
-// (matches or added) less hidden.
+// the pieces added individually, the books added whole and their pieces
+// (viaBook), the hidden pieces, and the result — (matches or added or a
+// book's) less hidden.
 type binderContents struct {
-	matched, added, hidden, members []int64
+	matched, added, hidden, books, viaBook, members []int64
 }
 
 func (s *Server) binderContents(ctx context.Context, b *repo.Binder, userID int64) (*binderContents, error) {
@@ -159,18 +161,53 @@ func (s *Server) binderContents(ctx context.Context, b *repo.Binder, userID int6
 			return nil, err
 		}
 	}
+	if c.books, err = repo.BinderBookRows(ctx, s.DB, b.ID); err != nil {
+		return nil, err
+	}
+	if c.viaBook, err = s.bookPieceIDs(ctx, c.books); err != nil {
+		return nil, err
+	}
+	c.members = memberIDs(c.matched, c.added, c.viaBook, c.hidden)
+	return c, nil
+}
+
+// memberIDs is (matched or added or a book's) less hidden, each once.
+func memberIDs(matched, added, viaBook, hidden []int64) []int64 {
 	gone := map[int64]bool{}
 	for _, id := range hidden {
 		gone[id] = true
 	}
 	seen := map[int64]bool{}
-	for _, id := range append(append([]int64{}, c.matched...), added...) {
-		if !gone[id] && !seen[id] {
-			seen[id] = true
-			c.members = append(c.members, id)
+	var out []int64
+	for _, list := range [][]int64{matched, added, viaBook} {
+		for _, id := range list {
+			if !gone[id] && !seen[id] {
+				seen[id] = true
+				out = append(out, id)
+			}
 		}
 	}
-	return c, nil
+	return out
+}
+
+// bookPieceIDs is every piece whose source book is one of bookIDs.
+func (s *Server) bookPieceIDs(ctx context.Context, bookIDs []int64) ([]int64, error) {
+	if len(bookIDs) == 0 {
+		return nil, nil
+	}
+	raw, _ := json.Marshal(bookIDs)
+	return queryIDs(ctx, s, `SELECT p.id FROM pieces p WHERE p.source_book_id IN (SELECT value FROM json_each(?))`, string(raw))
+}
+
+// pruneBinderHidden clears a binder's hidden rows for pieces nothing would
+// bring in any more (its search, or a book it holds) — after a book is
+// taken out or the search changes.
+func (s *Server) pruneBinderHidden(ctx context.Context, b *repo.Binder, userID int64) error {
+	c, err := s.binderContents(ctx, b, userID)
+	if err != nil {
+		return err
+	}
+	return repo.DeleteBinderHiddenExcept(ctx, s.DB, b.ID, append(append([]int64{}, c.matched...), c.viaBook...))
 }
 
 // binderClause narrows a piece list (and its count and filter counts) to
@@ -309,8 +346,36 @@ type binderResponse struct {
 	PieceCount int                  `json:"pieceCount"`
 	Added      []int64              `json:"added"`
 	Hidden     []int64              `json:"hidden"`
+	Books      []int64              `json:"books"`
 	Covers     []binderCover        `json:"covers"`
 	Pieces     []binderPieceSummary `json:"pieces,omitempty"`
+	BookList   []binderBookSummary  `json:"bookList,omitempty"`
+}
+
+// binderBookSummary names one book added whole, for Edit Binder's row: its
+// title, how many pieces it has, and the hash its cover's URL is versioned
+// by (its own cover image's, else its file's; empty for neither).
+type binderBookSummary struct {
+	ID         int64  `json:"id"`
+	Title      string `json:"title"`
+	PieceCount int    `json:"pieceCount"`
+	CoverHash  string `json:"coverHash"`
+}
+
+func (s *Server) binderBookSummaries(ctx context.Context, ids []int64) ([]binderBookSummary, error) {
+	out := []binderBookSummary{}
+	for _, id := range ids {
+		var b binderBookSummary
+		err := s.DB.QueryRowContext(ctx, `SELECT bk.id, bk.book_title,
+				(SELECT COUNT(*) FROM pieces p WHERE p.source_book_id = bk.id),
+				COALESCE(bk.cover_image_hash, bk.file_hash, '')
+			FROM books bk WHERE bk.id = ?`, id).Scan(&b.ID, &b.Title, &b.PieceCount, &b.CoverHash)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, b)
+	}
+	return out, nil
 }
 
 // binderPieceSummary names one added or hidden piece: its title and its
@@ -362,7 +427,7 @@ func (s *Server) buildBinderResponse(ctx context.Context, b *repo.Binder, userID
 		}
 		return ids
 	}
-	return &binderResponse{Binder: *b, PieceCount: len(c.members), Added: nz(c.added), Hidden: nz(c.hidden), Covers: cover}, nil
+	return &binderResponse{Binder: *b, PieceCount: len(c.members), Added: nz(c.added), Hidden: nz(c.hidden), Books: nz(c.books), Covers: cover}, nil
 }
 
 // GET /api/binders: every one of the caller's binders. With ?coverSeed=N
@@ -441,6 +506,10 @@ func (s *Server) writeBinder(w http.ResponseWriter, r *http.Request, id, userID 
 		s.writeError(w, err)
 		return
 	}
+	if resp.BookList, err = s.binderBookSummaries(r.Context(), resp.Books); err != nil {
+		s.writeError(w, err)
+		return
+	}
 	api.WriteData(w, status, resp)
 }
 
@@ -454,8 +523,11 @@ type binderWriteRequest struct {
 	SavedQuery *string `json:"savedQuery"`
 	Added      []int64 `json:"added"`
 	Hidden     []int64 `json:"hidden"`
-	SortField  string  `json:"sortField"`
-	SortDir    string  `json:"sortDir"`
+	// Books added whole. A client that leaves it out keeps the binder's
+	// books as they are (an older Edit Binder, or New Binder with none).
+	Books     *[]int64 `json:"books"`
+	SortField string   `json:"sortField"`
+	SortDir   string   `json:"sortDir"`
 }
 
 func (s *Server) parseBinderWrite(w http.ResponseWriter, r *http.Request, userID int64) (*binderWriteRequest, bool) {
@@ -515,6 +587,9 @@ func (s *Server) handleCreateBinder(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		err = repo.SetBinderPieces(r.Context(), tx, id, req.Added, req.Hidden)
 	}
+	if err == nil && req.Books != nil {
+		err = repo.SetBinderBooks(r.Context(), tx, id, *req.Books)
+	}
 	if err == nil {
 		err = tx.Commit()
 	}
@@ -543,12 +618,23 @@ func (s *Server) handleUpdateBinder(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
+	currentBooks, err := repo.BinderBookRows(r.Context(), s.DB, b.ID)
+	if err != nil {
+		s.writeError(w, err)
+		return
+	}
+	adds := false
 	for _, id := range req.Added {
-		if !slices.Contains(current, id) {
-			if _, ok := s.requirePermission(w, r, models.PermissionCreate); !ok {
-				return
-			}
-			break
+		adds = adds || !slices.Contains(current, id)
+	}
+	if req.Books != nil {
+		for _, id := range *req.Books {
+			adds = adds || !slices.Contains(currentBooks, id)
+		}
+	}
+	if adds {
+		if _, ok := s.requirePermission(w, r, models.PermissionCreate); !ok {
+			return
 		}
 	}
 	tx, err := s.DB.BeginTx(r.Context(), nil)
@@ -561,8 +647,15 @@ func (s *Server) handleUpdateBinder(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		err = repo.SetBinderPieces(r.Context(), tx, b.ID, req.Added, req.Hidden)
 	}
+	if err == nil && req.Books != nil {
+		err = repo.SetBinderBooks(r.Context(), tx, b.ID, *req.Books)
+	}
 	if err == nil {
 		err = tx.Commit()
+	}
+	if err == nil {
+		b.SavedQuery = req.SavedQuery
+		err = s.pruneBinderHidden(r.Context(), b, user.ID)
 	}
 	if err != nil {
 		s.writeError(w, err)
@@ -687,15 +780,114 @@ func (s *Server) handleSetBinderPiece(w http.ResponseWriter, r *http.Request) {
 	s.writeBinder(w, r, b.ID, user.ID, http.StatusOK)
 }
 
+// PUT /api/binders/{id}/books/{bookId} {added}: the book added whole, or
+// taken out (Add to Binder on a book). Adding needs create; taking it out
+// also clears hidden rows for pieces nothing else brings in.
+func (s *Server) handleSetBinderBook(w http.ResponseWriter, r *http.Request) {
+	user, b, ok := s.loadBinder(w, r)
+	if !ok {
+		return
+	}
+	bookID, ok := pathID(r, "bookId")
+	if !ok {
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "invalid bookId")
+		return
+	}
+	var req struct {
+		Added *bool `json:"added"`
+	}
+	if err := decodeJSON(r, &req); err != nil || req.Added == nil {
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "added (true or false) is required")
+		return
+	}
+	if *req.Added {
+		if _, ok := s.requirePermission(w, r, models.PermissionCreate); !ok {
+			return
+		}
+	}
+	if err := repo.SetBinderBook(r.Context(), s.DB, b.ID, bookID, *req.Added); err != nil {
+		s.writeError(w, err)
+		return
+	}
+	if !*req.Added {
+		if err := s.pruneBinderHidden(r.Context(), b, user.ID); err != nil {
+			s.writeError(w, err)
+			return
+		}
+	}
+	s.writeBinder(w, r, b.ID, user.ID, http.StatusOK)
+}
+
+// bookBinderStanding is how a book stands in one binder, for Add to Binder
+// on a book: added whole, or not — and then how many of its pieces the
+// binder holds another way (added, found by its search, another book's).
+type bookBinderStanding struct {
+	BinderID int64 `json:"binderId"`
+	Added    bool  `json:"added"`
+	PiecesIn int   `json:"piecesIn"`
+}
+
+// GET /api/binders/book-standings?bookId=: the book's standing in every one
+// of the caller's binders.
+func (s *Server) handleBookBinderStandings(w http.ResponseWriter, r *http.Request) {
+	user, ok := s.requirePermission(w, r, models.PermissionRead)
+	if !ok {
+		return
+	}
+	bookID, present, ok := parseIDFilter(w, r.URL.Query(), "bookId")
+	if !ok {
+		return
+	}
+	if !present {
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "bookId is required")
+		return
+	}
+	binders, err := repo.ListBinders(r.Context(), s.DB, user.ID)
+	if err != nil {
+		s.writeError(w, err)
+		return
+	}
+	holding, err := repo.BookBinderIDs(r.Context(), s.DB, user.ID, bookID)
+	if err != nil {
+		s.writeError(w, err)
+		return
+	}
+	bookPieces, err := s.bookPieceIDs(r.Context(), []int64{bookID})
+	if err != nil {
+		s.writeError(w, err)
+		return
+	}
+	out := make([]bookBinderStanding, 0, len(binders))
+	for i := range binders {
+		st := bookBinderStanding{BinderID: binders[i].ID, Added: slices.Contains(holding, binders[i].ID)}
+		if !st.Added && len(bookPieces) > 0 {
+			c, err := s.binderContents(r.Context(), &binders[i], user.ID)
+			if err != nil {
+				s.writeError(w, err)
+				return
+			}
+			for _, id := range bookPieces {
+				if slices.Contains(c.members, id) {
+					st.PiecesIn++
+				}
+			}
+		}
+		out = append(out, st)
+	}
+	api.WriteData(w, http.StatusOK, out)
+}
+
 // binderStanding is how a piece stands in one binder, for Add to Binder:
-// "added" individually, "matched" by the binder's search, "hidden" (matched
-// but taken out), or "none". Matches says whether the search finds it at
-// all, so unticking an added piece knows whether it stays (found by the
-// search) or leaves.
+// "added" individually, "matched" by the binder's search, "viaBook" (in
+// through a book added whole), "hidden" (matched or a book's, but taken
+// out), or "none". Matches and ViaBook say whether the search finds it and
+// whether a book brings it in, so unticking or removing knows whether it
+// would stay (and so must be hidden) or leave.
 type binderStanding struct {
 	BinderID int64  `json:"binderId"`
 	Standing string `json:"standing"`
 	Matches  bool   `json:"matches"`
+	ViaBook  bool   `json:"viaBook"`
 }
 
 // GET /api/binders/standings?pieceId=: the piece's standing in every one
@@ -723,6 +915,23 @@ func (s *Server) handleBinderStandings(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
+	// The piece's own book (0 for none), and each binder's added books.
+	var pieceBook int64
+	if err := s.DB.QueryRowContext(r.Context(), `SELECT COALESCE(source_book_id, 0) FROM pieces WHERE id = ?`, pieceID).Scan(&pieceBook); err != nil {
+		s.writeError(w, err)
+		return
+	}
+	bookOf := map[int64][]int64{}
+	if pieceBook != 0 {
+		ids, err := repo.BookBinderIDs(r.Context(), s.DB, user.ID, pieceBook)
+		if err != nil {
+			s.writeError(w, err)
+			return
+		}
+		for _, id := range ids {
+			bookOf[id] = []int64{pieceBook}
+		}
+	}
 	out := make([]binderStanding, 0, len(binders))
 	for _, b := range binders {
 		matches := false
@@ -734,17 +943,20 @@ func (s *Server) handleBinderStandings(w http.ResponseWriter, r *http.Request) {
 			}
 			matches = slices.Contains(ids, pieceID)
 		}
+		viaBook := slices.Contains(bookOf[b.ID], pieceBook)
 		hidden, hasRow := rows[b.ID]
 		standing := "none"
 		switch {
 		case hasRow && !hidden:
 			standing = "added"
-		case matches && hasRow && hidden:
+		case (matches || viaBook) && hasRow && hidden:
 			standing = "hidden"
 		case matches:
 			standing = "matched"
+		case viaBook:
+			standing = "viaBook"
 		}
-		out = append(out, binderStanding{BinderID: b.ID, Standing: standing, Matches: matches})
+		out = append(out, binderStanding{BinderID: b.ID, Standing: standing, Matches: matches, ViaBook: viaBook})
 	}
 	api.WriteData(w, http.StatusOK, out)
 }
@@ -761,6 +973,7 @@ func (s *Server) handlePreviewBinder(w http.ResponseWriter, r *http.Request) {
 		SavedQuery *string `json:"savedQuery"`
 		Added      []int64 `json:"added"`
 		Hidden     []int64 `json:"hidden"`
+		Books      []int64 `json:"books"`
 	}
 	if err := decodeJSON(r, &req); err != nil {
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "invalid request body: "+err.Error())
@@ -779,20 +992,16 @@ func (s *Server) handlePreviewBinder(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	gone := map[int64]bool{}
-	for _, id := range req.Hidden {
-		gone[id] = true
-	}
-	seen := map[int64]bool{}
-	for _, id := range append(matched, req.Added...) {
-		if !gone[id] {
-			seen[id] = true
-		}
+	viaBook, err := s.bookPieceIDs(r.Context(), req.Books)
+	if err != nil {
+		s.writeError(w, err)
+		return
 	}
 	api.WriteData(w, http.StatusOK, struct {
 		PieceCount int     `json:"pieceCount"`
 		Matched    []int64 `json:"matched"`
-	}{len(seen), nonNil(matched)})
+		ViaBook    []int64 `json:"viaBook"`
+	}{len(memberIDs(matched, req.Added, viaBook, req.Hidden)), nonNil(matched), nonNil(viaBook)})
 }
 
 func nonNil(ids []int64) []int64 {
