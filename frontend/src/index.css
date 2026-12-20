@@ -2,12 +2,19 @@
 
 /* hover: never applies to a disabled control — a disabled button keeps its
    resting look under the pointer. Tailwind's own hover, plus :not(:disabled)
-   (never true of a link or a div, so nothing else changes). */
+   (never true of a link or a div, so nothing else changes). It also holds on
+   a row or card whose right-click / long-press menu is open
+   (ContextMenu.tsx marks its wrapper data-menu-open; its direct child is the
+   row or card), so the row keeps its hover look while the pointer is on the
+   menu, which is portaled elsewhere. */
 @custom-variant hover {
   @media (hover: hover) {
     &:hover:not(:disabled) {
       @slot;
     }
+  }
+  [data-menu-open] > & {
+    @slot;
   }
 }
 

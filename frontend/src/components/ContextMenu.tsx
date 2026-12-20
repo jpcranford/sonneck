@@ -179,6 +179,9 @@ export const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(funct
           for any drag a touch begins. */}
       <div
         className="relative [-webkit-touch-callout:none] pointer-coarse:select-none pointer-coarse:[&_a]:[-webkit-user-drag:none] pointer-coarse:[&_img]:[-webkit-user-drag:none]"
+        // While the menu is open, the row or card inside keeps its hover look
+        // (index.css's hover variant).
+        data-menu-open={position ? '' : undefined}
         onPointerDown={(event) => {
           touchPointerRef.current = event.pointerType === 'touch'
         }}
