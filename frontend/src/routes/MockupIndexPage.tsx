@@ -87,6 +87,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: "The Setlists page: Active and Archived sections of compact cards. Each card's right-click menu works: Archive or Unarchive with a confirmation, Duplicate, Edit Setlist and Delete. New Setlist and Edit Setlist open the real Edit Setlist window.",
       },
       {
+        to: '/mockup/binders-library',
+        name: 'Binders Library',
+        note: 'Every binder on a plain page like Setlists: Pinned over All binders, each a fan of its first pages. Try a card’s right-click menu (pinning a sixth asks which to replace), New Binder and its caret (N), and “None yet” for the empty page.',
+        testing: ['Two cards across on a phone; the fan fills each card.'],
+      },
+      {
         to: '/mockup/add-to-setlist',
         name: 'Add to Setlist',
         note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, and Add to or Remove from Practice List.",
@@ -122,7 +128,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/binder-details',
         name: 'Binder Details',
-        note: 'A binder’s page: the library view with its title, summary line and actions above the cards. Switch binders at the top (smart, by hand, empty). Try Show on a smart binder’s summary, search within it, Pin, and Edit Binder (E), including Freeze and Delete.',
+        note: 'A binder’s page: the library view with its title, summary line and actions above the cards. Switch binders at the top (smart, by hand, empty). Try Show on a smart binder’s summary, search within it, Pin, and Edit Binder (E), including Convert to manual binder and Delete.',
         testing: [
           'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
         ],

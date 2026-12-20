@@ -1,0 +1,186 @@
+// The binder mockups' fixture binders and their logic, shared by Binder
+// Details and the Binders library (/mockup/binder-details,
+// /mockup/binders-library). Mockup data only: never imported by a real page.
+
+import type { SortDirection, SortField } from './PieceLibrarySample'
+import {
+  EMPTY_FILTERS,
+  filterChipEntries,
+  pieceMatches,
+  type FilterState,
+} from './mockLibraryFilters'
+import { PIECES, type MockPiece } from './mockLibraryPieces'
+
+// A smart binder's saved search: a search and filters. Its sort isn't part of
+// it: every binder keeps the sort last used on its page.
+export interface SavedQuery {
+  search: string
+  filters: FilterState
+}
+
+export type BinderSort = { field: SortField; direction: SortDirection }
+
+export interface MockBinder {
+  key: string
+  name: string
+  smart: SavedQuery | null
+  // The sort last used on its page (a new smart binder starts on the sort the
+  // view had when it was saved; a new manual one on the library's default).
+  sort: BinderSort
+  // Pieces added by hand (a manual binder's whole contents).
+  added: number[]
+  // Pieces a smart binder's search finds but you've removed.
+  hidden: number[]
+  // Days since you last opened its page (null: never), for the library's
+  // "Last opened" sort; and the order binders were made in, for "Date created".
+  openedDaysAgo: number | null
+  created: number
+}
+
+const withTags = (tags: Record<string, 'include' | 'exclude'>): FilterState => ({
+  ...EMPTY_FILTERS,
+  userTags: tags,
+})
+
+export const BINDERS: MockBinder[] = [
+  {
+    key: 'recital',
+    name: 'Recital Rep',
+    smart: { search: '', filters: withTags({ Recital: 'include' }) },
+    sort: { field: 'Title', direction: 'asc' },
+    added: [4, 8],
+    hidden: [10],
+    openedDaysAgo: 0,
+    created: 3,
+  },
+  {
+    key: 'sunday',
+    name: 'Sunday Prelude',
+    smart: null,
+    sort: { field: 'Title', direction: 'asc' },
+    added: [2, 7, 8],
+    hidden: [],
+    openedDaysAgo: 2,
+    created: 1,
+  },
+  {
+    key: 'jazz',
+    name: 'Jazz Standards',
+    smart: { search: '', filters: withTags({ Jazz: 'include' }) },
+    sort: { field: 'Title', direction: 'asc' },
+    added: [],
+    hidden: [],
+    openedDaysAgo: 21,
+    created: 2,
+  },
+  {
+    key: 'wedding',
+    name: 'Wedding Ceremony',
+    smart: null,
+    sort: { field: 'Date Added', direction: 'desc' },
+    added: [7, 2, 4, 8],
+    hidden: [],
+    openedDaysAgo: 1,
+    created: 5,
+  },
+  {
+    key: 'jury',
+    name: 'Jury Pieces',
+    smart: null,
+    sort: { field: 'Composer', direction: 'asc' },
+    added: [1, 6, 3],
+    hidden: [],
+    openedDaysAgo: 7,
+    created: 4,
+  },
+  {
+    key: 'learn',
+    name: 'Next to Learn',
+    smart: { search: '', filters: { ...EMPTY_FILTERS, status: { 'Want to Learn': 'include' } } },
+    sort: { field: 'Date Added', direction: 'desc' },
+    added: [],
+    hidden: [],
+    openedDaysAgo: 30,
+    created: 6,
+  },
+  {
+    key: 'empty',
+    name: 'Students, Beginner',
+    smart: null,
+    sort: { field: 'Date Added', direction: 'desc' },
+    added: [],
+    hidden: [],
+    openedDaysAgo: 60,
+    created: 7,
+  },
+  {
+    key: 'nothing',
+    name: 'Fake Book Tunes',
+    smart: { search: 'fake book', filters: EMPTY_FILTERS },
+    sort: { field: 'Title', direction: 'asc' },
+    added: [],
+    hidden: [],
+    openedDaysAgo: null,
+    created: 8,
+  },
+]
+
+// Pinned to the top of the sidebar, in your order.
+export const PINNED_DEFAULT = ['recital', 'sunday', 'jazz']
+
+export function smartMatches(q: SavedQuery, p: MockPiece): boolean {
+  if (!pieceMatches(p, q.filters)) return false
+  if (q.search.trim() && !p.title.toLowerCase().includes(q.search.trim().toLowerCase()))
+    return false
+  return true
+}
+
+// What the binder holds: (its search's matches or pieces added by hand), less hidden ones.
+export function binderPieces(b: MockBinder): MockPiece[] {
+  return PIECES.filter(
+    (p) =>
+      !b.hidden.includes(p.id) &&
+      ((b.smart !== null && smartMatches(b.smart, p)) || b.added.includes(p.id)),
+  )
+}
+
+// The binder's pieces in its own last-used sort (the library card's fanned
+// pages are its first three). Title ignores a leading article, as the app's does.
+export function binderPiecesSorted(b: MockBinder): MockPiece[] {
+  const bare = (t: string) => t.replace(/^(a|an|the)\s+/i, '')
+  const key = (p: MockPiece): string | number => {
+    switch (b.sort.field) {
+      case 'Title':
+        return bare(p.title)
+      case 'Composer':
+        return p.composer
+      case 'Year Written':
+        return p.yearWritten || '9999'
+      default:
+        return p.id
+    }
+  }
+  const sorted = [...binderPieces(b)].sort((x, y) => {
+    const a = key(x)
+    const c = key(y)
+    return typeof a === 'number' && typeof c === 'number'
+      ? a - c
+      : String(a).localeCompare(String(c))
+  })
+  return b.sort.direction === 'desc' ? sorted.reverse() : sorted
+}
+
+// "Smart: Recital, not Learned" (the Binder Details summary line, without Show).
+export function summaryText(q: SavedQuery): string {
+  const parts = [
+    ...(q.search.trim() ? [`“${q.search.trim()}”`] : []),
+    ...filterChipEntries(q.filters).map((e) =>
+      e.state === 'exclude' ? `not ${e.label}` : e.label,
+    ),
+  ]
+  return `Smart: ${parts.join(', ')}`
+}
+
+export function piecesText(n: number): string {
+  return `${n} ${n === 1 ? 'piece' : 'pieces'}`
+}
