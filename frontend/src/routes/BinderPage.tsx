@@ -41,7 +41,7 @@ import { hasPermission, useAuth } from '../lib/AuthContext'
 
 // Binder Details (/binders/:id), from the Binder Details mockup
 // (/mockup/binder-details): the details pages' toolbar, then layout E — the
-// title on the page under a Smart / Manual kicker, the summary line (S2: the
+// title on the page, the summary line (S2, led by the binder's kind: the
 // count, the saved search as read-only chips, how many are individually
 // added or hidden), a rule — then the Library's own view narrowed to the
 // binder (binderId), its search, Filters, Sort and grid/list row in the page.
@@ -317,7 +317,8 @@ function BackLink() {
   )
 }
 
-// Layout E's title block, with S2's summary line: the count, then (a smart
+// Layout E's title block, with S2's summary line, led by the binder's kind
+// (its icon and name): the count, then (a smart
 // binder) the saved search as read-only chips — solid outlines, no ×, which
 // is what says they can't be removed here — and how many pieces are
 // individually added or hidden. A manual binder shows only its count.
@@ -338,14 +339,18 @@ function BinderTitle({ binder }: { binder: Binder }) {
   const count = `${binder.pieceCount} ${binder.pieceCount === 1 ? 'piece' : 'pieces'}`
   return (
     <div className="mb-4 flex flex-col gap-1.5 border-b border-border pt-1 pb-5">
-      <span className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">
-        <Icon size={15} />
-        {smart ? 'Smart binder' : 'Manual binder'}
-      </span>
       <h1 className="min-w-0 font-display text-3xl font-medium break-words text-ink">
         {binder.name}
       </h1>
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-sm text-ink-soft">
+        {/* The kind leads the line (A of
+            https://claude.ai/artifact/5JNNjZxnu2sfXJDJXDtTV8): its icon and
+            name, then what's in it. */}
+        <span className="flex items-center gap-1.5">
+          <Icon size={15} className="shrink-0" />
+          {smart ? 'Smart binder' : 'Manual binder'}
+        </span>
+        <span aria-hidden="true">•</span>
         <span>{count}</span>
         {smart && (
           <>

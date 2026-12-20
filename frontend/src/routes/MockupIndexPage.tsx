@@ -124,7 +124,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/binder-details',
         name: 'Binder Details',
-        note: 'A binder’s page: the details toolbar, the title under a Smart or Manual kicker with its summary, then search, Filters, Sort and grid/list. Recital Rep and Sunday Prelude each hold a book: remove one of its pieces, then see Edit Binder (E), which also adds books.',
+        note: 'A binder’s page: the details toolbar, the title, a summary led by Smart or Manual binder, then search, Filters, Sort and grid/list. Recital Rep and Sunday Prelude each hold a book: remove one of its pieces, then see Edit Binder (E), which also adds books.',
         testing: [
           'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
         ],
