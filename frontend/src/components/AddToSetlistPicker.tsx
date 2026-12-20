@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { IconCalendarPlus, IconSearch, IconX } from '@tabler/icons-react'
+import { IconCalendarPlus, IconPlus, IconSearch, IconX } from '@tabler/icons-react'
 import {
   addSetlistEntry,
   getUpcomingSetlists,
@@ -119,7 +119,7 @@ export function AddToSetlistPicker({
   const position = useAnchoredPanel(anchorRef, true, 'below-center', {
     panelWidth: 256,
     // Opens above its button when there's no room below.
-    flipHeight: 320,
+    flipHeight: 360,
   })
 
   const { data: allSetlists = [] } = useQuery({ queryKey: ['setlists'], queryFn: listSetlists })
@@ -344,6 +344,16 @@ export function AddToSetlistPicker({
           ))
         )}
       </div>
+      {/* Always at the foot, as in Add to Binder, so a new setlist doesn't
+          wait on opening the search. */}
+      <button
+        type="button"
+        onClick={startCreating}
+        className="mt-1 flex w-full cursor-pointer items-center gap-2 border-t border-border px-3 py-1.5 text-left text-sm text-ink-soft hover:bg-paper-hover hover:text-ink"
+      >
+        <IconPlus size={14} />
+        {query.trim() ? `New Setlist “${query.trim()}”…` : 'New Setlist…'}
+      </button>
     </div>,
     document.body,
   )

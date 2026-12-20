@@ -10,6 +10,7 @@ import {
   IconCalendarFilled,
   IconCalendarPlus,
   IconHeartFilled,
+  IconPlus,
   IconSearch,
   IconX,
 } from '@tabler/icons-react'
@@ -423,6 +424,16 @@ export function AddToSetlistPicker({
           ))
         )}
       </div>
+      {/* Always at the foot, as in Add to Binder, so a new setlist doesn't
+          wait on opening the search. */}
+      <button
+        type="button"
+        onClick={startCreating}
+        className="mt-1 flex w-full cursor-pointer items-center gap-2 border-t border-border px-3 py-1.5 text-left text-sm text-ink-soft hover:bg-paper-hover hover:text-ink"
+      >
+        <IconPlus size={14} />
+        {query.trim() ? `New Setlist “${query.trim()}”…` : 'New Setlist…'}
+      </button>
     </div>
   )
 }
