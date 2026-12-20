@@ -388,3 +388,57 @@ func TestPracticeDashboard_TrackPracticeOff(t *testing.T) {
 		t.Error(`tracking off: recentlyPlayed isn't an empty list`)
 	}
 }
+
+// The binder shelf: the binder ?binder= names, in its own sort, capped like a
+// view's shelf with its total for See all; shuffled by its seed; no shelf
+// for a binder that isn't one (deleted, or never the caller's).
+func TestPracticeDashboard_BinderShelf(t *testing.T) {
+	h := newTestServer(t)
+	const shelfCap = 16 // the server's dashboardShelfCap
+	var ids []int64
+	for i := 0; i < 20; i++ {
+		ids = append(ids, createTestPiece(t, h, map[string]any{"title": fmt.Sprintf("Piece %02d", i)}).ID)
+	}
+	var b struct {
+		ID int64 `json:"id"`
+	}
+	decodeData(t, doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{
+		"name": "All", "savedQuery": nil, "added": ids, "hidden": []int64{},
+		"sortField": "title", "sortDir": "asc",
+	}), &b)
+	type shelf struct {
+		BinderID int64       `json:"binderId"`
+		Pieces   []dashPiece `json:"pieces"`
+		Total    int         `json:"total"`
+	}
+	get := func(query string) *shelf {
+		var d struct {
+			Binder *shelf `json:"binder"`
+		}
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/practice/dashboard?day=2026-12-20"+query, nil), &d)
+		return d.Binder
+	}
+	s := get(fmt.Sprintf("&binder=%d", b.ID))
+	if s == nil || s.BinderID != b.ID || s.Total != 20 || len(s.Pieces) != shelfCap {
+		t.Fatalf("binder shelf = %+v, want 16 of 20 pieces", s)
+	}
+	if got := dashIDs(s.Pieces); !equalIDs(got, ids[:shelfCap]) {
+		t.Errorf("binder shelf order = %v, want its title sort %v", got, ids[:shelfCap])
+	}
+	a := dashIDs(get(fmt.Sprintf("&binder=%d&shuffle=binder:5", b.ID)).Pieces)
+	if !equalIDs(a, dashIDs(get(fmt.Sprintf("&binder=%d&shuffle=binder:5", b.ID)).Pieces)) {
+		t.Error("the same seed should give the same binder shelf")
+	}
+	if equalIDs(a, ids[:shelfCap]) {
+		t.Error("a shuffled binder shelf should differ from its sorted one")
+	}
+	if got := get(""); got != nil {
+		t.Errorf("no ?binder: shelf = %+v, want none", got)
+	}
+	if got := get("&binder=9999"); got != nil {
+		t.Errorf("an unknown binder: shelf = %+v, want none", got)
+	}
+	if rec := doJSON(t, h, http.MethodGet, "/api/practice/dashboard?day=2026-12-20&binder=x", nil); rec.Code != http.StatusBadRequest {
+		t.Errorf("binder=x: status %d, want 400", rec.Code)
+	}
+}

@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
@@ -36,6 +37,8 @@ import {
   type PracticeListEntry,
 } from '../api/practiceList'
 import { getSetlist, listSetlists } from '../api/setlists'
+import { bindersInSidebarOrder, listBinders, type Binder } from '../api/binders'
+import { BinderIcon, SmartBinderIcon } from '../components/BinderIcons'
 import type { Piece, PracticeStatusItem, Setlist } from '../api/types'
 import { getUserSettings, updateUserSettings, type UserSettings } from '../api/userSettings'
 import { PieceContextMenu } from '../components/PieceContextMenu'
@@ -695,12 +698,15 @@ function SeeAllLink({ to }: { to: string }) {
  * visit starts collapsed. */
 function Shelf({
   title,
+  heading,
   seeAll,
   cards,
   shuffled,
   onShuffle,
 }: {
   title: string
+  /** In place of the plain title (the binder shelf's picker). */
+  heading?: ReactNode
   seeAll?: string
   cards: ReactNode[]
   /** Random order is on; the button toggles it (a new order each time on). */
@@ -713,7 +719,7 @@ function Shelf({
   return (
     <section className="flex min-w-0 flex-col gap-2.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
+        {heading ?? <h2 className="font-display text-lg font-bold text-ink">{title}</h2>}
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
@@ -754,6 +760,107 @@ function Shelf({
         </ShelfRow>
       )}
     </section>
+  )
+}
+
+// The binder shelf (option B of the first binders artifact; /mockup/
+// practice-dashboard): one shelf after the others, its heading a picker of
+// your binders (remembered on this device), left out until you have one.
+const BINDER_SHELF_STORE = 'sonneck-practice-binder'
+
+function readShelfBinder(): number | null {
+  try {
+    const n = Number(localStorage.getItem(BINDER_SHELF_STORE))
+    return Number.isInteger(n) && n > 0 ? n : null
+  } catch {
+    return null
+  }
+}
+
+function BinderShelfHeading({
+  binders,
+  current,
+  onPick,
+}: {
+  binders: Binder[]
+  current: Binder
+  onPick: (id: number) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useDismiss(open, ref, () => setOpen(false))
+  const Icon = current.savedQuery !== null ? SmartBinderIcon : BinderIcon
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!open || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return
+    event.preventDefault()
+    const items = [
+      ...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]') ??
+        []),
+    ]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    const next =
+      event.key === 'ArrowDown' ? (at + 1) % items.length : (at - 1 + items.length) % items.length
+    items[next]?.focus()
+  }
+  return (
+    <div ref={ref} onKeyDown={onKeyDown} className="relative min-w-0">
+      <h2 className="min-w-0">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          title="Choose a binder"
+          className="flex max-w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md font-display text-lg font-bold text-ink hover:text-accent"
+        >
+          <Icon size={18} className="shrink-0 text-ink-soft" />
+          <span className="truncate">{current.name}</span>
+          <IconChevronDown size={16} className="shrink-0 text-ink-faint" />
+        </button>
+      </h2>
+      {open && (
+        <div
+          role="menu"
+          className="absolute top-full left-0 z-30 mt-1 w-64 rounded-lg border border-border bg-paper-raised py-1 shadow-lg"
+        >
+          {binders.map((b, i) => {
+            const BIcon = b.savedQuery !== null ? SmartBinderIcon : BinderIcon
+            return (
+              <button
+                key={b.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={b.id === current.id}
+                autoFocus={i === 0}
+                onClick={() => {
+                  onPick(b.id)
+                  setOpen(false)
+                }}
+                className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm text-ink hover:bg-paper-hover focus-visible:bg-paper-hover"
+              >
+                <BIcon size={15} className="shrink-0 text-ink-soft" />
+                <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                <span className="shrink-0 text-xs text-ink-muted tabular-nums">{b.pieceCount}</span>
+                <span className="flex w-3.5 shrink-0 justify-center">
+                  {b.id === current.id && (
+                    <IconCheck size={14} stroke={2.5} className="text-accent" />
+                  )}
+                </span>
+              </button>
+            )
+          })}
+          <div className="my-1 border-t border-border" />
+          <Link
+            to={`/binders/${current.id}`}
+            role="menuitem"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm text-ink-soft hover:bg-paper-hover hover:text-ink focus-visible:bg-paper-hover"
+          >
+            Open {current.name}
+            <IconArrowRight size={14} />
+          </Link>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -854,11 +961,34 @@ function PracticeDashboard() {
   // Each shelf's random order (lib/shelfShuffle.ts), per device: the
   // server does the picking, so a big shelf draws from all of its view.
   const { seeds: shuffleSeeds, seedOf, toggle: toggleShuffle } = useShelfShuffles()
+  // The binder shelf's binder: the one picked on this device, else the
+  // first in the sidebar's order. A pick that's gone (deleted) falls back
+  // too. Without a pick the shelves wait for the binders list, so the page
+  // isn't fetched twice.
+  const { data: binderList, isSuccess: bindersLoaded } = useQuery({
+    queryKey: ['binders'],
+    queryFn: () => listBinders(),
+  })
+  const shelfBinders = bindersInSidebarOrder(binderList ?? [])
+  const [pickedBinder, setPickedBinder] = useState<number | null>(readShelfBinder)
+  const pickStillThere =
+    pickedBinder !== null && (!bindersLoaded || shelfBinders.some((b) => b.id === pickedBinder))
+  const shelfBinderId = pickStillThere ? pickedBinder : shelfBinders[0]?.id
+  const shelfBinder = shelfBinders.find((b) => b.id === shelfBinderId)
+  function pickShelfBinder(id: number) {
+    setPickedBinder(id)
+    try {
+      localStorage.setItem(BINDER_SHELF_STORE, String(id))
+    } catch {
+      // Private windows: the pick lasts this visit only.
+    }
+  }
   const { data: dashboard, isSuccess: dashboardLoaded } = useQuery({
     // Under 'pieces', so the piece menu's own changes (status, favorite,
     // edit, delete) refresh the shelves too.
-    queryKey: ['pieces', 'practice-dashboard', today, shuffleSeeds],
-    queryFn: () => getPracticeDashboard(today, shuffleSeeds),
+    queryKey: ['pieces', 'practice-dashboard', today, shuffleSeeds, shelfBinderId ?? null],
+    queryFn: () => getPracticeDashboard(today, shuffleSeeds, shelfBinderId ?? undefined),
+    enabled: pickedBinder !== null || bindersLoaded,
     // Turning a shuffle on or off keeps the shelves up until the new ones
     // arrive, rather than blanking the page.
     placeholderData: (previous) => previous,
@@ -1579,7 +1709,7 @@ function PracticeDashboard() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-6 [grid-area:shelves]">
-          {dashboard && visibleShelves.length === 0 && (
+          {dashboard && visibleShelves.length === 0 && !dashboard.binder && (
             <p className="text-sm text-ink-soft">
               Your shelves fill in as you add pieces, mark them, and practice.
             </p>
@@ -1594,6 +1724,34 @@ function PracticeDashboard() {
               onShuffle={() => toggleShuffle(s.key)}
             />
           ))}
+          {/* While a newly picked binder loads, its old pieces stay up (as a
+              reshuffle keeps the shelves up), under the new name. */}
+          {shelfBinder && dashboard?.binder && (
+            <Shelf
+              key={`binder-${shelfBinder.id}`}
+              title={shelfBinder.name}
+              heading={
+                <BinderShelfHeading
+                  binders={shelfBinders}
+                  current={shelfBinder}
+                  onPick={pickShelfBinder}
+                />
+              }
+              cards={
+                dashboard.binder.pieces.length > 0
+                  ? cardsFor(dashboard.binder.pieces, credit, () => true)
+                  : [
+                      <p key="empty" className="py-0.5 text-sm text-ink-muted italic">
+                        {shelfBinder.savedQuery !== null
+                          ? 'Nothing matches this binder’s search yet.'
+                          : 'Nothing in this binder yet. Add pieces from any piece’s menu.'}
+                      </p>,
+                    ]
+              }
+              shuffled={!!seedOf('binder')}
+              onShuffle={() => toggleShuffle('binder')}
+            />
+          )}
           {/* The footer mark ends the shelves column rather than the page
               (lib/appFooter.ts' PAGES_WITH_OWN_FOOTER), so the pinned column runs
               the page's full height. */}

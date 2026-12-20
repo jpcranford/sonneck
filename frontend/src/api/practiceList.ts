@@ -98,6 +98,10 @@ export interface PracticeDashboard {
   /** Each shelf-with-a-page's whole count, for See all: shown only when
    * the shelf doesn't already hold them all. */
   totals: { practicing: number; favorites: number; wantToLearn: number; learned: number }
+  /** The binder shelf: the binder asked for, in its own sort, capped like
+   * the other shelves (`total` is all it holds); null when none was asked
+   * for or it's no longer one of yours. */
+  binder: { binderId: number; pieces: Piece[]; total: number } | null
 }
 
 export function getPracticeDashboard(
@@ -105,10 +109,13 @@ export function getPracticeDashboard(
   /** The shelves in random order, each with its seed (lib/shelfShuffle.ts):
    * the server picks at random from the whole view, then caps. */
   shuffle: Record<string, number> = {},
+  /** The binder shelf's binder (the page's pick, kept on the device). */
+  binderId?: number,
 ): Promise<PracticeDashboard> {
   const pairs = Object.entries(shuffle)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([shelf, seed]) => `${shelf}:${seed}`)
   const q = pairs.length ? `&shuffle=${pairs.join(',')}` : ''
-  return apiGet<PracticeDashboard>(`/api/practice/dashboard?day=${day}${q}`)
+  const b = binderId !== undefined ? `&binder=${binderId}` : ''
+  return apiGet<PracticeDashboard>(`/api/practice/dashboard?day=${day}${q}${b}`)
 }

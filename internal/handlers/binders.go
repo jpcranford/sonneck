@@ -222,14 +222,7 @@ func (s *Server) binderCovers(ctx context.Context, b *repo.Binder, members []int
 	if seed != nil {
 		return s.randomBinderCovers(ctx, b, members, *seed)
 	}
-	orderBy, ok := parseSort(&statusRecorder{}, url.Values{"sort": {b.SortField}, "dir": {b.SortDir}}, pieceSortColumns, "dateAdded")
-	if !ok {
-		orderBy = "p.id DESC"
-	}
-	join := ""
-	if b.SortField == "composer" || b.SortField == "yearWritten" {
-		join = ` LEFT JOIN books b ON b.id = p.source_book_id`
-	}
+	orderBy, join := binderOrder(b)
 	c := idSetClause("binderId", members)
 	rows, err := s.DB.QueryContext(ctx, `SELECT p.id, p.thumbnail_page, p.file_hash FROM pieces p`+join+` WHERE `+c.where+` ORDER BY `+orderBy+`, p.id DESC LIMIT 3`, c.args...)
 	if err != nil {
@@ -244,6 +237,30 @@ func (s *Server) binderCovers(ctx context.Context, b *repo.Binder, members []int
 		out = append(out, cv)
 	}
 	return out, rows.Err()
+}
+
+// binderOrder is the ORDER BY for a binder's own sort (the one its page
+// last used), with the join that sort needs.
+func binderOrder(b *repo.Binder) (orderBy, join string) {
+	orderBy, ok := parseSort(&statusRecorder{}, url.Values{"sort": {b.SortField}, "dir": {b.SortDir}}, pieceSortColumns, "dateAdded")
+	if !ok {
+		orderBy = "p.id DESC"
+	}
+	if b.SortField == "composer" || b.SortField == "yearWritten" {
+		join = ` LEFT JOIN books b ON b.id = p.source_book_id`
+	}
+	return orderBy, join
+}
+
+// binderPieceIDs is everything a binder holds, in its own sort.
+func (s *Server) binderPieceIDs(ctx context.Context, b *repo.Binder, userID int64) ([]int64, error) {
+	c, err := s.binderContents(ctx, b, userID)
+	if err != nil || len(c.members) == 0 {
+		return nil, err
+	}
+	orderBy, join := binderOrder(b)
+	set := idSetClause("binderId", c.members)
+	return s.pieceIDs(ctx, `SELECT p.id FROM pieces p`+join+` WHERE `+set.where+` ORDER BY `+orderBy+`, p.id DESC`, set.args...)
 }
 
 // randomBinderCovers picks three of the binder's pieces at random, fixed by
