@@ -66,6 +66,8 @@ import { PracticingPage } from './routes/PracticingPage'
 import { LearnedPage } from './routes/LearnedPage'
 import { SetlistPage } from './routes/SetlistPage'
 import { SetlistsLibraryPage } from './routes/SetlistsLibraryPage'
+import { BindersLibraryPage } from './routes/BindersLibraryPage'
+import { BinderPage } from './routes/BinderPage'
 import { NotFoundPage } from './routes/NotFoundPage'
 
 function App() {
@@ -218,6 +220,8 @@ function AppRoutes() {
         <Route path="learned" element={<LearnedPage />} />
         <Route path="setlists" element={<SetlistsLibraryPage />} />
         <Route path="setlists/:id" element={<SetlistPage />} />
+        <Route path="binders" element={<BindersLibraryPage />} />
+        <Route path="binders/:id" element={<BinderPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       {/* Not nested inside <AppShell /> — this mockup replaces AppShell's

@@ -106,6 +106,181 @@ function TriStateControl({
   )
 }
 
+/** The Filter Drawer's sections (Show only, Your Tags, Practice Status,
+ * Sheet Type, Instrument, Pages, Key) with their counts: the drawer's body,
+ * and Edit Binder's "Edit search and filters…" panel. */
+export function PieceFilterSections({
+  facets,
+  filters,
+  onChange,
+  hideFavorite = false,
+  hideBookless = false,
+  hideHasImslpNumber = false,
+  hideHasAnnotations = false,
+  hidePracticeStatus = false,
+}: {
+  facets: PieceFacets
+  filters: PieceFilterState
+  onChange: (next: PieceFilterState) => void
+  hideFavorite?: boolean
+  hideBookless?: boolean
+  hideHasImslpNumber?: boolean
+  hideHasAnnotations?: boolean
+  hidePracticeStatus?: boolean
+}) {
+  // Annotations are made in the Sheet Viewer, which needs `practice`:
+  // without it there's nothing to filter by, so the row is left out.
+  const me = useAuth()
+  const showHasAnnotations = !hideHasAnnotations && hasPermission(me, 'practice')
+  return (
+    <>
+      {(!hideFavorite || !hideBookless || !hideHasImslpNumber || showHasAnnotations) && (
+        <FacetSection title="Show only">
+          {!hideFavorite && (
+            <FacetRow
+              label="Favorites"
+              count={facets.favorite}
+              state={filters.favorite}
+              onChange={(next) => onChange({ ...filters, favorite: next })}
+            />
+          )}
+          {!hideBookless && (
+            <FacetRow
+              label="Bookless pieces"
+              count={facets.bookless}
+              state={filters.bookless}
+              onChange={(next) => onChange({ ...filters, bookless: next })}
+            />
+          )}
+          {!hideHasImslpNumber && (
+            <FacetRow
+              label="Has IMSLP number"
+              count={facets.hasImslpNumber}
+              state={filters.hasImslpNumber}
+              onChange={(next) => onChange({ ...filters, hasImslpNumber: next })}
+            />
+          )}
+          {showHasAnnotations && (
+            <FacetRow
+              label="Has annotations"
+              count={facets.hasAnnotations}
+              state={filters.hasAnnotations}
+              onChange={(next) => onChange({ ...filters, hasAnnotations: next })}
+            />
+          )}
+        </FacetSection>
+      )}
+
+      {facets.userTags.length > 0 && (
+        <FacetSection title="Your Tags">
+          {facets.userTags.map((v) => (
+            <FacetRow
+              key={v.id}
+              label={v.name}
+              count={v.count}
+              state={dimensionState(filters.userTagId, String(v.id))}
+              onChange={(next) =>
+                onChange({
+                  ...filters,
+                  userTagId: setDimensionState(filters.userTagId, String(v.id), next),
+                })
+              }
+            />
+          ))}
+        </FacetSection>
+      )}
+
+      {!hidePracticeStatus && facets.practiceStatuses.length > 0 && (
+        <FacetSection title="Practice Status">
+          {facets.practiceStatuses.map((v) => (
+            <FacetRow
+              key={v.status}
+              label={v.status}
+              count={v.count}
+              state={dimensionState(filters.practiceStatus, v.status)}
+              onChange={(next) =>
+                onChange({
+                  ...filters,
+                  practiceStatus: setDimensionState(filters.practiceStatus, v.status, next),
+                })
+              }
+            />
+          ))}
+        </FacetSection>
+      )}
+
+      {facets.sheetTypes.length > 0 && (
+        <FacetSection title="Sheet Type">
+          {facets.sheetTypes.map((v) => (
+            <FacetRow
+              key={v.id}
+              label={v.name}
+              count={v.count}
+              state={dimensionState(filters.sheetTypeId, String(v.id))}
+              onChange={(next) =>
+                onChange({
+                  ...filters,
+                  sheetTypeId: setDimensionState(filters.sheetTypeId, String(v.id), next),
+                })
+              }
+            />
+          ))}
+        </FacetSection>
+      )}
+
+      {facets.instruments.length > 0 && (
+        <FacetSection title="Instrument">
+          {facets.instruments.map((v) => (
+            <FacetRow
+              key={v.id}
+              label={v.name}
+              count={v.count}
+              state={dimensionState(filters.instrumentId, String(v.id))}
+              onChange={(next) =>
+                onChange({
+                  ...filters,
+                  instrumentId: setDimensionState(filters.instrumentId, String(v.id), next),
+                })
+              }
+            />
+          ))}
+        </FacetSection>
+      )}
+
+      {/* Pages (design A of
+          https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP): shown
+          pages, 1 to 12+, with how many pieces the range holds under
+          every other filter. */}
+      <FacetSection title="Pages">
+        <PageRangeSlider
+          value={filters.pages}
+          onChange={(pages) => onChange({ ...filters, pages })}
+          count={countInPageRange(facets.pageCounts ?? [], filters.pages)}
+        />
+      </FacetSection>
+
+      {facets.keys.length > 0 && (
+        <FacetSection title="Key">
+          {facets.keys.map((k) => (
+            <FacetRow
+              key={k.id}
+              label={k.name}
+              count={k.count}
+              state={dimensionState(filters.keyId, String(k.id))}
+              onChange={(next) =>
+                onChange({
+                  ...filters,
+                  keyId: setDimensionState(filters.keyId, String(k.id), next),
+                })
+              }
+            />
+          ))}
+        </FacetSection>
+      )}
+    </>
+  )
+}
+
 export function PieceFilterDrawer({
   open,
   facets,
@@ -137,10 +312,6 @@ export function PieceFilterDrawer({
   hidePracticeStatus?: boolean
 }) {
   useEscapeToClose(open, onClose, FILTERS_KEY)
-  // Annotations are made in the Sheet Viewer, which needs `practice`:
-  // without it there's nothing to filter by, so the row is left out.
-  const me = useAuth()
-  const showHasAnnotations = !hideHasAnnotations && hasPermission(me, 'practice')
   return (
     <>
       <div
@@ -177,151 +348,16 @@ export function PieceFilterDrawer({
 
         <div className="flex-1 overflow-y-auto px-4 py-2">
           {facets && (
-            <>
-              {(!hideFavorite || !hideBookless || !hideHasImslpNumber || showHasAnnotations) && (
-                <FacetSection title="Show only">
-                  {!hideFavorite && (
-                    <FacetRow
-                      label="Favorites"
-                      count={facets.favorite}
-                      state={filters.favorite}
-                      onChange={(next) => onChange({ ...filters, favorite: next })}
-                    />
-                  )}
-                  {!hideBookless && (
-                    <FacetRow
-                      label="Bookless pieces"
-                      count={facets.bookless}
-                      state={filters.bookless}
-                      onChange={(next) => onChange({ ...filters, bookless: next })}
-                    />
-                  )}
-                  {!hideHasImslpNumber && (
-                    <FacetRow
-                      label="Has IMSLP number"
-                      count={facets.hasImslpNumber}
-                      state={filters.hasImslpNumber}
-                      onChange={(next) => onChange({ ...filters, hasImslpNumber: next })}
-                    />
-                  )}
-                  {showHasAnnotations && (
-                    <FacetRow
-                      label="Has annotations"
-                      count={facets.hasAnnotations}
-                      state={filters.hasAnnotations}
-                      onChange={(next) => onChange({ ...filters, hasAnnotations: next })}
-                    />
-                  )}
-                </FacetSection>
-              )}
-
-              {facets.userTags.length > 0 && (
-                <FacetSection title="Your Tags">
-                  {facets.userTags.map((v) => (
-                    <FacetRow
-                      key={v.id}
-                      label={v.name}
-                      count={v.count}
-                      state={dimensionState(filters.userTagId, String(v.id))}
-                      onChange={(next) =>
-                        onChange({
-                          ...filters,
-                          userTagId: setDimensionState(filters.userTagId, String(v.id), next),
-                        })
-                      }
-                    />
-                  ))}
-                </FacetSection>
-              )}
-
-              {!hidePracticeStatus && facets.practiceStatuses.length > 0 && (
-                <FacetSection title="Practice Status">
-                  {facets.practiceStatuses.map((v) => (
-                    <FacetRow
-                      key={v.status}
-                      label={v.status}
-                      count={v.count}
-                      state={dimensionState(filters.practiceStatus, v.status)}
-                      onChange={(next) =>
-                        onChange({
-                          ...filters,
-                          practiceStatus: setDimensionState(filters.practiceStatus, v.status, next),
-                        })
-                      }
-                    />
-                  ))}
-                </FacetSection>
-              )}
-
-              {facets.sheetTypes.length > 0 && (
-                <FacetSection title="Sheet Type">
-                  {facets.sheetTypes.map((v) => (
-                    <FacetRow
-                      key={v.id}
-                      label={v.name}
-                      count={v.count}
-                      state={dimensionState(filters.sheetTypeId, String(v.id))}
-                      onChange={(next) =>
-                        onChange({
-                          ...filters,
-                          sheetTypeId: setDimensionState(filters.sheetTypeId, String(v.id), next),
-                        })
-                      }
-                    />
-                  ))}
-                </FacetSection>
-              )}
-
-              {facets.instruments.length > 0 && (
-                <FacetSection title="Instrument">
-                  {facets.instruments.map((v) => (
-                    <FacetRow
-                      key={v.id}
-                      label={v.name}
-                      count={v.count}
-                      state={dimensionState(filters.instrumentId, String(v.id))}
-                      onChange={(next) =>
-                        onChange({
-                          ...filters,
-                          instrumentId: setDimensionState(filters.instrumentId, String(v.id), next),
-                        })
-                      }
-                    />
-                  ))}
-                </FacetSection>
-              )}
-
-              {/* Pages (design A of
-                  https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP): shown
-                  pages, 1 to 12+, with how many pieces the range holds under
-                  every other filter. */}
-              <FacetSection title="Pages">
-                <PageRangeSlider
-                  value={filters.pages}
-                  onChange={(pages) => onChange({ ...filters, pages })}
-                  count={countInPageRange(facets.pageCounts ?? [], filters.pages)}
-                />
-              </FacetSection>
-
-              {facets.keys.length > 0 && (
-                <FacetSection title="Key">
-                  {facets.keys.map((k) => (
-                    <FacetRow
-                      key={k.id}
-                      label={k.name}
-                      count={k.count}
-                      state={dimensionState(filters.keyId, String(k.id))}
-                      onChange={(next) =>
-                        onChange({
-                          ...filters,
-                          keyId: setDimensionState(filters.keyId, String(k.id), next),
-                        })
-                      }
-                    />
-                  ))}
-                </FacetSection>
-              )}
-            </>
+            <PieceFilterSections
+              facets={facets}
+              filters={filters}
+              onChange={onChange}
+              hideFavorite={hideFavorite}
+              hideBookless={hideBookless}
+              hideHasImslpNumber={hideHasImslpNumber}
+              hideHasAnnotations={hideHasAnnotations}
+              hidePracticeStatus={hidePracticeStatus}
+            />
           )}
         </div>
 

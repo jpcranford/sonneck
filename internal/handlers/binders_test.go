@@ -5,21 +5,24 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
 
 type binderResp struct {
-	ID            int64   `json:"id"`
-	Name          string  `json:"name"`
-	SavedQuery    *string `json:"savedQuery"`
-	SortField     string  `json:"sortField"`
-	SortDir       string  `json:"sortDir"`
-	PinPosition   *int    `json:"pinPosition"`
-	PieceCount    int     `json:"pieceCount"`
-	Added         []int64 `json:"added"`
-	Hidden        []int64 `json:"hidden"`
-	CoverPieceIDs []int64 `json:"coverPieceIds"`
+	ID          int64   `json:"id"`
+	Name        string  `json:"name"`
+	SavedQuery  *string `json:"savedQuery"`
+	SortField   string  `json:"sortField"`
+	SortDir     string  `json:"sortDir"`
+	PinPosition *int    `json:"pinPosition"`
+	PieceCount  int     `json:"pieceCount"`
+	Added       []int64 `json:"added"`
+	Hidden      []int64 `json:"hidden"`
+	Covers      []struct {
+		ID int64 `json:"id"`
+	} `json:"covers"`
 }
 
 func createBinder(t *testing.T, h http.Handler, body map[string]any) binderResp {
@@ -177,7 +180,7 @@ func TestBinder_Pins(t *testing.T) {
 		t.Fatalf("six pins: status %d, want 400", rec.Code)
 	}
 	rec = doJSON(t, h, http.MethodPut, "/api/binders/pins", map[string]any{"binderIds": []int64{ids[2], ids[0]}})
-	if rec.Code != http.StatusNoContent {
+	if rec.Code != http.StatusOK {
 		t.Fatalf("pins: status %d, body %s", rec.Code, rec.Body.String())
 	}
 	rec = doJSON(t, h, http.MethodGet, "/api/binders", nil)
@@ -206,7 +209,7 @@ func TestBinder_Sort(t *testing.T) {
 		t.Fatalf("created sort = %s %s", b.SortField, b.SortDir)
 	}
 	rec := doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/sort", b.ID), map[string]any{"sortField": "composer", "sortDir": "desc"})
-	if rec.Code != http.StatusNoContent {
+	if rec.Code != http.StatusOK {
 		t.Fatalf("set sort: status %d", rec.Code)
 	}
 	rec = doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/sort", b.ID), map[string]any{"sortField": "nope", "sortDir": "desc"})
@@ -237,7 +240,7 @@ func TestBinder_PracticeStatusRenameFollows(t *testing.T) {
 		}
 	}
 	rec = doJSON(t, h, http.MethodPatch, fmt.Sprintf("/api/practice-statuses/%d", learningID), map[string]any{"name": "Working on"})
-	if rec.Code != http.StatusOK && rec.Code != http.StatusNoContent {
+	if rec.Code != http.StatusOK {
 		t.Fatalf("rename status: %d %s", rec.Code, rec.Body.String())
 	}
 	rec = doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/binders/%d", b.ID), nil)
@@ -301,7 +304,66 @@ func TestBinder_CreatePermission(t *testing.T) {
 	if rec := doJSON(t, h, http.MethodPatch, patch, map[string]any{"name": "Renamed", "added": []int64{}}); rec.Code != http.StatusOK {
 		t.Errorf("rename and remove without create: status %d, body %s", rec.Code, rec.Body.String())
 	}
-	if rec := doJSON(t, h, http.MethodDelete, patch, nil); rec.Code != http.StatusNoContent {
+	if rec := doJSON(t, h, http.MethodDelete, patch, nil); rec.Code != http.StatusOK {
 		t.Errorf("delete without create: status %d", rec.Code)
+	}
+}
+
+// The preview counts what a binder would hold before it's saved.
+func TestBinder_Preview(t *testing.T) {
+	h := newTestServer(t)
+	a := createTestPiece(t, h, map[string]any{"title": "Fake Book One"})
+	b := createTestPiece(t, h, map[string]any{"title": "Other"})
+	createTestPiece(t, h, map[string]any{"title": "Fake Book Two"})
+	rec := doJSON(t, h, http.MethodPost, "/api/binders/preview", map[string]any{
+		"savedQuery": "query=fake+book", "added": []int64{b.ID}, "hidden": []int64{a.ID},
+	})
+	var p struct {
+		PieceCount int     `json:"pieceCount"`
+		Matched    []int64 `json:"matched"`
+	}
+	decodeData(t, rec, &p)
+	if p.PieceCount != 2 || len(p.Matched) != 2 {
+		t.Errorf("preview = %+v, want 2 held (one match, one added, one hidden) and 2 matched", p)
+	}
+}
+
+func TestBinder_RandomCovers(t *testing.T) {
+	h := newTestServer(t)
+	var ids []int64
+	for i := 0; i < 12; i++ {
+		ids = append(ids, createTestPiece(t, h, map[string]any{"title": "Piece " + strconv.Itoa(i)}).ID)
+	}
+	doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{
+		"name": "All", "savedQuery": nil, "added": ids, "hidden": []int64{},
+	})
+	covers := func(path string) []int64 {
+		var list []struct {
+			Covers []struct {
+				ID int64 `json:"id"`
+			} `json:"covers"`
+		}
+		decodeData(t, doJSON(t, h, http.MethodGet, path, nil), &list)
+		var out []int64
+		for _, c := range list[0].Covers {
+			out = append(out, c.ID)
+		}
+		return out
+	}
+	first := covers("/api/binders?coverSeed=7")
+	if len(first) != 3 || !slices.Equal(first, covers("/api/binders?coverSeed=7")) {
+		t.Fatalf("seed 7 covers = %v, want the same three each time", first)
+	}
+	seen := map[int64]bool{}
+	for seed := 1; seed <= 20; seed++ {
+		for _, id := range covers("/api/binders?coverSeed=" + strconv.Itoa(seed)) {
+			seen[id] = true
+		}
+	}
+	if len(seen) <= 3 {
+		t.Errorf("20 seeds drew covers from only %d pieces, want them spread across the binder", len(seen))
+	}
+	if rec := doJSON(t, h, http.MethodGet, "/api/binders?coverSeed=x", nil); rec.Code != http.StatusBadRequest {
+		t.Errorf("coverSeed=x: status %d, want 400", rec.Code)
 	}
 }

@@ -75,12 +75,20 @@ function PageSheet({ piece }: { piece: MockPiece }) {
   )
 }
 
-// The card's fan (H of https://claude.ai/artifact/6w77QQte4Bhy3XSGt3FFAd): the
-// binder's first three pieces in its own sort, fanned; an empty binder shows a
+// The card's fan (H of https://claude.ai/artifact/6w77QQte4Bhy3XSGt3FFAd):
+// three of the binder's pieces picked at random, fanned; an empty binder shows a
 // dashed outline holding its icon. Sized in shares of the card's width, so it
 // fills a narrow phone card as it does a wide one.
 function FannedPages({ binder }: { binder: MockBinder }) {
-  const pieces = binderPiecesSorted(binder).slice(0, 3)
+  // Three pieces from anywhere in the binder, picked afresh on each visit
+  // (as the real page's cover seed does), kept while the page stays open.
+  const [order] = useState(() => Math.random())
+  const all = binderPiecesSorted(binder)
+  const pieces = all
+    .map((p, i) => ({ p, k: Math.sin((i + 1) * 9301 * (order + 0.1)) }))
+    .sort((a, b) => a.k - b.k)
+    .slice(0, 3)
+    .map((x) => x.p)
   const angles = pieces.length === 1 ? [0] : pieces.length === 2 ? [-6, 6] : [-8, 0, 8]
   if (pieces.length === 0) {
     // B of https://claude.ai/artifact/TTB3b4rK8uaVvAunFozPK9: the fan's three
@@ -175,7 +183,7 @@ function BinderGridCard({
     <ContextMenu hideTriggerButton items={binderMenuItems(binder, pinned, actions)}>
       <ClickableCard
         to="/mockup/binder-details"
-        className="-m-1.5 flex h-full flex-col gap-1.5 rounded-xl p-1.5 text-left transition-colors hover:bg-accent-soft/55 hover:ring-1 hover:ring-accent hover:ring-inset"
+        className="-m-1.5 flex flex-col gap-1.5 rounded-xl p-1.5 text-left transition-colors hover:bg-accent-soft/55 hover:ring-1 hover:ring-accent hover:ring-inset"
       >
         <div className="relative aspect-[3/2] overflow-hidden">
           <FannedPages binder={binder} />

@@ -256,6 +256,7 @@ func New(db *sql.DB, cfg *config.Config, logger *slog.Logger, frontend fs.FS, sc
 	mux.HandleFunc("POST /api/binders", s.handleCreateBinder)
 	mux.HandleFunc("GET /api/binders/standings", s.handleBinderStandings)
 	mux.HandleFunc("PUT /api/binders/pins", s.handleSetBinderPins)
+	mux.HandleFunc("POST /api/binders/preview", s.handlePreviewBinder)
 	mux.HandleFunc("GET /api/binders/{id}", s.handleGetBinder)
 	mux.HandleFunc("PATCH /api/binders/{id}", s.handleUpdateBinder)
 	mux.HandleFunc("DELETE /api/binders/{id}", s.handleDeleteBinder)

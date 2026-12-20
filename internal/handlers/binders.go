@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/jpcranford/sonneck/internal/api"
@@ -204,11 +205,22 @@ func idSetClause(name string, ids []int64) namedClause {
 	return namedClause{name: name, where: "p.id IN (SELECT value FROM json_each(?))", args: []any{string(raw)}}
 }
 
-// binderCoverIDs is the binder's first three pieces in its own sort — the
-// Binders library card's fanned pages.
-func (s *Server) binderCoverIDs(ctx context.Context, b *repo.Binder, members []int64) ([]int64, error) {
+// binderCover is one of a binder's first three pieces in its own sort — the
+// Binders library card's fanned pages: its thumbnail page, and its file hash
+// for the thumbnail's cache version.
+type binderCover struct {
+	ID            int64  `json:"id"`
+	ThumbnailPage int    `json:"thumbnailPage"`
+	FileHash      string `json:"fileHash"`
+}
+
+func (s *Server) binderCovers(ctx context.Context, b *repo.Binder, members []int64, seed *uint64) ([]binderCover, error) {
+	out := []binderCover{}
 	if len(members) == 0 {
-		return []int64{}, nil
+		return out, nil
+	}
+	if seed != nil {
+		return s.randomBinderCovers(ctx, b, members, *seed)
 	}
 	orderBy, ok := parseSort(&statusRecorder{}, url.Values{"sort": {b.SortField}, "dir": {b.SortDir}}, pieceSortColumns, "dateAdded")
 	if !ok {
@@ -219,25 +231,111 @@ func (s *Server) binderCoverIDs(ctx context.Context, b *repo.Binder, members []i
 		join = ` LEFT JOIN books b ON b.id = p.source_book_id`
 	}
 	c := idSetClause("binderId", members)
-	return queryIDs(ctx, s, `SELECT p.id FROM pieces p`+join+` WHERE `+c.where+` ORDER BY `+orderBy+`, p.id DESC LIMIT 3`, c.args...)
+	rows, err := s.DB.QueryContext(ctx, `SELECT p.id, p.thumbnail_page, p.file_hash FROM pieces p`+join+` WHERE `+c.where+` ORDER BY `+orderBy+`, p.id DESC LIMIT 3`, c.args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cv binderCover
+		if err := rows.Scan(&cv.ID, &cv.ThumbnailPage, &cv.FileHash); err != nil {
+			return nil, err
+		}
+		out = append(out, cv)
+	}
+	return out, rows.Err()
+}
+
+// randomBinderCovers picks three of the binder's pieces at random, fixed by
+// the seed (the Binders library sends one per visit, so its fans hold still
+// through refetches and change on the next load). Mixed with the binder's id,
+// so binders holding the same pieces don't show the same three.
+func (s *Server) randomBinderCovers(ctx context.Context, b *repo.Binder, members []int64, seed uint64) ([]binderCover, error) {
+	ids := append([]int64(nil), members...)
+	slices.Sort(ids)
+	shuffleInPlace(ids, seed^(uint64(b.ID)*0x9e3779b97f4a7c15))
+	if len(ids) > 3 {
+		ids = ids[:3]
+	}
+	c := idSetClause("covers", ids)
+	rows, err := s.DB.QueryContext(ctx, `SELECT p.id, p.thumbnail_page, p.file_hash FROM pieces p WHERE `+c.where, c.args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	byID := map[int64]binderCover{}
+	for rows.Next() {
+		var cv binderCover
+		if err := rows.Scan(&cv.ID, &cv.ThumbnailPage, &cv.FileHash); err != nil {
+			return nil, err
+		}
+		byID[cv.ID] = cv
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	out := []binderCover{}
+	for _, id := range ids {
+		if cv, ok := byID[id]; ok {
+			out = append(out, cv)
+		}
+	}
+	return out, nil
 }
 
 // binderResponse is a binder with what it holds: its piece count, its
-// added and hidden pieces (Edit Binder's lists), and the cover pieces.
+// added and hidden pieces (Edit Binder's lists), and the cover pieces. A
+// single binder (GET /api/binders/{id} and every write) also names the
+// added and hidden pieces, for Edit Binder's rows; the list leaves them out.
 type binderResponse struct {
 	repo.Binder
-	PieceCount    int     `json:"pieceCount"`
-	Added         []int64 `json:"added"`
-	Hidden        []int64 `json:"hidden"`
-	CoverPieceIDs []int64 `json:"coverPieceIds"`
+	PieceCount int                  `json:"pieceCount"`
+	Added      []int64              `json:"added"`
+	Hidden     []int64              `json:"hidden"`
+	Covers     []binderCover        `json:"covers"`
+	Pieces     []binderPieceSummary `json:"pieces,omitempty"`
 }
 
-func (s *Server) buildBinderResponse(ctx context.Context, b *repo.Binder, userID int64) (*binderResponse, error) {
+// binderPieceSummary names one added or hidden piece: its title and its
+// first composer (its own, else its book's, as the Library's composer sort
+// reads it).
+type binderPieceSummary struct {
+	ID       int64  `json:"id"`
+	Title    string `json:"title"`
+	Composer string `json:"composer"`
+}
+
+func (s *Server) binderPieceSummaries(ctx context.Context, ids []int64) ([]binderPieceSummary, error) {
+	out := []binderPieceSummary{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	c := idSetClause("ids", ids)
+	rows, err := s.DB.QueryContext(ctx, `SELECT p.id, p.title, COALESCE(
+			(SELECT ppl.name FROM piece_composers pc JOIN people ppl ON ppl.id = pc.person_id WHERE pc.piece_id = p.id ORDER BY pc.position LIMIT 1),
+			(SELECT ppl.name FROM book_composers bc JOIN people ppl ON ppl.id = bc.person_id WHERE bc.book_id = p.source_book_id ORDER BY bc.position LIMIT 1),
+			'')
+		FROM pieces p WHERE `+c.where, c.args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var p binderPieceSummary
+		if err := rows.Scan(&p.ID, &p.Title, &p.Composer); err != nil {
+			return nil, err
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
+func (s *Server) buildBinderResponse(ctx context.Context, b *repo.Binder, userID int64, coverSeed *uint64) (*binderResponse, error) {
 	c, err := s.binderContents(ctx, b, userID)
 	if err != nil {
 		return nil, err
 	}
-	cover, err := s.binderCoverIDs(ctx, b, c.members)
+	cover, err := s.binderCovers(ctx, b, c.members, coverSeed)
 	if err != nil {
 		return nil, err
 	}
@@ -247,14 +345,25 @@ func (s *Server) buildBinderResponse(ctx context.Context, b *repo.Binder, userID
 		}
 		return ids
 	}
-	return &binderResponse{Binder: *b, PieceCount: len(c.members), Added: nz(c.added), Hidden: nz(c.hidden), CoverPieceIDs: cover}, nil
+	return &binderResponse{Binder: *b, PieceCount: len(c.members), Added: nz(c.added), Hidden: nz(c.hidden), Covers: cover}, nil
 }
 
-// GET /api/binders: every one of the caller's binders.
+// GET /api/binders: every one of the caller's binders. With ?coverSeed=N
+// each one's covers are three of its pieces picked at random by that seed;
+// without, its first three in its own sort.
 func (s *Server) handleListBinders(w http.ResponseWriter, r *http.Request) {
 	user, ok := s.requirePermission(w, r, models.PermissionRead)
 	if !ok {
 		return
+	}
+	var coverSeed *uint64
+	if raw := r.URL.Query().Get("coverSeed"); raw != "" {
+		n, err := strconv.ParseUint(raw, 10, 64)
+		if err != nil {
+			api.WriteError(w, http.StatusBadRequest, "VALIDATION_ERROR", "coverSeed must be a whole number")
+			return
+		}
+		coverSeed = &n
 	}
 	binders, err := repo.ListBinders(r.Context(), s.DB, user.ID)
 	if err != nil {
@@ -263,7 +372,7 @@ func (s *Server) handleListBinders(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]*binderResponse, 0, len(binders))
 	for i := range binders {
-		resp, err := s.buildBinderResponse(r.Context(), &binders[i], user.ID)
+		resp, err := s.buildBinderResponse(r.Context(), &binders[i], user.ID, coverSeed)
 		if err != nil {
 			s.writeError(w, err)
 			return
@@ -306,8 +415,12 @@ func (s *Server) writeBinder(w http.ResponseWriter, r *http.Request, id, userID 
 		s.writeError(w, err)
 		return
 	}
-	resp, err := s.buildBinderResponse(r.Context(), b, userID)
+	resp, err := s.buildBinderResponse(r.Context(), b, userID, nil)
 	if err != nil {
+		s.writeError(w, err)
+		return
+	}
+	if resp.Pieces, err = s.binderPieceSummaries(r.Context(), append(append([]int64{}, resp.Added...), resp.Hidden...)); err != nil {
 		s.writeError(w, err)
 		return
 	}
@@ -451,7 +564,7 @@ func (s *Server) handleDeleteBinder(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.WriteData(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 
 // PUT /api/binders/{id}/sort {sortField, sortDir}: the sort last used on
@@ -473,7 +586,7 @@ func (s *Server) handleSetBinderSort(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.WriteData(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 // POST /api/binders/{id}/opened: the binder's page was opened (the
@@ -487,7 +600,7 @@ func (s *Server) handleBinderOpened(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.WriteData(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 // PUT /api/binders/pins {binderIds}: the pinned binders, in order, whole.
@@ -517,7 +630,7 @@ func (s *Server) handleSetBinderPins(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.WriteData(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
 // PUT /api/binders/{id}/pieces/{pieceId} {state}: one piece's own row —
@@ -617,4 +730,57 @@ func (s *Server) handleBinderStandings(w http.ResponseWriter, r *http.Request) {
 		out = append(out, binderStanding{BinderID: b.ID, Standing: standing, Matches: matches})
 	}
 	api.WriteData(w, http.StatusOK, out)
+}
+
+// POST /api/binders/preview {savedQuery, added, hidden}: how many pieces a
+// binder would hold with these, before it's saved (Edit Binder's "Holds N
+// pieces now, M after saving", and New Binder's "Will hold N").
+func (s *Server) handlePreviewBinder(w http.ResponseWriter, r *http.Request) {
+	user, ok := s.requirePermission(w, r, models.PermissionRead)
+	if !ok {
+		return
+	}
+	var req struct {
+		SavedQuery *string `json:"savedQuery"`
+		Added      []int64 `json:"added"`
+		Hidden     []int64 `json:"hidden"`
+	}
+	if err := decodeJSON(r, &req); err != nil {
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "invalid request body: "+err.Error())
+		return
+	}
+	var matched []int64
+	if req.SavedQuery != nil {
+		norm, ok := normalizeSavedQuery(*req.SavedQuery, user.ID)
+		if !ok {
+			api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "invalid savedQuery")
+			return
+		}
+		var err error
+		if matched, err = s.pieceIDsMatching(r.Context(), norm, user.ID); err != nil {
+			s.writeError(w, err)
+			return
+		}
+	}
+	gone := map[int64]bool{}
+	for _, id := range req.Hidden {
+		gone[id] = true
+	}
+	seen := map[int64]bool{}
+	for _, id := range append(matched, req.Added...) {
+		if !gone[id] {
+			seen[id] = true
+		}
+	}
+	api.WriteData(w, http.StatusOK, struct {
+		PieceCount int     `json:"pieceCount"`
+		Matched    []int64 `json:"matched"`
+	}{len(seen), nonNil(matched)})
+}
+
+func nonNil(ids []int64) []int64 {
+	if ids == nil {
+		return []int64{}
+	}
+	return ids
 }
