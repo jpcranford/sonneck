@@ -15,7 +15,7 @@ import {
 } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 import { useMockupTitle } from '../lib/useMockupTitle'
-import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { CONTENT_MAX_W } from '../lib/layout'
 import { Modal } from '../components/Modal'
 import { useDismiss } from '../hooks/useDismiss'
 import { confirmAction } from '../lib/dialogs'
@@ -834,7 +834,7 @@ export function BinderDetailsMockup() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className={`${WIDE_CONTENT_MAX_W} flex flex-col gap-4 p-4 pb-0`}>
+      <div className={`${CONTENT_MAX_W} flex flex-col gap-4 px-6 pt-6 md:px-8`}>
         {/* The details pages' toolbar (Piece, Book, Person and Setlist Details):
             Back at the left; Delete, a divider, Pin and a labeled Edit Binder at
             the right. */}
@@ -930,6 +930,7 @@ export function BinderDetailsMockup() {
 
       <MockLibraryView
         key={`view-${binder.key}`}
+        detailsWidth
         universe={universe}
         searchPlaceholder="Search this binder…"
         shortcutTitle="Binder Details"

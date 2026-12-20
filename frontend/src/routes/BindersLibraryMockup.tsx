@@ -7,7 +7,7 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
-import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { CONTENT_MAX_W } from '../lib/layout'
 import { EmptyState } from '../components/EmptyState'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { ClickableCard } from '../components/ClickableCard'
@@ -423,7 +423,7 @@ export function BindersLibraryMockup() {
     // Frame A of https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr: a plain page
     // like the Setlists library's, a title and New Binder over the sections,
     // with no toolbar (no search, sort or list view).
-    <div className={`flex flex-1 flex-col gap-6 p-6 md:px-8 ${WIDE_CONTENT_MAX_W}`}>
+    <div className={`flex flex-1 flex-col gap-6 p-6 md:px-8 ${CONTENT_MAX_W}`}>
       <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         <p>
           Design mockup — <span className="font-medium text-ink">Binders library</span>, frame A (a

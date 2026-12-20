@@ -26,7 +26,7 @@ import { useMockupTitle } from '../lib/useMockupTitle'
 import { SmartBinderIcon } from './MockBinderIcons'
 import { SaveAsBinderWindow } from './MockSaveAsBinder'
 import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
-import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { CONTENT_MAX_W, WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { PageToolbarPortal } from '../components/PageToolbarSlot'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { EmptyState } from '../components/EmptyState'
@@ -743,6 +743,7 @@ export function MockLibraryView({
   initialSort = { field: 'Date Added', direction: 'desc' },
   onSortChange,
   toolbarInline = false,
+  detailsWidth = false,
   canSaveAsBinder = false,
   cardMenu,
 }: {
@@ -765,6 +766,9 @@ export function MockLibraryView({
   // The search, Filters, Sort and grid/list row sits in the page under
   // `header` (Binder Details' layout B) instead of pinned at the top.
   toolbarInline?: boolean
+  /** The details pages' width (CONTENT_MAX_W) instead of the library's
+   * wide one — the Binder Details mockup. */
+  detailsWidth?: boolean
   // The chip row ends with "Save as binder" (piece library views only; a
   // binder's own page narrows for the visit and saves nothing).
   canSaveAsBinder?: boolean
@@ -1024,7 +1028,13 @@ export function MockLibraryView({
         </PageToolbarPortal>
       )}
 
-      <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
+      <div
+        className={
+          detailsWidth
+            ? `${CONTENT_MAX_W} flex-1 px-6 pt-4 pb-6 md:px-8`
+            : `${WIDE_CONTENT_MAX_W} flex-1 p-4`
+        }
+      >
         {header}
         {toolbarInline && toolbar}
 

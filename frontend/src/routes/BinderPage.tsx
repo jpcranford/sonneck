@@ -36,7 +36,7 @@ import { parseSavedQuery } from '../lib/savedQuery'
 import { refreshAfterBinderChange } from '../lib/binderPieceState'
 import { savedSearchChips } from '../lib/savedSearchChips'
 import { pieceFilterApiParams } from '../lib/pieceFilterState'
-import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { CONTENT_MAX_W } from '../lib/layout'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 
 // Binder Details (/binders/:id), from the Binder Details mockup
@@ -89,7 +89,7 @@ export function BinderPage() {
   }
   if (error || !binder) {
     return (
-      <div className={`${WIDE_CONTENT_MAX_W} p-4`}>
+      <div className={`${CONTENT_MAX_W} flex flex-1 flex-col gap-6 p-6 md:px-8`}>
         <BackLink />
         <EmptyState
           title="Binder not found"
@@ -238,6 +238,7 @@ export function BinderPage() {
         searchPlaceholder="Search this binder…"
         backLabel={binder.name}
         viewKey="binder"
+        detailsWidth
         gridCardSize="compact"
         header={header}
         toolbarInline

@@ -26,7 +26,7 @@ import {
   type PieceFilterState,
   type TriState,
 } from '../lib/pieceFilterState'
-import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { CONTENT_MAX_W, WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { usePageTitle } from '../lib/usePageTitle'
 import { useViewPreference } from '../lib/useViewPreference'
 import { EmptyState } from './EmptyState'
@@ -87,6 +87,9 @@ interface PieceBrowseViewProps {
   /** Offers "Save as binder" at the end of the filter-chip row while a
    * search or filter is on (the Library, with `create`). */
   canSaveAsBinder?: boolean
+  /** The details pages' width and padding (CONTENT_MAX_W) instead of the
+   * libraries' wide one — Binder Details. */
+  detailsWidth?: boolean
   /** This view's own nav label (e.g. "Library", "Favorites") — forwarded
    * to every card so Piece Details' Back control can say "Back to X"
    * once navigated to from here. */
@@ -150,6 +153,7 @@ export function PieceBrowseView({
   gridCardSize = 'default',
   pieceMenuItems,
   canSaveAsBinder = false,
+  detailsWidth = false,
   backLabel,
   pageTitle,
   viewKey,
@@ -530,7 +534,11 @@ export function PieceBrowseView({
     <div className="flex flex-1 flex-col">
       {!toolbarInline && toolbar}
 
-      <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
+      <div
+        className={
+          detailsWidth ? `${CONTENT_MAX_W} flex-1 p-6 md:px-8` : `${WIDE_CONTENT_MAX_W} flex-1 p-4`
+        }
+      >
         {header}
         {toolbarInline && toolbar}
         {isLoading && <p className="p-8 text-center text-ink-soft">Loading…</p>}

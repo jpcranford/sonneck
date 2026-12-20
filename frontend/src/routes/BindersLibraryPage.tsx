@@ -25,7 +25,7 @@ import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { confirmAction, showAlert } from '../lib/dialogs'
-import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { CONTENT_MAX_W } from '../lib/layout'
 import { parseSavedQuery } from '../lib/savedQuery'
 import { savedSearchChips, type ChipNames } from '../lib/savedSearchChips'
 import { useShortcuts } from '../lib/shortcuts'
@@ -345,7 +345,7 @@ export function BindersLibraryPage() {
     )
 
   return (
-    <div className={`flex flex-1 flex-col gap-6 p-6 md:px-8 ${WIDE_CONTENT_MAX_W}`}>
+    <div className={`flex flex-1 flex-col gap-6 p-6 md:px-8 ${CONTENT_MAX_W}`}>
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-display text-2xl font-medium text-ink">Binders</h1>
         {canCreate && <NewBinderButton onNew={openNew} />}
