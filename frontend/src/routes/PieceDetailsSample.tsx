@@ -51,6 +51,18 @@ import { ALL_MOCK_SETLISTS, isEffectivelyArchived } from '../lib/setlistsMockupF
 import { MarkdownText } from '../components/MarkdownText'
 import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
 import { hyphenateISBN } from '../lib/isbn'
+import { AddToBinderPicker } from './MockAddToBinder'
+import { BinderIcon } from './MockBinderIcons'
+import {
+  BINDERS,
+  bindersInOrder,
+  smartMatches,
+  standingIn,
+  toggledStanding,
+  usePinnedBinders,
+  type BinderStanding,
+} from './mockBinders'
+import { PIECES } from './mockLibraryPieces'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { shownRange } from '../lib/sheetViewerSpreads'
 import { ManagePagesWindow } from './ManagePagesMockup'
@@ -670,6 +682,21 @@ export function PieceDetailsSample() {
   const [favorite, setFavorite] = useState(piece.favorite)
   const [onPracticeList, setOnPracticeList] = useState(false)
   const [addToSetlistOpen, setAddToSetlistOpen] = useState(false)
+  // Add to Binder (1A of https://claude.ai/artifact/RFV1bwvJwPRWLJfPbBYt1x):
+  // this piece is the binder fixture's piece 1 (Album für die Jugend).
+  const [addToBinderOpen, setAddToBinderOpen] = useState(false)
+  const [pins] = usePinnedBinders()
+  const [binderStandings, setBinderStandings] = useState<Record<string, BinderStanding>>(() => {
+    const shared = PIECES.find((x) => x.id === 1)!
+    return Object.fromEntries(BINDERS.map((b) => [b.key, standingIn(b, shared)]))
+  })
+  const inABinder = Object.values(binderStandings).some((v) => v === 'added' || v === 'matched')
+  function toggleBinder(key: string) {
+    const b = BINDERS.find((x) => x.key === key)!
+    const shared = PIECES.find((x) => x.id === 1)!
+    const smartMatch = b.smart !== null && smartMatches(b.smart, shared)
+    setBinderStandings((all) => ({ ...all, [key]: toggledStanding(all[key], smartMatch) }))
+  }
   // Starts already in one setlist, fixture-only — demonstrates the "this
   // piece is already in a setlist" indicator next to the favorite heart
   // without needing an extra click first.
@@ -857,6 +884,31 @@ export function PieceDetailsSample() {
               data, not the component" plan), anchored under this specific
               button via the wrapping relative div rather than spanning
               the whole toolbar's width. */}
+          {/* Add to Binder: right before Add to Setlist, both "organize this
+              piece" actions. Green while the piece is in any binder (added,
+              or found by a smart binder's search), as the setlist button is
+              for an upcoming set. */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setAddToBinderOpen((o) => !o)}
+              aria-label={inABinder ? 'In a binder. Add to Binder' : 'Add to Binder'}
+              title={inABinder ? 'In a binder • Add to Binder' : 'Add to Binder'}
+              className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${inABinder ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
+            >
+              <span data-hit aria-hidden="true" className="hit-area" />
+              <BinderIcon size={18} />
+            </button>
+            {addToBinderOpen && (
+              <AddToBinderPicker
+                binders={bindersInOrder(BINDERS, pins)}
+                standings={binderStandings}
+                onToggle={toggleBinder}
+                onClose={() => setAddToBinderOpen(false)}
+                pieceId={1}
+              />
+            )}
+          </div>
           <div className="relative">
             {/* It also shows whether the piece is in an upcoming set (one
                 that isn't archived; undated sets count): its calendar-plus

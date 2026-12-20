@@ -793,8 +793,36 @@ export function BinderDetailsMockup() {
   // Each binder's last-used sort, kept as you switch between them (the real
   // page saves it to the binder).
   const [sorts, setSorts] = useState<Record<string, BinderSort>>({})
-  const binder = BINDERS.find((b) => b.key === binderKey)!
+  // Pieces taken out from this page's menu, per binder: one added
+  // individually is un-added, one the search found is hidden there.
+  const [removed, setRemoved] = useState<Record<string, number[]>>({})
+  const [toast, setToast] = useState<{ binderKey: string; pieceId: number; name: string } | null>(
+    null,
+  )
+  const toastTimer = useRef<number | undefined>(undefined)
+  const base = BINDERS.find((b) => b.key === binderKey)!
+  const gone = removed[base.key] ?? []
+  const binder: MockBinder = {
+    ...base,
+    added: base.added.filter((id) => !gone.includes(id)),
+    hidden: [
+      ...base.hidden,
+      ...gone.filter((id) => !base.added.includes(id) && !base.hidden.includes(id)),
+    ],
+  }
   const universe = binderPieces(binder)
+  function removeFromBinder(pieceId: number) {
+    setRemoved((r) => ({ ...r, [base.key]: [...(r[base.key] ?? []), pieceId] }))
+    setToast({ binderKey: base.key, pieceId, name: base.name })
+    window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(null), 6000)
+  }
+  function undoRemove() {
+    if (!toast) return
+    const { binderKey: k, pieceId } = toast
+    setRemoved((r) => ({ ...r, [k]: (r[k] ?? []).filter((id) => id !== pieceId) }))
+    setToast(null)
+  }
   const isPinned = pins.includes(binder.key)
 
   async function deleteBinder() {
@@ -872,7 +900,8 @@ export function BinderDetailsMockup() {
             Design mockup — <span className="font-medium text-ink">Binder Details</span>, layout E
             (the details pages’ toolbar, the title on the page, the controls under a rule). Search,
             Filters, Sort and grid/list work on the binder’s pieces; each binder keeps the sort you
-            last used. Pin, Edit Binder (E) and Delete work too. In Edit Binder, Edit search and
+            last used. A piece’s right-click menu ends with Remove from the binder (Undo in the
+            toast). Pin, Edit Binder (E) and Delete work too. In Edit Binder, Edit search and
             filters… shows the library mockup’s own Filter Drawer sections, as the app’s Filter
             Drawer would. Nothing is saved.
           </p>
@@ -919,6 +948,17 @@ export function BinderDetailsMockup() {
           { key: 'p', label: 'Toggle pin', run: togglePin },
         ]}
         header={<BinderHeader binder={binder} count={universe.length} />}
+        // The piece menu, as on every piece card, ending with this page's own
+        // one item for taking a piece out (first binders artifact, §8).
+        cardMenu={(piece) => [
+          {
+            label: piece.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+            onSelect: () => {},
+          },
+          { label: 'Add to Setlist', onSelect: () => {} },
+          { label: 'Add to Binder', onSelect: () => {} },
+          { label: `Remove from ${binder.name}`, onSelect: () => removeFromBinder(piece.id) },
+        ]}
         toolbarInline
         showCountLine={false}
         ofTotal
@@ -947,6 +987,23 @@ export function BinderDetailsMockup() {
               }
         }
       />
+
+      {toast && (
+        // Dark in both themes, as the app's toasts are.
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-md bg-scrim px-4 py-2.5 text-sm text-white shadow-lg"
+        >
+          Removed from {toast.name}
+          <button
+            type="button"
+            onClick={undoRemove}
+            className="cursor-pointer font-semibold underline underline-offset-2"
+          >
+            Undo
+          </button>
+        </div>
+      )}
 
       <EditBinderWindow
         key={`edit-${binder.key}-${editOpens}`}

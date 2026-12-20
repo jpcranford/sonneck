@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { Fragment, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import {
   IconFilter,
   IconFilterFilled,
@@ -21,6 +21,7 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
+import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { SmartBinderIcon } from './MockBinderIcons'
 import { SaveAsBinderWindow } from './MockSaveAsBinder'
@@ -743,6 +744,7 @@ export function MockLibraryView({
   onSortChange,
   toolbarInline = false,
   canSaveAsBinder = false,
+  cardMenu,
 }: {
   universe?: MockPiece[]
   searchPlaceholder?: string
@@ -766,6 +768,9 @@ export function MockLibraryView({
   // The chip row ends with "Save as binder" (piece library views only; a
   // binder's own page narrows for the visit and saves nothing).
   canSaveAsBinder?: boolean
+  // A right-click / long-press menu on each card (Binder Details' "Remove
+  // from <binder>"); none by default.
+  cardMenu?: (piece: MockPiece) => ContextMenuItem[]
 }) {
   const [query, setQuery] = useState('')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
@@ -835,6 +840,16 @@ export function MockLibraryView({
   function clearAppliedFilter(field: keyof FilterState, value?: string) {
     setAppliedFilters((f) => clearFilter(f, field, value))
   }
+
+  // A card, inside its menu when the page gives one.
+  const withMenu = (piece: MockPiece, card: ReactNode) =>
+    cardMenu ? (
+      <ContextMenu key={piece.id} items={cardMenu(piece)}>
+        {card}
+      </ContextMenu>
+    ) : (
+      <Fragment key={piece.id}>{card}</Fragment>
+    )
 
   const toolbar = (
     <div
@@ -1030,43 +1045,41 @@ export function MockLibraryView({
 
         {pieces.length > 0 && viewMode === 'grid' && (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))]">
-            {pieces.map((piece) => (
-              <div
-                key={piece.id}
-                className="flex cursor-pointer flex-col overflow-hidden rounded-lg border border-border bg-paper-raised text-left transition-colors hover:border-accent"
-              >
-                <div className="relative aspect-[180/132] w-full overflow-hidden border-b border-border bg-border">
-                  <PieceThumb seed={piece.id} />
-                  <span className="absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-3rem)] items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
-                    <PracticeStatusIcon
-                      status={piece.practiceStatus}
-                      size={11}
-                      className="shrink-0"
-                    />
-                    <span className="truncate">{piece.practiceStatus}</span>
-                  </span>
-                </div>
-                <div className="flex flex-col gap-1 p-3">
-                  <p className="flex min-w-0 items-center gap-1.5 font-display text-sm font-medium text-ink">
-                    <span className="truncate">{piece.title}</span>
-                    {piece.favorite && (
-                      <span className="shrink-0 text-accent">
-                        <IconHeartFilled size={13} />
-                      </span>
-                    )}
-                  </p>
-                  <p className="truncate text-xs text-ink-soft">{piece.composer}</p>
-                </div>
-              </div>
-            ))}
+            {pieces.map((piece) =>
+              withMenu(
+                piece,
+                <div className="flex h-full cursor-pointer flex-col overflow-hidden rounded-lg border border-border bg-paper-raised text-left transition-colors hover:border-accent">
+                  <div className="relative aspect-[180/132] w-full overflow-hidden border-b border-border bg-border">
+                    <PieceThumb seed={piece.id} />
+                    <span className="absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-3rem)] items-center gap-1 rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent">
+                      <PracticeStatusIcon
+                        status={piece.practiceStatus}
+                        size={11}
+                        className="shrink-0"
+                      />
+                      <span className="truncate">{piece.practiceStatus}</span>
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-1 p-3">
+                    <p className="flex min-w-0 items-center gap-1.5 font-display text-sm font-medium text-ink">
+                      <span className="truncate">{piece.title}</span>
+                      {piece.favorite && (
+                        <span className="shrink-0 text-accent">
+                          <IconHeartFilled size={13} />
+                        </span>
+                      )}
+                    </p>
+                    <p className="truncate text-xs text-ink-soft">{piece.composer}</p>
+                  </div>
+                </div>,
+              ),
+            )}
           </div>
         )}
 
         {pieces.length > 0 && viewMode === 'list' && (
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(576px,100%),768px))] justify-center gap-3">
-            {pieces.map((piece) => (
-              <PieceListRow key={piece.id} piece={piece} />
-            ))}
+            {pieces.map((piece) => withMenu(piece, <PieceListRow piece={piece} />))}
           </div>
         )}
 
