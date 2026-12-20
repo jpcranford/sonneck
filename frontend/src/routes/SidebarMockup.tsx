@@ -26,7 +26,7 @@ import {
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { BindersSection } from './MockSidebarBinders'
-import { BINDERS, PINNED_DEFAULT, type BinderListMode } from './mockBinders'
+import { BINDERS, usePinnedBinders, type BinderListMode } from './mockBinders'
 import { formatRelativeWeeks } from '../lib/relativeWeeks'
 import {
   ALL_MOCK_SETLISTS,
@@ -572,7 +572,7 @@ export function SidebarMockup() {
   const previewSetlists = previewEmpty ? [] : VISIBLE_SETLISTS
   // The Binders section (MockSidebarBinders.tsx), with its own previews.
   const [noBinders, setNoBinders] = useState(false)
-  const [pins, setPins] = useState<string[]>(PINNED_DEFAULT)
+  const [pins, setPins] = usePinnedBinders()
   const [binderMode, setBinderMode] = useState<BinderListMode>('pinnedFirst')
   const binderProps = {
     binders: noBinders ? [] : BINDERS,

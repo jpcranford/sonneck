@@ -33,7 +33,7 @@ import { PIECES } from './mockLibraryPieces'
 import { BinderIcon, SmartBinderIcon } from './MockBinderIcons'
 import {
   BINDERS,
-  PINNED_DEFAULT,
+  usePinnedBinders,
   binderPieces,
   smartMatches,
   summaryText,
@@ -113,7 +113,7 @@ function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) 
           <SavedChips q={q} />
           <span className="ml-1 text-xs text-ink-soft">
             {[
-              binder.added.length > 0 && `${binder.added.length} added by hand`,
+              binder.added.length > 0 && `${binder.added.length} individually added`,
               binder.hidden.length > 0 && `${binder.hidden.length} hidden`,
             ]
               .filter(Boolean)
@@ -378,9 +378,9 @@ export function EditBinderWindow({
   const [name, setName] = useState(binder?.name ?? initialName ?? '')
   const [search, setSearch] = useState(binder?.smart?.search ?? '')
   const [filters, setFilters] = useState<FilterState>(binder?.smart?.filters ?? EMPTY_FILTERS)
-  // A new smart binder starts with the search and filters open: they're
-  // what it's made of. Its search field takes focus only when opened by hand.
-  const [filtersOpen, setFiltersOpen] = useState(isNew)
+  // The search and filters panel starts closed, new binder or not; its search
+  // field takes focus when it's opened.
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [focusSearch, setFocusSearch] = useState(false)
   const [added, setAdded] = useState(binder?.added ?? initialAdded ?? [])
   const [hidden] = useState(binder?.hidden ?? [])
@@ -720,7 +720,7 @@ export function EditBinderWindow({
             </section>
             <section className="flex flex-col gap-1">
               <h3 className={sectionTitle}>
-                Added by hand{added.length > 0 ? ` • ${keptAdded.length}` : ''}
+                Individually added{added.length > 0 ? ` • ${keptAdded.length}` : ''}
               </h3>
               {addedRows}
               {addField}
@@ -781,9 +781,7 @@ export function EditBinderWindow({
 export function BinderDetailsMockup() {
   useMockupTitle('Binder Details')
   const [binderKey, setBinderKey] = useState('recital')
-  const [pinned, setPinned] = useState<Record<string, boolean>>(
-    Object.fromEntries(PINNED_DEFAULT.map((k) => [k, true])),
-  )
+  const [pins, setPins] = usePinnedBinders()
   const [editOpen, setEditOpen] = useState(false)
   // Counts opens, so each one starts the window fresh (Cancel discards).
   const [editOpens, setEditOpens] = useState(0)
@@ -797,7 +795,7 @@ export function BinderDetailsMockup() {
   const [sorts, setSorts] = useState<Record<string, BinderSort>>({})
   const binder = BINDERS.find((b) => b.key === binderKey)!
   const universe = binderPieces(binder)
-  const isPinned = !!pinned[binder.key]
+  const isPinned = pins.includes(binder.key)
 
   async function deleteBinder() {
     const ok = await confirmAction({
@@ -811,7 +809,10 @@ export function BinderDetailsMockup() {
     }
   }
 
-  const togglePin = () => setPinned((p) => ({ ...p, [binder.key]: !p[binder.key] }))
+  const togglePin = () =>
+    setPins((p) =>
+      p.includes(binder.key) ? p.filter((k) => k !== binder.key) : [...p, binder.key],
+    )
 
   return (
     <div className="flex flex-1 flex-col">
@@ -894,7 +895,7 @@ export function BinderDetailsMockup() {
               >
                 {b.name}
                 <span className="text-ink-soft">
-                  {b.smart ? ' (smart)' : ' (by hand)'}
+                  {b.smart ? ' (smart)' : ' (manual)'}
                   {binderPieces(b).length === 0 ? ', empty' : ''}
                 </span>
               </button>

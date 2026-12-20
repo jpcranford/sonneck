@@ -177,7 +177,7 @@ function useOutsideClose(
 // Reorder Pinned…: drag by the grip (as Edit Setlist's program), × unpins,
 // nothing changes until Save. The drag is captured on the list, which never
 // moves, not on the row being dragged (CLAUDE.md's reorder gotcha).
-function ReorderPinsWindow({
+export function ReorderPinsWindow({
   open,
   binders,
   pins,

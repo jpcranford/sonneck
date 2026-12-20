@@ -1,5 +1,11 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import { IconChevronDown, IconPinFilled, IconPlus, IconX } from '@tabler/icons-react'
+import {
+  IconArrowsSort,
+  IconChevronDown,
+  IconPinFilled,
+  IconPlus,
+  IconX,
+} from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { EmptyState } from '../components/EmptyState'
@@ -11,9 +17,10 @@ import { useShortcuts } from '../lib/shortcuts'
 import { confirmAction } from '../lib/dialogs'
 import { BinderIcon, SmartBinderIcon } from './MockBinderIcons'
 import { EditBinderWindow } from './BinderDetailsMockup'
+import { ReorderPinsWindow } from './MockSidebarBinders'
 import {
   BINDERS,
-  PINNED_DEFAULT,
+  usePinnedBinders,
   binderPieces,
   binderPiecesSorted,
   piecesText,
@@ -327,7 +334,7 @@ export function BindersLibraryMockup() {
   useMockupTitle('Binders Library')
   const [binders, setBinders] = useState<MockBinder[]>(BINDERS)
   const [showNone, setShowNone] = useState(false)
-  const [pins, setPins] = useState<string[]>(PINNED_DEFAULT)
+  const [pins, setPins] = usePinnedBinders()
   // The Edit / New Binder window: what it shows stays put while it closes.
   const [windowOpen, setWindowOpen] = useState(false)
   const [editing, setEditing] = useState<MockBinder | null>(null)
@@ -335,6 +342,8 @@ export function BindersLibraryMockup() {
   // Counts opens, so each one starts the window fresh (Cancel discards).
   const [opens, setOpens] = useState(0)
   const [replacing, setReplacing] = useState<MockBinder | null>(null)
+  const [reorderOpen, setReorderOpen] = useState(false)
+  const [reorderOpens, setReorderOpens] = useState(0)
   const [note, setNote] = useState<string | null>(null)
 
   function openNew(kind?: 'smart' | 'manual') {
@@ -392,9 +401,9 @@ export function BindersLibraryMockup() {
       <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         <p>
           Design mockup — <span className="font-medium text-ink">Binders library</span>, frame A (a
-          plain page). Pinned binders keep your order; the rest go by last opened. A card opens the
-          Binder Details mockup; right-click (or long-press) for Edit, Pin and Delete. Try New
-          Binder and its caret (N). Nothing is saved.
+          plain page). Pinned binders keep your order (Reorder changes it, as the sidebar’s ⋯ does);
+          the rest go by last opened. A card opens the Binder Details mockup; right-click (or
+          long-press) for Edit, Pin and Delete. Try New Binder and its caret (N). Nothing is saved.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <span>Binders:</span>
@@ -436,10 +445,24 @@ export function BindersLibraryMockup() {
 
       {pinned.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-1.5 font-display text-lg font-medium text-ink">
-            <IconPinFilled size={15} className="text-ink-soft" />
-            Pinned
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-1.5 font-display text-lg font-medium text-ink">
+              <IconPinFilled size={15} className="text-ink-soft" />
+              Pinned
+            </h2>
+            {/* The sidebar's Reorder Pinned… window, reached from here too. */}
+            <button
+              type="button"
+              onClick={() => {
+                setReorderOpens((n) => n + 1)
+                setReorderOpen(true)
+              }}
+              className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-sm text-ink-soft hover:bg-paper-hover hover:text-ink"
+            >
+              <IconArrowsSort size={16} />
+              Reorder
+            </button>
+          </div>
           <div className={gridClass}>
             {pinned.map((b) => (
               <BinderGridCard key={b.key} binder={b} pinned actions={actions} />
@@ -475,6 +498,17 @@ export function BindersLibraryMockup() {
             `“${name}” (${smart ? 'smart' : 'manual'}) would be created now, and you’d land on its page.`,
           )
         }
+      />
+      <ReorderPinsWindow
+        key={`reorder-${reorderOpens}`}
+        open={reorderOpen}
+        binders={binders}
+        pins={pins}
+        onClose={() => setReorderOpen(false)}
+        onSave={(next) => {
+          setPins(next)
+          setReorderOpen(false)
+        }}
       />
       <ReplacePinWindow
         binder={replacing}

@@ -2,6 +2,7 @@
 // Details and the Binders library (/mockup/binder-details,
 // /mockup/binders-library). Mockup data only: never imported by a real page.
 
+import { useSyncExternalStore } from 'react'
 import type { SortDirection, SortField } from './PieceLibrarySample'
 import {
   EMPTY_FILTERS,
@@ -237,4 +238,21 @@ export function toggledStanding(s: BinderStanding, smartMatch: boolean): BinderS
   if (s === 'hidden') return 'matched'
   if (s === 'added') return smartMatch ? 'matched' : 'none'
   return 'added'
+}
+
+// Your pinned binders, shared by every binder mockup for the visit (the
+// sidebar, the Binders library, Binder Details), so a pin or a reorder made
+// on one shows on the others, as the app's one stored list would.
+let pinsNow: string[] = PINNED_DEFAULT
+const pinListeners = new Set<() => void>()
+function subscribePins(listener: () => void) {
+  pinListeners.add(listener)
+  return () => pinListeners.delete(listener)
+}
+export function setPinnedBinders(next: string[] | ((pins: string[]) => string[])) {
+  pinsNow = typeof next === 'function' ? next(pinsNow) : next
+  pinListeners.forEach((l) => l())
+}
+export function usePinnedBinders(): [string[], typeof setPinnedBinders] {
+  return [useSyncExternalStore(subscribePins, () => pinsNow), setPinnedBinders]
 }
