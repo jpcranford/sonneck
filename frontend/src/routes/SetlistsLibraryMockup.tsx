@@ -343,7 +343,7 @@ export function SetlistsLibraryMockup() {
       </div>
 
       <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-xl font-medium text-ink">Setlists</h1>
+        <h1 className="font-display text-2xl font-medium text-ink">Setlists</h1>
         <button
           type="button"
           onClick={() => setNewSetlistOpen(true)}
