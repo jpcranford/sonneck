@@ -78,6 +78,9 @@ import { getUserSettings } from '../api/userSettings'
 import { useToday } from '../hooks/useToday'
 import { formatDateOnly } from '../lib/dateOnly'
 import { AddToSetlistPicker } from '../components/AddToSetlistPicker'
+import { AddToBinderPicker } from '../components/AddToBinderPicker'
+import { BinderCheckIcon, BinderPlusIcon } from '../components/BinderIcons'
+import { getBinderStandings } from '../api/binders'
 import { ApiError } from '../api/client'
 import { pieceToWriteRequest } from '../lib/pieceToWriteRequest'
 import { secondsToMMSS } from '../lib/duration'
@@ -432,6 +435,8 @@ export function PiecePage() {
   const [copyToast, setCopyToast] = useState<{ x: number; y: number } | null>(null)
   const [addToSetlistOpen, setAddToSetlistOpen] = useState(false)
   const addToSetlistButtonRef = useRef<HTMLButtonElement>(null)
+  const [addToBinderOpen, setAddToBinderOpen] = useState(false)
+  const addToBinderButtonRef = useRef<HTMLButtonElement>(null)
   const replaceFileInputRef = useRef<HTMLInputElement>(null)
 
   // The Practice List (Sheet Viewer): the list icon in the title row adds the piece or takes
@@ -483,6 +488,16 @@ export function PiecePage() {
   // In a set that isn't archived (undated sets count).
   const inUpcomingSet = setlistMemberships.some(
     (m) => m.pieceId === piece?.id && !m.setlistArchived,
+  )
+  // Whether the piece is in any binder (added, or found by a smart binder's
+  // search), shown on the Add to Binder button; the picker shares the query.
+  const { data: binderStandings = [] } = useQuery({
+    queryKey: ['binder-standings', pieceId],
+    queryFn: () => getBinderStandings(pieceId),
+    enabled: canCreate && Number.isFinite(pieceId),
+  })
+  const inABinder = binderStandings.some(
+    (s) => s.standing === 'added' || s.standing === 'matched' || s.standing === 'viaBook',
   )
 
   const favoriteMutation = useMutation({
@@ -761,6 +776,37 @@ export function PiecePage() {
                 that component's own top comment for why it's a portal).
                 Hidden entirely, not shown faint, without the `create`
                 permission — setlists are the one thing it covers. */}
+            {/* Add to Binder (1A of
+                https://claude.ai/artifact/RFV1bwvJwPRWLJfPbBYt1x): right
+                before Add to Setlist, both "organize this piece" actions.
+                Green while the piece is in any binder, as the setlist button
+                is for an upcoming set. Hidden without `create`, like it. */}
+            {canCreate && (
+              <div>
+                <button
+                  ref={addToBinderButtonRef}
+                  type="button"
+                  onClick={() => setAddToBinderOpen((o) => !o)}
+                  aria-label={inABinder ? 'In a binder. Add to Binder' : 'Add to Binder'}
+                  title={inABinder ? 'In a binder • Add to Binder' : 'Add to Binder'}
+                  className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${inABinder ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
+                >
+                  <HitArea />
+                  {inABinder ? <BinderCheckIcon size={18} /> : <BinderPlusIcon size={18} />}
+                </button>
+                {addToBinderOpen && (
+                  <AddToBinderPicker
+                    piece={{
+                      id: piece.id,
+                      title: piece.title,
+                      composer: piece.composer.values[0]?.name ?? '',
+                    }}
+                    anchorRef={addToBinderButtonRef}
+                    onClose={() => setAddToBinderOpen(false)}
+                  />
+                )}
+              </div>
+            )}
             {canCreate && (
               <div>
                 {/* It also shows whether the piece is in an upcoming set

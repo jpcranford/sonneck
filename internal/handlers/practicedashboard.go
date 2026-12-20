@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"math/rand/v2"
 	"net/http"
 	"strconv"
@@ -51,12 +52,23 @@ type practiceDashboardResponse struct {
 	Favorites   []*api.PieceResponse `json:"favorites"`
 	WantToLearn []*api.PieceResponse `json:"wantToLearn"`
 	Learned     []*api.PieceResponse `json:"learned"`
+	// The binder shelf: the binder ?binder= names (the page's pick, kept on
+	// the device), in its own sort, capped like a view's shelf; null when
+	// none is asked for or it isn't one of the caller's binders.
+	Binder *binderShelf `json:"binder"`
 	// Every day with a piece marked practiced, from six weeks before ?day=
 	// through it, oldest first.
 	PracticeDays []string `json:"practiceDays"`
 	// How many pieces each shelf with a page of its own has in all, so the
 	// page shows See all only when the shelf doesn't already hold them all.
 	Totals shelfTotals `json:"totals"`
+}
+
+type binderShelf struct {
+	BinderID int64                `json:"binderId"`
+	Pieces   []*api.PieceResponse `json:"pieces"`
+	// Total is how many pieces the binder holds in all (See all).
+	Total int `json:"total"`
 }
 
 type shelfTotals struct {
@@ -81,6 +93,15 @@ func (s *Server) handlePracticeDashboard(w http.ResponseWriter, r *http.Request)
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError,
 			"shuffle must be shelf:seed pairs, comma-separated (seeds positive integers)")
 		return
+	}
+	var binderID int64
+	if raw := r.URL.Query().Get("binder"); raw != "" {
+		n, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || n <= 0 {
+			api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "binder must be a binder id")
+			return
+		}
+		binderID = n
 	}
 	ctx := r.Context()
 	byTitle := titleSortColumn("p.title")("ASC")
@@ -183,6 +204,21 @@ func (s *Server) handlePracticeDashboard(w http.ResponseWriter, r *http.Request)
 		ids, err = slotIDs("learned", recentFirst, limitFor("learned", dashboardShelfCap))
 		if err == nil {
 			resp.Learned, err = s.pieceResponses(ctx, shuffleCap("learned", ids, dashboardShelfCap), user.ID)
+		}
+	}
+	if err == nil && binderID != 0 {
+		// Someone else's binder, or one since deleted, is no shelf at all.
+		b, berr := repo.GetBinder(ctx, s.DB, user.ID, binderID)
+		if berr == nil {
+			var ids []int64
+			ids, err = s.binderPieceIDs(ctx, b, user.ID)
+			if err == nil {
+				shelf := &binderShelf{BinderID: b.ID, Total: len(ids)}
+				shelf.Pieces, err = s.pieceResponses(ctx, shuffleCap("binder", ids, dashboardShelfCap), user.ID)
+				resp.Binder = shelf
+			}
+		} else if !errors.Is(berr, repo.ErrNotFound) {
+			err = berr
 		}
 	}
 	if err == nil {
@@ -323,6 +359,7 @@ func (s *Server) pieceResponses(ctx context.Context, ids []int64, userID int64) 
 // dashboardShelves are the shelves a shuffle can name (the page's own keys).
 var dashboardShelves = map[string]bool{
 	"practicing": true, "played": true, "added": true, "favorites": true, "want": true, "learned": true,
+	"binder": true,
 }
 
 // shelfShuffleSeeds reads ?shuffle=practicing:123,favorites:456 — the

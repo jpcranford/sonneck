@@ -42,7 +42,12 @@ export interface UserSettings {
   practiceHistoryMode: 'daily' | 'target'
   practiceTargetDays: number
   practiceWeekStart: '' | 'sunday' | 'monday'
+  // The sidebar's Binders section: your pins then the rest by last opened,
+  // or only your pins (at most 5 either way).
+  binderSidebarMode: BinderSidebarMode
 }
+
+export type BinderSidebarMode = 'pinnedFirst' | 'onlyPinned'
 
 export type MetronomeShow = 'beat' | 'tempo' | 'icon'
 

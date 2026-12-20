@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ANY_PAGES, isAnyPages, pageRangeText } from '../lib/pageRange'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { IconX } from '@tabler/icons-react'
@@ -8,9 +8,15 @@ import { ApiError } from '../api/client'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { PieceGridCard } from './PieceGridCard'
 import { PieceListCard } from './PieceListCard'
+import type { ContextMenuItem } from './ContextMenu'
+import { SaveAsBinderModal } from './SaveAsBinderModal'
+import { SmartBinderIcon } from './BinderIcons'
+import { savedQueryFrom } from '../lib/savedQuery'
+import type { Piece } from '../api/types'
 import { type SortDirection, type SortFieldOption } from './SortControl'
 import { MatchCount } from './MatchCount'
 import { LibraryToolbar } from './LibraryToolbar'
+import type { Shortcut } from '../lib/shortcuts'
 import { PieceFilterDrawer } from './PieceFilterDrawer'
 import {
   EMPTY_PIECE_FILTERS,
@@ -20,7 +26,7 @@ import {
   type PieceFilterState,
   type TriState,
 } from '../lib/pieceFilterState'
-import { WIDE_CONTENT_MAX_W } from '../lib/layout'
+import { CONTENT_MAX_W, WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { usePageTitle } from '../lib/usePageTitle'
 import { useViewPreference } from '../lib/useViewPreference'
 import { EmptyState } from './EmptyState'
@@ -75,10 +81,38 @@ interface PieceBrowseViewProps {
    * so a runtime-computed `minmax(${n}px,1fr)` wouldn't actually generate
    * the CSS. */
   gridCardSize?: 'default' | 'compact'
+  /** Extra items for each piece's menu (Binder Details' Remove from
+   * <binder>). */
+  pieceMenuItems?: (piece: Piece) => ContextMenuItem[]
+  /** Offers "Save as binder" at the end of the filter-chip row while a
+   * search or filter is on (the Library, with `create`). */
+  canSaveAsBinder?: boolean
+  /** The details pages' width and padding (CONTENT_MAX_W) instead of the
+   * libraries' wide one — Binder Details. */
+  detailsWidth?: boolean
   /** This view's own nav label (e.g. "Library", "Favorites") — forwarded
    * to every card so Piece Details' Back control can say "Back to X"
    * once navigated to from here. */
   backLabel: string
+  /** The tab title, when it isn't backLabel. */
+  pageTitle?: string
+  /** Which grid/list choice this view remembers, when it isn't backLabel
+   * (every binder shares one, not one per binder name). */
+  viewKey?: string
+  /** Rendered above the pieces, in the scrolling area (Binder Details'
+   * title and summary). */
+  header?: ReactNode
+  /** The search, Filters, Sort and grid/list row sits in the page under
+   * `header` instead of pinned at the top (Binder Details, layout E). */
+  toolbarInline?: boolean
+  /** Where the sort starts, and told every change (a binder keeps the sort
+   * last used on its page). */
+  initialSort?: { field: SortField; direction: SortDirection }
+  onSortChange?: (sort: { field: SortField; direction: SortDirection }) => void
+  /** The filter row's count reads "12 of 48 pieces" against this total. */
+  ofTotal?: number
+  /** The page's own keys, beside the toolbar's (Binder Details' E and P). */
+  extraShortcuts?: Shortcut[]
 }
 
 // Mobile-first: the bare (unprefixed) value applies below sm:, the sm:
@@ -117,22 +151,44 @@ export function PieceBrowseView({
   empty,
   noMatchNoun = 'pieces',
   gridCardSize = 'default',
+  pieceMenuItems,
+  canSaveAsBinder = false,
+  detailsWidth = false,
   backLabel,
+  pageTitle,
+  viewKey,
+  header,
+  toolbarInline = false,
+  initialSort,
+  onSortChange,
+  ofTotal,
+  extraShortcuts,
 }: PieceBrowseViewProps) {
   // backLabel already carries this view's own display name ("Library",
   // "Favorites", "Want to Learn", "Currently Practicing", "Learned") for
   // its "back to X" purpose elsewhere — reused as-is for the tab title
   // rather than adding a second, redundant prop every call site would
   // need to keep in sync with it.
-  usePageTitle(backLabel)
+  usePageTitle(pageTitle ?? backLabel)
   const [query, setQuery] = useState('')
   // Keyed by backLabel so each of this component's callers (Library,
   // Favorites, Want to Learn, Currently Practicing, Learned) remembers its
   // own grid/list choice independently, not one shared toggle across all
   // five.
-  const [viewMode, setViewMode] = useViewPreference(`pieces:${backLabel}`)
-  const [sortField, setSortField] = useState<SortField>('dateAdded')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
+  const [viewMode, setViewMode] = useViewPreference(`pieces:${viewKey ?? backLabel}`)
+  const [sortField, setSortField] = useState<SortField>(initialSort?.field ?? 'dateAdded')
+  const [sortDirection, setSortDirection] = useState<SortDirection>(
+    initialSort?.direction ?? 'desc',
+  )
+  function changeSortField(field: SortField) {
+    setSortField(field)
+    onSortChange?.({ field, direction: sortDirection })
+  }
+  function reverseSort() {
+    const direction = sortDirection === 'asc' ? 'desc' : 'asc'
+    setSortDirection(direction)
+    onSortChange?.({ field: sortField, direction })
+  }
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   // Seeded from the URL on first render only (a lazy useState initializer
@@ -348,6 +404,12 @@ export function PieceBrowseView({
   // so a save that refreshes the list refreshes the count too; the last
   // number stays up while a new one loads.
   const showFilterRow = pillEntries.length > 0 || debouncedQuery.trim() !== ''
+  // Save as binder: the search and filters as the server stores them. Once
+  // saved, the row says so with a link, until the search or filters change.
+  const savedQuery = savedQueryFrom(debouncedQuery, debouncedDrawerFilters)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [saveOpens, setSaveOpens] = useState(0)
+  const [savedAs, setSavedAs] = useState<{ query: string; id: number; name: string } | null>(null)
   const { data: matchCount } = useQuery({
     queryKey: ['pieces', 'count', { query: debouncedQuery, ...debouncedDrawerFilters, ...filters }],
     queryFn: () =>
@@ -360,62 +422,125 @@ export function PieceBrowseView({
     placeholderData: keepPreviousData,
   })
 
-  return (
-    <div className="flex flex-1 flex-col">
-      <LibraryToolbar
-        shortcutTitle={backLabel}
-        query={query}
-        onQueryChange={setQuery}
-        searchPlaceholder={searchPlaceholder}
-        activeFilterCount={activeCount}
-        onOpenFilters={() => setDrawerOpen(true)}
-        sortFields={SORT_FIELDS}
-        sortField={sortField}
-        sortDirection={sortDirection}
-        onSortFieldChange={setSortField}
-        onSortDirectionToggle={() => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc'))}
-        sortDirectionLabel={DIRECTION_LABEL[sortField][sortDirection]}
-        viewMode={viewMode}
-        onViewModeChange={setViewMode}
-      >
-        {showFilterRow && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {matchCount !== undefined && (
+  const toolbar = (
+    <LibraryToolbar
+      inline={toolbarInline}
+      extraShortcuts={extraShortcuts}
+      shortcutTitle={backLabel}
+      query={query}
+      onQueryChange={setQuery}
+      searchPlaceholder={searchPlaceholder}
+      activeFilterCount={activeCount}
+      onOpenFilters={() => setDrawerOpen(true)}
+      sortFields={SORT_FIELDS}
+      sortField={sortField}
+      sortDirection={sortDirection}
+      onSortFieldChange={changeSortField}
+      onSortDirectionToggle={reverseSort}
+      sortDirectionLabel={DIRECTION_LABEL[sortField][sortDirection]}
+      viewMode={viewMode}
+      onViewModeChange={setViewMode}
+    >
+      {showFilterRow && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {matchCount !== undefined &&
+            (ofTotal !== undefined ? (
+              <span className="mr-1 text-xs font-medium tabular-nums text-ink-soft">
+                {matchCount.toLocaleString()} of {ofTotal.toLocaleString()}{' '}
+                {ofTotal === 1 ? 'piece' : 'pieces'}
+              </span>
+            ) : (
               <MatchCount count={matchCount} singular="piece" plural="pieces" />
-            )}
-            {pillEntries.map((entry) => {
-              const excluded = entry.state === 'exclude'
-              return (
-                <span
-                  key={entry.field + String(entry.value ?? '')}
-                  className={`flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-3 text-xs font-medium ${filterChipClass(pieceFilterTone(entry.field), excluded)}`}
+            ))}
+          {pillEntries.map((entry) => {
+            const excluded = entry.state === 'exclude'
+            return (
+              <span
+                key={entry.field + String(entry.value ?? '')}
+                className={`flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-3 text-xs font-medium ${filterChipClass(pieceFilterTone(entry.field), excluded)}`}
+              >
+                {excluded ? `Not ${entry.label}` : entry.label}
+                <button
+                  type="button"
+                  onClick={() => clearDrawerFilter(entry.field, entry.value)}
+                  aria-label={`Remove ${excluded ? 'not ' : ''}${entry.label} filter`}
+                  className={`flex size-4 cursor-pointer items-center justify-center rounded-full opacity-75 hover:opacity-100 ${filterChipRemoveClass(pieceFilterTone(entry.field), excluded)}`}
                 >
-                  {excluded ? `Not ${entry.label}` : entry.label}
-                  <button
-                    type="button"
-                    onClick={() => clearDrawerFilter(entry.field, entry.value)}
-                    aria-label={`Remove ${excluded ? 'not ' : ''}${entry.label} filter`}
-                    className={`flex size-4 cursor-pointer items-center justify-center rounded-full opacity-75 hover:opacity-100 ${filterChipRemoveClass(pieceFilterTone(entry.field), excluded)}`}
-                  >
-                    <IconX size={11} />
-                  </button>
-                </span>
-              )
-            })}
-            {pillEntries.length > 0 && (
+                  <IconX size={11} />
+                </button>
+              </span>
+            )
+          })}
+          {pillEntries.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setDrawerFilters(EMPTY_PIECE_FILTERS)}
+              className="cursor-pointer text-xs text-ink-soft underline decoration-dotted underline-offset-2 hover:text-ink"
+            >
+              Clear all
+            </button>
+          )}
+          {canSaveAsBinder &&
+            (savedAs?.query === savedQuery ? (
+              <span className="ml-1 text-xs text-ink-soft">
+                Saved as{' '}
+                <Link
+                  to={`/binders/${savedAs.id}`}
+                  className="font-semibold text-accent hover:underline"
+                >
+                  {savedAs.name}
+                </Link>
+              </span>
+            ) : (
               <button
                 type="button"
-                onClick={() => setDrawerFilters(EMPTY_PIECE_FILTERS)}
-                className="cursor-pointer text-xs text-ink-soft underline decoration-dotted underline-offset-2 hover:text-ink"
+                onClick={() => {
+                  setSaveOpens((n) => n + 1)
+                  setSaveOpen(true)
+                }}
+                className="ml-1 flex cursor-pointer items-center gap-1 text-xs font-semibold text-accent hover:underline"
               >
-                Clear all
+                <SmartBinderIcon size={14} />
+                Save as binder
               </button>
-            )}
-          </div>
-        )}
-      </LibraryToolbar>
+            ))}
+        </div>
+      )}
+      {canSaveAsBinder && (
+        <SaveAsBinderModal
+          key={`save-${saveOpens}`}
+          open={saveOpen}
+          search={debouncedQuery}
+          savedQuery={savedQuery}
+          chips={pillEntries.map((e) => ({
+            key: e.field + String(e.value ?? ''),
+            label: e.label,
+            excluded: e.state === 'exclude',
+            tone: pieceFilterTone(e.field),
+          }))}
+          count={matchCount}
+          sort={{ field: sortField, dir: sortDirection }}
+          onClose={() => setSaveOpen(false)}
+          onSaved={(b) => {
+            setSavedAs({ query: savedQuery, id: b.id, name: b.name })
+            setSaveOpen(false)
+          }}
+        />
+      )}
+    </LibraryToolbar>
+  )
 
-      <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
+  return (
+    <div className="flex flex-1 flex-col">
+      {!toolbarInline && toolbar}
+
+      <div
+        className={
+          detailsWidth ? `${CONTENT_MAX_W} flex-1 p-6 md:px-8` : `${WIDE_CONTENT_MAX_W} flex-1 p-4`
+        }
+      >
+        {header}
+        {toolbarInline && toolbar}
         {isLoading && <p className="p-8 text-center text-ink-soft">Loading…</p>}
 
         {isError && (
@@ -441,6 +566,7 @@ export function PieceBrowseView({
                   piece={piece}
                   backLabel={backLabel}
                   siblingPieces={pieces}
+                  extraMenuItems={pieceMenuItems?.(piece)}
                 />
               ))}
             </div>
@@ -476,6 +602,7 @@ export function PieceBrowseView({
                 piece={piece}
                 backLabel={backLabel}
                 siblingPieces={pieces}
+                extraMenuItems={pieceMenuItems?.(piece)}
               />
             ))}
           </div>

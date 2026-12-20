@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
@@ -41,6 +42,13 @@ import { estimateTotal } from '../lib/setlistEstimate'
 import { shuffledBy, useShelfShuffles } from '../lib/shelfShuffle'
 import { useLockAppScroll } from '../hooks/useLockAppScroll'
 import { useTapNotScroll } from '../hooks/useTapNotScroll'
+import { BinderIcon, SmartBinderIcon } from './MockBinderIcons'
+import {
+  BINDERS,
+  bindersInOrder,
+  usePinnedBinders,
+  type MockBinder as MockBinderFixture,
+} from './mockBinders'
 
 // The Practice Dashboard: where the sidebar's "Practice" lands (real:
 // routes/PracticeDashboardPage.tsx). Layout A3 of https://claude.ai/artifact/AadkReodCUoqEqNqS8Acjn
@@ -1046,12 +1054,15 @@ function SeeAllTile({ to }: { to: string }) {
  * fits. Every visit starts with every shelf collapsed. */
 function Shelf({
   title,
+  heading,
   seeAll,
   shuffled,
   onShuffle,
   children,
 }: {
   title: string
+  /** In place of the plain title (the binder shelf's picker). */
+  heading?: ReactNode
   seeAll?: string
   /** Random order is on; the button toggles it (a new order each time on). */
   shuffled: boolean
@@ -1065,7 +1076,7 @@ function Shelf({
   return (
     <section className="flex min-w-0 flex-col gap-2.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
+        {heading ?? <h2 className="font-display text-lg font-bold text-ink">{title}</h2>}
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
@@ -1108,6 +1119,123 @@ function Shelf({
         </ShelfRow>
       )}
     </section>
+  )
+}
+
+// ---------------------------------------------------------------------
+// The binder shelf (option B of the first binders artifact): one shelf after
+// the others, its heading a picker of your binders (remembered per device),
+// left out until you have one. The binders are the shared binder fixture's,
+// filled here with this page's own pieces (Next to Learn finds what you want
+// to learn, as its saved search does).
+
+const BINDER_SHELF_PIECES: Record<string, number[] | 'want'> = {
+  recital: [6, 8, 13, 14, 15, 21],
+  sunday: [1, 4, 16, 18, 19],
+  jazz: [],
+  wedding: [3, 17, 19, 20],
+  jury: [7, 10, 12],
+  learn: 'want',
+  empty: [],
+  nothing: [],
+}
+const BINDER_SHELF_STORE = 'sonneck-mock-practice-binder'
+
+function binderShelfPieces(key: string, pieces: MockPiece[]): MockPiece[] {
+  const ids = BINDER_SHELF_PIECES[key] ?? []
+  return ids === 'want'
+    ? pieces.filter((p) => p.status === 'Want to Learn')
+    : ids.map((id) => pieces.find((p) => p.id === id)).filter((p): p is MockPiece => !!p)
+}
+
+function BinderShelfHeading({
+  binders,
+  current,
+  pieces,
+  onPick,
+}: {
+  binders: MockBinderFixture[]
+  current: MockBinderFixture
+  pieces: MockPiece[]
+  onPick: (key: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useDismiss(open, ref, () => setOpen(false))
+  const Icon = current.smart ? SmartBinderIcon : BinderIcon
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!open || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return
+    event.preventDefault()
+    const items = [
+      ...(ref.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"], [role="menuitem"]') ??
+        []),
+    ]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    const next =
+      event.key === 'ArrowDown' ? (at + 1) % items.length : (at - 1 + items.length) % items.length
+    items[next]?.focus()
+  }
+  return (
+    <div ref={ref} onKeyDown={onKeyDown} className="relative min-w-0">
+      <h2 className="min-w-0">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          title="Choose a binder"
+          className="flex max-w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md font-display text-lg font-bold text-ink hover:text-accent"
+        >
+          <Icon size={18} className="shrink-0 text-ink-soft" />
+          <span className="truncate">{current.name}</span>
+          <IconChevronDown size={16} className="shrink-0 text-ink-faint" />
+        </button>
+      </h2>
+      {open && (
+        <div
+          role="menu"
+          className="absolute top-full left-0 z-30 mt-1 w-64 rounded-lg border border-border bg-paper-raised py-1 shadow-lg"
+        >
+          {binders.map((b, i) => {
+            const BIcon = b.smart ? SmartBinderIcon : BinderIcon
+            return (
+              <button
+                key={b.key}
+                type="button"
+                role="menuitemradio"
+                aria-checked={b.key === current.key}
+                autoFocus={i === 0}
+                onClick={() => {
+                  onPick(b.key)
+                  setOpen(false)
+                }}
+                className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm text-ink hover:bg-paper-hover focus-visible:bg-paper-hover"
+              >
+                <BIcon size={15} className="shrink-0 text-ink-soft" />
+                <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                <span className="shrink-0 text-xs text-ink-muted tabular-nums">
+                  {binderShelfPieces(b.key, pieces).length}
+                </span>
+                <span className="flex w-3.5 shrink-0 justify-center">
+                  {b.key === current.key && (
+                    <IconCheck size={14} stroke={2.5} className="text-accent" />
+                  )}
+                </span>
+              </button>
+            )
+          })}
+          <div className="my-1 border-t border-border" />
+          <Link
+            to="/mockup/binder-details"
+            role="menuitem"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm text-ink-soft hover:bg-paper-hover hover:text-ink focus-visible:bg-paper-hover"
+          >
+            Open {current.name}
+            <IconArrowRight size={14} />
+          </Link>
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -1196,6 +1324,27 @@ export function PracticeDashboardMockup() {
   const [gigPreview, setGigPreview] = useState<GigPreview>('two')
   const [historyPreview, setHistoryPreview] = useState<HistoryPreview>('week')
   const [trackPractice, setTrackPractice] = useState(true)
+  // The binder shelf: which binder (remembered on this device), and a
+  // preview with no binders, where the shelf is left out.
+  const [pins] = usePinnedBinders()
+  const [noBinders, setNoBinders] = useState(false)
+  const shelfBinders = bindersInOrder(BINDERS, pins)
+  const [shelfBinderKey, setShelfBinderKey] = useState<string>(() => {
+    try {
+      return localStorage.getItem(BINDER_SHELF_STORE) ?? ''
+    } catch {
+      return ''
+    }
+  })
+  const shelfBinder = shelfBinders.find((b) => b.key === shelfBinderKey) ?? shelfBinders[0]
+  function pickShelfBinder(key: string) {
+    setShelfBinderKey(key)
+    try {
+      localStorage.setItem(BINDER_SHELF_STORE, key)
+    } catch {
+      // Private windows: the pick lasts this visit only.
+    }
+  }
 
   const byId = useMemo(() => new Map(pieces.map((p) => [p.id, p])), [pieces])
   const onList = useMemo(() => new Set(list), [list])
@@ -1832,6 +1981,17 @@ export function PracticeDashboardMockup() {
             {on ? 'On' : 'Off'}
           </button>
         ))}
+        • binders{' '}
+        {([false, true] as const).map((none) => (
+          <button
+            key={String(none)}
+            type="button"
+            onClick={() => setNoBinders(none)}
+            className={`mx-0.5 cursor-pointer rounded px-1.5 ${noBinders === none ? 'bg-accent-soft font-semibold text-accent' : 'hover:text-ink'}`}
+          >
+            {none ? 'None' : 'Eight'}
+          </button>
+        ))}
         • drawer tip{' '}
         <button
           type="button"
@@ -1916,6 +2076,53 @@ export function PracticeDashboardMockup() {
                 }
               </Shelf>
             ))}
+          {!noBinders && shelfBinder && (
+            <Shelf
+              key={`binder-${shelfBinder.key}`}
+              title={shelfBinder.name}
+              heading={
+                <BinderShelfHeading
+                  binders={shelfBinders}
+                  current={shelfBinder}
+                  pieces={pieces}
+                  onPick={pickShelfBinder}
+                />
+              }
+              shuffled={!!seedOf('binder')}
+              onShuffle={() => toggleShuffle('binder')}
+            >
+              {() => {
+                const list = binderShelfPieces(shelfBinder.key, pieces)
+                if (list.length === 0)
+                  return [
+                    <p key="empty" className="py-0.5 text-sm text-ink-muted italic">
+                      {shelfBinder.smart
+                        ? 'Nothing matches this binder’s search yet.'
+                        : 'Nothing in this binder yet. Add pieces from any piece’s menu.'}
+                    </p>,
+                  ]
+                const seed = seedOf('binder')
+                return (seed ? shuffledBy(list, seed) : list).map((p) => (
+                  <ShelfCard
+                    key={p.id}
+                    piece={p}
+                    detail={p.composer}
+                    showStatus
+                    onList={onList.has(p.id)}
+                    onAdd={(from) => addFromCard(p.id, from)}
+                    onRemove={() => removeFromList(p.id)}
+                    onDragStart={() => setShelfDrag(true)}
+                    onDragEnd={() => {
+                      setShelfDrag(false)
+                      setDropAt(null)
+                    }}
+                    menuItems={menuFor(p)}
+                    onStatus={(st) => setStatus(p.id, st)}
+                  />
+                ))
+              }}
+            </Shelf>
+          )}
           {/* The footer mark ends the shelves column rather than the page
               (lib/appFooter.ts' PAGES_WITH_OWN_FOOTER), so the pinned column runs
               the page's full height. */}

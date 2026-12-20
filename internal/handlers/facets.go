@@ -132,6 +132,12 @@ func (s *Server) handlePieceFacets(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// binderId: Binder Details narrows within one of the caller's binders.
+	if c, present, ok := s.binderClause(w, r, q, user.ID); !ok {
+		return
+	} else if present {
+		clauses = append(clauses, c)
+	}
 	textJoin, textMatch, textArgs := pieceTextMatchClause(query)
 
 	// buildWhere composes the free-text match (if any) with every active

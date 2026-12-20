@@ -320,7 +320,7 @@ func DeleteUser(ctx context.Context, q Queryer, id int64) error {
 // cleanup by hand.
 func ApplyAuthChangeDowngrade(ctx context.Context, q Queryer, keepUserID int64) error {
 	if keepUserID != 1 {
-		ownedTables := []string{"practice_statuses", "user_tags", "setlists", "practice_list_entries"}
+		ownedTables := []string{"practice_statuses", "user_tags", "setlists", "practice_list_entries", "binders"}
 		for _, table := range ownedTables {
 			if _, err := q.ExecContext(ctx, `DELETE FROM `+table+` WHERE owner_user_id = 1`); err != nil {
 				return err

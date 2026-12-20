@@ -20,7 +20,7 @@ import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { useShortcutBlocker } from '../lib/shortcuts'
 
 // Real build of the Sidebar User Menu mockup (Option 2, "identity card,
-// dark popup" — /mockup/sidebar-user-menu), wired to real GET
+// dark popup" — /mockup/sidebar), wired to real GET
 // /api/auth/me data via AuthContext instead of the mockup's own
 // IDENTITIES fixture. Shared between Sidebar.tsx (desktop rail) and
 // MobileNav.tsx (mobile drawer) — same trigger + popup either side, the
@@ -34,7 +34,7 @@ const AUTH_METHOD_BLURB: Record<string, string> = {
   oidc: 'Signed in via identity provider',
 }
 
-// Ported from the mockup's own ThemeSwitcher (SidebarUserMenuMockup.tsx).
+// Ported from the mockup's own ThemeSwitcher (SidebarMockup.tsx).
 // The choice is this device's (lib/theme.ts's store, shared with User
 // Settings' Appearance card), so changing it in either place updates the
 // other at once; AppShell applies it.

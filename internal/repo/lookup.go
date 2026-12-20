@@ -268,6 +268,10 @@ func DeleteSheetType(ctx context.Context, q Queryer, sheetTypeID int64, mergeInt
 	if _, err := q.ExecContext(ctx, `UPDATE books SET sheet_type_id = ? WHERE sheet_type_id = ?`, newValue, sheetTypeID); err != nil {
 		return err
 	}
+	// Binders' saved searches follow the merge (or drop a deleted value).
+	if err := rewriteBinderIDs(ctx, q, nil, []string{"sheetTypeId", "excludeSheetTypeId"}, sheetTypeID, mergeIntoID); err != nil {
+		return err
+	}
 	_, err := q.ExecContext(ctx, `DELETE FROM sheet_types WHERE id = ?`, sheetTypeID)
 	return err
 }
@@ -297,6 +301,9 @@ func DeleteInstrument(ctx context.Context, q Queryer, instrumentID int64, mergeI
 		); err != nil {
 			return err
 		}
+	}
+	if err := rewriteBinderIDs(ctx, q, nil, []string{"instrumentId", "excludeInstrumentId"}, instrumentID, mergeIntoID); err != nil {
+		return err
 	}
 	_, err := q.ExecContext(ctx, `DELETE FROM instruments WHERE id = ?`, instrumentID)
 	return err

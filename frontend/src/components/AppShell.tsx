@@ -92,7 +92,7 @@ export function AppShell() {
     <PageToolbarSlotContext.Provider value={toolbarSlot}>
       {/* Beside the sidebar (md: and up) the frame behind the content is
           the sidebar's color, and the content column rounds its two
-          corners against it (16px, picked on /mockup/sidebar-setlists) —
+          corners against it (16px, picked on /mockup/sidebar) —
           a sheet set into the frame, which draws the eye to the page. The
           rounding replaces the sidebar's old border-r hairline. */}
       <div className="flex h-dvh overflow-hidden bg-paper text-ink md:bg-sidebar-bg">

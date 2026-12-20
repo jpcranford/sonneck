@@ -47,14 +47,10 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'Replaces the sidebar’s permanent mobile icon rail with a top bar + slide-in drawer below 768px. Not nested in AppShell — renders the real Sidebar for desktop, a new top bar + drawer for mobile.',
       },
       {
-        to: '/mockup/sidebar-user-menu',
-        name: 'Sidebar User Menu',
-        note: 'Multi-user support — replaces the static "Local Library" footer pill (desktop rail + mobile drawer) with a real account menu ("Identity card, dark popup" style). Switch identity state (None/Password/OIDC Admin/OIDC Member), collapse the rail, or open the mobile drawer to see the menu adapt.',
-      },
-      {
-        to: '/mockup/sidebar-setlists',
-        name: 'Sidebar Setlists',
-        note: 'The sidebar with its Upcoming Sets list (sample setlists, soonest first) and ⋯ menu, plus the Practice List entry above Want to Learn, which opens the Sheet Viewer. Try collapsing the rail, the phone drawer and the content corner sizes.',
+        to: '/mockup/sidebar',
+        name: 'Sidebar',
+        note: 'The whole sidebar: nav, Upcoming Sets, Binders (pinned first or only pinned, up to 5; its ⋯ holds Reorder Pinned… and the switch) and the account menu. Collapse the rail for the setlist letters and the Binders flyout; narrow the window for the phone drawer.',
+        testing: ['The Binders ⋯ menu opens upward near the foot of a short window.'],
       },
       {
         to: '/mockup/device-info',
@@ -69,12 +65,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/piece-library',
         name: 'Piece Library — Sort/Filter',
-        note: 'The Piece Library toolbar: a Filters button (its icon solid while any filter is on) opening a slide-in drawer (Key, Instrument, Sheet Type, Tags, Status, Favorite, and a two-knob Pages range), plus the Sort control. Interactive against 10 fixture pieces.',
+        note: 'The Piece Library toolbar: a Filters button (its icon solid while any filter is on) opening a slide-in drawer (Key, Instrument, Sheet Type, Tags, Status, Favorite, a two-knob Pages range), and the Sort control. With a search or filter on, Save as binder ends the chip row.',
       },
       {
         to: '/mockup/books-library',
         name: 'Books Library — Sort/Filter',
-        note: 'Grid/list match the real BookGridCard/BookListCard exactly, plus the same Filter Drawer + Sort control added to the Piece Library, adjusted for Books’ lighter facets (Sheet Type/Instrument only). Genuinely interactive against 8 fixture books.',
+        note: 'Grid/list match the real BookGridCard/BookListCard, with the Piece Library’s Filter Drawer and Sort, adjusted for Books’ lighter facets. Right-click or long-press a book for its menu: Add to Binder adds the whole book. Interactive against 8 fixture books.',
       },
       {
         to: '/mockup/people-library',
@@ -87,9 +83,15 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: "The Setlists page: Active and Archived sections of compact cards. Each card's right-click menu works: Archive or Unarchive with a confirmation, Duplicate, Edit Setlist and Delete. New Setlist and Edit Setlist open the real Edit Setlist window.",
       },
       {
+        to: '/mockup/binders-library',
+        name: 'Binders Library',
+        note: 'Every binder on a plain page like Setlists: Pinned over All binders, each a fan of three of its pages, picked afresh each visit. Try a card’s right-click menu (pinning a sixth asks which to replace), New Binder and its caret (N), and “None yet” for the empty page.',
+        testing: ['Two cards across on a phone; the fan fills each card.'],
+      },
+      {
         to: '/mockup/add-to-setlist',
         name: 'Add to Setlist',
-        note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, and Add to or Remove from Practice List.",
+        note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, Add to Binder with its checkbox picker (a smart binder's match unticks to hide), and Add to or Remove from Practice List.",
       },
     ],
   },
@@ -99,7 +101,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/piece-details',
         name: 'Piece Details',
-        note: 'Reference sample for the Piece Details page (§14). Play opens the Sheet Viewer mockup; the list icon adds the piece to the Practice List. ⋯ › Manage Pages skips pages at the start and end: the sample begins on a skipped title page, marked Skipped.',
+        note: 'Reference sample for the Piece Details page (§14). Play opens the Sheet Viewer mockup; the list icon adds the piece to the Practice List; the binder icon opens Add to Binder. ⋯ › Manage Pages skips pages at the start and end: the sample begins on a skipped title page.',
         testing: [
           "In Chrome's full screen, Esc closes an open window first, and only then leaves full screen.",
         ],
@@ -117,7 +119,15 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/book-details',
         name: 'Book Details',
-        note: 'Book Details page (header card + pieces grid/list) design mockup.',
+        note: 'Book Details: the header card, then the book’s pieces in a grid or list. Its binder button adds the whole book to a binder (it keeps following the book); a binder holding some of its pieces says how many.',
+      },
+      {
+        to: '/mockup/binder-details',
+        name: 'Binder Details',
+        note: 'A binder’s page: the details toolbar, the title, a summary led by Smart or Manual binder, then search, Filters, Sort and grid/list. Recital Rep and Sunday Prelude each hold a book: remove one of its pieces, then see Edit Binder (E), which also adds books.',
+        testing: [
+          'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
+        ],
       },
       {
         to: '/mockup/edit-book-modal',
@@ -163,7 +173,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/practice-dashboard',
         name: 'Practice Dashboard',
-        note: 'Where the sidebar’s Practice lands: gigs under 4 weeks away, shelves to add from (+, drag, right-click; Show more opens one up), and the week and Practice List pinned at the right. Customize switches the week to a weekly target; the Mockup line switches the gigs, the practice history and Track practice, which pick the heading.',
+        note: 'Where the sidebar’s Practice lands: gigs under 4 weeks away, shelves to add from (+, drag, right-click; Show more), the last one a binder you pick from its heading, and the week and Practice List at the right. The Mockup line switches gigs, practice history, Track practice and binders.',
         testing: ['Customize the week on one device; it shows the same on another.'],
       },
       {

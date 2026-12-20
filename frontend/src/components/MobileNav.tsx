@@ -7,6 +7,7 @@ import { getUserSettings } from '../api/userSettings'
 import { listSetlists, getUpcomingSetlists } from '../api/setlists'
 import { UserMenuButton } from './UserMenuButton'
 import { SetlistsSection } from './SidebarSetlists'
+import { BindersSection } from './SidebarBinders'
 import { dragRegion, noDragRegion, zoomOnDoubleClick } from '../lib/nativeTitleBar'
 import { useShortcutBlocker } from '../lib/shortcuts'
 
@@ -151,6 +152,8 @@ export function MobileNavDrawer({ open, onClose }: { open: boolean; onClose: () 
           {canCreate && (
             <SetlistsSection collapsed={false} setlists={upcomingSetlists} onNavigate={onClose} />
           )}
+          <BindersSection collapsed={false} onNavigate={onClose} />
+          <div className="h-4 shrink-0" />
         </div>
         <UserMenuButton collapsed={false} onNavigate={onClose} />
       </aside>

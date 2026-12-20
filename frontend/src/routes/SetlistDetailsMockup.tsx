@@ -54,7 +54,7 @@ import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsTo
 // Nested inside the real <AppShell/> (App.tsx's normal AppShell-nested
 // mockup block, alongside PieceDetailsSample.tsx/AddToSetlistMockup.tsx) —
 // this page's own content needs the real sidebar/topbar around it, unlike
-// SidebarSetlistsMockup.tsx, which replaces that shell.
+// SidebarMockup.tsx, which replaces that shell.
 //
 // Two deliberate departures from what the Phase 2 artifact's markup still
 // shows, both because the plan moved on past that snapshot before this

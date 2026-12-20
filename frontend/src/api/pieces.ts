@@ -246,6 +246,10 @@ export interface SearchPiecesParams {
    * as composer or arranger, own or book-inherited (checked independently,
    * same as sheetTypeId/instrumentId's own inheritance-aware filters). */
   personId?: number
+  /** Binder Details: only this binder's pieces (its search's matches and
+   * individually added pieces, less hidden ones); the list, its count and
+   * the facets all narrow within it. */
+  binderId?: number
   sort?: 'dateAdded' | 'title' | 'composer' | 'yearWritten'
   dir?: 'asc' | 'desc'
   limit?: number
@@ -310,6 +314,8 @@ export interface PieceFacetsParams {
   hasAnnotations?: boolean
   minPages?: number
   maxPages?: number
+  /** Counts within one binder (Binder Details' Filter Drawer). */
+  binderId?: number
 }
 
 /** practiceStatus has no separate lookup table/ID (a CHECK constraint on

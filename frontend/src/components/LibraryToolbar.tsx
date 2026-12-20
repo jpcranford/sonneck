@@ -4,7 +4,7 @@ import { SortControl, type SortDirection, type SortFieldOption } from './SortCon
 import { WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { PageToolbarPortal } from './PageToolbarSlot'
 import { ViewModeToggle } from './ViewModeToggle'
-import { useShortcuts, FILTERS_KEY } from '../lib/shortcuts'
+import { useShortcuts, FILTERS_KEY, type Shortcut } from '../lib/shortcuts'
 
 /**
  * Shared toolbar for the Piece/Book/Person Library pages — search
@@ -87,6 +87,8 @@ export function LibraryToolbar<Field extends string>({
   onViewModeChange,
   newButton,
   shortcutTitle,
+  inline = false,
+  extraShortcuts = [],
   children,
 }: {
   query: string
@@ -110,6 +112,11 @@ export function LibraryToolbar<Field extends string>({
   newButton?: { label: string; onClick: () => void }
   /** The page's name in the shortcut help ("Library", "Books"). */
   shortcutTitle: string
+  /** In the page, under its header (Binder Details), instead of pinned in
+   * the slot above the scroll area: no rule under it, no padding of its own. */
+  inline?: boolean
+  /** The page's own keys, in the same list (Binder Details' E and P). */
+  extraShortcuts?: Shortcut[]
   /** Filter-pills row, rendered below the main toolbar row — left as
    * children since each domain's own filter-pill shape differs. */
   children?: ReactNode
@@ -146,85 +153,92 @@ export function LibraryToolbar<Field extends string>({
             },
           ]
         : []),
+      ...extraShortcuts,
     ],
     { title: shortcutTitle },
   )
 
-  return (
-    <PageToolbarPortal>
-      <div className="border-b border-border bg-paper">
-        <div className={`${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`}>
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)]">
-            <ViewModeToggle
-              value={viewMode}
-              onChange={onViewModeChange}
-              className="col-start-1 row-start-1 justify-self-start sm:col-start-auto sm:row-start-auto"
+  const bar = (
+    <div
+      className={
+        inline ? 'mb-4 flex flex-col gap-3' : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
+      }
+    >
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)]">
+        <ViewModeToggle
+          value={viewMode}
+          onChange={onViewModeChange}
+          className="col-start-1 row-start-1 justify-self-start sm:col-start-auto sm:row-start-auto"
+        />
+
+        <div className="col-span-2 row-start-2 flex w-full min-w-0 items-center justify-center gap-3 sm:col-span-1 sm:row-start-auto">
+          <div className="relative min-w-0 max-w-xl flex-1 sm:w-[36rem] sm:flex-[0_1_36rem]">
+            <IconSearch
+              size={16}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft"
             />
-
-            <div className="col-span-2 row-start-2 flex w-full min-w-0 items-center justify-center gap-3 sm:col-span-1 sm:row-start-auto">
-              <div className="relative min-w-0 max-w-xl flex-1 sm:w-[36rem] sm:flex-[0_1_36rem]">
-                <IconSearch
-                  size={16}
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft"
-                />
-                <input
-                  ref={searchRef}
-                  type="text"
-                  value={query}
-                  onChange={(event) => onQueryChange(event.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="w-full rounded-md border border-border bg-paper-raised py-2 pr-3 pl-9 text-sm text-ink"
-                />
-              </div>
-
-              {newButton && (
-                <button
-                  type="button"
-                  onClick={newButton.onClick}
-                  className="flex h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-paper-raised px-3 text-sm text-ink hover:bg-paper-hover"
-                >
-                  <IconPlus size={16} />
-                  {newButton.label}
-                </button>
-              )}
-            </div>
-
-            <div className="col-start-2 row-start-1 flex max-w-full min-w-0 items-center justify-self-end gap-3 sm:col-start-auto sm:row-start-auto">
-              <button
-                type="button"
-                onClick={onOpenFilters}
-                aria-label="Filters"
-                className={`flex h-[38px] cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm ${
-                  activeFilterCount > 0
-                    ? 'border-accent bg-accent-soft text-accent'
-                    : 'border-border bg-paper-raised text-ink hover:bg-paper-hover'
-                }`}
-              >
-                {/* Solid while any filter is on, outline otherwise. */}
-                {activeFilterCount > 0 ? <IconFilterFilled size={16} /> : <IconFilter size={16} />}
-                <span className="inline max-[389px]:hidden sm:hidden 2xl:inline">Filters</span>
-                {activeFilterCount > 0 && (
-                  <span className="flex size-4 items-center justify-center rounded-full bg-accent-fill text-[0.65rem] font-semibold text-white">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
-
-              <SortControl
-                fields={sortFields}
-                field={sortField}
-                direction={sortDirection}
-                onFieldChange={onSortFieldChange}
-                onDirectionToggle={onSortDirectionToggle}
-                directionLabel={sortDirectionLabel}
-                triggerRef={sortTriggerRef}
-              />
-            </div>
+            <input
+              ref={searchRef}
+              type="text"
+              value={query}
+              onChange={(event) => onQueryChange(event.target.value)}
+              placeholder={searchPlaceholder}
+              className="w-full rounded-md border border-border bg-paper-raised py-2 pr-3 pl-9 text-sm text-ink"
+            />
           </div>
 
-          {children}
+          {newButton && (
+            <button
+              type="button"
+              onClick={newButton.onClick}
+              className="flex h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-paper-raised px-3 text-sm text-ink hover:bg-paper-hover"
+            >
+              <IconPlus size={16} />
+              {newButton.label}
+            </button>
+          )}
+        </div>
+
+        <div className="col-start-2 row-start-1 flex max-w-full min-w-0 items-center justify-self-end gap-3 sm:col-start-auto sm:row-start-auto">
+          <button
+            type="button"
+            onClick={onOpenFilters}
+            aria-label="Filters"
+            className={`flex h-[38px] cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm ${
+              activeFilterCount > 0
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-border bg-paper-raised text-ink hover:bg-paper-hover'
+            }`}
+          >
+            {/* Solid while any filter is on, outline otherwise. */}
+            {activeFilterCount > 0 ? <IconFilterFilled size={16} /> : <IconFilter size={16} />}
+            <span className="inline max-[389px]:hidden sm:hidden 2xl:inline">Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="flex size-4 items-center justify-center rounded-full bg-accent-fill text-[0.65rem] font-semibold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          <SortControl
+            fields={sortFields}
+            field={sortField}
+            direction={sortDirection}
+            onFieldChange={onSortFieldChange}
+            onDirectionToggle={onSortDirectionToggle}
+            directionLabel={sortDirectionLabel}
+            triggerRef={sortTriggerRef}
+          />
         </div>
       </div>
+
+      {children}
+    </div>
+  )
+  if (inline) return bar
+  return (
+    <PageToolbarPortal>
+      <div className="border-b border-border bg-paper">{bar}</div>
     </PageToolbarPortal>
   )
 }

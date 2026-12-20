@@ -382,6 +382,7 @@ export function UserSettingsMockup() {
   // file's own header comment: this used to be "showBooksInSidebar",
   // default true, before the label flipped to "Hide Books in sidebar".
   const [hideBooksInSidebar, setHideBooksInSidebar] = useState(false)
+  const [binderSidebarMode, setBinderSidebarMode] = useState('pinnedFirst')
   const [trackPractice, setTrackPractice] = useState(true)
   const [tipsReset, setTipsReset] = useState(false)
   const [ghostMarks, setGhostMarks] = useState(true)
@@ -533,6 +534,23 @@ export function UserSettingsMockup() {
                 onChange={setHideBooksInSidebar}
                 label=""
                 id="hide-books"
+              />
+            }
+          />
+          {/* The same setting the sidebar Binders section's ⋯ switches. */}
+          <SettingsRow
+            label="Binders in sidebar"
+            help="Which binders the sidebar's Binders section lists, at most five: your pinned ones and then the rest by when you last opened them, or only your pinned ones. The section's ⋯ menu switches it too."
+            control={
+              <SingleSelect
+                ariaLabel="Binders in sidebar"
+                size="sm"
+                value={binderSidebarMode}
+                onChange={setBinderSidebarMode}
+                options={[
+                  { value: 'pinnedFirst', label: 'Pinned first (default)' },
+                  { value: 'onlyPinned', label: 'Only pinned' },
+                ]}
               />
             }
           />

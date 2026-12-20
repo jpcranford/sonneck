@@ -6,7 +6,7 @@ import type { Setlist } from '../api/types'
 import { useShortcutBlocker } from '../lib/shortcuts'
 import { useToday } from '../hooks/useToday'
 
-// Real port of SidebarSetlistsMockup.tsx's own SetlistsSection/SetlistsMenu
+// Real port of SidebarMockup.tsx's own SetlistsSection/SetlistsMenu
 // (Setlists design pass, Phase 5 mockup approved; this is Phase 14's real
 // build) — replaces Sidebar.tsx's/MobileNav.tsx's own inert "Coming soon"
 // placeholder. Shared between both real files (desktop rail + mobile
@@ -70,7 +70,7 @@ function SetlistsMenu({ onNavigate }: { onNavigate?: () => void }) {
         // CSS text wrapping takes over on its own, so a longer future item
         // wraps onto a second line instead of overflowing the sidebar or
         // getting clipped by it. Both fixes approved in
-        // SidebarSetlistsMockup.tsx first (mockup-first standing rule)
+        // SidebarMockup.tsx first (mockup-first standing rule)
         // before landing here.
         <div className="absolute top-6 right-0 z-10 w-max max-w-[13rem] overflow-hidden rounded-md border border-sidebar-border bg-sidebar-panel py-1 shadow-lg normal-case">
           <Link
@@ -119,7 +119,7 @@ export function SetlistsSection({
     // Nothing renders in the empty state either, same as any other
     // icon-only rail section with nothing to show.
     return (
-      <div className="mt-6 flex flex-1 flex-col items-center gap-1 px-2">
+      <div className="mt-6 flex flex-col items-center gap-1 px-2">
         {setlists.map((setlist) => (
           <NavLink
             key={setlist.id}
@@ -142,7 +142,7 @@ export function SetlistsSection({
   }
 
   return (
-    <div className="mt-6 flex flex-1 flex-col px-2">
+    <div className="mt-6 flex flex-col px-2">
       <div className="flex items-center justify-between px-2 py-0.5 text-xs tracking-wide text-sidebar-text-dim uppercase">
         <span>Upcoming Sets</span>
         <SetlistsMenu onNavigate={onNavigate} />

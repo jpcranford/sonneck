@@ -11,6 +11,7 @@ import { getUserSettings } from '../api/userSettings'
 import { listSetlists, getUpcomingSetlists } from '../api/setlists'
 import { UserMenuButton } from './UserMenuButton'
 import { SetlistsSection } from './SidebarSetlists'
+import { BindersSection } from './SidebarBinders'
 import { dragRegion, noDragRegion, zoomOnDoubleClick } from '../lib/nativeTitleBar'
 
 // Shared between the primary nav group and the secondary (Favorites/
@@ -149,6 +150,8 @@ export function Sidebar() {
         <NavItemsList items={SECONDARY_NAV_ITEMS} collapsed={collapsed} />
 
         {canCreate && <SetlistsSection collapsed={collapsed} setlists={upcomingSetlists} />}
+        <BindersSection collapsed={collapsed} />
+        <div className="h-4 shrink-0" />
       </div>
       <UserMenuButton collapsed={collapsed} />
     </aside>

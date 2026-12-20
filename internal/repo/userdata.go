@@ -411,7 +411,18 @@ func CreatePracticeStatus(ctx context.Context, q Queryer, userID int64, name str
 // guarantees as RenameUserTag. Not indexed in pieces_fts (unlike a tag
 // rename), so no search-index resync is needed here.
 func RenamePracticeStatus(ctx context.Context, q Queryer, userID, statusID int64, name string) error {
-	return renameNamedRow(ctx, q, "practice_statuses", "owner_user_id", userID, statusID, name)
+	var oldName string
+	if err := q.QueryRowContext(ctx, `SELECT name FROM practice_statuses WHERE id = ? AND owner_user_id = ?`, statusID, userID).Scan(&oldName); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrNotFound
+		}
+		return err
+	}
+	if err := renameNamedRow(ctx, q, "practice_statuses", "owner_user_id", userID, statusID, name); err != nil {
+		return err
+	}
+	// A saved search names the status by name, so it follows the rename.
+	return RewriteBinderQueries(ctx, q, &userID, []string{"practiceStatus", "excludePracticeStatus"}, oldName, &name)
 }
 
 // DeletePracticeStatus removes statusID (already confirmed to belong to
@@ -437,6 +448,24 @@ func DeletePracticeStatus(ctx context.Context, q Queryer, statusID int64, mergeI
 		// than assumed away) or the UPDATE above already moved it; either
 		// way the plain DELETE TABLE below (via ON DELETE CASCADE, once
 		// practice_statuses itself is deleted) cleans up whatever remains.
+	}
+	// Saved searches name a status by its name (as the Library's filter
+	// does), within its owner's binders.
+	var owner int64
+	var oldName string
+	if err := q.QueryRowContext(ctx, `SELECT owner_user_id, name FROM practice_statuses WHERE id = ?`, statusID).Scan(&owner, &oldName); err != nil {
+		return err
+	}
+	var newName *string
+	if mergeIntoID != nil {
+		var n string
+		if err := q.QueryRowContext(ctx, `SELECT name FROM practice_statuses WHERE id = ?`, *mergeIntoID).Scan(&n); err != nil {
+			return err
+		}
+		newName = &n
+	}
+	if err := RewriteBinderQueries(ctx, q, &owner, []string{"practiceStatus", "excludePracticeStatus"}, oldName, newName); err != nil {
+		return err
 	}
 	_, err := q.ExecContext(ctx, `DELETE FROM practice_statuses WHERE id = ?`, statusID)
 	return err
@@ -492,7 +521,14 @@ type UserSettings struct {
 	PracticeHistoryMode string `json:"practiceHistoryMode"`
 	PracticeTargetDays  int    `json:"practiceTargetDays"`
 	PracticeWeekStart   string `json:"practiceWeekStart"`
+	// BinderSidebarMode (migration 00048): the sidebar's Binders section
+	// shows your pins then the rest by last opened, or only your pins; one
+	// of BinderSidebarModes.
+	BinderSidebarMode string `json:"binderSidebarMode"`
 }
+
+// BinderSidebarModes are the sidebar Binders section's choices.
+var BinderSidebarModes = []string{"pinnedFirst", "onlyPinned"}
 
 // PracticeHistoryModes are the dashboard week's modes: the last 7 days, or
 // this week toward a target.
@@ -521,12 +557,14 @@ func GetUserSettings(ctx context.Context, q Queryer, userID int64) (*UserSetting
 			sheet_viewer_turn_guard_ms, sheet_viewer_clock_shown, sheet_viewer_clock_mode,
 			sheet_viewer_clock_seconds, track_practice, sheet_viewer_notes_bar_default,
 			sheet_viewer_ghost_marks, sheet_viewer_metronome_show, sheet_viewer_pages, sheet_viewer_turn,
-			practice_history_mode, practice_target_days, practice_week_start, sheet_viewer_keep_awake
+			practice_history_mode, practice_target_days, practice_week_start, sheet_viewer_keep_awake,
+			binder_sidebar_mode
 		FROM user_settings WHERE user_id = ?`, userID,
 	).Scan(&s.ShowBooksInSidebar, &s.ThemePreference, &s.ContentViewMode, &s.DarkModeScores, &s.TurnGuardMs,
 		&s.ClockShown, &s.ClockMode, &s.ClockSeconds, &s.TrackPractice, &s.NotesBarDefault, &s.GhostMarks,
 		&s.MetronomeShow, &s.SheetViewerPages, &s.SheetViewerTurn,
-		&s.PracticeHistoryMode, &s.PracticeTargetDays, &s.PracticeWeekStart, &s.KeepAwake)
+		&s.PracticeHistoryMode, &s.PracticeTargetDays, &s.PracticeWeekStart, &s.KeepAwake,
+		&s.BinderSidebarMode)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -546,12 +584,13 @@ func UpdateUserSettings(ctx context.Context, q Queryer, userID int64, s UserSett
 			sheet_viewer_notes_bar_default = ?, sheet_viewer_ghost_marks = ?, sheet_viewer_metronome_show = ?,
 			sheet_viewer_pages = ?, sheet_viewer_turn = ?,
 			practice_history_mode = ?, practice_target_days = ?, practice_week_start = ?,
-			sheet_viewer_keep_awake = ?
+			sheet_viewer_keep_awake = ?, binder_sidebar_mode = ?
 		WHERE user_id = ?`,
 		s.ShowBooksInSidebar, s.ThemePreference, s.ContentViewMode, s.DarkModeScores, s.TurnGuardMs,
 		s.ClockShown, s.ClockMode, s.ClockSeconds, s.TrackPractice, s.NotesBarDefault, s.GhostMarks,
 		s.MetronomeShow, s.SheetViewerPages, s.SheetViewerTurn,
-		s.PracticeHistoryMode, s.PracticeTargetDays, s.PracticeWeekStart, s.KeepAwake, userID,
+		s.PracticeHistoryMode, s.PracticeTargetDays, s.PracticeWeekStart, s.KeepAwake,
+		s.BinderSidebarMode, userID,
 	)
 	return err
 }

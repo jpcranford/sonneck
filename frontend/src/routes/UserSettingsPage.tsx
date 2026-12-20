@@ -29,6 +29,7 @@ import {
   TURN_GUARD_DEFAULT,
   TURN_GUARD_OPTIONS,
   updateUserSettings,
+  type BinderSidebarMode,
   type TurnGuardMs,
   type UserSettings,
 } from '../api/userSettings'
@@ -604,6 +605,23 @@ export function UserSettingsPage() {
                 onChange={(hidden) => patchSettings({ showBooksInSidebar: !hidden })}
                 label=""
                 id="hide-books"
+              />
+            }
+          />
+          {/* The same setting the sidebar Binders section's ⋯ switches. */}
+          <SettingsRow
+            label="Binders in sidebar"
+            help="Which binders the sidebar's Binders section lists, at most five: your pinned ones and then the rest by when you last opened them, or only your pinned ones. The section's ⋯ menu switches it too."
+            control={
+              <SingleSelect
+                ariaLabel="Binders in sidebar"
+                size="sm"
+                value={settings?.binderSidebarMode ?? 'pinnedFirst'}
+                onChange={(next) => patchSettings({ binderSidebarMode: next as BinderSidebarMode })}
+                options={[
+                  { value: 'pinnedFirst', label: 'Pinned first (default)' },
+                  { value: 'onlyPinned', label: 'Only pinned' },
+                ]}
               />
             }
           />

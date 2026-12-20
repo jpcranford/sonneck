@@ -142,12 +142,21 @@ const EDGE_MARGIN = 8
  * inside the screen, EDGE_MARGIN from either side — narrowing to fit only
  * when the screen itself is narrower than the panel. (A 'below' panel
  * takes the anchor's own width and never needs it.)
+ *
+ * Give `flipHeight` (about how tall the panel gets) to let a 'below-…' panel
+ * open above its anchor instead when there's no room for it below but there
+ * is above — a menu opened near the bottom of the window. Native anchor
+ * positioning flips by the panel's real height (position-try-fallbacks).
  */
 export function useAnchoredPanel(
   ref: RefObject<HTMLElement | null>,
   active: boolean,
   placement: AnchorPlacement,
-  { gap = 4, panelWidth }: { gap?: number; panelWidth?: number } = {},
+  {
+    gap = 4,
+    panelWidth,
+    flipHeight,
+  }: { gap?: number; panelWidth?: number; flipHeight?: number } = {},
 ): CSSProperties | null {
   const id = useId()
   const name = `--anchor-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
@@ -165,7 +174,13 @@ export function useAnchoredPanel(
 
   const m = EDGE_MARGIN
   if (supportsAnchorPositioning) {
-    const base = { position: 'fixed', positionAnchor: name } as CSSProperties
+    const base = {
+      position: 'fixed',
+      positionAnchor: name,
+      ...(flipHeight !== undefined && placement !== 'above'
+        ? { positionTryFallbacks: 'flip-block' }
+        : {}),
+    } as CSSProperties
     if (placement === 'below') {
       return {
         ...base,
@@ -199,8 +214,16 @@ export function useAnchoredPanel(
   }
 
   if (!rect) return null
+  // No room below but room above: open upward instead.
+  const vh = window.innerHeight
+  const flip =
+    flipHeight !== undefined &&
+    placement !== 'above' &&
+    rect.bottom + gap + flipHeight > vh - m &&
+    rect.top - gap - flipHeight >= m
+  const vertical = flip ? { bottom: vh - rect.top + gap } : { top: rect.bottom + gap }
   if (placement === 'below') {
-    return { position: 'fixed', top: rect.bottom + gap, left: rect.left, width: rect.width }
+    return { position: 'fixed', ...vertical, left: rect.left, width: rect.width }
   }
   const vw = window.innerWidth
   const width = panelWidth ? Math.min(panelWidth, vw - 2 * m) : undefined
@@ -210,13 +233,13 @@ export function useAnchoredPanel(
     const w = width ?? 0
     return {
       position: 'fixed',
-      top: rect.bottom + gap,
+      ...vertical,
       left: clamp(rect.left + rect.width / 2 - w / 2),
       width,
     }
   }
   if (placement === 'below-right') {
-    return { position: 'fixed', top: rect.bottom + gap, right: clamp(vw - rect.right), width }
+    return { position: 'fixed', ...vertical, right: clamp(vw - rect.right), width }
   }
   return {
     position: 'fixed',

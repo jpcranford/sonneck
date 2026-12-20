@@ -77,7 +77,7 @@ export function reorderSetlistEntries(
   return apiPut<SetlistDetail>(`/api/setlists/${setlistId}/entries/order`, { entryIds })
 }
 
-// getUpcomingSetlists mirrors SidebarSetlistsMockup.tsx's own approved
+// getUpcomingSetlists mirrors SidebarMockup.tsx's own approved
 // function (lib/setlistsMockupFixture.ts) — soonest gig date first, capped
 // at `limit` — with one real refinement the mockup's own fixture never
 // actually exercised: excluding effectiveArchived here too, not just a
