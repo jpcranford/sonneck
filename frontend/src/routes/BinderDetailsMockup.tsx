@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import {
   IconArrowBackUp,
+  IconArrowLeft,
   IconArrowsExchange,
   IconDots,
   IconEditFilled,
@@ -12,7 +13,9 @@ import {
   IconTrash,
   IconX,
 } from '@tabler/icons-react'
+import { Link } from 'react-router-dom'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { Modal } from '../components/Modal'
 import { useDismiss } from '../hooks/useDismiss'
 import { confirmAction } from '../lib/dialogs'
@@ -68,34 +71,19 @@ function SavedChips({ q }: { q: SavedQuery }) {
   )
 }
 
-function BinderHeader({
-  binder,
-  count,
-  pinned,
-  onTogglePin,
-  onEdit,
-  onDelete,
-}: {
-  binder: MockBinder
-  count: number
-  pinned: boolean
-  onTogglePin: () => void
-  onEdit: () => void
-  onDelete: () => void
-}) {
+function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) {
   const [expanded, setExpanded] = useState(false)
   const q = binder.smart
   const Icon = q ? SmartBinderIcon : BinderIcon
   const countText = `${count} ${count === 1 ? 'piece' : 'pieces'}`
   return (
-    // Header card F of https://claude.ai/artifact/CxxUeQxV3zuy4Yg4u4UnxZ: the
-    // icon on a tile, the title and summary, and the actions in one raised card,
-    // like Book and Person Details' header cards, so the width between them
-    // belongs to the card rather than reading as a gap.
-    <div className="mb-5 rounded-2xl border border-border bg-paper-raised shadow-sm">
-      {/* items-start: the tile and the buttons stay put when Show opens the
-          chips under the summary; the buttons sit 9px down, centered on the
-          56px tile. */}
+    // Layout B of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR: the icon on
+    // a tile with the title and summary in a raised card, like Book and Person
+    // Details' header cards; the actions are in the details toolbar above it,
+    // and search, Filters, Sort and grid/list sit in a row under it.
+    <div className="mb-4 rounded-2xl border border-border bg-paper-raised shadow-sm">
+      {/* items-start: the tile stays put when Show opens the chips under the
+          summary. */}
       <div className="flex flex-wrap items-start gap-x-5 gap-y-3 p-5 sm:px-6">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-paper-sunken text-ink-soft">
           <Icon size={30} />
@@ -135,40 +123,6 @@ function BinderHeader({
               </span>
             </div>
           )}
-        </div>
-        <div className="ml-auto mt-[9px] flex shrink-0 items-stretch gap-2.5 touch:gap-3">
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label="Delete Binder"
-            title="Delete Binder"
-            className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger ${PHONE_SQUARE_BUTTON}`}
-          >
-            <span data-hit aria-hidden="true" className="hit-area" />
-            <IconTrash size={16} />
-          </button>
-          <span aria-hidden="true" className="h-6 w-px self-center bg-border" />
-          <button
-            type="button"
-            onClick={onTogglePin}
-            aria-label={pinned ? 'Unpin' : 'Pin to top'}
-            aria-pressed={pinned}
-            title={pinned ? 'Unpin from the top of the sidebar' : 'Pin to the top of the sidebar'}
-            className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
-          >
-            <span data-hit aria-hidden="true" className="hit-area" />
-            {pinned ? <IconPinFilled size={16} /> : <IconPin size={16} />}
-          </button>
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label="Edit Binder"
-            className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-sm:w-11 max-sm:px-0 ${PHONE_BUTTON}`}
-          >
-            <span data-hit aria-hidden="true" className="hit-area" />
-            <IconEditFilled size={16} />
-            <span className="max-sm:hidden">Edit Binder</span>
-          </button>
         </div>
       </div>
     </div>
@@ -854,16 +808,69 @@ export function BinderDetailsMockup() {
     }
   }
 
+  const togglePin = () => setPinned((p) => ({ ...p, [binder.key]: !p[binder.key] }))
+
   return (
     <div className="flex flex-1 flex-col">
-      <div className="p-4 pb-0">
+      <div className={`${WIDE_CONTENT_MAX_W} flex flex-col gap-4 p-4 pb-0`}>
+        {/* The details pages' toolbar (Piece, Book, Person and Setlist Details):
+            Back at the left; Delete, a divider, Pin and a labeled Edit Binder at
+            the right. */}
+        <div className="flex flex-wrap items-center justify-between gap-4 touch:gap-y-5">
+          <Link
+            to="/mockup/binders-library"
+            className="relative inline-flex min-h-9.5 w-fit items-center gap-1.5 text-sm whitespace-nowrap text-ink-soft hover:text-ink"
+          >
+            <span data-hit aria-hidden="true" className="hit-area" />
+            <IconArrowLeft size={24} />
+            Back to Binders
+          </Link>
+          <div className="ml-auto flex shrink-0 items-stretch gap-2.5 touch:gap-3">
+            <button
+              type="button"
+              onClick={deleteBinder}
+              aria-label="Delete Binder"
+              title="Delete Binder"
+              className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger ${PHONE_SQUARE_BUTTON}`}
+            >
+              <span data-hit aria-hidden="true" className="hit-area" />
+              <IconTrash size={16} />
+            </button>
+            <span aria-hidden="true" className="h-6 w-px self-center bg-border" />
+            <button
+              type="button"
+              onClick={togglePin}
+              aria-label={isPinned ? 'Unpin' : 'Pin to top'}
+              aria-pressed={isPinned}
+              title={
+                isPinned ? 'Unpin from the top of the sidebar' : 'Pin to the top of the sidebar'
+              }
+              className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
+            >
+              <span data-hit aria-hidden="true" className="hit-area" />
+              {isPinned ? <IconPinFilled size={16} /> : <IconPin size={16} />}
+            </button>
+            <button
+              type="button"
+              onClick={openEdit}
+              aria-label="Edit Binder"
+              title="Edit Binder"
+              className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
+            >
+              <span data-hit aria-hidden="true" className="hit-area" />
+              <IconEditFilled size={16} />
+              <span className="max-[360px]:hidden">Edit Binder</span>
+            </button>
+          </div>
+        </div>
         <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           <p>
-            Design mockup — <span className="font-medium text-ink">Binder Details</span>, frame A (a
-            library view with a title). Search, Filters, Sort and grid/list work on the binder’s
-            pieces; each binder keeps the sort you last used. Pin, Edit Binder (E) and Delete work
-            too. In Edit Binder, Edit search and filters… shows the library mockup’s own Filter
-            Drawer sections, as the app’s Filter Drawer would. Nothing is saved.
+            Design mockup — <span className="font-medium text-ink">Binder Details</span>, layout B
+            (the details pages’ toolbar, a header card, the controls under it). Search, Filters,
+            Sort and grid/list work on the binder’s pieces; each binder keeps the sort you last
+            used. Pin, Edit Binder (E) and Delete work too. In Edit Binder, Edit search and filters…
+            shows the library mockup’s own Filter Drawer sections, as the app’s Filter Drawer would.
+            Nothing is saved.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span>Binder:</span>
@@ -905,22 +912,10 @@ export function BinderDetailsMockup() {
         shortcutTitle="Binder Details"
         extraShortcuts={[
           { key: 'e', label: 'Edit Binder', run: openEdit },
-          {
-            key: 'p',
-            label: 'Toggle pin',
-            run: () => setPinned((p) => ({ ...p, [binder.key]: !p[binder.key] })),
-          },
+          { key: 'p', label: 'Toggle pin', run: togglePin },
         ]}
-        header={
-          <BinderHeader
-            binder={binder}
-            count={universe.length}
-            pinned={isPinned}
-            onTogglePin={() => setPinned((p) => ({ ...p, [binder.key]: !p[binder.key] }))}
-            onEdit={openEdit}
-            onDelete={deleteBinder}
-          />
-        }
+        header={<BinderHeader binder={binder} count={universe.length} />}
+        toolbarInline
         showCountLine={false}
         ofTotal
         initialSort={sorts[binder.key] ?? binder.sort}

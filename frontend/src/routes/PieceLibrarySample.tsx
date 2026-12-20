@@ -738,6 +738,7 @@ export function MockLibraryView({
   showCountLine = true,
   initialSort = { field: 'Date Added', direction: 'desc' },
   onSortChange,
+  toolbarInline = false,
 }: {
   universe?: MockPiece[]
   searchPlaceholder?: string
@@ -755,6 +756,9 @@ export function MockLibraryView({
   initialSort?: { field: SortField; direction: SortDirection }
   // Told every sort change, so a page can remember it (Binder Details does, per binder).
   onSortChange?: (sort: { field: SortField; direction: SortDirection }) => void
+  // The search, Filters, Sort and grid/list row sits in the page under
+  // `header` (Binder Details' layout B) instead of pinned at the top.
+  toolbarInline?: boolean
 }) {
   const [query, setQuery] = useState('')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
@@ -822,220 +826,158 @@ export function MockLibraryView({
     setAppliedFilters((f) => clearFilter(f, field, value))
   }
 
-  return (
-    <>
-      {/* z-20, matching the real PieceBrowseView.tsx fix — the
-          grid's practice-status badge is z-10 with no positioned ancestor
-          of its own, so it ties with (and DOM-order-wins over) a z-10
-          toolbar during scroll. */}
-      <PageToolbarPortal>
-        <div className="border-b border-border bg-paper">
-          {/* Capped to the same width as the content grid below, not
-            full-bleed — view toggle / search / Filters+Sort would
-            otherwise spread across the full remaining width, drifting
-            away from the (already-capped) card grid underneath.
-            Left–center–right via a real grid, not flex: the left and
-            right groups are different widths (toggle vs. Filters+Sort),
-            so flex's justify-between would leave Search off-center.
-
-            Column sizing, current state: toggle is `auto` (simple
-            icon-pair content, sizes accurately) and Filters+Sort is an
-            exact directly-measured px value per label-visibility tier
-            (`211px`/`255px`, "Filters" being icon-only vs. full-text) —
-            both non-flexible, deliberately. Only Search's own column is
-            `1fr`, absorbing 100% of any leftover row width; its wrapper's
-            own `max-w-xl` caps how wide it actually renders, and
-            `justify-self-center` centers it within its (possibly much
-            wider) track once leftover space exceeds that cap. This
-            specific split (one real `1fr` column, two rigid ones) is
-            deliberate, not incidental — an earlier version gave
-            Filters+Sort its own `minmax(Npx,1fr)` too, which let it claim
-            leftover space independently of the toggle's own `1fr` share
-            rather than the two splitting it evenly, silently drifting
-            Filters rightward as the viewport widened (measured directly:
-            the gap before Filters grew from 22px to 367px while the gap
-            after the toggle stayed a flat 12px the whole time — a real
-            bug, not intended). The two fixed floor
-            values are the *exact* measured content width (plus ~1px),
-            not a padded guess — an earlier ~10px safety margin was
-            itself the source of a small constant (not growing) gap in
-            front of Filters even below Search's cap, where the row's
-            uniform gap-3 should be the only spacing.
-
-            This design's growing-but-symmetric gap around Search (once
-            it's at its 576px cap and the bar has more room than the
-            toolbar's content needs) is the intended behavior, not a bug:
-            the toolbar stays capped+centered as a
-            whole (matching the content grid), Search likewise centers
-            within it, and toggle/Filters+Sort stay pinned to their own
-            sides. `searchWidth` grows continuously as the viewport
-            widens (reaching 576 by ~1200px and holding), never jumping
-            at a breakpoint — confirmed via a full 640–1920px sweep.
-
-            The icon-only Filters button carries an explicit `h-[38px]`
-            rather than padding-driven auto-height — that's the real
-            shared height every neighbor in this row renders at (toggle
-            and Sort control both wrap their inner buttons in their own
-            bordered shell, adding 2px beyond the 36px those inner buttons
-            report on their own), measured directly rather than assumed
-            from the padding recipe alone.
-
-            Below `sm:`, 2 explicit grid rows instead of a plain
-            single-column stack — toggle and Filters+Sort
-            share the first row (still left/right-aligned), Search alone
-            spans both columns below. "Filters" shows its full text label
-            here too (this row has no Search competing for its space, and
-            a real sweep down to 350px confirmed the full label fits at
-            every real target width down to the 375px phone minimum) —
-            hidden again only in the squeezed `sm:`–`2xl:` band where
-            Search *does* share the row, and back once `2xl:` gives
-            everything room again. `2xl:` (1536px) stands in for this
-            app's actual measured ~1400px problem threshold — a custom
-            `min-[1400px]:` arbitrary breakpoint was tried first, but
-            doesn't reliably sort against a *named* one (`sm:`) in this
-            project's Tailwind build (verified in the compiled
-            stylesheet: the arbitrary rule landed *before* `sm:`'s in
-            source order, so `sm:` silently won past both thresholds).
-            Two real named breakpoints don't have that problem. */}
-          <div className={`${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`}>
-            {/* Option 2 (under review): Search centered on the toolbar itself.
+  const toolbar = (
+    <div
+      className={
+        toolbarInline ? 'mb-4 flex flex-col gap-3' : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
+      }
+    >
+      {/* Option 2 (under review): Search centered on the toolbar itself.
                 The middle track holds Search up to its 36rem cap and is
                 filled first; the side tracks split what's left equally,
                 each at least its own content (toggle; Filters + Sort). So
                 on a wide window Search sits at the toolbar's true center
                 whatever the sort label or filter badge, and a short label
                 like "Title" leaves its spare room beside Filters only. */}
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,36rem)_minmax(max-content,1fr)]">
-              {/* Grid/list switch, design D — copy of components/ViewModeToggle.tsx. */}
-              <div className="flex h-[38px] shrink-0 items-center gap-0.5 rounded-md border border-border bg-paper-raised p-[3px] col-start-1 row-start-1 justify-self-start sm:col-start-auto sm:row-start-auto">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  aria-label="Grid view"
-                  aria-pressed={viewMode === 'grid'}
-                  className={`flex h-full w-8 cursor-pointer items-center justify-center rounded ${
-                    viewMode === 'grid'
-                      ? 'bg-paper-hover text-ink'
-                      : 'text-ink-faint hover:text-ink'
-                  }`}
-                >
-                  {viewMode === 'grid' ? (
-                    <IconLayoutGridFilled size={16} />
-                  ) : (
-                    <IconLayoutGrid size={16} />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('list')}
-                  aria-label="List view"
-                  aria-pressed={viewMode === 'list'}
-                  className={`flex h-full w-8 cursor-pointer items-center justify-center rounded ${
-                    viewMode === 'list'
-                      ? 'bg-paper-hover text-ink'
-                      : 'text-ink-faint hover:text-ink'
-                  }`}
-                >
-                  {viewMode === 'list' ? (
-                    <IconLayoutListFilled size={16} />
-                  ) : (
-                    <IconLayoutList size={16} />
-                  )}
-                </button>
-              </div>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,36rem)_minmax(max-content,1fr)]">
+        {/* Grid/list switch, design D — copy of components/ViewModeToggle.tsx. */}
+        <div className="flex h-[38px] shrink-0 items-center gap-0.5 rounded-md border border-border bg-paper-raised p-[3px] col-start-1 row-start-1 justify-self-start sm:col-start-auto sm:row-start-auto">
+          <button
+            type="button"
+            onClick={() => setViewMode('grid')}
+            aria-label="Grid view"
+            aria-pressed={viewMode === 'grid'}
+            className={`flex h-full w-8 cursor-pointer items-center justify-center rounded ${
+              viewMode === 'grid' ? 'bg-paper-hover text-ink' : 'text-ink-faint hover:text-ink'
+            }`}
+          >
+            {viewMode === 'grid' ? (
+              <IconLayoutGridFilled size={16} />
+            ) : (
+              <IconLayoutGrid size={16} />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('list')}
+            aria-label="List view"
+            aria-pressed={viewMode === 'list'}
+            className={`flex h-full w-8 cursor-pointer items-center justify-center rounded ${
+              viewMode === 'list' ? 'bg-paper-hover text-ink' : 'text-ink-faint hover:text-ink'
+            }`}
+          >
+            {viewMode === 'list' ? (
+              <IconLayoutListFilled size={16} />
+            ) : (
+              <IconLayoutList size={16} />
+            )}
+          </button>
+        </div>
 
-              <div className="col-span-2 row-start-2 relative w-full justify-self-center sm:col-span-1 sm:row-start-auto sm:max-w-xl">
-                <IconSearch
-                  size={16}
-                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft"
-                />
-                <input
-                  ref={searchRef}
-                  type="text"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="w-full rounded-md border border-border bg-paper-raised py-2 pr-3 pl-9 text-sm text-ink"
-                />
-              </div>
+        <div className="col-span-2 row-start-2 relative w-full justify-self-center sm:col-span-1 sm:row-start-auto sm:max-w-xl">
+          <IconSearch
+            size={16}
+            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft"
+          />
+          <input
+            ref={searchRef}
+            type="text"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={searchPlaceholder}
+            className="w-full rounded-md border border-border bg-paper-raised py-2 pr-3 pl-9 text-sm text-ink"
+          />
+        </div>
 
-              <div className="col-start-2 row-start-1 flex max-w-full min-w-0 items-center justify-self-end gap-3 sm:col-start-auto sm:row-start-auto">
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(true)}
-                  aria-label="Filters"
-                  className={`flex h-[38px] cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm ${
-                    activeCount > 0
-                      ? 'border-accent bg-accent-soft text-accent'
-                      : 'border-border bg-paper-raised text-ink hover:bg-paper-hover'
-                  }`}
-                >
-                  {/* Solid while any filter is on, outline otherwise. */}
-                  {activeCount > 0 ? <IconFilterFilled size={16} /> : <IconFilter size={16} />}
-                  <span className="inline max-[389px]:hidden sm:hidden 2xl:inline">Filters</span>
-                  {activeCount > 0 && (
-                    <span className="flex size-4 items-center justify-center rounded-full bg-accent-fill text-[0.65rem] font-semibold text-white">
-                      {activeCount}
-                    </span>
-                  )}
-                </button>
+        <div className="col-start-2 row-start-1 flex max-w-full min-w-0 items-center justify-self-end gap-3 sm:col-start-auto sm:row-start-auto">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Filters"
+            className={`flex h-[38px] cursor-pointer items-center gap-1.5 rounded-md border px-3 text-sm ${
+              activeCount > 0
+                ? 'border-accent bg-accent-soft text-accent'
+                : 'border-border bg-paper-raised text-ink hover:bg-paper-hover'
+            }`}
+          >
+            {/* Solid while any filter is on, outline otherwise. */}
+            {activeCount > 0 ? <IconFilterFilled size={16} /> : <IconFilter size={16} />}
+            <span className="inline max-[389px]:hidden sm:hidden 2xl:inline">Filters</span>
+            {activeCount > 0 && (
+              <span className="flex size-4 items-center justify-center rounded-full bg-accent-fill text-[0.65rem] font-semibold text-white">
+                {activeCount}
+              </span>
+            )}
+          </button>
 
-                <SortControl
-                  triggerRef={sortTriggerRef}
-                  field={sortField}
-                  direction={sortDirection}
-                  onFieldChange={changeSortField}
-                  onDirectionToggle={reverseSort}
-                />
-              </div>
-            </div>
+          <SortControl
+            triggerRef={sortTriggerRef}
+            field={sortField}
+            direction={sortDirection}
+            onFieldChange={changeSortField}
+            onDirectionToggle={reverseSort}
+          />
+        </div>
+      </div>
 
-            {/* Shown while any filter or a search is active, opening with
+      {/* Shown while any filter or a search is active, opening with
                 how many pieces match (PieceBrowseView.tsx asks the server;
                 here it's the sample list's own length). */}
-            {(pillEntries.length > 0 || query.trim() !== '') && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-xs font-medium tabular-nums text-ink-soft">
-                  {ofTotal
-                    ? `${pieces.length.toLocaleString()} of ${universe.length.toLocaleString()} ${universe.length === 1 ? 'piece' : 'pieces'}`
-                    : `${pieces.length.toLocaleString()} ${pieces.length === 1 ? 'piece' : 'pieces'}`}
-                </span>
-                {pillEntries.map((entry) => {
-                  const excluded = entry.state === 'exclude'
-                  return (
-                    <span
-                      key={entry.field + (entry.value ?? '')}
-                      className={`flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-3 text-xs font-medium ${filterChipClass(mockFilterTone(entry.field), excluded)}`}
-                    >
-                      {excluded ? `Not ${entry.label}` : entry.label}
-                      <button
-                        type="button"
-                        onClick={() => clearAppliedFilter(entry.field, entry.value)}
-                        aria-label={`Remove ${excluded ? 'not ' : ''}${entry.label} filter`}
-                        className={`flex size-4 cursor-pointer items-center justify-center rounded-full opacity-75 hover:opacity-100 ${filterChipRemoveClass(mockFilterTone(entry.field), excluded)}`}
-                      >
-                        <IconX size={11} />
-                      </button>
-                    </span>
-                  )
-                })}
-                {pillEntries.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setAppliedFilters(EMPTY_FILTERS)}
-                    className="cursor-pointer text-xs text-ink-soft underline decoration-dotted underline-offset-2 hover:text-ink"
-                  >
-                    Clear all
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+      {(pillEntries.length > 0 || query.trim() !== '') && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs font-medium tabular-nums text-ink-soft">
+            {ofTotal
+              ? `${pieces.length.toLocaleString()} of ${universe.length.toLocaleString()} ${universe.length === 1 ? 'piece' : 'pieces'}`
+              : `${pieces.length.toLocaleString()} ${pieces.length === 1 ? 'piece' : 'pieces'}`}
+          </span>
+          {pillEntries.map((entry) => {
+            const excluded = entry.state === 'exclude'
+            return (
+              <span
+                key={entry.field + (entry.value ?? '')}
+                className={`flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-3 text-xs font-medium ${filterChipClass(mockFilterTone(entry.field), excluded)}`}
+              >
+                {excluded ? `Not ${entry.label}` : entry.label}
+                <button
+                  type="button"
+                  onClick={() => clearAppliedFilter(entry.field, entry.value)}
+                  aria-label={`Remove ${excluded ? 'not ' : ''}${entry.label} filter`}
+                  className={`flex size-4 cursor-pointer items-center justify-center rounded-full opacity-75 hover:opacity-100 ${filterChipRemoveClass(mockFilterTone(entry.field), excluded)}`}
+                >
+                  <IconX size={11} />
+                </button>
+              </span>
+            )
+          })}
+          {pillEntries.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setAppliedFilters(EMPTY_FILTERS)}
+              className="cursor-pointer text-xs text-ink-soft underline decoration-dotted underline-offset-2 hover:text-ink"
+            >
+              Clear all
+            </button>
+          )}
         </div>
-      </PageToolbarPortal>
+      )}
+    </div>
+  )
+
+  return (
+    <>
+      {/* z-20, matching the real PieceBrowseView.tsx fix — the
+          grid's practice-status badge is z-10 with no positioned ancestor
+          of its own, so it ties with (and DOM-order-wins over) a z-10
+          toolbar during scroll. */}
+      {!toolbarInline && (
+        <PageToolbarPortal>
+          <div className="border-b border-border bg-paper">{toolbar}</div>
+        </PageToolbarPortal>
+      )}
 
       <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
         {header}
+        {toolbarInline && toolbar}
 
         {showCountLine && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">
