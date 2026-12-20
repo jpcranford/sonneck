@@ -134,6 +134,15 @@ export const ALL_MOCK_SETLISTS: MockSetlist[] = [
     totalPages: 12,
   },
   { id: '9', name: 'Spring Showcase (planning)', entryCount: 2, totalPages: 6 },
+  // Made, but nothing added yet: the Setlists library card's empty picture.
+  // Its Set PDF would still be cover, contents and colophon.
+  {
+    id: '10',
+    name: 'Summer Lawn Concert',
+    gigDate: daysFromNow(190),
+    entryCount: 0,
+    totalPages: 3,
+  },
 ]
 
 // The sidebar's own rule (decision 10): genuinely upcoming only (a

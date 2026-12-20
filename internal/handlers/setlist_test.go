@@ -564,3 +564,67 @@ func TestSetlistEntryDescription_PieceAndCustom(t *testing.T) {
 		t.Fatalf("piece entry after edit = role %v, description %v; want Prelude, Second verse a cappella", got.Role, got.Description)
 	}
 }
+
+// TestListSetlists_CardPagesInProgramOrder: each setlist in the list
+// carries its Setlists library card's running order — the first seven
+// entries in program order, a piece by its thumbnail page and file hash, a
+// custom entry by its name — and an empty setlist an empty list, not null.
+func TestListSetlists_CardPagesInProgramOrder(t *testing.T) {
+	h := newTestServer(t)
+	pieceID := uploadTestPiece(t, h)
+
+	rec := doJSON(t, h, http.MethodPost, "/api/setlists", map[string]any{"name": "Program"})
+	var setlist struct {
+		ID int64 `json:"id"`
+	}
+	decodeData(t, rec, &setlist)
+	doJSON(t, h, http.MethodPost, "/api/setlists", map[string]any{"name": "Empty"})
+
+	add := func(body map[string]any) {
+		t.Helper()
+		if rec := doJSON(t, h, http.MethodPost, setlistURL(setlist.ID, "/entries"), body); rec.Code != http.StatusCreated {
+			t.Fatalf("add entry: status %d, body %s", rec.Code, rec.Body.String())
+		}
+	}
+	add(map[string]any{"customName": "Welcome"})
+	for range 8 {
+		add(map[string]any{"pieceId": pieceID})
+	}
+
+	rec = doJSON(t, h, http.MethodGet, "/api/setlists", nil)
+	if strings.Contains(rec.Body.String(), `"pages":null`) {
+		t.Errorf("body = %s, want an empty setlist's pages as [], not null", rec.Body.String())
+	}
+	var list []struct {
+		Name       string `json:"name"`
+		EntryCount int    `json:"entryCount"`
+		Pages      []struct {
+			Kind          string `json:"kind"`
+			PieceID       int64  `json:"pieceId"`
+			ThumbnailPage int    `json:"thumbnailPage"`
+			FileHash      string `json:"fileHash"`
+			Name          string `json:"name"`
+		} `json:"pages"`
+	}
+	decodeData(t, rec, &list)
+	for _, s := range list {
+		switch s.Name {
+		case "Empty":
+			if len(s.Pages) != 0 {
+				t.Errorf("Empty's pages = %+v, want none", s.Pages)
+			}
+		case "Program":
+			if s.EntryCount != 9 || len(s.Pages) != 7 {
+				t.Fatalf("Program: entryCount %d, %d pages; want 9 and 7", s.EntryCount, len(s.Pages))
+			}
+			if p := s.Pages[0]; p.Kind != "custom" || p.Name != "Welcome" || p.PieceID != 0 {
+				t.Errorf("first page = %+v, want the custom entry Welcome", p)
+			}
+			for _, p := range s.Pages[1:] {
+				if p.Kind != "piece" || p.PieceID != pieceID || p.ThumbnailPage != 1 || p.FileHash == "" {
+					t.Errorf("piece page = %+v, want piece %d, thumbnail page 1, a file hash", p, pieceID)
+				}
+			}
+		}
+	}
+}

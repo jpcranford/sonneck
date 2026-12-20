@@ -16,6 +16,7 @@ import type { Setlist } from '../api/types'
 import { ClickableCard } from '../components/ClickableCard'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { EditSetlistModal } from '../components/EditSetlistModal'
+import { SetlistRunningOrder } from '../components/SetlistRunningOrder'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { Modal } from '../components/Modal'
 import { CONTENT_MAX_W } from '../lib/layout'
@@ -134,6 +135,9 @@ function SetlistCard({
           setlist.effectiveArchived ? 'opacity-70' : ''
         }`}
       >
+        <div className="relative mb-3 aspect-[3/2]">
+          <SetlistRunningOrder pages={setlist.pages ?? []} entryCount={setlist.entryCount} />
+        </div>
         <span className="font-display text-base font-medium text-ink">{setlist.name}</span>
         <span className="mt-1 text-xs text-ink-soft">
           {setlist.gigDate ? (

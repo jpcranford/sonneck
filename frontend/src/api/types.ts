@@ -416,8 +416,21 @@ export interface Setlist {
   /** True when that total assumed any entry's length — shown as "~23:30". */
   durationEstimated: boolean
   totalPages: number
+  /** The Setlists library card's running order: the first seven entries in
+   * program order (internal/api/setlist.go's SetlistCardPage). */
+  pages: SetlistCardPage[]
   createdAt: string
   updatedAt: string
+}
+
+/** One page of a Setlists library card's running order: a piece by its
+ * thumbnail page and file hash, a custom entry by its name. */
+export interface SetlistCardPage {
+  kind: 'piece' | 'custom'
+  pieceId?: number
+  thumbnailPage?: number
+  fileHash?: string
+  name?: string
 }
 
 /** GET /api/setlists/{id}'s own piece-entry shape (SetlistPieceSummary) —

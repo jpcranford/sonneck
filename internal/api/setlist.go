@@ -74,9 +74,27 @@ type SetlistSummaryResponse struct {
 	// TotalPages is the Set PDF's page count, generated pages included;
 	// the handlers set it (Server.buildSetlistResponse), since it's planned
 	// in the reader's locale.
-	TotalPages int       `json:"totalPages"`
-	CreatedAt  time.Time `json:"createdAt"`
-	UpdatedAt  time.Time `json:"updatedAt"`
+	TotalPages int `json:"totalPages"`
+	// Pages are the Setlists library card's running order: the first
+	// SetlistCardPageCount entries in program order, a piece by its
+	// thumbnail page (and file hash, the thumbnail's cache version), a
+	// custom entry by its name (drawn as its Set PDF stand-in page).
+	Pages     []SetlistCardPage `json:"pages"`
+	CreatedAt time.Time         `json:"createdAt"`
+	UpdatedAt time.Time         `json:"updatedAt"`
+}
+
+// SetlistCardPageCount is how many entries a Setlists library card shows
+// before its "+N".
+const SetlistCardPageCount = 7
+
+// SetlistCardPage is one page of a Setlists library card's running order.
+type SetlistCardPage struct {
+	Kind          string `json:"kind"`
+	PieceID       int64  `json:"pieceId,omitempty"`
+	ThumbnailPage int    `json:"thumbnailPage,omitempty"`
+	FileHash      string `json:"fileHash,omitempty"`
+	Name          string `json:"name,omitempty"`
 }
 
 // SetlistResponse is GET /api/setlists/{id}'s full detail — the summary
@@ -122,6 +140,7 @@ func BuildSetlistResponse(ctx context.Context, q repo.Queryer, s *repo.Setlist) 
 	today := time.Now().Format("2006-01-02")
 
 	respEntries := make([]SetlistEntryResponse, 0, len(entries))
+	pages := []SetlistCardPage{}
 	counter := 0
 	for _, e := range entries {
 		resp := SetlistEntryResponse{
@@ -138,11 +157,14 @@ func BuildSetlistResponse(ctx context.Context, q repo.Queryer, s *repo.Setlist) 
 		}
 		if e.PieceID != nil {
 			resp.Kind = "piece"
-			summary, err := buildSetlistPieceSummary(ctx, q, *e.PieceID)
+			summary, thumb, err := buildSetlistPieceSummary(ctx, q, *e.PieceID)
 			if err != nil {
 				return nil, err
 			}
 			resp.Piece = summary
+			if len(pages) < SetlistCardPageCount {
+				pages = append(pages, thumb)
+			}
 			userData, err := repo.GetUserPieceData(ctx, q, s.OwnerUserID, *e.PieceID)
 			if err != nil {
 				return nil, err
@@ -151,6 +173,13 @@ func BuildSetlistResponse(ctx context.Context, q repo.Queryer, s *repo.Setlist) 
 		} else {
 			resp.Kind = "custom"
 			resp.CustomName = e.CustomName
+			if len(pages) < SetlistCardPageCount {
+				name := ""
+				if e.CustomName != nil {
+					name = *e.CustomName
+				}
+				pages = append(pages, SetlistCardPage{Kind: "custom", Name: name})
+			}
 		}
 		respEntries = append(respEntries, resp)
 	}
@@ -165,6 +194,7 @@ func BuildSetlistResponse(ctx context.Context, q repo.Queryer, s *repo.Setlist) 
 			EntryCount:           entryCount,
 			TotalDurationSeconds: totalDurationSeconds,
 			DurationEstimated:    durationEstimated,
+			Pages:                pages,
 			CreatedAt:            s.CreatedAt,
 			UpdatedAt:            s.UpdatedAt,
 		},
@@ -173,24 +203,27 @@ func BuildSetlistResponse(ctx context.Context, q repo.Queryer, s *repo.Setlist) 
 	}, nil
 }
 
-// buildSetlistPieceSummary resolves pieceID's own lean setlist-row shape.
-// Composer/Arranger go through repo.ResolveEffective (the one shared
-// resolver); Keys/Duration/PageCount are read directly off the piece,
-// which is correct (not a shortcut) since none of the three is
-// book-inheritable.
 // BuildPieceSummary is the same lean piece shape, for the Practice List.
 func BuildPieceSummary(ctx context.Context, q repo.Queryer, pieceID int64) (*SetlistPieceSummary, error) {
-	return buildSetlistPieceSummary(ctx, q, pieceID)
+	summary, _, err := buildSetlistPieceSummary(ctx, q, pieceID)
+	return summary, err
 }
 
-func buildSetlistPieceSummary(ctx context.Context, q repo.Queryer, pieceID int64) (*SetlistPieceSummary, error) {
+// buildSetlistPieceSummary resolves pieceID's own lean setlist-row shape,
+// and its page for a Setlists library card. Composer/Arranger go through
+// repo.ResolveEffective (the one shared resolver); Keys/Duration/PageCount
+// are read directly off the piece, which is correct (not a shortcut) since
+// none of the three is book-inheritable.
+func buildSetlistPieceSummary(ctx context.Context, q repo.Queryer, pieceID int64) (*SetlistPieceSummary, SetlistCardPage, error) {
+	var thumb SetlistCardPage
 	p, err := repo.GetPieceByID(ctx, q, pieceID)
 	if err != nil {
-		return nil, err
+		return nil, thumb, err
 	}
+	thumb = SetlistCardPage{Kind: "piece", PieceID: p.ID, ThumbnailPage: p.ThumbnailPage, FileHash: p.FileHash}
 	eff, err := repo.ResolveEffective(ctx, q, p)
 	if err != nil {
-		return nil, err
+		return nil, thumb, err
 	}
 
 	first, last := p.ShownRange()
@@ -209,25 +242,25 @@ func buildSetlistPieceSummary(ctx context.Context, q repo.Queryer, pieceID int64
 	if len(eff.Composer.IDs) > 0 {
 		people, err := repo.PeopleByIDs(ctx, q, eff.Composer.IDs)
 		if err != nil {
-			return nil, err
+			return nil, thumb, err
 		}
 		summary.Composer = people
 	}
 	if len(eff.Arranger.IDs) > 0 {
 		people, err := repo.PeopleByIDs(ctx, q, eff.Arranger.IDs)
 		if err != nil {
-			return nil, err
+			return nil, thumb, err
 		}
 		summary.Arranger = people
 	}
 	if len(p.KeyIDs) > 0 {
 		keys, err := repo.KeysByIDs(ctx, q, p.KeyIDs)
 		if err != nil {
-			return nil, err
+			return nil, thumb, err
 		}
 		summary.Keys = keys
 	}
-	return summary, nil
+	return summary, thumb, nil
 }
 
 // ValidateSetlistName is Setlist's one required field — same "an empty

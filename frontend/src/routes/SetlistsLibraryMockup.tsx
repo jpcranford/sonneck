@@ -148,6 +148,160 @@ function archiveDirectionFor(setlist: MockSetlist): ArchiveDirection {
   return setlist.archived ? 'unarchive' : 'archive'
 }
 
+// The card's picture: its running order (B of
+// https://claude.ai/artifact/RBbreoRDYFASgRrnqjpaEi). Every entry left to
+// right in program order, one height, each at its own page shape, the
+// opener in front and overlapping more as the program grows; up to seven,
+// then +N. A custom entry shows as its Set PDF stand-in page (a diamond and
+// its name in italics). Sized in shares of the card's 3:2 box.
+type ProgramEntry =
+  { kind: 'piece'; seed: number; landscape?: boolean } | { kind: 'custom'; name: string }
+
+const P = (seed: number, landscape = false): ProgramEntry => ({ kind: 'piece', seed, landscape })
+const C = (name: string): ProgramEntry => ({ kind: 'custom', name })
+
+// Each fixture setlist's program (as many entries as its card says); a
+// setlist made here has none.
+const PROGRAMS: Record<string, ProgramEntry[]> = {
+  '1': [C('Welcome'), P(1), P(2), C('Offering'), P(3), C('Benediction'), P(4)],
+  '2': [P(5), P(6, true), P(7), P(8)],
+  '3': [P(9), P(10), C('Reading'), P(11), P(12), P(13, true), P(14), P(15), P(16)],
+  '4': [
+    C('Bidding Prayer'),
+    P(17),
+    C('First Lesson'),
+    P(18),
+    C('Second Lesson'),
+    P(19),
+    C('Third Lesson'),
+    P(20),
+    C('Fourth Lesson'),
+    P(21),
+    P(22),
+    P(23),
+  ],
+  '5': [P(24), P(25), P(26), P(27), P(28), P(29), C('Candle lighting'), P(30), P(31), P(32)],
+  '6': [P(33, true), P(34, true), P(35), P(36), P(37), P(38)],
+  '7': [P(39), P(40), P(41), P(42), P(43), P(44), P(45), P(46)],
+  '8': [P(47), P(48), C('Notes from the director'), P(49), P(50)],
+  '9': [P(51), P(52)],
+}
+
+const PAGE_HEIGHT = 66 // % of the box
+
+function pageAspect(e: ProgramEntry): number {
+  return e.kind === 'piece' && e.landscape ? 11 / 8.5 : 8.5 / 11
+}
+
+// A drawn page (the fixture has no real pages): a title bar and staves.
+function ProgramSheet({ entry }: { entry: ProgramEntry }) {
+  if (entry.kind === 'custom') {
+    return (
+      // The page at its own shape, against the frame's right edge.
+      <span className="score-page flex h-full w-full justify-end bg-white">
+        <span className="flex aspect-[8.5/11] h-full shrink-0 flex-col items-center justify-center gap-[6%] px-[12%] text-center text-[#5c5349]">
+          <span className="aspect-square w-[7%] rotate-45 bg-[#b3a99e]" />
+          <span className="font-display text-[7.5px] leading-tight italic">{entry.name}</span>
+        </span>
+      </span>
+    )
+  }
+  const wide = entry.landscape
+  const w = wide ? 96 : 72
+  const h = wide ? 72 : 96
+  const staves = wide ? 3 + (entry.seed % 2) : 4 + (entry.seed % 3)
+  const gap = (h - 22) / staves
+  return (
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      preserveAspectRatio="xMaxYMin slice"
+      className="score-page block h-full w-full"
+      aria-hidden="true"
+    >
+      <rect width={w} height={h} fill="#fff" />
+      <rect
+        x={w / 2 - 12 + (entry.seed % 4) * 2}
+        y="7"
+        width={24 - (entry.seed % 3) * 4}
+        height="2.4"
+        fill="#b9b2a8"
+        rx="1"
+      />
+      {Array.from({ length: staves }, (_, st) =>
+        Array.from({ length: 5 }, (_, i) => (
+          <line
+            key={`${st}-${i}`}
+            x1="8"
+            x2={w - 8}
+            y1={16 + st * gap + i * 1.6}
+            y2={16 + st * gap + i * 1.6}
+            stroke="#8f877c"
+            strokeWidth="0.45"
+          />
+        )),
+      )}
+    </svg>
+  )
+}
+
+function RunningOrder({ entries }: { entries: ProgramEntry[] }) {
+  if (entries.length === 0) {
+    return (
+      <>
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className="absolute h-[66%] w-[30%] rounded-[3px] border-[1.5px] border-dashed border-ink-faint bg-paper"
+            style={{ left: `${14 + i * 16}%`, bottom: '14%', zIndex: 4 - i }}
+          />
+        ))}
+        <span className="absolute inset-0 z-10 flex items-center justify-center">
+          <span className="max-w-[80%] rounded-md bg-paper px-1.5 py-0.5 text-center text-xs text-ink-muted italic">
+            Add pieces in Edit Setlist
+          </span>
+        </span>
+      </>
+    )
+  }
+  const shown = entries.slice(0, 7)
+  const extra = entries.length - shown.length
+  // Every page takes the opener's frame (its width in % of the 3:2 box:
+  // height share × its shape × 2/3), a different-shaped page cropped to it
+  // from the top and flush with its right edge, the one that shows past the
+  // page in front, so no page grows past it and covers the ones behind.
+  const width = (PAGE_HEIGHT / 100) * pageAspect(shown[0]) * (2 / 3) * 100
+  // Each page starts one step after the last: a little more than a page
+  // apart when there's room, closer as the program grows, all inside 92%.
+  const step = shown.length > 1 ? Math.min(width * 1.06, (92 - width) / (shown.length - 1)) : 0
+  const left0 = (100 - (step * (shown.length - 1) + width)) / 2
+  return (
+    <>
+      {shown.map((e, i) => (
+        // The shadow sits on this wrapper, never on the score-page drawing
+        // (Dark Mode Scores' invert would light it up).
+        <span
+          key={i}
+          className="absolute overflow-hidden rounded-[3px] border border-border bg-white shadow-md"
+          style={{
+            height: `${PAGE_HEIGHT}%`,
+            width: `${width}%`,
+            left: `${left0 + i * step}%`,
+            bottom: '14%',
+            zIndex: 20 - i,
+          }}
+        >
+          <ProgramSheet entry={e} />
+        </span>
+      ))}
+      {extra > 0 && (
+        <span className="absolute right-[3%] bottom-[6%] z-30 rounded-full bg-scrim px-1.5 py-0.5 text-[11px] font-semibold text-white">
+          +{extra}
+        </span>
+      )}
+    </>
+  )
+}
+
 function SetlistCard({
   setlist,
   onArchiveToggle,
@@ -186,6 +340,9 @@ function SetlistCard({
           effectivelyArchived ? 'opacity-70' : ''
         }`}
       >
+        <div className="relative mb-3 aspect-[3/2]">
+          <RunningOrder entries={PROGRAMS[setlist.id] ?? []} />
+        </div>
         <span className="font-display text-base font-medium text-ink">{setlist.name}</span>
         <span className="mt-1 text-xs text-ink-soft">
           {setlist.gigDate ? (

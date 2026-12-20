@@ -80,7 +80,10 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/setlists-library',
         name: 'Setlists Library',
-        note: "The Setlists page: Active and Archived sections of compact cards. Each card's right-click menu works: Archive or Unarchive with a confirmation, Duplicate, Edit Setlist and Delete. New Setlist and Edit Setlist open the real Edit Setlist window.",
+        note: "The Setlists page: Active and Archived sections of cards, each topped by its program's pages in running order. Each card's right-click menu works: Archive or Unarchive with a confirmation, Duplicate, Edit Setlist and Delete. New Setlist and Edit Setlist open the real Edit Setlist window.",
+        testing: [
+          'The running-order picture: long programs, landscape pages, custom entries, the empty Summer Lawn Concert.',
+        ],
       },
       {
         to: '/mockup/binders-library',
