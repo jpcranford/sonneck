@@ -36,7 +36,6 @@ import {
   usePinnedBinders,
   binderPieces,
   smartMatches,
-  summaryText,
   type BinderSort,
   type MockBinder,
   type SavedQuery,
@@ -47,10 +46,11 @@ import {
 // Filter Drawer, through its MockLibraryView) with the binder's title,
 // summary line and actions opening the scrolling area above the cards.
 
-// The saved search as dashed, read-only chips: the binder itself, not filters
+// The saved search as read-only chips (no ×): the binder itself, not filters
 // to remove (Your Tags in the green of your own data, as their filter chips are).
 function SavedChips({ q }: { q: SavedQuery }) {
-  const chip = 'rounded-full border border-dashed px-3 py-1 text-xs font-medium'
+  // Solid outlines: having no × is what says they're read-only.
+  const chip = 'rounded-full border px-3 py-1 text-xs font-medium'
   return (
     <>
       {q.search.trim() && (
@@ -72,7 +72,6 @@ function SavedChips({ q }: { q: SavedQuery }) {
 }
 
 function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) {
-  const [expanded, setExpanded] = useState(false)
   const q = binder.smart
   const Icon = q ? SmartBinderIcon : BinderIcon
   const countText = `${count} ${count === 1 ? 'piece' : 'pieces'}`
@@ -90,38 +89,29 @@ function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) 
       <h1 className="min-w-0 font-display text-3xl font-medium break-words text-ink">
         {binder.name}
       </h1>
-      <p className="text-sm text-ink-soft">
-        {countText}
+      {/* S2 of https://claude.ai/artifact/RFV1bwvJwPRWLJfPbBYt1x: the count, then
+          the saved search as read-only chips (no ×, no Show), then how many
+          pieces are individually added or hidden. A manual binder shows only
+          its count. */}
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-sm text-ink-soft">
+        <span>{countText}</span>
         {q && (
           <>
-            {' • '}
-            {/* The kicker already says "Smart", so the line starts at the search. */}
-            {summaryText(q).replace(/^Smart: /, '')}{' '}
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              aria-expanded={expanded}
-              className="cursor-pointer font-medium text-accent hover:underline"
-            >
-              {expanded ? 'Hide' : 'Show'}
-            </button>
-          </>
-        )}
-      </p>
-      {q && expanded && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <SavedChips q={q} />
-          <span className="ml-1 text-xs text-ink-soft">
+            <span aria-hidden="true">•</span>
+            <SavedChips q={q} />
             {[
               binder.added.length > 0 && `${binder.added.length} individually added`,
               binder.hidden.length > 0 && `${binder.hidden.length} hidden`,
             ]
               .filter(Boolean)
-              .map((t) => `• ${t}`)
-              .join(' ')}
-          </span>
-        </div>
-      )}
+              .map((t) => (
+                <span key={String(t)} className="text-xs">
+                  • {t}
+                </span>
+              ))}
+          </>
+        )}
+      </div>
     </div>
   )
 }

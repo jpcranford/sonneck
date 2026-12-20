@@ -25,7 +25,7 @@ export function SaveAsBinderWindow({
   onSave: (name: string) => void
 }) {
   const [name, setName] = useState('')
-  const chip = 'rounded-full border border-dashed px-3 py-1 text-xs font-medium'
+  const chip = 'rounded-full border px-3 py-1 text-xs font-medium'
   function save() {
     if (name.trim()) onSave(name.trim())
   }
