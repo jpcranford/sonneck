@@ -184,3 +184,57 @@ export function summaryText(q: SavedQuery): string {
 export function piecesText(n: number): string {
   return `${n} ${n === 1 ? 'piece' : 'pieces'}`
 }
+
+// The sidebar's Binders section: at most 5, either your pins (in your order)
+// then the rest by last opened, or only your pins.
+export const SIDEBAR_BINDER_CAP = 5
+export type BinderListMode = 'pinnedFirst' | 'onlyPinned'
+
+export function sidebarBinders(binders: MockBinder[], pins: string[], mode: BinderListMode) {
+  const pinned = pins
+    .map((k) => binders.find((b) => b.key === k))
+    .filter((b): b is MockBinder => b !== undefined)
+  if (mode === 'onlyPinned') return pinned.slice(0, SIDEBAR_BINDER_CAP)
+  const rest = binders
+    .filter((b) => !pins.includes(b.key))
+    .sort(
+      (a, b) =>
+        (a.openedDaysAgo ?? Number.MAX_SAFE_INTEGER) - (b.openedDaysAgo ?? Number.MAX_SAFE_INTEGER),
+    )
+  return [...pinned, ...rest].slice(0, SIDEBAR_BINDER_CAP)
+}
+
+// Every binder in the sidebar's order, uncapped: your pins, then the rest by
+// last opened (Add to Binder lists them this way).
+export function bindersInOrder(binders: MockBinder[], pins: string[]): MockBinder[] {
+  const pinned = pins
+    .map((k) => binders.find((b) => b.key === k))
+    .filter((b): b is MockBinder => b !== undefined)
+  const rest = binders
+    .filter((b) => !pins.includes(b.key))
+    .sort(
+      (a, b) =>
+        (a.openedDaysAgo ?? Number.MAX_SAFE_INTEGER) - (b.openedDaysAgo ?? Number.MAX_SAFE_INTEGER),
+    )
+  return [...pinned, ...rest]
+}
+
+// Where a piece stands in a binder: added by hand, found by a smart binder's
+// saved search, found but hidden there, or not in it.
+export type BinderStanding = 'added' | 'matched' | 'hidden' | 'none'
+
+export function standingIn(b: MockBinder, p: MockPiece): BinderStanding {
+  if (b.hidden.includes(p.id)) return 'hidden'
+  if (b.added.includes(p.id)) return 'added'
+  if (b.smart && smartMatches(b.smart, p)) return 'matched'
+  return 'none'
+}
+
+// Add to Binder's checkbox: unticking a piece the search found hides it
+// there; ticking a hidden one shows it again; otherwise it adds or takes back.
+export function toggledStanding(s: BinderStanding, smartMatch: boolean): BinderStanding {
+  if (s === 'matched') return 'hidden'
+  if (s === 'hidden') return 'matched'
+  if (s === 'added') return smartMatch ? 'matched' : 'none'
+  return 'added'
+}

@@ -20,7 +20,10 @@ import {
   IconSlash,
   IconX,
 } from '@tabler/icons-react'
+import { Link } from 'react-router-dom'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { SmartBinderIcon } from './MockBinderIcons'
+import { SaveAsBinderWindow } from './MockSaveAsBinder'
 import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
 import { WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { PageToolbarPortal } from '../components/PageToolbarSlot'
@@ -739,6 +742,7 @@ export function MockLibraryView({
   initialSort = { field: 'Date Added', direction: 'desc' },
   onSortChange,
   toolbarInline = false,
+  canSaveAsBinder = false,
 }: {
   universe?: MockPiece[]
   searchPlaceholder?: string
@@ -759,6 +763,9 @@ export function MockLibraryView({
   // The search, Filters, Sort and grid/list row sits in the page under
   // `header` (Binder Details' layout B) instead of pinned at the top.
   toolbarInline?: boolean
+  // The chip row ends with "Save as binder" (piece library views only; a
+  // binder's own page narrows for the visit and saves nothing).
+  canSaveAsBinder?: boolean
 }) {
   const [query, setQuery] = useState('')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
@@ -774,6 +781,9 @@ export function MockLibraryView({
     onSortChange?.({ field: sortField, direction })
   }
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [saveOpen, setSaveOpen] = useState(false)
+  const [saveOpens, setSaveOpens] = useState(0)
+  const [savedAs, setSavedAs] = useState<string | null>(null)
   // Same keyboard shortcuts as the real LibraryToolbar.tsx (lib/shortcuts.ts).
   const searchRef = useRef<HTMLInputElement>(null)
   const sortTriggerRef = useRef<HTMLButtonElement>(null)
@@ -958,6 +968,30 @@ export function MockLibraryView({
               Clear all
             </button>
           )}
+          {canSaveAsBinder &&
+            (savedAs ? (
+              <span className="ml-1 text-xs text-ink-soft">
+                Saved as{' '}
+                <Link
+                  to="/mockup/binder-details"
+                  className="font-semibold text-accent hover:underline"
+                >
+                  {savedAs}
+                </Link>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setSaveOpens((n) => n + 1)
+                  setSaveOpen(true)
+                }}
+                className="ml-1 flex cursor-pointer items-center gap-1 text-xs font-semibold text-accent hover:underline"
+              >
+                <SmartBinderIcon size={14} />
+                Save as binder
+              </button>
+            ))}
         </div>
       )}
     </div>
@@ -1046,6 +1080,21 @@ export function MockLibraryView({
         {pieces.length > 0 && <div className="p-4" />}
       </div>
 
+      {canSaveAsBinder && (
+        <SaveAsBinderWindow
+          key={`save-${saveOpens}`}
+          open={saveOpen}
+          search={query}
+          filters={appliedFilters}
+          count={pieces.length}
+          onClose={() => setSaveOpen(false)}
+          onSave={(name) => {
+            setSavedAs(name)
+            setSaveOpen(false)
+          }}
+        />
+      )}
+
       <FilterDrawer
         universe={universe}
         open={drawerOpen}
@@ -1072,7 +1121,7 @@ export function PieceLibrarySample() {
         </div>
       </div>
 
-      <MockLibraryView />
+      <MockLibraryView canSaveAsBinder />
     </div>
   )
 }

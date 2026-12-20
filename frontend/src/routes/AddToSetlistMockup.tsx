@@ -27,6 +27,17 @@ import {
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { formatDateOnly } from '../lib/dateOnly'
 import { useShortcutBlocker } from '../lib/shortcuts'
+import { AddToBinderPicker } from './MockAddToBinder'
+import {
+  BINDERS,
+  PINNED_DEFAULT,
+  bindersInOrder,
+  smartMatches,
+  standingIn,
+  toggledStanding,
+  type BinderStanding,
+} from './mockBinders'
+import { PIECES } from './mockLibraryPieces'
 
 // Setlists design pass, Phase 5 — the Library grid/list cards' own "Add to
 // Setlist" entry point (one of the feature's three, alongside Piece
@@ -79,6 +90,10 @@ const FIXTURE_PIECES: FixturePiece[] = [
 // The five seeded statuses, in their usual order (User Settings, the Filter
 // Drawer). The real build reads the viewer's own list from
 // GET /api/practice-statuses, whose iconKey keeps a renamed status's icon.
+// The same pieces in the binder mockups' shared fixture (mockLibraryPieces.ts),
+// so Add to Binder knows where each stands.
+const SHARED_PIECE_ID: Record<number, number> = { 1: 2, 2: 4 }
+
 const PRACTICE_STATUSES = ['Want to Learn', 'Learning', 'Stalled', 'Learned', 'Dropped']
 
 // Practice status, set from the right-click / long-press menu (design C′,
@@ -208,7 +223,7 @@ function SetlistToggleRow({
 //
 // "Present until dismissed" — opening/closing is still owned by the
 // caller's own toggle button — plus a real outside-click/Escape dismiss,
-// same convention as SidebarSetlistsMockup.tsx's "⋯" menu. The search
+// same convention as SidebarMockup.tsx's "⋯" menu. The search
 // dropdown's own Escape only closes the dropdown itself (stopping
 // propagation before it reaches that same document-level listener); a
 // second Escape then closes the whole popover.
@@ -417,14 +432,19 @@ function FixtureGridCard({
   onToggleSetlist,
   practiceStatus,
   onSetPracticeStatus,
+  binderStandings,
+  onToggleBinder,
 }: {
   piece: FixturePiece
   setlistIds: string[]
   onToggleSetlist: (id: string) => void
   practiceStatus: string | null
   onSetPracticeStatus: (status: string | null) => void
+  binderStandings: Record<string, BinderStanding>
+  onToggleBinder: (key: string) => void
 }) {
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [binderPickerOpen, setBinderPickerOpen] = useState(false)
   const [onPracticeList, setOnPracticeList] = useState(false)
   // In a set that isn't archived (undated sets count).
   const inUpcomingSet = setlistIds.some((id) => {
@@ -454,6 +474,7 @@ function FixtureGridCard({
             onSelect: () => setOnPracticeList(!onPracticeList),
           },
           { label: 'Add to Setlist', onSelect: () => setPickerOpen(true) },
+          { label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) },
           { label: 'Edit Piece', onSelect: () => {} },
           { label: 'Delete Piece', destructive: true, onSelect: () => {} },
         ]}
@@ -493,6 +514,15 @@ function FixtureGridCard({
           onClose={() => setPickerOpen(false)}
         />
       )}
+      {binderPickerOpen && (
+        <AddToBinderPicker
+          binders={bindersInOrder(BINDERS, PINNED_DEFAULT)}
+          standings={binderStandings}
+          onToggle={onToggleBinder}
+          onClose={() => setBinderPickerOpen(false)}
+          pieceId={SHARED_PIECE_ID[piece.id]}
+        />
+      )}
     </div>
   )
 }
@@ -503,14 +533,19 @@ function FixtureListCard({
   onToggleSetlist,
   practiceStatus,
   onSetPracticeStatus,
+  binderStandings,
+  onToggleBinder,
 }: {
   piece: FixturePiece
   setlistIds: string[]
   onToggleSetlist: (id: string) => void
   practiceStatus: string | null
   onSetPracticeStatus: (status: string | null) => void
+  binderStandings: Record<string, BinderStanding>
+  onToggleBinder: (key: string) => void
 }) {
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [binderPickerOpen, setBinderPickerOpen] = useState(false)
   const [onPracticeList, setOnPracticeList] = useState(false)
   // In a set that isn't archived (undated sets count).
   const inUpcomingSet = setlistIds.some((id) => {
@@ -540,6 +575,7 @@ function FixtureListCard({
             onSelect: () => setOnPracticeList(!onPracticeList),
           },
           { label: 'Add to Setlist', onSelect: () => setPickerOpen(true) },
+          { label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) },
           { label: 'Edit Piece', onSelect: () => {} },
           { label: 'Delete Piece', destructive: true, onSelect: () => {} },
         ]}
@@ -578,6 +614,15 @@ function FixtureListCard({
           onClose={() => setPickerOpen(false)}
         />
       )}
+      {binderPickerOpen && (
+        <AddToBinderPicker
+          binders={bindersInOrder(BINDERS, PINNED_DEFAULT)}
+          standings={binderStandings}
+          onToggle={onToggleBinder}
+          onClose={() => setBinderPickerOpen(false)}
+          pieceId={SHARED_PIECE_ID[piece.id]}
+        />
+      )}
     </div>
   )
 }
@@ -591,6 +636,25 @@ export function AddToSetlistMockup() {
   const [statuses, setStatuses] = useState<Record<number, string | null>>(
     Object.fromEntries(FIXTURE_PIECES.map((p) => [p.id, p.practiceStatus])),
   )
+
+  // Each piece's standing in every binder, from the shared binder fixture.
+  const [standings, setStandings] = useState<Record<number, Record<string, BinderStanding>>>(() =>
+    Object.fromEntries(
+      FIXTURE_PIECES.map((p) => {
+        const shared = PIECES.find((x) => x.id === SHARED_PIECE_ID[p.id])!
+        return [p.id, Object.fromEntries(BINDERS.map((b) => [b.key, standingIn(b, shared)]))]
+      }),
+    ),
+  )
+  function toggleBinder(pieceId: number, key: string) {
+    const b = BINDERS.find((x) => x.key === key)!
+    const shared = PIECES.find((x) => x.id === SHARED_PIECE_ID[pieceId])!
+    const smartMatch = b.smart !== null && smartMatches(b.smart, shared)
+    setStandings((all) => ({
+      ...all,
+      [pieceId]: { ...all[pieceId], [key]: toggledStanding(all[pieceId][key], smartMatch) },
+    }))
+  }
 
   function toggle(pieceId: number, setlistId: string) {
     setMemberships((m) => {
@@ -620,6 +684,12 @@ export function AddToSetlistMockup() {
           One click sets a status and closes the menu; clicking the current one clears it. The same
           menu serves the Library grid and list, Book Details and Person Details.
         </p>
+        <p className="mt-2 text-sm text-ink-soft">
+          <b className="font-medium text-ink">Add to Binder</b> opens a checkbox list of your
+          binders. Clair de lune is in Recital Rep and Wedding Ceremony, and Next to Learn’s search
+          finds it: untick that one to hide it there. New Binder… makes a manual binder holding the
+          piece.
+        </p>
       </div>
 
       <div>
@@ -633,6 +703,8 @@ export function AddToSetlistMockup() {
               onToggleSetlist={(id) => toggle(piece.id, id)}
               practiceStatus={statuses[piece.id] ?? null}
               onSetPracticeStatus={(status) => setStatuses((s) => ({ ...s, [piece.id]: status }))}
+              binderStandings={standings[piece.id]}
+              onToggleBinder={(key) => toggleBinder(piece.id, key)}
             />
           ))}
         </div>
@@ -649,6 +721,8 @@ export function AddToSetlistMockup() {
               onToggleSetlist={(id) => toggle(piece.id, id)}
               practiceStatus={statuses[piece.id] ?? null}
               onSetPracticeStatus={(status) => setStatuses((s) => ({ ...s, [piece.id]: status }))}
+              binderStandings={standings[piece.id]}
+              onToggleBinder={(key) => toggleBinder(piece.id, key)}
             />
           ))}
         </div>
