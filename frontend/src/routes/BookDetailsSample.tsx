@@ -29,6 +29,9 @@ import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
 import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { BinderCheckIcon, BinderPlusIcon } from './MockBinderIcons'
+import { AddBookToBinderPicker } from './MockAddToBinder'
+import { BINDERS, bindersInOrder, bookByKey, usePinnedBinders } from './mockBinders'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Book Details page, kept as a standing design reference
@@ -679,6 +682,11 @@ export function BookDetailsSample() {
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [filenameExpanded, setFilenameExpanded] = useState(false)
+  // Add to Binder (3A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD):
+  // the binders this book itself is added to (none, to start).
+  const [addToBinderOpen, setAddToBinderOpen] = useState(false)
+  const [bookIn, setBookIn] = useState<string[]>([])
+  const [pins] = usePinnedBinders()
   // Same keyboard shortcuts as the real BookDetailsPage.tsx
   // (lib/shortcuts.ts); Edit Book and Open Book PDF do nothing in this
   // mockup, so neither do E and O; V switches grid/list as it does there.
@@ -858,6 +866,35 @@ export function BookDetailsSample() {
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconPhotoUp size={16} />
           </button>
+          {/* Add to Binder: adds the whole book, live (every piece in it,
+              now and later). Right before Edit Book, as Piece Details puts
+              its organizing buttons; green while the book is in any binder,
+              as Piece Details' is for a piece. */}
+          <div className="relative flex">
+            <button
+              type="button"
+              onClick={() => setAddToBinderOpen((o) => !o)}
+              aria-label={bookIn.length > 0 ? 'In a binder. Add to Binder' : 'Add to Binder'}
+              title={bookIn.length > 0 ? 'In a binder • Add to Binder' : 'Add to Binder'}
+              className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${bookIn.length > 0 ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
+            >
+              <span data-hit aria-hidden="true" className="hit-area" />
+              {bookIn.length > 0 ? <BinderCheckIcon size={16} /> : <BinderPlusIcon size={16} />}
+            </button>
+            {addToBinderOpen && (
+              <AddBookToBinderPicker
+                book={bookByKey('album')}
+                binders={bindersInOrder(BINDERS, pins)}
+                bookIn={bookIn}
+                onToggle={(key) =>
+                  setBookIn((list) =>
+                    list.includes(key) ? list.filter((k) => k !== key) : [...list, key],
+                  )
+                }
+                onClose={() => setAddToBinderOpen(false)}
+              />
+            )}
+          </div>
           {/* Collapses to icon-only below 360px — even
               after the outer row's flex-wrap fix above, this button group's
               own natural width (284px) still doesn't fit the content area

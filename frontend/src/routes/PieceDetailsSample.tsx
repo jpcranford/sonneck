@@ -52,7 +52,7 @@ import { MarkdownText } from '../components/MarkdownText'
 import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
 import { hyphenateISBN } from '../lib/isbn'
 import { AddToBinderPicker } from './MockAddToBinder'
-import { BinderIcon } from './MockBinderIcons'
+import { BinderCheckIcon, BinderPlusIcon } from './MockBinderIcons'
 import {
   BINDERS,
   bindersInOrder,
@@ -897,7 +897,7 @@ export function PieceDetailsSample() {
               className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${inABinder ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
             >
               <span data-hit aria-hidden="true" className="hit-area" />
-              <BinderIcon size={18} />
+              {inABinder ? <BinderCheckIcon size={18} /> : <BinderPlusIcon size={18} />}
             </button>
             {addToBinderOpen && (
               <AddToBinderPicker
