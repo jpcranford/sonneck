@@ -65,7 +65,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/piece-library',
         name: 'Piece Library — Sort/Filter',
-        note: 'The Piece Library toolbar: a Filters button (its icon solid while any filter is on) opening a slide-in drawer (Key, Instrument, Sheet Type, Tags, Status, Favorite, and a two-knob Pages range), plus the Sort control. Interactive against 10 fixture pieces.',
+        note: 'The Piece Library toolbar: a Filters button (its icon solid while any filter is on) opening a slide-in drawer (Key, Instrument, Sheet Type, Tags, Status, Favorite, a two-knob Pages range), and the Sort control. With a search or filter on, Save as binder ends the chip row.',
       },
       {
         to: '/mockup/books-library',
@@ -85,13 +85,13 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/binders-library',
         name: 'Binders Library',
-        note: 'Every binder on a plain page like Setlists: Pinned over All binders, each a fan of its first pages. Try a card’s right-click menu (pinning a sixth asks which to replace), New Binder and its caret (N), and “None yet” for the empty page.',
+        note: 'Every binder on a plain page like Setlists: Pinned over All binders, each a fan of three of its pages, picked afresh each visit. Try a card’s right-click menu (pinning a sixth asks which to replace), New Binder and its caret (N), and “None yet” for the empty page.',
         testing: ['Two cards across on a phone; the fan fills each card.'],
       },
       {
         to: '/mockup/add-to-setlist',
         name: 'Add to Setlist',
-        note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, and Add to or Remove from Practice List.",
+        note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, Add to Binder with its checkbox picker (a smart binder's match unticks to hide), and Add to or Remove from Practice List.",
       },
     ],
   },
@@ -101,7 +101,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/piece-details',
         name: 'Piece Details',
-        note: 'Reference sample for the Piece Details page (§14). Play opens the Sheet Viewer mockup; the list icon adds the piece to the Practice List. ⋯ › Manage Pages skips pages at the start and end: the sample begins on a skipped title page, marked Skipped.',
+        note: 'Reference sample for the Piece Details page (§14). Play opens the Sheet Viewer mockup; the list icon adds the piece to the Practice List; the binder icon opens Add to Binder. ⋯ › Manage Pages skips pages at the start and end: the sample begins on a skipped title page.',
         testing: [
           "In Chrome's full screen, Esc closes an open window first, and only then leaves full screen.",
         ],
@@ -173,7 +173,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/practice-dashboard',
         name: 'Practice Dashboard',
-        note: 'Where the sidebar’s Practice lands: gigs under 4 weeks away, shelves to add from (+, drag, right-click; Show more opens one up), and the week and Practice List pinned at the right. Customize switches the week to a weekly target; the Mockup line switches the gigs, the practice history and Track practice, which pick the heading.',
+        note: 'Where the sidebar’s Practice lands: gigs under 4 weeks away, shelves to add from (+, drag, right-click; Show more), the last one a binder you pick from its heading, and the week and Practice List at the right. The Mockup line switches gigs, practice history, Track practice and binders.',
         testing: ['Customize the week on one device; it shows the same on another.'],
       },
       {
