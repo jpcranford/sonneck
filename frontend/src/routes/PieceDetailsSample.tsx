@@ -59,6 +59,7 @@ import {
   smartMatches,
   standingIn,
   toggledStanding,
+  bookPieceIds,
   usePinnedBinders,
   type BinderStanding,
 } from './mockBinders'
@@ -690,12 +691,18 @@ export function PieceDetailsSample() {
     const shared = PIECES.find((x) => x.id === 1)!
     return Object.fromEntries(BINDERS.map((b) => [b.key, standingIn(b, shared)]))
   })
-  const inABinder = Object.values(binderStandings).some((v) => v === 'added' || v === 'matched')
+  const inABinder = Object.values(binderStandings).some(
+    (v) => v === 'added' || v === 'matched' || v === 'viaBook',
+  )
   function toggleBinder(key: string) {
     const b = BINDERS.find((x) => x.key === key)!
     const shared = PIECES.find((x) => x.id === 1)!
     const smartMatch = b.smart !== null && smartMatches(b.smart, shared)
-    setBinderStandings((all) => ({ ...all, [key]: toggledStanding(all[key], smartMatch) }))
+    const inBook = bookPieceIds(b.books).includes(shared.id)
+    setBinderStandings((all) => ({
+      ...all,
+      [key]: toggledStanding(all[key], smartMatch, inBook),
+    }))
   }
   // Starts already in one setlist, fixture-only — demonstrates the "this
   // piece is already in a setlist" indicator next to the favorite heart

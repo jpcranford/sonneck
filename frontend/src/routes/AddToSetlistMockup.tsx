@@ -35,6 +35,7 @@ import {
   smartMatches,
   standingIn,
   toggledStanding,
+  bookPieceIds,
   type BinderStanding,
 } from './mockBinders'
 import { PIECES } from './mockLibraryPieces'
@@ -650,9 +651,13 @@ export function AddToSetlistMockup() {
     const b = BINDERS.find((x) => x.key === key)!
     const shared = PIECES.find((x) => x.id === SHARED_PIECE_ID[pieceId])!
     const smartMatch = b.smart !== null && smartMatches(b.smart, shared)
+    const inBook = bookPieceIds(b.books).includes(shared.id)
     setStandings((all) => ({
       ...all,
-      [pieceId]: { ...all[pieceId], [key]: toggledStanding(all[pieceId][key], smartMatch) },
+      [pieceId]: {
+        ...all[pieceId],
+        [key]: toggledStanding(all[pieceId][key], smartMatch, inBook),
+      },
     }))
   }
 

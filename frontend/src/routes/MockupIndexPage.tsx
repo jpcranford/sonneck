@@ -70,7 +70,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/books-library',
         name: 'Books Library — Sort/Filter',
-        note: 'Grid/list match the real BookGridCard/BookListCard exactly, plus the same Filter Drawer + Sort control added to the Piece Library, adjusted for Books’ lighter facets (Sheet Type/Instrument only). Genuinely interactive against 8 fixture books.',
+        note: 'Grid/list match the real BookGridCard/BookListCard, with the Piece Library’s Filter Drawer and Sort, adjusted for Books’ lighter facets. Right-click or long-press a book for its menu: Add to Binder adds the whole book. Interactive against 8 fixture books.',
       },
       {
         to: '/mockup/people-library',
@@ -119,12 +119,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/book-details',
         name: 'Book Details',
-        note: 'Book Details page (header card + pieces grid/list) design mockup.',
+        note: 'Book Details: the header card, then the book’s pieces in a grid or list. Its binder button adds the whole book to a binder (it keeps following the book); a binder holding some of its pieces says how many.',
       },
       {
         to: '/mockup/binder-details',
         name: 'Binder Details',
-        note: 'A binder’s page, layout E: the details pages’ toolbar (Back, Delete, Pin, Edit Binder), the title on the page under a Smart or Manual kicker with its summary, then search, Filters, Sort and grid/list under a rule. Switch binders at the top; try Show, Pin and Edit Binder (E).',
+        note: 'A binder’s page: the details toolbar, the title under a Smart or Manual kicker with its summary, then search, Filters, Sort and grid/list. Recital Rep and Sunday Prelude each hold a book: remove one of its pieces, then see Edit Binder (E), which also adds books.',
         testing: [
           'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
         ],

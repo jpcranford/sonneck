@@ -32,7 +32,7 @@ import { MODAL_TRANSITION_MS } from './Modal'
 // number of binders and binders have no order. "Find a binder" narrows the
 // list in place; "New Binder…" at the foot makes a manual binder holding this
 // piece. A smart binder whose search finds the piece shows ticked, "Found by
-// its search"; unticking hides the piece there ("Hidden here"), ticking it
+// its search"; unticking hides the piece there ("Hidden from this binder"), ticking it
 // again shows it. Used from the piece menu and Piece Details' toolbar, both
 // hidden without `create`. Portaled and anchored like AddToSetlistPicker.
 
@@ -220,7 +220,9 @@ export function AddToBinderPicker({
                 {s === 'matched' && (
                   <span className="text-xs text-ink-soft">Found by its search</span>
                 )}
-                {s === 'hidden' && <span className="text-xs text-ink-muted">Hidden here</span>}
+                {s === 'hidden' && (
+                  <span className="text-xs text-ink-muted">Hidden from this binder</span>
+                )}
               </span>
             </button>
           )

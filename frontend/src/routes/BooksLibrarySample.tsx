@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useForm } from 'react-hook-form'
 import {
   IconFilter,
@@ -20,6 +20,9 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { Modal } from '../components/Modal'
+import { ContextMenu } from '../components/ContextMenu'
+import { AddBookToBinderPicker } from './MockAddToBinder'
+import { BINDERS, bindersInOrder, usePinnedBinders } from './mockBinders'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { PageToolbarPortal } from '../components/PageToolbarSlot'
@@ -325,6 +328,50 @@ function BookCoverCard({ book }: { book: MockBook }) {
         <p className="line-clamp-2 font-display text-sm font-medium text-ink">{book.bookTitle}</p>
         {meta && <p className="truncate text-xs text-ink-soft">{meta}</p>}
       </div>
+    </div>
+  )
+}
+
+// A card's right-click / long-press menu, as the real BookContextMenu's (Edit
+// Book, Delete Book, inert here), with Add to Binder first (3A of
+// https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD): the whole book, live.
+// The picker opens under the card; the book's binders are kept per card for
+// the visit.
+function BookCardMenu({ book, children }: { book: MockBook; children: ReactNode }) {
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [bookIn, setBookIn] = useState<string[]>([])
+  const [pins] = usePinnedBinders()
+  return (
+    <div className="relative">
+      <ContextMenu
+        hideTriggerButton
+        items={[
+          { label: 'Add to Binder', onSelect: () => setPickerOpen(true) },
+          { label: 'Edit Book', onSelect: () => {} },
+          { label: 'Delete Book', destructive: true, onSelect: () => {} },
+        ]}
+      >
+        {children}
+      </ContextMenu>
+      {pickerOpen && (
+        <AddBookToBinderPicker
+          book={{
+            key: `library-${book.id}`,
+            title: book.bookTitle,
+            pieceIds: [],
+            pieceCount: book.pieceCount,
+          }}
+          binders={bindersInOrder(BINDERS, pins)}
+          bookIn={bookIn}
+          onToggle={(key) =>
+            setBookIn((list) =>
+              list.includes(key) ? list.filter((k) => k !== key) : [...list, key],
+            )
+          }
+          onClose={() => setPickerOpen(false)}
+          align="left"
+        />
+      )}
     </div>
   )
 }
@@ -1233,7 +1280,9 @@ export function BooksLibrarySample() {
         {sortedBooks.length > 0 && viewMode === 'grid' && (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-x-4 gap-y-6">
             {sortedBooks.map((book) => (
-              <BookCoverCard key={book.id} book={book} />
+              <BookCardMenu key={book.id} book={book}>
+                <BookCoverCard book={book} />
+              </BookCardMenu>
             ))}
           </div>
         )}
@@ -1244,7 +1293,9 @@ export function BooksLibrarySample() {
                 columns 576–768px, a second once there's room, centered. */}
             {sortedBooks.map((book) => (
               <div key={book.id} className="border-b border-border last:border-b-0">
-                <BookCatalogRow book={book} />
+                <BookCardMenu book={book}>
+                  <BookCatalogRow book={book} />
+                </BookCardMenu>
               </div>
             ))}
           </div>

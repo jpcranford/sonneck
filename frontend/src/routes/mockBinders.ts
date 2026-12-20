@@ -32,6 +32,9 @@ export interface MockBinder {
   added: number[]
   // Pieces a smart binder's search finds but you've removed.
   hidden: number[]
+  // Whole books added by hand: each counts for every piece in it (MOCK_BOOKS'
+  // keys), on top of a smart binder's matches.
+  books?: string[]
   // Days since you last opened its page (null: never), for the library's
   // "Last opened" sort; and the order binders were made in, for "Date created".
   openedDaysAgo: number | null
@@ -43,6 +46,39 @@ const withTags = (tags: Record<string, 'include' | 'exclude'>): FilterState => (
   userTags: tags,
 })
 
+// The fixture's books: groups of the library mockup's pieces (its pieces carry
+// only a bookless flag), for adding a whole book to a binder.
+export interface MockBook {
+  key: string
+  title: string
+  pieceIds: number[]
+  // How many pieces it has where that's more than the fixture's pieces (the
+  // Book Details and Books library mockups' books).
+  pieceCount?: number
+}
+
+export const MOCK_BOOKS: MockBook[] = [
+  { key: 'romantic', title: 'Romantic Piano Favorites', pieceIds: [1, 3] },
+  { key: 'wtc', title: 'The Well-Tempered Clavier, Book 1', pieceIds: [2] },
+  { key: 'real', title: 'The Real Book, Vol. 1', pieceIds: [5, 9] },
+  { key: 'beethoven', title: 'Beethoven Piano Sonatas, Vol. 1', pieceIds: [6, 10] },
+  // The Book Details mockup's book; its namesake piece is the fixture's 1.
+  { key: 'album', title: 'Album für die Jugend', pieceIds: [1], pieceCount: 9 },
+]
+
+/** "9 pieces": how many pieces a book has. */
+export function bookPiecesText(book: MockBook): string {
+  const n = book.pieceCount ?? book.pieceIds.length
+  return `${n} ${n === 1 ? 'piece' : 'pieces'}`
+}
+
+export const bookByKey = (key: string) => MOCK_BOOKS.find((b) => b.key === key)!
+
+/** Every piece in the binder's added books. */
+export function bookPieceIds(books: string[] | undefined): number[] {
+  return (books ?? []).flatMap((k) => bookByKey(k).pieceIds)
+}
+
 export const BINDERS: MockBinder[] = [
   {
     key: 'recital',
@@ -51,6 +87,7 @@ export const BINDERS: MockBinder[] = [
     sort: { field: 'Title', direction: 'asc' },
     added: [4, 8],
     hidden: [10],
+    books: ['real'],
     openedDaysAgo: 0,
     created: 3,
   },
@@ -61,6 +98,7 @@ export const BINDERS: MockBinder[] = [
     sort: { field: 'Title', direction: 'asc' },
     added: [2, 7, 8],
     hidden: [],
+    books: ['romantic'],
     openedDaysAgo: 2,
     created: 1,
   },
@@ -136,12 +174,16 @@ export function smartMatches(q: SavedQuery, p: MockPiece): boolean {
   return true
 }
 
-// What the binder holds: (its search's matches or pieces added by hand), less hidden ones.
+// What the binder holds: (its search's matches, pieces added by hand, or the
+// pieces of books added by hand), less hidden ones.
 export function binderPieces(b: MockBinder): MockPiece[] {
+  const fromBooks = bookPieceIds(b.books)
   return PIECES.filter(
     (p) =>
       !b.hidden.includes(p.id) &&
-      ((b.smart !== null && smartMatches(b.smart, p)) || b.added.includes(p.id)),
+      ((b.smart !== null && smartMatches(b.smart, p)) ||
+        b.added.includes(p.id) ||
+        fromBooks.includes(p.id)),
   )
 }
 
@@ -180,6 +222,17 @@ export function summaryText(q: SavedQuery): string {
     ),
   ]
   return `Smart: ${parts.join(', ')}`
+}
+
+/** Binder Details' summary line: what's individually added, books counted
+ * apart from pieces and never named ("1 book and 3 pieces individually
+ * added", "3 individually added", "2 books individually added"); null for
+ * nothing. */
+export function addedText(books: number, pieces: number): string | null {
+  const b = `${books} ${books === 1 ? 'book' : 'books'}`
+  const p = `${pieces} ${pieces === 1 ? 'piece' : 'pieces'}`
+  if (books === 0) return pieces === 0 ? null : `${pieces} individually added`
+  return `${pieces === 0 ? b : `${b} and ${p}`} individually added`
 }
 
 export function piecesText(n: number): string {
@@ -221,22 +274,32 @@ export function bindersInOrder(binders: MockBinder[], pins: string[]): MockBinde
 }
 
 // Where a piece stands in a binder: added by hand, found by a smart binder's
-// saved search, found but hidden there, or not in it.
-export type BinderStanding = 'added' | 'matched' | 'hidden' | 'none'
+// saved search, in through a book added to it, hidden there, or not in it.
+export type BinderStanding = 'added' | 'matched' | 'viaBook' | 'hidden' | 'none'
 
 export function standingIn(b: MockBinder, p: MockPiece): BinderStanding {
   if (b.hidden.includes(p.id)) return 'hidden'
   if (b.added.includes(p.id)) return 'added'
   if (b.smart && smartMatches(b.smart, p)) return 'matched'
+  if (bookPieceIds(b.books).includes(p.id)) return 'viaBook'
   return 'none'
 }
 
 // Add to Binder's checkbox: unticking a piece the search found hides it
 // there; ticking a hidden one shows it again; otherwise it adds or takes back.
-export function toggledStanding(s: BinderStanding, smartMatch: boolean): BinderStanding {
+// A piece in through its book (4C of
+// https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD) shows an empty box: a
+// click adds it individually, so it stays if the book goes; unticking that
+// puts it back to being in through its book.
+export function toggledStanding(
+  s: BinderStanding,
+  smartMatch: boolean,
+  inBook = false,
+): BinderStanding {
+  const unadded = smartMatch ? 'matched' : inBook ? 'viaBook' : 'none'
   if (s === 'matched') return 'hidden'
-  if (s === 'hidden') return 'matched'
-  if (s === 'added') return smartMatch ? 'matched' : 'none'
+  if (s === 'hidden') return unadded
+  if (s === 'added') return unadded
   return 'added'
 }
 
