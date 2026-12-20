@@ -368,6 +368,14 @@ func DeleteUserTag(ctx context.Context, q Queryer, tagID int64, mergeIntoID *int
 			return err
 		}
 	}
+	// Your tags are your own, so only your binders can name one.
+	var owner int64
+	if err := q.QueryRowContext(ctx, `SELECT owner_user_id FROM user_tags WHERE id = ?`, tagID).Scan(&owner); err != nil {
+		return err
+	}
+	if err := rewriteBinderIDs(ctx, q, &owner, []string{"userTagId", "excludeUserTagId"}, tagID, mergeIntoID); err != nil {
+		return err
+	}
 	_, err := q.ExecContext(ctx, `DELETE FROM user_tags WHERE id = ?`, tagID)
 	return err
 }

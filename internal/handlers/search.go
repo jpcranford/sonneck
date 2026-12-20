@@ -124,6 +124,12 @@ func (s *Server) searchPieces(w http.ResponseWriter, r *http.Request, countOnly 
 	if !ok {
 		return
 	}
+	// binderId: Binder Details narrows within one of the caller's binders.
+	if c, present, ok := s.binderClause(w, r, q, user.ID); !ok {
+		return
+	} else if present {
+		clauses = append(clauses, c)
+	}
 	var where []string
 	var args []any
 	for _, c := range clauses {
@@ -312,7 +318,7 @@ func (s *Server) searchPieces(w http.ResponseWriter, r *http.Request, countOnly 
 		// of several words may find them across the four (fuzzy.Matches:
 		// every word near one in the text, in any order), folded like the
 		// query.
-		qWhere := []string{`fuzzymatch(search_fold(COALESCE(pieces_fts.title, '') || ' ' || COALESCE(pieces_fts.composer, '') || ' ' || COALESCE(pieces_fts.arranger, '') || ' ' || COALESCE(pieces_fts.book_title, '')), ?)`}
+		qWhere := []string{pieceFuzzyMatchSQL}
 		qArgs := []any{fuzzyQuery}
 		qWhere = append(qWhere, where...)
 		qArgs = append(qArgs, args...)
@@ -398,6 +404,12 @@ func (s *Server) searchPieces(w http.ResponseWriter, r *http.Request, countOnly 
 
 	api.WriteData(w, http.StatusOK, results)
 }
+
+// pieceFuzzyMatchSQL is the typo tier's predicate (searchPieces' runFuzzyQuery,
+// and a smart binder's saved search): the piece's title, composer, arranger
+// and book title as one folded text, matched against the folded query (its
+// one argument, searchfold.Fold(query)), with pieces_fts joined.
+const pieceFuzzyMatchSQL = `fuzzymatch(search_fold(COALESCE(pieces_fts.title, '') || ' ' || COALESCE(pieces_fts.composer, '') || ' ' || COALESCE(pieces_fts.arranger, '') || ' ' || COALESCE(pieces_fts.book_title, '')), ?)`
 
 // parseIDFilter reads an optional int64 query param, writing a 400
 // response itself on a malformed value. The three-value return

@@ -1,0 +1,307 @@
+package handlers_test
+
+import (
+	"fmt"
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+	"testing"
+)
+
+type binderResp struct {
+	ID            int64   `json:"id"`
+	Name          string  `json:"name"`
+	SavedQuery    *string `json:"savedQuery"`
+	SortField     string  `json:"sortField"`
+	SortDir       string  `json:"sortDir"`
+	PinPosition   *int    `json:"pinPosition"`
+	PieceCount    int     `json:"pieceCount"`
+	Added         []int64 `json:"added"`
+	Hidden        []int64 `json:"hidden"`
+	CoverPieceIDs []int64 `json:"coverPieceIds"`
+}
+
+func createBinder(t *testing.T, h http.Handler, body map[string]any) binderResp {
+	t.Helper()
+	rec := doJSON(t, h, http.MethodPost, "/api/binders", body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create binder: status %d, body %s", rec.Code, rec.Body.String())
+	}
+	var b binderResp
+	decodeData(t, rec, &b)
+	return b
+}
+
+func binderPieceIDs(t *testing.T, h http.Handler, binderID int64, extra string) []int64 {
+	t.Helper()
+	rec := doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/pieces?binderId=%d%s", binderID, extra), nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("list binder pieces: status %d, body %s", rec.Code, rec.Body.String())
+	}
+	var ps []pieceResponse
+	decodeData(t, rec, &ps)
+	ids := make([]int64, 0, len(ps))
+	for _, p := range ps {
+		ids = append(ids, p.ID)
+	}
+	slices.Sort(ids)
+	return ids
+}
+
+func sortedIDs(ids ...int64) []int64 {
+	out := append([]int64{}, ids...)
+	slices.Sort(out)
+	return out
+}
+
+func setBinderPiece(t *testing.T, h http.Handler, binderID, pieceID int64, state string) binderResp {
+	t.Helper()
+	rec := doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/pieces/%d", binderID, pieceID), map[string]any{"state": state})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("set binder piece: status %d, body %s", rec.Code, rec.Body.String())
+	}
+	var b binderResp
+	decodeData(t, rec, &b)
+	return b
+}
+
+// A smart binder holds what its saved search finds, exactly as the Library's
+// own search would, plus pieces added individually, less hidden ones; the
+// piece list, its count and the binder's own count agree.
+func TestBinder_SmartSearchAddedAndHidden(t *testing.T) {
+	h := newTestServer(t)
+	a := createTestPiece(t, h, map[string]any{"title": "Fake Book Blues"})
+	b := createTestPiece(t, h, map[string]any{"title": "Nocturne"})
+	c := createTestPiece(t, h, map[string]any{"title": "Fake Book Stomp"})
+
+	q := "query=fake+book"
+	binder := createBinder(t, h, map[string]any{"name": "Fake Book Tunes", "savedQuery": q})
+	if binder.PieceCount != 2 {
+		t.Fatalf("pieceCount = %d, want 2", binder.PieceCount)
+	}
+	if got, want := binderPieceIDs(t, h, binder.ID, ""), sortedIDs(a.ID, c.ID); !slices.Equal(got, want) {
+		t.Fatalf("binder pieces = %v, want %v", got, want)
+	}
+
+	setBinderPiece(t, h, binder.ID, b.ID, "added")
+	after := setBinderPiece(t, h, binder.ID, a.ID, "hidden")
+	if after.PieceCount != 2 || !slices.Equal(after.Added, []int64{b.ID}) || !slices.Equal(after.Hidden, []int64{a.ID}) {
+		t.Fatalf("after add/hide: %+v", after)
+	}
+	if got, want := binderPieceIDs(t, h, binder.ID, ""), sortedIDs(b.ID, c.ID); !slices.Equal(got, want) {
+		t.Fatalf("binder pieces = %v, want %v", got, want)
+	}
+
+	rec := doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/pieces/count?binderId=%d", binder.ID), nil)
+	var count struct {
+		Total int `json:"total"`
+	}
+	decodeData(t, rec, &count)
+	if count.Total != 2 {
+		t.Errorf("count = %d, want 2", count.Total)
+	}
+
+	// Narrowing on the binder's page stays within it.
+	if got := binderPieceIDs(t, h, binder.ID, "&query=stomp"); !slices.Equal(got, []int64{c.ID}) {
+		t.Errorf("narrowed = %v, want [%d]", got, c.ID)
+	}
+
+	// Add to Binder's standings.
+	want := map[int64]struct {
+		standing string
+		matches  bool
+	}{a.ID: {"hidden", true}, b.ID: {"added", false}, c.ID: {"matched", true}}
+	for pid, w := range want {
+		rec := doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/binders/standings?pieceId=%d", pid), nil)
+		var st []struct {
+			BinderID int64  `json:"binderId"`
+			Standing string `json:"standing"`
+			Matches  bool   `json:"matches"`
+		}
+		decodeData(t, rec, &st)
+		if len(st) != 1 || st[0].Standing != w.standing || st[0].Matches != w.matches {
+			t.Errorf("piece %d standings = %+v, want %+v", pid, st, w)
+		}
+	}
+}
+
+// A manual binder holds only its added pieces; a smart binder with nothing
+// in its search yet holds nothing, not the whole library.
+func TestBinder_ManualAndEmptySearch(t *testing.T) {
+	h := newTestServer(t)
+	a := createTestPiece(t, h, map[string]any{"title": "Alpha"})
+	createTestPiece(t, h, map[string]any{"title": "Beta"})
+
+	manual := createBinder(t, h, map[string]any{"name": "Manual", "added": []int64{a.ID}})
+	if manual.SavedQuery != nil || manual.PieceCount != 1 {
+		t.Fatalf("manual = %+v", manual)
+	}
+	empty := createBinder(t, h, map[string]any{"name": "Empty smart", "savedQuery": ""})
+	if empty.SavedQuery == nil || empty.PieceCount != 0 {
+		t.Fatalf("empty smart = %+v, want a saved search holding nothing", empty)
+	}
+	if got := binderPieceIDs(t, h, empty.ID, ""); len(got) != 0 {
+		t.Errorf("empty smart binder lists %v", got)
+	}
+}
+
+// A saved search keeps only the Library's own search and filter params,
+// and one the Library would refuse is refused.
+func TestBinder_SavedQueryNormalizedAndValidated(t *testing.T) {
+	h := newTestServer(t)
+	b := createBinder(t, h, map[string]any{"name": "X", "savedQuery": "query=a&sort=title&limit=5&favorite=true"})
+	v, _ := url.ParseQuery(*b.SavedQuery)
+	if v.Get("sort") != "" || v.Get("limit") != "" || v.Get("query") != "a" || v.Get("favorite") != "true" {
+		t.Errorf("savedQuery = %q", *b.SavedQuery)
+	}
+	rec := doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{"name": "Bad", "savedQuery": "keyId=abc"})
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("bad saved search: status %d, want 400", rec.Code)
+	}
+	rec = doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{"name": "  "})
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("blank name: status %d, want 400", rec.Code)
+	}
+}
+
+// Pins: at most five, in the order given; the rest unpinned.
+func TestBinder_Pins(t *testing.T) {
+	h := newTestServer(t)
+	var ids []int64
+	for i := 0; i < 6; i++ {
+		ids = append(ids, createBinder(t, h, map[string]any{"name": fmt.Sprintf("B%d", i)}).ID)
+	}
+	rec := doJSON(t, h, http.MethodPut, "/api/binders/pins", map[string]any{"binderIds": ids})
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("six pins: status %d, want 400", rec.Code)
+	}
+	rec = doJSON(t, h, http.MethodPut, "/api/binders/pins", map[string]any{"binderIds": []int64{ids[2], ids[0]}})
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("pins: status %d, body %s", rec.Code, rec.Body.String())
+	}
+	rec = doJSON(t, h, http.MethodGet, "/api/binders", nil)
+	var all []binderResp
+	decodeData(t, rec, &all)
+	for _, b := range all {
+		var want *int
+		switch b.ID {
+		case ids[2]:
+			want = new(int)
+		case ids[0]:
+			one := 1
+			want = &one
+		}
+		if (want == nil) != (b.PinPosition == nil) || (want != nil && *want != *b.PinPosition) {
+			t.Errorf("binder %d pinPosition = %v, want %v", b.ID, b.PinPosition, want)
+		}
+	}
+}
+
+// The binder keeps the sort last used on its page; an unknown one is refused.
+func TestBinder_Sort(t *testing.T) {
+	h := newTestServer(t)
+	b := createBinder(t, h, map[string]any{"name": "S", "sortField": "title", "sortDir": "asc"})
+	if b.SortField != "title" || b.SortDir != "asc" {
+		t.Fatalf("created sort = %s %s", b.SortField, b.SortDir)
+	}
+	rec := doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/sort", b.ID), map[string]any{"sortField": "composer", "sortDir": "desc"})
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("set sort: status %d", rec.Code)
+	}
+	rec = doJSON(t, h, http.MethodPut, fmt.Sprintf("/api/binders/%d/sort", b.ID), map[string]any{"sortField": "nope", "sortDir": "desc"})
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("bad sort: status %d, want 400", rec.Code)
+	}
+}
+
+// A saved search names a practice status by name (as the Library's filter
+// does), so renaming the status carries over and the binder keeps its pieces.
+func TestBinder_PracticeStatusRenameFollows(t *testing.T) {
+	h := newTestServer(t)
+	p := createTestPiece(t, h, map[string]any{"title": "Etude", "practiceStatus": "Learning"})
+	b := createBinder(t, h, map[string]any{"name": "Learning", "savedQuery": "practiceStatus=Learning"})
+	if b.PieceCount != 1 {
+		t.Fatalf("pieceCount = %d, want 1", b.PieceCount)
+	}
+	rec := doJSON(t, h, http.MethodGet, "/api/practice-statuses", nil)
+	var statuses []struct {
+		ID   int64  `json:"id"`
+		Name string `json:"name"`
+	}
+	decodeData(t, rec, &statuses)
+	var learningID int64
+	for _, s := range statuses {
+		if s.Name == "Learning" {
+			learningID = s.ID
+		}
+	}
+	rec = doJSON(t, h, http.MethodPatch, fmt.Sprintf("/api/practice-statuses/%d", learningID), map[string]any{"name": "Working on"})
+	if rec.Code != http.StatusOK && rec.Code != http.StatusNoContent {
+		t.Fatalf("rename status: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/binders/%d", b.ID), nil)
+	var after binderResp
+	decodeData(t, rec, &after)
+	if after.SavedQuery == nil || !strings.Contains(*after.SavedQuery, "Working+on") || after.PieceCount != 1 {
+		t.Errorf("after rename: savedQuery %v, pieceCount %d (piece %d)", after.SavedQuery, after.PieceCount, p.ID)
+	}
+}
+
+// The Filter Drawer's counts on a binder's page count only its pieces.
+func TestBinder_FacetsNarrowToBinder(t *testing.T) {
+	h := newTestServer(t)
+	in := createTestPiece(t, h, map[string]any{"title": "Inside", "favorite": true})
+	createTestPiece(t, h, map[string]any{"title": "Outside", "favorite": true})
+	b := createBinder(t, h, map[string]any{"name": "One", "added": []int64{in.ID}})
+	rec := doJSON(t, h, http.MethodGet, fmt.Sprintf("/api/pieces/facets?binderId=%d", b.ID), nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("facets: %d %s", rec.Code, rec.Body.String())
+	}
+	var f struct {
+		Favorite int `json:"favorite"`
+	}
+	decodeData(t, rec, &f)
+	if f.Favorite != 1 {
+		t.Errorf("favorite count = %d, want 1 (only the binder's piece)", f.Favorite)
+	}
+	// A binder that isn't yours (or doesn't exist) is a 404.
+	rec = doJSON(t, h, http.MethodGet, "/api/pieces?binderId=99999", nil)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("unknown binder: status %d, want 404", rec.Code)
+	}
+}
+
+// Binders follow setlists' permissions: making one or adding a piece to one
+// needs create; taking pieces out, hiding, renaming and deleting don't, so
+// binders made before create was taken away stay usable.
+func TestBinder_CreatePermission(t *testing.T) {
+	h, conn := newTestServerWithDB(t)
+	a := createTestPiece(t, h, map[string]any{"title": "Alpha"})
+	b := createTestPiece(t, h, map[string]any{"title": "Beta"})
+	binder := createBinder(t, h, map[string]any{"name": "Kept", "added": []int64{a.ID}})
+
+	// Straight to the table: `admin` implies every permission.
+	if _, err := conn.Exec(`DELETE FROM user_permissions WHERE user_id = 1 AND permission IN ('admin', 'create')`); err != nil {
+		t.Fatal(err)
+	}
+
+	if rec := doJSON(t, h, http.MethodPost, "/api/binders", map[string]any{"name": "New"}); rec.Code != http.StatusForbidden {
+		t.Errorf("create without create: status %d, want 403", rec.Code)
+	}
+	url := fmt.Sprintf("/api/binders/%d/pieces/%d", binder.ID, b.ID)
+	if rec := doJSON(t, h, http.MethodPut, url, map[string]any{"state": "added"}); rec.Code != http.StatusForbidden {
+		t.Errorf("add piece without create: status %d, want 403", rec.Code)
+	}
+	patch := fmt.Sprintf("/api/binders/%d", binder.ID)
+	if rec := doJSON(t, h, http.MethodPatch, patch, map[string]any{"name": "Kept", "added": []int64{a.ID, b.ID}}); rec.Code != http.StatusForbidden {
+		t.Errorf("save adding a piece without create: status %d, want 403", rec.Code)
+	}
+	// Still allowed: renaming and taking the piece out, and deleting.
+	if rec := doJSON(t, h, http.MethodPatch, patch, map[string]any{"name": "Renamed", "added": []int64{}}); rec.Code != http.StatusOK {
+		t.Errorf("rename and remove without create: status %d, body %s", rec.Code, rec.Body.String())
+	}
+	if rec := doJSON(t, h, http.MethodDelete, patch, nil); rec.Code != http.StatusNoContent {
+		t.Errorf("delete without create: status %d", rec.Code)
+	}
+}
