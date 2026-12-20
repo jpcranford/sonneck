@@ -1,7 +1,7 @@
 import { todayDateOnly } from './dateOnly'
 
 // Setlists design pass — the one shared "my setlists" fixture universe for
-// every mockup that needs it (SidebarSetlistsMockup.tsx, AddToSetlistMockup.tsx,
+// every mockup that needs it (SidebarMockup.tsx, AddToSetlistMockup.tsx,
 // PieceDetailsSample.tsx), rather than each hand-copying its own similarly-
 // shaped-but-different list. Centralized specifically so the Add to
 // Setlist popover's own "quick list" (the setlists it shows without

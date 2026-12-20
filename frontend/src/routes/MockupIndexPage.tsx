@@ -47,14 +47,10 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'Replaces the sidebar’s permanent mobile icon rail with a top bar + slide-in drawer below 768px. Not nested in AppShell — renders the real Sidebar for desktop, a new top bar + drawer for mobile.',
       },
       {
-        to: '/mockup/sidebar-user-menu',
-        name: 'Sidebar User Menu',
-        note: 'Multi-user support — replaces the static "Local Library" footer pill (desktop rail + mobile drawer) with a real account menu ("Identity card, dark popup" style). Switch identity state (None/Password/OIDC Admin/OIDC Member), collapse the rail, or open the mobile drawer to see the menu adapt.',
-      },
-      {
-        to: '/mockup/sidebar-setlists',
-        name: 'Sidebar Setlists',
-        note: 'The sidebar with its Upcoming Sets list (sample setlists, soonest first) and ⋯ menu, plus the Practice List entry above Want to Learn, which opens the Sheet Viewer. Try collapsing the rail, the phone drawer and the content corner sizes.',
+        to: '/mockup/sidebar',
+        name: 'Sidebar',
+        note: 'The whole sidebar: nav, Upcoming Sets, Binders (pinned first or only pinned, up to 5; its ⋯ holds Reorder Pinned… and the switch) and the account menu. Collapse the rail for the setlist letters and the Binders flyout; narrow the window for the phone drawer.',
+        testing: ['The Binders ⋯ menu opens upward near the foot of a short window.'],
       },
       {
         to: '/mockup/device-info',

@@ -362,6 +362,8 @@ export function EditBinderWindow({
   onClose,
   onDelete,
   onCreate,
+  initialName,
+  initialAdded,
 }: {
   open: boolean
   binder: MockBinder | null
@@ -369,17 +371,21 @@ export function EditBinderWindow({
   onClose: () => void
   onDelete?: () => void
   onCreate?: (name: string, smart: boolean) => void
+  // New Binder from Add to Binder: the name typed in its search, and the
+  // piece it was opened for, already added.
+  initialName?: string
+  initialAdded?: number[]
 }) {
   const isNew = binder === null
   const [kind, setKind] = useState<'smart' | 'manual'>(newKind ?? 'smart')
-  const [name, setName] = useState(binder?.name ?? '')
+  const [name, setName] = useState(binder?.name ?? initialName ?? '')
   const [search, setSearch] = useState(binder?.smart?.search ?? '')
   const [filters, setFilters] = useState<FilterState>(binder?.smart?.filters ?? EMPTY_FILTERS)
   // A new smart binder starts with the search and filters open: they're
   // what it's made of. Its search field takes focus only when opened by hand.
   const [filtersOpen, setFiltersOpen] = useState(isNew)
   const [focusSearch, setFocusSearch] = useState(false)
-  const [added, setAdded] = useState(binder?.added ?? [])
+  const [added, setAdded] = useState(binder?.added ?? initialAdded ?? [])
   const [hidden] = useState(binder?.hidden ?? [])
   // Suggestion E: a removal (×) or a Show waits, struck through with Undo,
   // until Save.

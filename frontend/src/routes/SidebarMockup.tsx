@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import {
   IconLibrary,
   IconBooks,
   IconUser,
-  IconUserFilled,
   IconCloudUpload,
   IconHeart,
   IconCircleHalf2,
@@ -15,6 +14,8 @@ import {
   IconLayoutSidebarLeftExpandFilled,
   IconMenu2,
   IconX,
+  IconDots,
+  IconUserFilled,
   IconSelector,
   IconSettings,
   IconShieldLock,
@@ -24,35 +25,38 @@ import {
   IconDeviceDesktop,
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { BindersSection } from './MockSidebarBinders'
+import { BINDERS, PINNED_DEFAULT, type BinderListMode } from './mockBinders'
+import { formatRelativeWeeks } from '../lib/relativeWeeks'
+import {
+  ALL_MOCK_SETLISTS,
+  getUpcomingSetlists,
+  type MockSetlist,
+} from '../lib/setlistsMockupFixture'
 
-// Sidebar User Menu — replaces the static, inert "Local Library" footer
-// pill in both Sidebar.tsx (desktop) and MobileNav.tsx (mobile) with a
-// real account menu ("Identity card, dark popup" style, identity-dark),
-// which won over a plain light ContextMenu-style popup and a light-popup
-// identity-card variant. The real UserMenuButton.tsx now implements this
-// design — this mockup stays as a standing visual reference.
+// Setlists design pass — replaces the inert "Coming soon" placeholder
+// (Sidebar.tsx/MobileNav.tsx's own SETLISTS.length === 0 branch) with the
+// real design locked in across the Setlists artifact review: a divider
+// above the section (same rhythm as the divider between the primary and
+// secondary nav groups above it), the "Upcoming Sets" heading (a direct
+// correction — an earlier pass had this foldable and labeled "Setlists";
+// both dropped), up to ~5 soonest upcoming setlists sorted by gig date
+// (relative-date rows, abbreviated "wks" form — the fuller "weeks"
+// spelling is the Setlists Library page's own, more spacious version of the
+// same underlying formatRelativeWeeks helper), and a "⋯" menu on the
+// section header for "View All Setlists"/"Archive" — both real as of
+// Phase 12, linking to SetlistsLibraryMockup.tsx (/mockup/setlists-library).
 //
 // Hand-copied from Sidebar.tsx/MobileNav.tsx (nav items, collapse/drawer
-// mechanics) rather than importing them directly — standard mockup
-// convention (frozen, hand-maintained visual reference), and unavoidable
-// here anyway since this mockup's whole point is a change to those files'
-// own footer markup.
+// mechanics), same standing mockup convention every other sidebar-area
+// mockup here already follows — not nested
+// inside <AppShell/> for the same reason: this replaces the real shell's
+// own Setlists section, so nesting it inside the real shell would show two
+// competing sections.
 //
-// Not nested inside <AppShell/> in App.tsx, same reasoning as
-// mobile-nav-drawer and first-launch: this replaces AppShell's own sidebar
-// footer, so nesting it inside the real shell would show two competing
-// footers.
-//
-// Theme switcher in the popup: deliberately a compact icon-only
-// sliding-pill toggle (ThemeSwitcher below), not a re-skin of User/Admin Settings' own
-// full-width, text-labeled ThemeControl row — this is a quick-access popup
-// control, not a settings-page field, so the denser form factor fits the
-// context better (the fuller row-based control still exists, and still
-// belongs, on both Settings pages). `theme` state lives in the parent
-// (SidebarUserMenuMockup) and is passed to both UserMenuButton instances
-// (desktop rail + mobile drawer), so switching it in one preview stays in
-// sync with the other — same reasoning `identity`/`collapsed` already get
-// passed down rather than living inside UserMenuButton itself.
+// Fixture setlists are real Date objects computed relative to "now" at
+// render time (not hardcoded relative-date strings) so the relative labels
+// stay honest no matter when this mockup is actually viewed.
 
 interface NavItem {
   to: string
@@ -76,6 +80,17 @@ const SECONDARY_NAV_ITEMS: NavItem[] = [
   { to: '/learned', label: 'Learned', icon: IconCircleCheckFilled },
 ]
 
+// Shared fixture (lib/setlistsMockupFixture.ts) — same "my setlists"
+// universe the Add to Setlist popover searches across, so its own quick
+// list (computed with the same getUpcomingSetlists call) is honestly the
+// same data this section shows, not just visually similar. Cap at ~5
+// soonest upcoming (decision 10) — everything past this point is reached
+// via the "⋯" menu's "View All Setlists" item instead.
+const VISIBLE_SETLISTS = getUpcomingSetlists(ALL_MOCK_SETLISTS, 5)
+
+// The account menu at the sidebar's foot ("identity card, dark popup"),
+// from the former Sidebar User Menu mockup; the real one is
+// components/UserMenuButton.tsx.
 type IdentityKey = 'none' | 'singlepass' | 'oidc-admin' | 'oidc-member'
 
 interface Identity {
@@ -119,39 +134,6 @@ const IDENTITIES: Record<IdentityKey, Identity> = {
     isAdmin: false,
     showLogout: true,
   },
-}
-
-function IdentityStateToggle({
-  state,
-  onChange,
-}: {
-  state: IdentityKey
-  onChange: (state: IdentityKey) => void
-}) {
-  return (
-    // top-16 below md, not top-3 — this preview-only control would otherwise
-    // sit right over the mobile top bar's hamburger button at narrow
-    // widths (its own content wraps to several lines there, tall enough to
-    // reach into the top bar's row and steal its click). md:top-3 once the
-    // sidebar rail replaces that top bar and there's no hamburger to cover.
-    <div className="fixed top-16 right-3 z-30 flex max-w-[min(92vw,560px)] flex-wrap items-center gap-2 rounded-md border border-dashed border-border bg-paper-raised px-2.5 py-1.5 text-xs text-ink-soft shadow-sm md:top-3">
-      <span>Identity state</span>
-      <div className="flex flex-wrap overflow-hidden rounded border border-border">
-        {(Object.keys(IDENTITIES) as IdentityKey[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => onChange(key)}
-            className={`cursor-pointer px-2 py-1 ${
-              state === key ? 'bg-accent-fill text-white' : 'bg-paper hover:bg-paper-hover'
-            }`}
-          >
-            {IDENTITIES[key].label}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
 }
 
 type ThemePreview = 'light' | 'dark' | 'system'
@@ -413,49 +395,214 @@ function DrawerNavList({ items, onNavigate }: { items: NavItem[]; onNavigate: ()
   )
 }
 
-function SetlistsSlot({ collapsed }: { collapsed: boolean }) {
+// The "⋯" menu — same dismiss convention as ContextMenu.tsx (outside
+// click/Escape closes it). Both items are real as of Phase 12
+// (SetlistsLibraryMockup.tsx, /mockup/setlists-library) — decision 12's own
+// "the sidebar menu's 'Archive' item just scrolls/lands on its own
+// section" — "Archive" links straight to that page's `#archived` anchor,
+// "View All Setlists" to the bare page. Not wired to the eventual real
+// `/setlists` route (doesn't exist until Phase 15's real build), same
+// "link to whatever real destination actually exists today" posture
+// SetlistsLibraryMockup.tsx's own cards already take with `/mockup/setlist-details`.
+function SetlistsMenu() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onPointerDown(event: MouseEvent) {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false)
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
   return (
-    <div className="mt-6 flex flex-1 flex-col overflow-y-auto px-2">
-      {!collapsed && (
-        <span className="px-2 text-xs tracking-wide text-sidebar-text-dim uppercase">Setlists</span>
-      )}
-      {collapsed ? (
-        <span
-          title="Coming soon"
-          className="mt-1 flex size-10 items-center justify-center rounded-md font-display text-base font-medium text-sidebar-text"
-        >
-          C
-        </span>
-      ) : (
-        <span className="mt-1 truncate rounded-md px-2 py-1.5 font-display text-sm font-medium text-sidebar-text">
-          Coming soon
-        </span>
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-label="More setlist options"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex size-5 cursor-pointer items-center justify-center rounded text-sidebar-text-dim hover:text-sidebar-text"
+      >
+        <IconDots size={14} />
+      </button>
+      {open && (
+        // normal-case — a real bug, found via direct report: this menu is
+        // nested inside the section heading's own uppercase-styled row
+        // ("Upcoming Sets" + this trigger button share one flex container),
+        // and text-transform inherits through CSS regardless of this
+        // popup's own absolute positioning — "View All Setlists"/"Archive"
+        // were rendering as "VIEW ALL SETLISTS"/"ARCHIVE" even though the
+        // source text itself was already correctly Title Case.
+        // w-max (shrink to the widest item's own single-line width),
+        // max-w-[13rem] as a real ceiling rather than a guess — this menu
+        // only ever renders inside the Sidebar's own 256px rail or the
+        // MobileNav drawer (max 288px/85vw), both fixed, known-narrow
+        // containers, so a plain CSS cap is enough (no JS viewport
+        // measurement needed, unlike AddToSetlistPicker's own general-
+        // purpose floating popover). Once content would exceed that cap,
+        // normal CSS text wrapping takes over on its own — no
+        // whitespace-nowrap here, specifically so a hypothetical longer
+        // future item wraps onto a second line instead of overflowing the
+        // sidebar or getting clipped by it.
+        <div className="absolute top-6 right-0 z-10 w-max max-w-[13rem] overflow-hidden rounded-md border border-sidebar-border bg-sidebar-panel py-1 shadow-lg normal-case">
+          <Link
+            to="/mockup/setlists-library"
+            onClick={() => setOpen(false)}
+            className="block w-full cursor-pointer px-3 py-1.5 text-left text-[0.82rem] text-sidebar-text hover:bg-sidebar-menu-hover"
+          >
+            View All Setlists
+          </Link>
+          <Link
+            to="/mockup/setlists-library#archived"
+            onClick={() => setOpen(false)}
+            className="block w-full cursor-pointer px-3 py-1.5 text-left text-[0.82rem] text-sidebar-text hover:bg-sidebar-menu-hover"
+          >
+            Archive
+          </Link>
+        </div>
       )}
     </div>
   )
 }
 
-export function SidebarUserMenuMockup() {
-  useMockupTitle('Sidebar User Menu')
-  const [identityKey, setIdentityKey] = useState<IdentityKey>('none')
+// Shared between the desktop rail and the mobile drawer — same row shape
+// and "⋯" menu either side (mobile just has more room, no
+// collapsed/single-letter-circle variant to worry about). `setlists` is
+// passed in rather than read off the module-level fixture directly, so the
+// page-level "no upcoming sets" preview switcher below can swap it for an
+// empty array live.
+function SetlistsSection({
+  collapsed,
+  setlists,
+}: {
+  collapsed: boolean
+  // Always getUpcomingSetlists' own result (or []) — never the raw fixture
+  // — so gigDate is guaranteed present here, unlike MockSetlist's own now-
+  // nullable field.
+  setlists: (MockSetlist & { gigDate: string })[]
+}) {
+  if (collapsed) {
+    // Collapsed rail: no room for a label/chevron/menu row at all — just
+    // the same single-letter-circle treatment every other collapsed nav
+    // item already gets, one per setlist, still capped at 5. Nothing
+    // renders in the empty-preview state (no room for a message at this
+    // width either), same as any other icon-only rail section with
+    // nothing to show.
+    return (
+      <div className="mt-6 flex flex-col items-center gap-1 px-2">
+        {setlists.map((setlist) => (
+          <NavLink
+            key={setlist.id}
+            to={`/setlists/${setlist.id}`}
+            title={setlist.name}
+            className={({ isActive }) =>
+              `flex size-10 items-center justify-center rounded-md font-display text-base font-medium ${
+                isActive
+                  ? 'bg-sidebar-panel text-sidebar-text'
+                  : 'text-sidebar-text hover:bg-sidebar-hover'
+              }`
+            }
+          >
+            {setlist.name.charAt(0).toUpperCase()}
+          </NavLink>
+        ))}
+      </div>
+    )
+  }
+
+  return (
+    <div className="mt-6 flex flex-col px-2">
+      <div className="flex items-center justify-between px-2 py-0.5 text-xs tracking-wide text-sidebar-text-dim uppercase">
+        <span>Upcoming Sets</span>
+        <SetlistsMenu />
+      </div>
+      {setlists.length === 0 ? (
+        <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">No upcoming sets</p>
+      ) : (
+        <div className="mt-1 flex flex-col">
+          {setlists.map((setlist) => (
+            <NavLink
+              key={setlist.id}
+              to={`/setlists/${setlist.id}`}
+              className={({ isActive }) =>
+                `mt-1 flex items-center justify-between gap-2 truncate rounded-md px-2 py-1.5 font-display text-sm font-medium first:mt-0 ${
+                  isActive
+                    ? 'bg-sidebar-panel text-sidebar-text'
+                    : 'text-sidebar-text hover:bg-sidebar-hover'
+                }`
+              }
+            >
+              <span className="truncate">{setlist.name}</span>
+              <span className="shrink-0 font-sans text-xs font-normal text-sidebar-text-dim">
+                {formatRelativeWeeks(setlist.gigDate)}
+              </span>
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function SidebarMockup() {
+  useMockupTitle('Sidebar')
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [identityKey, setIdentityKey] = useState<IdentityKey>('none')
   // 'system', the real default for a device with no saved choice
   // (lib/theme.ts; the theme is per device).
   const [theme, setTheme] = useState<ThemePreview>('system')
   const identity = IDENTITIES[identityKey]
+  // Preview switcher for the "no upcoming sets" empty state — nothing
+  // equivalent exists in the real page (there, the list is just whatever
+  // GET /api/setlists actually returns); this lets both real states be
+  // seen live without editing the fixture by hand.
+  const [previewEmpty, setPreviewEmpty] = useState(false)
+  const previewSetlists = previewEmpty ? [] : VISIBLE_SETLISTS
+  // The Binders section (MockSidebarBinders.tsx), with its own previews.
+  const [noBinders, setNoBinders] = useState(false)
+  const [pins, setPins] = useState<string[]>(PINNED_DEFAULT)
+  const [binderMode, setBinderMode] = useState<BinderListMode>('pinnedFirst')
+  const binderProps = {
+    binders: noBinders ? [] : BINDERS,
+    pins,
+    onPins: setPins,
+    mode: binderMode,
+    onMode: setBinderMode,
+  }
+  // Proposal under review: with the sidebar showing (md: and up), the
+  // content column gets rounded corners where it meets the sidebar, the
+  // sidebar's color filling in behind them. 0 is today's square edge.
+  const [corner, setCorner] = useState<0 | 12 | 16 | 24>(16)
+  const cornerClass = {
+    0: '',
+    12: 'md:rounded-l-xl md:pl-1',
+    16: 'md:rounded-l-2xl md:pl-1',
+    24: 'md:rounded-l-3xl md:pl-1',
+  }[corner]
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-paper text-ink md:bg-sidebar-bg">
-      <IdentityStateToggle state={identityKey} onChange={setIdentityKey} />
-
+    <div
+      className={`flex h-dvh overflow-hidden bg-paper text-ink ${corner ? 'md:bg-sidebar-bg' : ''}`}
+    >
       {/* Desktop rail — hidden md:flex reproduces AppShell's own `hidden
           md:block` wrapper + Sidebar.tsx's internal flex-col in one class
           list, since this mockup isn't nested inside the real AppShell. */}
       <aside
         className={`select-none hidden h-dvh shrink-0 flex-col bg-sidebar-bg transition-[width] duration-150 md:flex ${
-          collapsed ? 'w-16' : 'w-64'
-        }`}
+          corner ? '' : 'border-r border-sidebar-border'
+        } ${collapsed ? 'w-16' : 'w-64'}`}
       >
         <div className="flex h-14 shrink-0 items-center justify-end px-3">
           <button
@@ -472,11 +619,17 @@ export function SidebarUserMenuMockup() {
           </button>
         </div>
 
-        <RailNavList items={NAV_ITEMS} collapsed={collapsed} />
-        <div className="mx-3 my-3 border-t border-sidebar-border" />
-        <RailNavList items={SECONDARY_NAV_ITEMS} collapsed={collapsed} />
-        <SetlistsSlot collapsed={collapsed} />
-
+        {/* Everything between the top row and the account card scrolls as
+            one, so a long Upcoming Sets list never squeezes the nav. The top
+            row and the account card stay pinned. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+          <RailNavList items={NAV_ITEMS} collapsed={collapsed} />
+          <div className="mx-3 my-3 border-t border-sidebar-border" />
+          <RailNavList items={SECONDARY_NAV_ITEMS} collapsed={collapsed} />
+          <SetlistsSection collapsed={collapsed} setlists={previewSetlists} />
+          <BindersSection collapsed={collapsed} {...binderProps} />
+          <div className="h-4 shrink-0" />
+        </div>
         <UserMenuButton
           identity={identity}
           collapsed={collapsed}
@@ -485,7 +638,9 @@ export function SidebarUserMenuMockup() {
         />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-paper md:rounded-l-2xl md:pl-1">
+      <div
+        className={`flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto bg-paper ${cornerClass}`}
+      >
         <div className="flex h-14 shrink-0 items-center gap-3 border-b border-sidebar-border bg-sidebar-bg px-3 md:hidden">
           <button
             type="button"
@@ -497,15 +652,98 @@ export function SidebarUserMenuMockup() {
           </button>
         </div>
 
-        <div className="m-4 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
-          Reference sample —{' '}
-          <span className="font-medium text-ink">
-            Sidebar User Menu, Option 2 (identity card, dark popup)
-          </span>
-          . Replaces the static "Local Library" footer pill with a real account menu. Switch the
-          identity state above, try collapsing the rail (the button at the top of the sidebar), and
-          resize below 768px (or use a phone) to see the mobile drawer's own footer — same trigger
-          and popup, just a wider drawer to sit in.
+        <div className="m-4 flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
+          <p>
+            Design mockup — <span className="font-medium text-ink">Sidebar</span>. Upcoming Sets
+            (the 5 soonest, with its ⋯ menu), Binders (below), and the account menu at the foot. Try
+            collapsing the rail, or narrow the window below 768px for the phone drawer.
+          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium text-ink-soft">Signed in:</span>
+            {(Object.keys(IDENTITIES) as IdentityKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setIdentityKey(key)}
+                className={`cursor-pointer rounded-full border px-2.5 py-1 ${
+                  identityKey === key
+                    ? 'border-accent bg-accent-soft text-accent'
+                    : 'border-border text-ink-soft hover:text-ink'
+                }`}
+              >
+                {IDENTITIES[key].label}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-medium text-ink-soft">Upcoming Sets:</span>
+            <button
+              type="button"
+              onClick={() => setPreviewEmpty(false)}
+              className={`cursor-pointer rounded-full border px-2.5 py-1 ${
+                !previewEmpty
+                  ? 'border-accent bg-accent-soft text-accent'
+                  : 'border-border text-ink-soft hover:text-ink'
+              }`}
+            >
+              Has upcoming sets
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewEmpty(true)}
+              className={`cursor-pointer rounded-full border px-2.5 py-1 ${
+                previewEmpty
+                  ? 'border-accent bg-accent-soft text-accent'
+                  : 'border-border text-ink-soft hover:text-ink'
+              }`}
+            >
+              No upcoming sets
+            </button>
+          </div>
+          <p>
+            <span className="font-medium text-ink">Binders</span> (under Upcoming Sets): at most 5,
+            pinned first or only pinned (switch in its ⋯, which also has New Binder…, Reorder
+            Pinned… and View All Binders). Collapsed, it’s one button with a flyout.
+          </p>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-medium text-ink-soft">Binders:</span>
+            {(
+              [
+                [false, 'Eight binders, three pinned'],
+                [true, 'None yet'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => setNoBinders(value)}
+                className={`cursor-pointer rounded-full border px-2.5 py-1 ${
+                  noBinders === value
+                    ? 'border-accent bg-accent-soft text-accent'
+                    : 'border-border text-ink-soft hover:text-ink'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium text-ink-soft">Content corners:</span>
+            {([0, 12, 16, 24] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setCorner(value)}
+                className={`cursor-pointer rounded-full border px-2.5 py-1 ${
+                  corner === value
+                    ? 'border-accent bg-accent-soft text-accent'
+                    : 'border-border text-ink-soft hover:text-ink'
+                }`}
+              >
+                {value === 0 ? 'Square (today)' : `${value}px`}
+              </button>
+            ))}
+          </div>
         </div>
 
         <main className="flex flex-1 flex-col gap-3 px-4 pb-8">
@@ -540,21 +778,17 @@ export function SidebarUserMenuMockup() {
           </button>
         </div>
 
-        <DrawerNavList items={NAV_ITEMS} onNavigate={() => setDrawerOpen(false)} />
-        <div className="mx-3 my-3 border-t border-sidebar-border" />
-        <DrawerNavList items={SECONDARY_NAV_ITEMS} onNavigate={() => setDrawerOpen(false)} />
-
-        <div className="mt-6 flex flex-1 flex-col overflow-y-auto px-2">
-          <span className="px-3 text-xs tracking-wide text-sidebar-text-dim uppercase">
-            Setlists
-          </span>
-          <div className="mt-1 flex flex-col">
-            <span className="truncate rounded-md px-3 py-2 font-display text-sm font-medium text-sidebar-text">
-              Coming soon
-            </span>
-          </div>
+        {/* Everything between the top row and the account card scrolls as
+            one, so a long Upcoming Sets list never squeezes the nav. The top
+            row and the account card stay pinned. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+          <DrawerNavList items={NAV_ITEMS} onNavigate={() => setDrawerOpen(false)} />
+          <div className="mx-3 my-3 border-t border-sidebar-border" />
+          <DrawerNavList items={SECONDARY_NAV_ITEMS} onNavigate={() => setDrawerOpen(false)} />
+          <SetlistsSection collapsed={false} setlists={previewSetlists} />
+          <BindersSection collapsed={false} {...binderProps} />
+          <div className="h-4 shrink-0" />
         </div>
-
         <UserMenuButton
           identity={identity}
           collapsed={false}

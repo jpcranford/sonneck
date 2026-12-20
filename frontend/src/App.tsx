@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getConfig, type AppConfig } from './api/config'
 import { getMe } from './api/auth'
@@ -45,8 +45,7 @@ import { UploadBookSplitMockup } from './routes/UploadBookSplitMockup'
 import { UploadBookTitlesMockup } from './routes/UploadBookTitlesMockup'
 import { UploadBookConfirmMockup } from './routes/UploadBookConfirmMockup'
 import { MobileNavDrawerMockup } from './routes/MobileNavDrawerMockup'
-import { SidebarUserMenuMockup } from './routes/SidebarUserMenuMockup'
-import { SidebarSetlistsMockup } from './routes/SidebarSetlistsMockup'
+import { SidebarMockup } from './routes/SidebarMockup'
 import { UserSettingsMockup } from './routes/UserSettingsMockup'
 import { AdminSettingsMockup } from './routes/AdminSettingsMockup'
 import { AuthChangeFlowMockup } from './routes/AuthChangeFlowMockup'
@@ -233,15 +232,13 @@ function AppRoutes() {
           mockup needs to be reachable without AppShell's sidebar wrapped
           around it, same reasoning as mobile-nav-drawer above. */}
       <Route path="mockup/first-launch" element={<FirstLaunchMockup />} />
-      {/* Not nested inside <AppShell /> either — replaces AppShell's own
-          sidebar footer (both the desktop rail and MobileNavDrawer), so
-          nesting it inside the real shell would show a second, competing
-          footer alongside this one's. */}
-      <Route path="mockup/sidebar-user-menu" element={<SidebarUserMenuMockup />} />
-      {/* Also not nested inside <AppShell /> — replaces the real shell's
-          own Setlists section (both the desktop rail and MobileNavDrawer),
-          same reasoning as sidebar-user-menu above. */}
-      <Route path="mockup/sidebar-setlists" element={<SidebarSetlistsMockup />} />
+      {/* Not nested inside <AppShell /> either — it draws its own whole
+          sidebar (desktop rail and phone drawer), so nesting it inside the
+          real shell would show two. The two older addresses, from when the
+          account menu and the setlists had a mockup each, lead here. */}
+      <Route path="mockup/sidebar" element={<SidebarMockup />} />
+      <Route path="mockup/sidebar-user-menu" element={<Navigate to="/mockup/sidebar" replace />} />
+      <Route path="mockup/sidebar-setlists" element={<Navigate to="/mockup/sidebar" replace />} />
       {/* Also not nested inside <AppShell /> — a full-page boot-time gate,
           same reasoning as first-launch above (reached before the real app
           — sidebar included — is ever shown). */}
