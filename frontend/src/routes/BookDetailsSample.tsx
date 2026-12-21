@@ -719,7 +719,7 @@ export function BookDetailsSample() {
 
   // Ported from BookDetailsPage.tsx's own fix: the cover box
   // no longer force-crops into aspect-[2/3]. customCoverUrl is a real
-  // uploaded image (via URL.createObjectURL below), so it gets the same
+  // uploaded image (redrawn on a canvas below), so it gets the same
   // onLoad/loading-placeholder treatment as the real page. SheetThumb (the
   // synthetic stand-in for "no custom cover, rendered PDF page instead")
   // has no async load to wait for, so it just gets a permanent aspect box
@@ -735,17 +735,29 @@ export function BookDetailsSample() {
     coverFileInputRef.current?.click()
   }
 
+  // The picked image is decoded and redrawn on a canvas (at most 600px on
+  // its long side, plenty for a 150px cover), and the cover shows that
+  // drawing: nothing from the file input itself ever reaches an <img>'s
+  // src (CodeQL's js/xss-through-dom), and a file that isn't an image just
+  // does nothing.
   function handleCoverFileChosen(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    if (file) {
-      if (customCoverUrl) URL.revokeObjectURL(customCoverUrl)
-      setCustomCoverUrl(URL.createObjectURL(file))
-    }
     event.target.value = ''
+    if (!file) return
+    createImageBitmap(file)
+      .then((bitmap) => {
+        const scale = Math.min(1, 600 / Math.max(bitmap.width, bitmap.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(bitmap.width * scale)
+        canvas.height = Math.round(bitmap.height * scale)
+        canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+        bitmap.close()
+        setCustomCoverUrl(canvas.toDataURL('image/png'))
+      })
+      .catch(() => {})
   }
 
   function handleRemoveCustomCover() {
-    if (customCoverUrl) URL.revokeObjectURL(customCoverUrl)
     setCustomCoverUrl(null)
   }
 
