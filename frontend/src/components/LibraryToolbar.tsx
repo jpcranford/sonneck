@@ -158,10 +158,14 @@ export function LibraryToolbar<Field extends string>({
     { title: shortcutTitle },
   )
 
+  // In the page (Binder Details), the bar sits above the grid's cards, so
+  // its Sort menu opens over their badges rather than under them.
   const bar = (
     <div
       className={
-        inline ? 'mb-4 flex flex-col gap-3' : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
+        inline
+          ? 'relative z-20 mb-4 flex flex-col gap-3'
+          : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
       }
     >
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)]">

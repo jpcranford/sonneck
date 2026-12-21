@@ -858,7 +858,9 @@ export function MockLibraryView({
   const toolbar = (
     <div
       className={
-        toolbarInline ? 'mb-4 flex flex-col gap-3' : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
+        toolbarInline
+          ? 'relative z-20 mb-4 flex flex-col gap-3'
+          : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
       }
     >
       {/* Option 2 (under review): Search centered on the toolbar itself.
