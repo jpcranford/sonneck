@@ -26,6 +26,7 @@ import {
   type PieceFilterState,
   type TriState,
 } from '../lib/pieceFilterState'
+import { useStuck } from '../hooks/useStuck'
 import { CONTENT_MAX_W, WIDE_CONTENT_MAX_W } from '../lib/layout'
 import { usePageTitle } from '../lib/usePageTitle'
 import { useViewPreference } from '../lib/useViewPreference'
@@ -102,6 +103,10 @@ interface PieceBrowseViewProps {
   /** Rendered above the pieces, in the scrolling area (Binder Details'
    * title and summary). */
   header?: ReactNode
+  /** With toolbarInline, the toolbar sticks to the top as the page scrolls
+   * (its rule under it, as the libraries' toolbar), and this row shows above
+   * it once it has (Binder Details' mini header). */
+  stuckHeader?: ReactNode
   /** The search, Filters, Sort and grid/list row sits in the page under
    * `header` instead of pinned at the top (Binder Details, layout E). */
   toolbarInline?: boolean
@@ -158,12 +163,14 @@ export function PieceBrowseView({
   pageTitle,
   viewKey,
   header,
+  stuckHeader,
   toolbarInline = false,
   initialSort,
   onSortChange,
   ofTotal,
   extraShortcuts,
 }: PieceBrowseViewProps) {
+  const [stuckMarker, stuck] = useStuck<HTMLDivElement>()
   // backLabel already carries this view's own display name ("Library",
   // "Favorites", "Want to Learn", "Currently Practicing", "Learned") for
   // its "back to X" purpose elsewhere — reused as-is for the tab title
@@ -540,7 +547,21 @@ export function PieceBrowseView({
         }
       >
         {header}
-        {toolbarInline && toolbar}
+        {toolbarInline && (
+          <>
+            <div ref={stuckMarker} aria-hidden="true" />
+            <div
+              // The rule under it and 16px above and below the controls, as
+              // the libraries' own toolbar has.
+              className="sticky top-0 z-20 -mx-6 mb-4 border-b border-border bg-paper px-6 py-4 md:-mx-8 md:px-8"
+            >
+              {stuck && stuckHeader && (
+                <div className="mb-3 flex min-w-0 items-center gap-2.5">{stuckHeader}</div>
+              )}
+              {toolbar}
+            </div>
+          </>
+        )}
         {isLoading && <p className="p-8 text-center text-ink-soft">Loading…</p>}
 
         {isError && (

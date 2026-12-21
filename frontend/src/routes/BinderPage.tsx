@@ -243,6 +243,49 @@ export function BinderPage() {
         gridCardSize="compact"
         header={header}
         toolbarInline
+        // Once the title scrolls away (E of
+        // https://claude.ai/artifact/MoNLXB71oevDTUUQ4TZ73m): the binder's kind,
+        // name and count over the stuck toolbar, with Pin and Edit Binder.
+        stuckHeader={
+          <>
+            {binder.savedQuery !== null ? (
+              <SmartBinderIcon size={16} className="shrink-0 text-ink-soft" />
+            ) : (
+              <BinderIcon size={16} className="shrink-0 text-ink-soft" />
+            )}
+            <span className="min-w-0 truncate font-display text-base font-medium text-ink">
+              {binder.name}
+            </span>
+            <span className="shrink-0 text-sm text-ink-soft">
+              • {binder.pieceCount} {binder.pieceCount === 1 ? 'piece' : 'pieces'}
+            </span>
+            <span className="ml-auto flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void togglePin()}
+                aria-label={pinned ? 'Unpin' : 'Pin to top'}
+                aria-pressed={pinned}
+                title={
+                  pinned ? 'Unpin from the top of the sidebar' : 'Pin to the top of the sidebar'
+                }
+                className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
+              >
+                <HitArea />
+                {pinned ? <IconPinFilled size={15} /> : <IconPin size={15} />}
+              </button>
+              <button
+                type="button"
+                onClick={openEdit}
+                aria-label="Edit Binder"
+                title="Edit Binder"
+                className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
+              >
+                <HitArea />
+                <IconEditFilled size={15} />
+              </button>
+            </span>
+          </>
+        }
         ofTotal={binder.pieceCount}
         initialSort={{ field: binder.sortField, direction: binder.sortDir }}
         onSortChange={({ field, direction }) => {
@@ -343,7 +386,7 @@ function BinderTitle({ binder }: { binder: Binder }) {
   const chip = 'rounded-full border px-3 py-1 text-xs font-medium'
   const count = `${binder.pieceCount} ${binder.pieceCount === 1 ? 'piece' : 'pieces'}`
   return (
-    <div className="mb-4 flex flex-col gap-1.5 border-b border-border pt-1 pb-5">
+    <div className="flex flex-col gap-1.5 pt-1 pb-2">
       <h1 className="min-w-0 font-display text-3xl font-medium break-words text-ink">
         {binder.name}
       </h1>

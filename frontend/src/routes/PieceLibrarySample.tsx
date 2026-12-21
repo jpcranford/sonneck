@@ -21,6 +21,7 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
+import { useStuck } from '../hooks/useStuck'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { SmartBinderIcon } from './MockBinderIcons'
@@ -736,6 +737,7 @@ export function MockLibraryView({
   shortcutTitle = 'Library',
   extraShortcuts = [],
   header,
+  stuckHeader,
   emptyAll,
   noMatch,
   ofTotal = false,
@@ -753,6 +755,10 @@ export function MockLibraryView({
   extraShortcuts?: Shortcut[]
   // Rendered at the top of the scrolling area, above the cards.
   header?: ReactNode
+  /** With toolbarInline, the toolbar sticks to the top as the page scrolls,
+   * and this row shows above it once it has (Binder Details' mini header, E of
+   * https://claude.ai/artifact/MoNLXB71oevDTUUQ4TZ73m). */
+  stuckHeader?: ReactNode
   // Shown when `universe` itself is empty.
   emptyAll?: EmptyMessage
   // Overrides the no-match message for a search or filter that finds nothing.
@@ -776,6 +782,7 @@ export function MockLibraryView({
   // from <binder>"); none by default.
   cardMenu?: (piece: MockPiece) => ContextMenuItem[]
 }) {
+  const [stuckMarker, stuck] = useStuck<HTMLDivElement>()
   const [query, setQuery] = useState('')
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [sortField, setSortField] = useState<SortField>(initialSort.field)
@@ -859,7 +866,7 @@ export function MockLibraryView({
     <div
       className={
         toolbarInline
-          ? 'relative z-20 mb-4 flex flex-col gap-3'
+          ? 'relative z-20 flex flex-col gap-3'
           : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
       }
     >
@@ -1038,7 +1045,21 @@ export function MockLibraryView({
         }
       >
         {header}
-        {toolbarInline && toolbar}
+        {toolbarInline && (
+          <>
+            <div ref={stuckMarker} aria-hidden="true" />
+            <div
+              // The rule under it and 16px above and below the controls, as the
+              // Piece Library's toolbar has.
+              className="sticky top-0 z-20 -mx-6 mb-4 border-b border-border bg-paper px-6 py-4 md:-mx-8 md:px-8"
+            >
+              {stuck && stuckHeader && (
+                <div className="mb-3 flex min-w-0 items-center gap-2.5">{stuckHeader}</div>
+              )}
+              {toolbar}
+            </div>
+          </>
+        )}
 
         {showCountLine && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">

@@ -164,7 +164,7 @@ export function LibraryToolbar<Field extends string>({
     <div
       className={
         inline
-          ? 'relative z-20 mb-4 flex flex-col gap-3'
+          ? 'relative z-20 flex flex-col gap-3'
           : `${WIDE_CONTENT_MAX_W} flex flex-col gap-3 p-4`
       }
     >

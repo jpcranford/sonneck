@@ -136,6 +136,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'A binder’s page: the details toolbar, the title, a summary led by Smart or Manual binder, then search, Filters, Sort and grid/list. Recital Rep and Sunday Prelude each hold a book: remove one of its pieces, then see Edit Binder (E), which also adds books.',
         testing: [
           'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
+          'Scrolled down, the toolbar sticks with a name, Pin and Edit row above it.',
         ],
       },
       {

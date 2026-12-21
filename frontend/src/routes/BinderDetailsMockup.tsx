@@ -88,10 +88,10 @@ function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) 
   return (
     // Layout E of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR: no card.
     // Like Setlist Details, the title sits on the page itself, with the
-    // summary under it (led by the binder's kind) and a rule before the
-    // search, Filters, Sort and grid/list row; the actions are in the details
-    // toolbar above.
-    <div className="mb-4 flex flex-col gap-1.5 border-b border-border pt-1 pb-5">
+    // summary under it (led by the binder's kind), then the search, Filters,
+    // Sort and grid/list row with a rule under it, as the Piece Library's
+    // toolbar has; the actions are in the details toolbar above.
+    <div className="flex flex-col gap-1.5 pt-1 pb-2">
       <h1 className="min-w-0 font-display text-3xl font-medium break-words text-ink">
         {binder.name}
       </h1>
@@ -1041,12 +1041,12 @@ export function BinderDetailsMockup() {
         <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           <p>
             Design mockup — <span className="font-medium text-ink">Binder Details</span>, layout E
-            (the details pages’ toolbar, the title on the page, the controls under a rule). Search,
-            Filters, Sort and grid/list work on the binder’s pieces; each binder keeps the sort you
-            last used. A piece’s right-click menu ends with Remove from the binder (Undo in the
-            toast). Pin, Edit Binder (E) and Delete work too. In Edit Binder, Edit search and
-            filters… shows the library mockup’s own Filter Drawer sections, as the app’s Filter
-            Drawer would. Nothing is saved.
+            (the details pages’ toolbar, the title on the page, the controls over a rule, as the
+            Piece Library’s toolbar). Search, Filters, Sort and grid/list work on the binder’s
+            pieces; each binder keeps the sort you last used. A piece’s right-click menu ends with
+            Remove from the binder (Undo in the toast). Pin, Edit Binder (E) and Delete work too. In
+            Edit Binder, Edit search and filters… shows the library mockup’s own Filter Drawer
+            sections, as the app’s Filter Drawer would. Nothing is saved.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span>Binder:</span>
@@ -1092,6 +1092,49 @@ export function BinderDetailsMockup() {
           { key: 'p', label: 'Toggle pin', run: togglePin },
         ]}
         header={<BinderHeader binder={binder} count={universe.length} />}
+        // Once the title scrolls away (E of
+        // https://claude.ai/artifact/MoNLXB71oevDTUUQ4TZ73m): the binder's kind,
+        // name and count over the toolbar, with Pin and Edit Binder at hand.
+        stuckHeader={
+          <>
+            {binder.smart ? (
+              <SmartBinderIcon size={16} className="shrink-0 text-ink-soft" />
+            ) : (
+              <BinderIcon size={16} className="shrink-0 text-ink-soft" />
+            )}
+            <span className="min-w-0 truncate font-display text-base font-medium text-ink">
+              {binder.name}
+            </span>
+            <span className="shrink-0 text-sm text-ink-soft">
+              • {universe.length} {universe.length === 1 ? 'piece' : 'pieces'}
+            </span>
+            <span className="ml-auto flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={togglePin}
+                aria-label={isPinned ? 'Unpin' : 'Pin to top'}
+                aria-pressed={isPinned}
+                title={
+                  isPinned ? 'Unpin from the top of the sidebar' : 'Pin to the top of the sidebar'
+                }
+                className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
+              >
+                <span data-hit aria-hidden="true" className="hit-area" />
+                {isPinned ? <IconPinFilled size={15} /> : <IconPin size={15} />}
+              </button>
+              <button
+                type="button"
+                onClick={openEdit}
+                aria-label="Edit Binder"
+                title="Edit Binder"
+                className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
+              >
+                <span data-hit aria-hidden="true" className="hit-area" />
+                <IconEditFilled size={15} />
+              </button>
+            </span>
+          </>
+        }
         // The piece menu, as on every piece card, ending with this page's own
         // one item for taking a piece out (first binders artifact, §8).
         cardMenu={(piece) => [
