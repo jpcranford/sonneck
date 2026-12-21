@@ -21,6 +21,7 @@ import {
 } from '../lib/setlistsMockupFixture'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { EditSetlistModal } from './EditSetlistMockup'
+import { runningOrderLayout } from '../lib/runningOrder'
 import { formatDateOnly, todayDateOnly } from '../lib/dateOnly'
 import { confirmAction } from '../lib/dialogs'
 import { useShortcuts } from '../lib/shortcuts'
@@ -195,8 +196,6 @@ const PROGRAMS: Record<string, ProgramEntry[]> = {
   '9': [P(51), P(52)],
 }
 
-const PAGE_HEIGHT = 66 // % of the box
-
 function pageAspect(e: ProgramEntry): number {
   return e.kind === 'piece' && e.landscape ? 11 / 8.5 : 8.5 / 11
 }
@@ -205,12 +204,9 @@ function pageAspect(e: ProgramEntry): number {
 function ProgramSheet({ entry }: { entry: ProgramEntry }) {
   if (entry.kind === 'custom') {
     return (
-      // The page at its own shape, against the frame's right edge.
-      <span className="score-page flex h-full w-full justify-end bg-white">
-        <span className="flex aspect-[8.5/11] h-full shrink-0 flex-col items-center justify-center gap-[6%] px-[12%] text-center text-[#5c5349]">
-          <span className="aspect-square w-[7%] rotate-45 bg-[#b3a99e]" />
-          <span className="font-display text-[7.5px] leading-tight italic">{entry.name}</span>
-        </span>
+      <span className="score-page flex h-full w-full flex-col items-center justify-center gap-[6%] bg-white px-[12%] text-center text-[#5c5349]">
+        <span className="aspect-square w-[7%] rotate-45 bg-[#b3a99e]" />
+        <span className="font-display text-[7.5px] leading-tight italic">{entry.name}</span>
       </span>
     )
   }
@@ -222,7 +218,7 @@ function ProgramSheet({ entry }: { entry: ProgramEntry }) {
   return (
     <svg
       viewBox={`0 0 ${w} ${h}`}
-      preserveAspectRatio="xMaxYMin slice"
+      preserveAspectRatio="none"
       className="score-page block h-full w-full"
       aria-hidden="true"
     >
@@ -273,15 +269,10 @@ function RunningOrder({ entries }: { entries: ProgramEntry[] }) {
   }
   const shown = entries.slice(0, 7)
   const extra = entries.length - shown.length
-  // Every page takes the opener's frame (its width in % of the 3:2 box:
-  // height share × its shape × 2/3), a different-shaped page cropped to it
-  // from the top and flush with its right edge, the one that shows past the
-  // page in front, so no page grows past it and covers the ones behind.
-  const width = (PAGE_HEIGHT / 100) * pageAspect(shown[0]) * (2 / 3) * 100
-  // Each page starts one step after the last: a little more than a page
-  // apart when there's room, closer as the program grows, all inside 92%.
-  const step = shown.length > 1 ? Math.min(width * 1.06, (92 - width) / (shown.length - 1)) : 0
-  const left0 = (100 - (step * (shown.length - 1) + width)) / 2
+  // One size for every page (the same diagonal), each at its own shape
+  // (lib/runningOrder.ts, shared with the real card).
+  const { widths, lefts } = runningOrderLayout(shown.map(pageAspect))
+
   return (
     <>
       {shown.map((e, i) => (
@@ -291,9 +282,9 @@ function RunningOrder({ entries }: { entries: ProgramEntry[] }) {
           key={i}
           className="absolute overflow-hidden rounded-[3px] border border-border bg-white shadow-md"
           style={{
-            height: `${PAGE_HEIGHT}%`,
-            width: `${width}%`,
-            left: `${left0 + i * step}%`,
+            width: `${widths[i]}%`,
+            aspectRatio: pageAspect(e),
+            left: `${lefts[i]}%`,
             bottom: '14%',
             zIndex: 20 - i,
           }}
