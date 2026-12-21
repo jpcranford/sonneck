@@ -1,4 +1,5 @@
 import { getPersonPortraitUrl } from '../api/people'
+import { personInitials } from '../lib/personInitials'
 import type { Person } from '../api/types'
 import { PALETTE } from '../lib/pieceSplitLogic'
 
@@ -10,15 +11,7 @@ import { PALETTE } from '../lib/pieceSplitLogic'
 // which only applies between a mockup and its real counterpart.
 export function PersonAvatar({ person, className }: { person: Person; className: string }) {
   const color = PALETTE[person.id % PALETTE.length]
-  const initials = person.name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .filter(Boolean)
-  const initialsText =
-    initials.length === 0
-      ? '?'
-      : (initials[0] + (initials[initials.length - 1] ?? '')).toUpperCase()
+  const initialsText = personInitials(person.name)
   return (
     <div
       className={`relative aspect-[3/4] overflow-hidden rounded-[50%] border border-border [container-type:inline-size] ${className}`}

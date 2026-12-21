@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { personInitials } from '../lib/personInitials'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { IconMinus, IconPlus, IconSlash, IconX } from '@tabler/icons-react'
@@ -56,18 +57,6 @@ function piecesLabel(person: Person): string {
   return `${person.pieceCount} ${person.pieceCount === 1 ? 'piece' : 'pieces'}`
 }
 
-function initials(name: string): string {
-  const letters = name
-    .replace(/[^\w\s.À-ɏ]/g, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w.replace('.', '')[0])
-    .filter(Boolean)
-  if (letters.length === 0) return '?'
-  if (letters.length === 1) return letters[0].toUpperCase()
-  return (letters[0] + letters[letters.length - 1]).toUpperCase()
-}
-
 // Oval — aspect-[3/4] + rounded-[50%] (a true percentage border-radius,
 // computed independently per axis), not rounded-full (a fixed huge pixel
 // radius that clips a non-square box to a stadium shape, not an ellipse).
@@ -89,7 +78,7 @@ function PersonAvatar({ person, className }: { person: Person; className: string
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center font-display font-medium text-white text-[26cqw]">
-          {initials(person.name)}
+          {personInitials(person.name)}
         </div>
       )}
     </div>

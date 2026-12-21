@@ -1,4 +1,5 @@
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
+import { personInitials } from '../lib/personInitials'
 import { Link } from 'react-router-dom'
 import {
   IconArrowLeft,
@@ -492,15 +493,7 @@ function PersonAvatar({
   className: string
 }) {
   const color = PALETTE[paletteIndex % PALETTE.length]
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w[0])
-    .filter(Boolean)
-  const initialsText =
-    initials.length === 0
-      ? '?'
-      : (initials[0] + (initials[initials.length - 1] ?? '')).toUpperCase()
+  const initialsText = personInitials(name)
   return (
     <div
       className={`relative aspect-[3/4] overflow-hidden rounded-[50%] border border-border [container-type:inline-size] ${className}`}

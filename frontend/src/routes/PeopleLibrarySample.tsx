@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { personInitials } from '../lib/personInitials'
 import { useForm } from 'react-hook-form'
 import {
   IconArrowDown,
@@ -270,18 +271,6 @@ function piecesLabel(person: MockPerson): string {
   return `${person.pieceCount} ${person.pieceCount === 1 ? 'piece' : 'pieces'}`
 }
 
-function initials(name: string): string {
-  const letters = name
-    .replace(/[^\w\s.À-ɏ]/g, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w.replace('.', '')[0])
-    .filter(Boolean)
-  if (letters.length === 0) return '?'
-  if (letters.length === 1) return letters[0].toUpperCase()
-  return (letters[0] + letters[letters.length - 1]).toUpperCase()
-}
-
 // Hand-authored bust silhouette (no AI-generated art — CLAUDE.md > No AI-
 // generated assets), identical formula to both approved Artifacts' own
 // placeholder: a circle head + one smooth bezier for the shoulders, in a
@@ -321,7 +310,7 @@ function PersonAvatar({ person, className }: { person: MockPerson; className: st
         // caller (~150px grid card vs. ~44px list row), and a fixed size
         // would read as oversized at one and tiny at the other.
         <div className="flex h-full w-full items-center justify-center font-display font-medium text-white text-[26cqw]">
-          {initials(person.name)}
+          {personInitials(person.name)}
         </div>
       )}
     </div>
