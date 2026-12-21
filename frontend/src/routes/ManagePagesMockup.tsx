@@ -164,13 +164,22 @@ export function ManagePagesWindow({
               <>
                 Sheet Viewer shows{' '}
                 <span className="font-medium text-ink">
-                  pages {first}&ndash;{last}
+                  {first === last ? (
+                    <>page {first}</>
+                  ) : (
+                    <>
+                      pages {first}&ndash;{last}
+                    </>
+                  )}
                 </span>{' '}
                 &bull; {skipped} skipped
               </>
             ) : (
               <>
-                Sheet Viewer shows <span className="font-medium text-ink">all {n} pages</span>
+                Sheet Viewer shows{' '}
+                <span className="font-medium text-ink">
+                  {n === 1 ? 'its one page' : `all ${n} pages`}
+                </span>
               </>
             )}
           </span>
