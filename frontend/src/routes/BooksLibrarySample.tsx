@@ -311,11 +311,13 @@ function BookCoverCard({ book }: { book: MockBook }) {
       {/* aspect-[var] via style, not a Tailwind aspect-[W/H] class — the
           ratio is per-book data here (coverAspect), not a fixed design
           constant, so it can't be a static utility class. */}
-      <div
-        className="relative overflow-hidden rounded-md border border-border shadow-sm transition-shadow hover:shadow-lg"
-        style={{ aspectRatio: `${aspectW} / ${aspectH}` }}
-      >
-        <CoverPlaceholder book={book} />
+      {/* Drawn as a book (H of https://claude.ai/artifact/FJ6tzbfJDPTLkVxJN8MNpx):
+          a spine crease on the cover, a sliver of pages along the fore-edge
+          (index.css's .book-cover / .book-cover-face). */}
+      <div className="book-cover">
+        <div className="book-cover-face" style={{ aspectRatio: `${aspectW} / ${aspectH}` }}>
+          <CoverPlaceholder book={book} />
+        </div>
         <span className="absolute right-2 bottom-1.5 flex items-center gap-1 rounded-full bg-scrim/82 px-[7px] py-[2px] text-[0.7rem] font-semibold text-white">
           {book.pieceCount}
           <IconClefStaff size={12} />
@@ -345,7 +347,11 @@ function BookCardMenu({ book, children }: { book: MockBook; children: ReactNode 
   const [bookIn, setBookIn] = useState<string[]>([])
   const [pins] = usePinnedBinders()
   return (
-    <div className="relative">
+    // A one-cell grid, as the real BookContextMenu's: it passes the grid
+    // row's stretched height down to the card, which bottom-aligns its
+    // cover by it; min-w-0 and minmax(0, 1fr) keep a long credit line from
+    // widening the card past its column (Firefox).
+    <div className="relative grid min-w-0 grid-cols-1">
       <ContextMenu
         hideTriggerButton
         items={[

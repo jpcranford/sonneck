@@ -63,8 +63,11 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
     return (
       // A one-cell grid: it anchors the Add to Binder picker, and passes the
       // grid row's stretched height down to the card as the menu's own
-      // wrapper did (BookGridCard bottom-aligns its cover by it).
-      <div ref={cardRef} className="grid">
+      // wrapper did (BookGridCard bottom-aligns its cover by it). Its one
+      // column is minmax(0, 1fr) and it can shrink (min-w-0), so a long
+      // credit line can't widen the card past its column, as Firefox
+      // otherwise lets it, stretching the cover with it.
+      <div ref={cardRef} className="grid min-w-0 grid-cols-1">
         <ContextMenu
           ref={ref}
           hideTriggerButton={hideTriggerButton}

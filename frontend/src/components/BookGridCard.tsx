@@ -61,31 +61,34 @@ export function BookGridCard({ book }: BookGridCardProps) {
         to={`/books/${book.id}`}
         className="flex h-full flex-col justify-end gap-2 text-left"
       >
-        <div
-          className={`relative overflow-hidden rounded-md border border-border bg-paper-sunken shadow-sm transition-shadow hover:shadow-lg ${coverLoaded ? '' : 'aspect-[2/3]'}`}
-        >
-          {book.hasCustomCover || book.fileHash ? (
-            <img
-              key={coverSource}
-              src={getBookCoverUrl(book.id, book.coverImageHash ?? thumbVersion(book.fileHash))}
-              onLoad={() => setCoverLoaded(true)}
-              alt=""
-              loading="lazy"
-              ref={cancelImageOnUnmount}
-              className={coverLoaded ? 'block h-auto w-full' : 'invisible h-full w-full'}
-            />
-          ) : (
-            // A manually created book (migration 00014) has no file to
-            // render a cover from — file-x on flat-sunken. Icon color is
-            // ink-fainter, a solid token, not a translucent ink-soft
-            // opacity utility: Tabler icons are several overlapping <path>
-            // strokes, so a translucent color re-blends at every overlap
-            // (e.g. file-x's corners), leaving visibly darker patches
-            // there.
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2">
-              <IconFileX size={28} className="text-ink-fainter" />
-            </div>
-          )}
+        {/* Drawn as a book (H of https://claude.ai/artifact/FJ6tzbfJDPTLkVxJN8MNpx):
+            a spine crease on the cover and a sliver of pages along the
+            fore-edge (index.css's .book-cover / .book-cover-face). */}
+        <div className="book-cover">
+          <div className={`book-cover-face bg-paper-sunken ${coverLoaded ? '' : 'aspect-[2/3]'}`}>
+            {book.hasCustomCover || book.fileHash ? (
+              <img
+                key={coverSource}
+                src={getBookCoverUrl(book.id, book.coverImageHash ?? thumbVersion(book.fileHash))}
+                onLoad={() => setCoverLoaded(true)}
+                alt=""
+                loading="lazy"
+                ref={cancelImageOnUnmount}
+                className={coverLoaded ? 'block h-auto w-full' : 'invisible h-full w-full'}
+              />
+            ) : (
+              // A manually created book (migration 00014) has no file to
+              // render a cover from — file-x on flat-sunken. Icon color is
+              // ink-fainter, a solid token, not a translucent ink-soft
+              // opacity utility: Tabler icons are several overlapping <path>
+              // strokes, so a translucent color re-blends at every overlap
+              // (e.g. file-x's corners), leaving visibly darker patches
+              // there.
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2">
+                <IconFileX size={28} className="text-ink-fainter" />
+              </div>
+            )}
+          </div>
           <span className="absolute right-2 bottom-1.5 flex items-center gap-1 rounded-full bg-scrim/82 px-[7px] py-[2px] text-[0.7rem] font-semibold text-white">
             {book.pieceCount}
             <IconClefStaff size={12} />

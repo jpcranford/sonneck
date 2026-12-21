@@ -510,6 +510,9 @@
   --color-paper-hover: #f1eee8;
   /* Hairlines: card, field and button outlines, dividers, the off switch track. */
   --color-border: #e4e0d8;
+  /* A book cover's fore-edge: the sliver of pages beside a Books library cover (.book-cover), and its outer line. */
+  --color-page-edge: #ece7de;
+  --color-page-edge-line: #d8d1c5;
 
   /* The sidebar and mobile nav drawer background. */
   --color-sidebar-bg: #0f0c0b;
@@ -669,6 +672,8 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
   --color-paper-sunken: #1b1714;
   --color-paper-hover: #3b342e;
   --color-border: #423931;
+  --color-page-edge: #cfc8bc;
+  --color-page-edge-line: #a99f91;
 
   --color-sidebar-bg: #0f0c0b;
   --color-sidebar-panel: #2f2723;
@@ -825,6 +830,50 @@ body {
    visible on a white window, where a plain white knob vanished. Plain CSS
    because a range input's track and knob are browser pseudo-elements, one
    set per engine. --slider-fill is the filled share, set by the component. */
+/* A Books library cover drawn as a book (H of
+   https://claude.ai/artifact/FJ6tzbfJDPTLkVxJN8MNpx): .book-cover is the
+   book, its pages showing as one sliver along the fore-edge (the right),
+   corners squarer at the spine; .book-cover-face is the cover itself,
+   with a shaded hinge down its left edge where it bends at the spine.
+   Shadows come from the theme's --shadow-* (theme-aware). */
+@layer components {
+  .book-cover {
+    position: relative;
+    margin-right: 3px;
+    border-radius: 2px 4px 4px 2px;
+    box-shadow:
+      3px 0 0 -0.5px var(--color-page-edge),
+      3px 0 0 0 var(--color-page-edge-line),
+      var(--shadow-sm);
+    transition: box-shadow 150ms;
+  }
+  .book-cover:hover {
+    box-shadow:
+      3px 0 0 -0.5px var(--color-page-edge),
+      3px 0 0 0 var(--color-page-edge-line),
+      var(--shadow-lg);
+  }
+  .book-cover-face {
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px 4px 4px 2px;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06);
+  }
+  .book-cover-face::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.2) 0,
+      rgb(0 0 0 / 0.05) 3%,
+      rgb(255 255 255 / 0.25) 4%,
+      transparent 7.5%
+    );
+  }
+}
+
 @layer components {
   .slider {
     appearance: none;

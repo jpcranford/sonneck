@@ -71,6 +71,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/books-library',
         name: 'Books Library — Sort/Filter',
         note: 'Grid/list match the real BookGridCard/BookListCard, with the Piece Library’s Filter Drawer and Sort, adjusted for Books’ lighter facets. Right-click or long-press a book for its menu: Add to Binder adds the whole book. Interactive against 8 fixture books.',
+        testing: ['Grid covers drawn as books: a spine crease and a sliver of pages, both themes.'],
       },
       {
         to: '/mockup/people-library',
