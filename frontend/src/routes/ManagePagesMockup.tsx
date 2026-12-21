@@ -247,9 +247,12 @@ export function ManagePagesWindow({
                 {Array.from({ length: len }, (_, i) => rowStart + i + 1).map((p) => {
                   const off = p < first || p > last
                   return (
-                    <div key={p} className="flex min-w-0 flex-col items-center gap-1.5">
+                    // Each page at its own shape (renderPage draws it at the
+                    // cell's width and its own height); pages stand on one
+                    // line so their numbers line up.
+                    <div key={p} className="flex min-w-0 flex-col items-center justify-end gap-1.5">
                       <div
-                        className={`aspect-[612/792] w-full overflow-hidden rounded-sm bg-white shadow-sm transition-opacity ${
+                        className={`w-full overflow-hidden rounded-sm bg-white shadow-sm transition-opacity ${
                           off ? 'opacity-30' : ''
                         }`}
                       >

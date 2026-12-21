@@ -1220,7 +1220,7 @@ export function PieceDetailsSample() {
                     setThumbnailPage(next.first)
                 }}
                 renderPage={(n) => (
-                  <SheetPagePlaceholder page={n} className="block h-full w-full" />
+                  <SheetPagePlaceholder page={n} className="block aspect-[612/792] h-auto w-full" />
                 )}
               />
             </div>

@@ -5974,7 +5974,7 @@ export function SheetViewerMockup() {
               src={getPieceThumbnailUrl(activeId, n)}
               alt=""
               draggable={false}
-              className="score-page block h-full w-full object-cover"
+              className="score-page block h-auto w-full"
             />
           )}
         />

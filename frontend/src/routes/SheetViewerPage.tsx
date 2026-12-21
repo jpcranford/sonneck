@@ -6522,7 +6522,7 @@ function SheetViewer({
               src={getPieceThumbnailUrl(pieceId, n, thumbVersion(piece.fileHash))}
               alt=""
               draggable={false}
-              className="score-page block h-full w-full object-cover"
+              className="score-page block h-auto w-full"
             />
           )}
         />
