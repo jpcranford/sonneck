@@ -19,6 +19,8 @@ import {
   IconLayoutList,
   IconLayoutListFilled,
   IconMusic,
+  IconPhoto,
+  IconPhotoX,
   IconTrash,
 } from '@tabler/icons-react'
 import { hyphenateISBN, isbnSearchUrl } from '../lib/isbn'
@@ -748,9 +750,16 @@ export function BookDetailsSample() {
   }
 
   const coverContextMenuItems = [
-    { label: 'Change Cover Image', onSelect: openCoverFilePicker },
+    { label: 'Change Cover Image', icon: IconPhoto, onSelect: openCoverFilePicker },
     ...(customCoverUrl
-      ? [{ label: 'Remove Cover Image', onSelect: handleRemoveCustomCover, destructive: true }]
+      ? [
+          {
+            label: 'Remove Cover Image',
+            icon: IconPhotoX,
+            onSelect: handleRemoveCustomCover,
+            destructive: true,
+          },
+        ]
       : []),
   ]
 

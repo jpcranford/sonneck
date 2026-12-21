@@ -2,7 +2,14 @@ import { useState } from 'react'
 import { TimeText } from '../components/TimeText'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { IconPlus } from '@tabler/icons-react'
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconCopy,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+} from '@tabler/icons-react'
 import { ApiError } from '../api/client'
 import {
   addSetlistEntry,
@@ -120,12 +127,19 @@ function SetlistCard({
   if (direction) {
     items.push({
       label: direction === 'archive' ? 'Archive' : 'Unarchive',
+      icon: direction === 'archive' ? IconArchive : IconArchiveOff,
       onSelect: () => onArchiveToggle(setlist),
     })
   }
-  items.push({ label: 'Edit Setlist', onSelect: () => onEdit(setlist) })
-  if (onDuplicate) items.push({ label: 'Duplicate', onSelect: () => onDuplicate(setlist) })
-  items.push({ label: 'Delete Setlist', destructive: true, onSelect: () => onDelete(setlist) })
+  items.push({ label: 'Edit Setlist', icon: IconPencil, onSelect: () => onEdit(setlist) })
+  if (onDuplicate)
+    items.push({ label: 'Duplicate', icon: IconCopy, onSelect: () => onDuplicate(setlist) })
+  items.push({
+    label: 'Delete Setlist',
+    icon: IconTrash,
+    destructive: true,
+    onSelect: () => onDelete(setlist),
+  })
 
   return (
     <ContextMenu hideTriggerButton items={items}>

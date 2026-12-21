@@ -4,9 +4,11 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  IconArrowsSplit2,
   IconArrowLeft,
+  IconArrowsSplit2,
+  IconCamera,
   IconCameraFilled,
+  IconCameraX,
   IconEditFilled,
   IconHeartFilled,
   IconMusic,
@@ -547,11 +549,16 @@ export function PersonDetailsPage() {
   const avatarContextMenuItems =
     person && canEdit
       ? [
-          { label: 'Change Portrait', onSelect: () => setUploadPortraitOpen(true) },
+          {
+            label: 'Change Portrait',
+            icon: IconCamera,
+            onSelect: () => setUploadPortraitOpen(true),
+          },
           ...(person.hasCustomPortrait
             ? [
                 {
                   label: 'Remove Portrait',
+                  icon: IconCameraX,
                   onSelect: () => removePortraitMutation.mutate(),
                   destructive: true,
                 },

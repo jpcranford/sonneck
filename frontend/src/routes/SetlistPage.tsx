@@ -8,15 +8,18 @@ import {
   IconArchive,
   IconArrowLeft,
   IconCalendar,
+  IconCalendarMinus,
   IconCheck,
   IconChevronDown,
   IconCopy,
-  IconPhoto,
   IconDownload,
   IconEditFilled,
   IconListDetails,
+  IconPencil,
+  IconPhoto,
   IconPlayerPlay,
   IconPlaylistAdd,
+  IconPlaylistX,
   IconTrash,
 } from '@tabler/icons-react'
 import { ApiError } from '../api/client'
@@ -124,14 +127,20 @@ function getEntryMenuItems(
         ? [
             {
               label: practiceList.on ? 'Remove from Practice List' : 'Add to Practice List',
+              icon: practiceList.on ? IconPlaylistX : IconPlaylistAdd,
               onSelect: practiceList.toggle,
             },
           ]
         : []),
-      { label: 'Edit Piece', onSelect: () => entry.piece && onEditPiece(entry.piece.id) },
-      { label: 'Edit Entry', onSelect: () => onEditRole(entry) },
+      {
+        label: 'Edit Piece',
+        icon: IconPencil,
+        onSelect: () => entry.piece && onEditPiece(entry.piece.id),
+      },
+      { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditRole(entry) },
       {
         label: 'Remove from Setlist',
+        icon: IconCalendarMinus,
         destructive: true,
         // Removed at once, so ask first.
         onSelect: () =>
@@ -142,9 +151,10 @@ function getEntryMenuItems(
     ]
   }
   return [
-    { label: 'Edit Entry', onSelect: () => onEditEntry(entry) },
+    { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditEntry(entry) },
     {
       label: 'Remove from Setlist',
+      icon: IconCalendarMinus,
       destructive: true,
       // Removed at once, and its typed-in text can't be got back: ask first.
       onSelect: () =>

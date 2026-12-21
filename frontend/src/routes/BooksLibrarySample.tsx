@@ -1,24 +1,27 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { useForm } from 'react-hook-form'
 import {
-  IconFilter,
-  IconFilterFilled,
   IconArrowDown,
   IconArrowUp,
   IconCheck,
   IconChevronDown,
   IconChevronRight,
   IconClefStaff,
+  IconFilter,
+  IconFilterFilled,
   IconLayoutGrid,
   IconLayoutGridFilled,
   IconLayoutList,
   IconLayoutListFilled,
   IconMinus,
+  IconPencil,
   IconPlus,
   IconSearch,
   IconSlash,
+  IconTrash,
   IconX,
 } from '@tabler/icons-react'
+import { BinderPlusIcon } from './MockBinderIcons'
 import { Modal } from '../components/Modal'
 import { ContextMenu } from '../components/ContextMenu'
 import { AddBookToBinderPicker } from './MockAddToBinder'
@@ -346,9 +349,9 @@ function BookCardMenu({ book, children }: { book: MockBook; children: ReactNode 
       <ContextMenu
         hideTriggerButton
         items={[
-          { label: 'Add to Binder', onSelect: () => setPickerOpen(true) },
-          { label: 'Edit Book', onSelect: () => {} },
-          { label: 'Delete Book', destructive: true, onSelect: () => {} },
+          { label: 'Add to Binder', icon: BinderPlusIcon, onSelect: () => setPickerOpen(true) },
+          { label: 'Edit Book', icon: IconPencil, onSelect: () => {} },
+          { label: 'Delete Book', icon: IconTrash, destructive: true, onSelect: () => {} },
         ]}
       >
         {children}

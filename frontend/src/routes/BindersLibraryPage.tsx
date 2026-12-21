@@ -1,7 +1,16 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { IconArrowsSort, IconChevronDown, IconPinFilled, IconPlus } from '@tabler/icons-react'
+import {
+  IconArrowsSort,
+  IconChevronDown,
+  IconPencil,
+  IconPin,
+  IconPinFilled,
+  IconPinnedOff,
+  IconPlus,
+  IconTrash,
+} from '@tabler/icons-react'
 import {
   MAX_PINNED_BINDERS,
   deleteBinder,
@@ -326,12 +335,13 @@ export function BindersLibraryPage() {
     remove: (b) => void remove(b),
   }
   const menuItems = (b: Binder): ContextMenuItem[] => [
-    { label: 'Edit Binder…', onSelect: () => actions.edit(b) },
+    { label: 'Edit Binder…', icon: IconPencil, onSelect: () => actions.edit(b) },
     {
       label: b.pinPosition !== null ? 'Unpin from sidebar' : 'Pin to sidebar',
+      icon: b.pinPosition !== null ? IconPinnedOff : IconPin,
       onSelect: () => actions.togglePin(b),
     },
-    { label: 'Delete…', destructive: true, onSelect: () => actions.remove(b) },
+    { label: 'Delete…', icon: IconTrash, destructive: true, onSelect: () => actions.remove(b) },
   ]
 
   // Pins keep your order (the sidebar's); the rest go by last opened, newest

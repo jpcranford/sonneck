@@ -9,11 +9,18 @@ import {
 import {
   IconCalendarFilled,
   IconCalendarPlus,
+  IconHeart,
   IconHeartFilled,
+  IconHeartOff,
+  IconPencil,
+  IconPlaylistAdd,
+  IconPlaylistX,
   IconPlus,
   IconSearch,
+  IconTrash,
   IconX,
 } from '@tabler/icons-react'
+import { BinderPlusIcon } from './MockBinderIcons'
 import { CheckboxMark } from '../components/Checkbox'
 import { ContextMenu } from '../components/ContextMenu'
 import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
@@ -489,18 +496,24 @@ function FixtureGridCard({
         items={[
           {
             label: piece.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+            icon: piece.favorite ? IconHeartOff : IconHeart,
             onSelect: () => {},
           },
           // Sheet Viewer plan, Phase 6: added to the end of the list;
           // hidden without the practice permission.
           {
             label: onPracticeList ? 'Remove from Practice List' : 'Add to Practice List',
+            icon: onPracticeList ? IconPlaylistX : IconPlaylistAdd,
             onSelect: () => setOnPracticeList(!onPracticeList),
           },
-          { label: 'Add to Setlist', onSelect: () => setPickerOpen(true) },
-          { label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) },
-          { label: 'Edit Piece', onSelect: () => {} },
-          { label: 'Delete Piece', destructive: true, onSelect: () => {} },
+          { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => setPickerOpen(true) },
+          {
+            label: 'Add to Binder',
+            icon: BinderPlusIcon,
+            onSelect: () => setBinderPickerOpen(true),
+          },
+          { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
+          { label: 'Delete Piece', icon: IconTrash, destructive: true, onSelect: () => {} },
         ]}
       >
         <div className="flex w-56 flex-col overflow-hidden rounded-lg border border-border bg-paper-raised text-left">
@@ -590,18 +603,24 @@ function FixtureListCard({
         items={[
           {
             label: piece.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+            icon: piece.favorite ? IconHeartOff : IconHeart,
             onSelect: () => {},
           },
           // Sheet Viewer plan, Phase 6: added to the end of the list;
           // hidden without the practice permission.
           {
             label: onPracticeList ? 'Remove from Practice List' : 'Add to Practice List',
+            icon: onPracticeList ? IconPlaylistX : IconPlaylistAdd,
             onSelect: () => setOnPracticeList(!onPracticeList),
           },
-          { label: 'Add to Setlist', onSelect: () => setPickerOpen(true) },
-          { label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) },
-          { label: 'Edit Piece', onSelect: () => {} },
-          { label: 'Delete Piece', destructive: true, onSelect: () => {} },
+          { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => setPickerOpen(true) },
+          {
+            label: 'Add to Binder',
+            icon: BinderPlusIcon,
+            onSelect: () => setBinderPickerOpen(true),
+          },
+          { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
+          { label: 'Delete Piece', icon: IconTrash, destructive: true, onSelect: () => {} },
         ]}
       >
         <div className="flex w-full max-w-md items-center justify-between gap-4 rounded-lg border border-border bg-paper-raised p-3 text-left">

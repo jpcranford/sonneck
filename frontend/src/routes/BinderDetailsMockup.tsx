@@ -3,10 +3,14 @@ import {
   IconArrowBackUp,
   IconArrowLeft,
   IconArrowsExchange,
+  IconCalendarPlus,
+  IconCircleMinus,
   IconDots,
   IconEditFilled,
   IconEyeOff,
   IconFilter,
+  IconHeart,
+  IconHeartOff,
   IconPin,
   IconPinFilled,
   IconSearch,
@@ -30,7 +34,7 @@ import {
   type FilterState,
 } from './mockLibraryFilters'
 import { PIECES } from './mockLibraryPieces'
-import { BinderIcon, SmartBinderIcon } from './MockBinderIcons'
+import { BinderIcon, SmartBinderIcon, BinderPlusIcon } from './MockBinderIcons'
 import {
   BINDERS,
   MOCK_BOOKS,
@@ -1093,11 +1097,16 @@ export function BinderDetailsMockup() {
         cardMenu={(piece) => [
           {
             label: piece.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+            icon: piece.favorite ? IconHeartOff : IconHeart,
             onSelect: () => {},
           },
-          { label: 'Add to Setlist', onSelect: () => {} },
-          { label: 'Add to Binder', onSelect: () => {} },
-          { label: `Remove from ${binder.name}`, onSelect: () => removeFromBinder(piece.id) },
+          { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => {} },
+          { label: 'Add to Binder', icon: BinderPlusIcon, onSelect: () => {} },
+          {
+            label: `Remove from ${binder.name}`,
+            icon: IconCircleMinus,
+            onSelect: () => removeFromBinder(piece.id),
+          },
         ]}
         toolbarInline
         showCountLine={false}

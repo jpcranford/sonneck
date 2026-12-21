@@ -13,15 +13,18 @@ import {
   IconArchive,
   IconArrowLeft,
   IconCalendar,
+  IconCalendarMinus,
   IconCheck,
   IconChevronDown,
   IconCopy,
   IconDownload,
   IconEditFilled,
   IconListDetails,
-  IconPlayerPlay,
+  IconPencil,
   IconPhoto,
+  IconPlayerPlay,
   IconPlaylistAdd,
+  IconPlaylistX,
   IconTrash,
 } from '@tabler/icons-react'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
@@ -346,12 +349,14 @@ function getEntryMenuItems(
     return [
       {
         label: onPracticeList ? 'Remove from Practice List' : 'Add to Practice List',
+        icon: onPracticeList ? IconPlaylistX : IconPlaylistAdd,
         onSelect: onTogglePracticeList,
       },
-      { label: 'Edit Piece', onSelect: () => {} },
-      { label: 'Edit Entry', onSelect: () => onEditRole(entry) },
+      { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
+      { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditRole(entry) },
       {
         label: 'Remove from Setlist',
+        icon: IconCalendarMinus,
         destructive: true,
         // Removed at once, so ask first.
         onSelect: () =>
@@ -360,9 +365,10 @@ function getEntryMenuItems(
     ]
   }
   return [
-    { label: 'Edit Entry', onSelect: () => onEditEntry(entry) },
+    { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditEntry(entry) },
     {
       label: 'Remove from Setlist',
+      icon: IconCalendarMinus,
       destructive: true,
       // Removed at once, and its typed-in text can't be got back: ask first.
       onSelect: () =>

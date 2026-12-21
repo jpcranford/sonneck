@@ -13,14 +13,21 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   IconArrowRight,
   IconArrowsShuffle,
+  IconCalendarPlus,
   IconCheck,
   IconChevronDown,
   IconChevronUp,
+  IconFileMusic,
   IconGripVertical,
+  IconHeart,
+  IconHeartOff,
   IconListCheck,
+  IconPencil,
   IconPlayerPlayFilled,
   IconPlaylistAdd,
+  IconPlaylistX,
   IconPlus,
+  IconTrash,
   IconX,
 } from '@tabler/icons-react'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
@@ -1578,24 +1585,35 @@ export function PracticeDashboardMockup() {
 
   function menuFor(p: MockPiece): ContextMenuItem[] {
     return [
-      { label: 'Open Piece Details', onSelect: () => navigate('/mockup/piece-details') },
+      {
+        label: 'Open Piece Details',
+        icon: IconFileMusic,
+        onSelect: () => navigate('/mockup/piece-details'),
+      },
       {
         label: p.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+        icon: p.favorite ? IconHeartOff : IconHeart,
         onSelect: () => toggleFavorite(p.id),
       },
       onList.has(p.id)
-        ? { label: 'Remove from Practice List', onSelect: () => removeFromList(p.id) }
+        ? {
+            label: 'Remove from Practice List',
+            icon: IconPlaylistX,
+            onSelect: () => removeFromList(p.id),
+          }
         : {
             label: 'Add to Practice List',
+            icon: IconPlaylistAdd,
             onSelect: () => {
               addToList(p.id)
               addedNudge()
             },
           },
-      { label: 'Add to Setlist', onSelect: () => {} },
-      { label: 'Edit Piece', onSelect: () => {} },
+      { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => {} },
+      { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
       {
         label: 'Delete Piece',
+        icon: IconTrash,
         destructive: true,
         onSelect: () =>
           void confirmAction({

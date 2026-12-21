@@ -1,21 +1,23 @@
 import { useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { useForm } from 'react-hook-form'
 import {
-  IconFilter,
-  IconFilterFilled,
   IconArrowDown,
   IconArrowUp,
   IconCheck,
   IconChevronDown,
   IconChevronRight,
+  IconFilter,
+  IconFilterFilled,
   IconLayoutGrid,
   IconLayoutGridFilled,
   IconLayoutList,
   IconLayoutListFilled,
   IconMinus,
+  IconPencil,
   IconPlus,
   IconSearch,
   IconSlash,
+  IconTrash,
   IconX,
 } from '@tabler/icons-react'
 import { Checkbox } from '../components/Checkbox'
@@ -345,9 +347,10 @@ function PersonContextMenu({
     <ContextMenu
       hideTriggerButton
       items={[
-        { label: 'Edit Person', onSelect: () => {} },
+        { label: 'Edit Person', icon: IconPencil, onSelect: () => {} },
         {
           label: 'Delete Person',
+          icon: IconTrash,
           destructive: true,
           onSelect: async () => {
             const confirmed = await confirmAction({

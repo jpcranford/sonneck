@@ -1,3 +1,4 @@
+import { IconPencil, IconTrash } from '@tabler/icons-react'
 import { forwardRef, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deletePerson } from '../api/people'
@@ -50,11 +51,14 @@ export const PersonContextMenu = forwardRef<ContextMenuHandle, PersonContextMenu
           items={[
             // Each item is left out without its permission; with neither,
             // ContextMenu doesn't open at all.
-            ...(canEdit ? [{ label: 'Edit Person', onSelect: () => setEditOpen(true) }] : []),
+            ...(canEdit
+              ? [{ label: 'Edit Person', icon: IconPencil, onSelect: () => setEditOpen(true) }]
+              : []),
             ...(canDelete
               ? [
                   {
                     label: 'Delete Person',
+                    icon: IconTrash,
                     destructive: true,
                     onSelect: async () => {
                       const confirmed = await confirmAction({

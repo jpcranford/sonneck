@@ -2,8 +2,12 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import {
   IconArrowsSort,
   IconChevronDown,
+  IconPencil,
+  IconPin,
   IconPinFilled,
+  IconPinnedOff,
   IconPlus,
+  IconTrash,
   IconX,
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
@@ -145,12 +149,18 @@ function binderMenuItems(
   actions: BinderActions,
 ): ContextMenuItem[] {
   return [
-    { label: 'Edit Binder…', onSelect: () => actions.edit(binder) },
+    { label: 'Edit Binder…', icon: IconPencil, onSelect: () => actions.edit(binder) },
     {
       label: pinned ? 'Unpin from sidebar' : 'Pin to sidebar',
+      icon: pinned ? IconPinnedOff : IconPin,
       onSelect: () => actions.togglePin(binder),
     },
-    { label: 'Delete…', destructive: true, onSelect: () => actions.remove(binder) },
+    {
+      label: 'Delete…',
+      icon: IconTrash,
+      destructive: true,
+      onSelect: () => actions.remove(binder),
+    },
   ]
 }
 

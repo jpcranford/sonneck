@@ -1,3 +1,5 @@
+import { IconPencil, IconTrash } from '@tabler/icons-react'
+import { BinderPlusIcon } from './BinderIcons'
 import { forwardRef, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteBook } from '../api/books'
@@ -72,13 +74,22 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
             // book, live (3A of
             // https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD).
             ...(canCreate
-              ? [{ label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) }]
+              ? [
+                  {
+                    label: 'Add to Binder',
+                    icon: BinderPlusIcon,
+                    onSelect: () => setBinderPickerOpen(true),
+                  },
+                ]
               : []),
-            ...(canEdit ? [{ label: 'Edit Book', onSelect: () => setEditOpen(true) }] : []),
+            ...(canEdit
+              ? [{ label: 'Edit Book', icon: IconPencil, onSelect: () => setEditOpen(true) }]
+              : []),
             ...(canDelete
               ? [
                   {
                     label: 'Delete Book',
+                    icon: IconTrash,
                     destructive: true,
                     onSelect: async () => {
                       const confirmed = await confirmAction({

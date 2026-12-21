@@ -1,3 +1,14 @@
+import {
+  IconCalendarPlus,
+  IconFileMusic,
+  IconHeart,
+  IconHeartOff,
+  IconPencil,
+  IconPlaylistAdd,
+  IconPlaylistX,
+  IconTrash,
+} from '@tabler/icons-react'
+import { BinderPlusIcon } from './BinderIcons'
 import { forwardRef, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
@@ -180,6 +191,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
               ? [
                   {
                     label: 'Open Piece Details',
+                    icon: IconFileMusic,
                     onSelect: () =>
                       navigate(`/pieces/${piece.id}`, {
                         state: { backLabel: openDetailsBackLabel },
@@ -194,6 +206,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
               ? [
                   {
                     label: piece.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+                    icon: piece.favorite ? IconHeartOff : IconHeart,
                     onSelect: () => favoriteMutation.mutate(),
                   },
                 ]
@@ -203,15 +216,24 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
               ? [
                   {
                     label: onPracticeList ? 'Remove from Practice List' : 'Add to Practice List',
+                    icon: onPracticeList ? IconPlaylistX : IconPlaylistAdd,
                     onSelect: () => practiceListMutation.mutate(!onPracticeList),
                   },
                 ]
               : []),
             ...(canCreate
               ? [
-                  { label: 'Add to Setlist', onSelect: () => setPickerOpen(true) },
+                  {
+                    label: 'Add to Setlist',
+                    icon: IconCalendarPlus,
+                    onSelect: () => setPickerOpen(true),
+                  },
                   // Binders follow setlists' permissions: adding needs `create`.
-                  { label: 'Add to Binder', onSelect: () => setBinderPickerOpen(true) },
+                  {
+                    label: 'Add to Binder',
+                    icon: BinderPlusIcon,
+                    onSelect: () => setBinderPickerOpen(true),
+                  },
                 ]
               : []),
             ...(extraItems ?? []),
@@ -219,6 +241,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
               ? [
                   {
                     label: 'Edit Piece',
+                    icon: IconPencil,
                     onSelect: () => {
                       setEditMounted(true)
                       setEditOpen(true)
@@ -230,6 +253,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
               ? [
                   {
                     label: 'Delete Piece',
+                    icon: IconTrash,
                     destructive: true,
                     onSelect: async () => {
                       const confirmed = await confirmAction({

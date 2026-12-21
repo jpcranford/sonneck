@@ -1,11 +1,13 @@
 import { createPortal } from 'react-dom'
 import {
+  Fragment,
   forwardRef,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentType,
   type ReactNode,
   type TouchEvent,
 } from 'react'
@@ -14,6 +16,9 @@ import { useShortcutBlocker } from '../lib/shortcuts'
 
 export interface ContextMenuItem {
   label: string
+  /** Drawn at 16px left of the label, in the label's color. A menu where any
+   * item has one keeps an icon-wide space on the others, so labels line up. */
+  icon?: ComponentType<{ size?: number; className?: string }>
   onSelect: () => void
   destructive?: boolean
   /** Renders as a faint, non-clickable row — a permission the viewer
@@ -85,6 +90,7 @@ export const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(funct
   // menu on right-click or long press, and no ⋯ button — the browser's own
   // right-click menu shows instead.
   const empty = items.length === 0 && !header
+  const withIcons = items.some((item) => item.icon)
   // Page shortcuts pause while the menu is open (lib/shortcuts.ts).
   useShortcutBlocker(position !== null)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -238,25 +244,38 @@ export const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(funct
                 {items.length > 0 && <div className="my-1 h-px bg-border" />}
               </>
             )}
-            {items.map((item) => (
-              <button
-                key={item.label}
-                role="menuitem"
-                disabled={item.disabled}
-                title={item.disabled ? item.disabledReason : undefined}
-                onClick={() => {
-                  item.onSelect()
-                  setPosition(null)
-                }}
-                className={`block w-full px-3 py-1.5 text-left text-sm ${
-                  item.disabled
-                    ? 'cursor-not-allowed text-ink-soft/50'
-                    : `hover:bg-paper-hover ${item.destructive ? 'text-danger' : 'text-ink'}`
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+            {items.map((item, index) => {
+              const Icon = item.icon
+              // A destructive last item (Delete, Remove) is set apart by a
+              // line, when anything comes before it.
+              const setApart = item.destructive && index > 0 && index === items.length - 1
+              return (
+                <Fragment key={item.label}>
+                  {setApart && <div className="my-1 h-px bg-border" />}
+                  <button
+                    role="menuitem"
+                    disabled={item.disabled}
+                    title={item.disabled ? item.disabledReason : undefined}
+                    onClick={() => {
+                      item.onSelect()
+                      setPosition(null)
+                    }}
+                    className={`flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm ${
+                      item.disabled
+                        ? 'cursor-not-allowed text-ink-soft/50'
+                        : `hover:bg-paper-hover ${item.destructive ? 'text-danger' : 'text-ink'}`
+                    }`}
+                  >
+                    {Icon ? (
+                      <Icon size={16} className="shrink-0" />
+                    ) : (
+                      withIcons && <span aria-hidden="true" className="size-4 shrink-0" />
+                    )}
+                    {item.label}
+                  </button>
+                </Fragment>
+              )
+            })}
           </div>,
           document.body,
         )}

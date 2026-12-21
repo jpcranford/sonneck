@@ -21,6 +21,8 @@ import {
   IconFileTypePdf,
   IconFileX,
   IconHeartFilled,
+  IconPhoto,
+  IconPhotoX,
   IconTrash,
 } from '@tabler/icons-react'
 import {
@@ -508,11 +510,12 @@ export function BookDetailsPage() {
   const coverContextMenuItems = !canEdit
     ? []
     : [
-        { label: 'Change Cover Image', onSelect: openCoverFilePicker },
+        { label: 'Change Cover Image', icon: IconPhoto, onSelect: openCoverFilePicker },
         ...(book?.hasCustomCover
           ? [
               {
                 label: 'Remove Cover Image',
+                icon: IconPhotoX,
                 onSelect: () => removeCoverMutation.mutate(),
                 destructive: true,
               },

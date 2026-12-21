@@ -1,6 +1,14 @@
 import { useState, Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { IconArrowLeft, IconPlus } from '@tabler/icons-react'
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconArrowLeft,
+  IconCopy,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+} from '@tabler/icons-react'
 import { ClickableCard } from '../components/ClickableCard'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { Modal } from '../components/Modal'
@@ -323,13 +331,19 @@ function SetlistCard({
   if (direction) {
     items.push({
       label: direction === 'archive' ? 'Archive' : 'Unarchive',
+      icon: direction === 'archive' ? IconArchive : IconArchiveOff,
       onSelect: () => onArchiveToggle(setlist),
     })
   }
   items.push(
-    { label: 'Edit Setlist', onSelect: () => onEdit(setlist) },
-    { label: 'Duplicate', onSelect: () => onDuplicate(setlist) },
-    { label: 'Delete Setlist', destructive: true, onSelect: () => onDelete(setlist) },
+    { label: 'Edit Setlist', icon: IconPencil, onSelect: () => onEdit(setlist) },
+    { label: 'Duplicate', icon: IconCopy, onSelect: () => onDuplicate(setlist) },
+    {
+      label: 'Delete Setlist',
+      icon: IconTrash,
+      destructive: true,
+      onSelect: () => onDelete(setlist),
+    },
   )
 
   return (

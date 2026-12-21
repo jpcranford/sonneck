@@ -3,22 +3,27 @@ import { Link } from 'react-router-dom'
 import {
   IconArrowLeft,
   IconArrowsSplit2,
+  IconCamera,
   IconCameraFilled,
+  IconCameraX,
   IconCheck,
   IconEditFilled,
   IconExternalLink,
+  IconHeart,
   IconHeartFilled,
+  IconHeartOff,
   IconLayoutGrid,
   IconLayoutGridFilled,
   IconLayoutList,
   IconLayoutListFilled,
   IconMusic,
+  IconPencil,
   IconPhotoUp,
   IconSearch,
   IconTrash,
   IconX,
 } from '@tabler/icons-react'
-import { ContextMenu } from '../components/ContextMenu'
+import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { MarkdownText } from '../components/MarkdownText'
 import { Modal } from '../components/Modal'
 import { Slider } from '../components/Slider'
@@ -553,19 +558,22 @@ function workContextMenuItems(
   work: MockWork,
   onToggleFavorite: (id: number) => void,
   onAction: (message: string) => void,
-): { label: string; onSelect: () => void; destructive?: boolean }[] {
+): ContextMenuItem[] {
   return [
     {
       label: work.favorite ? 'Remove from Favorites' : 'Add to Favorites',
+      icon: work.favorite ? IconHeartOff : IconHeart,
       onSelect: () => onToggleFavorite(work.id),
     },
     {
       label: 'Edit Piece',
+      icon: IconPencil,
       onSelect: () =>
         onAction(`Mock action: this opens the Edit Piece modal for "${workTitle(work)}".`),
     },
     {
       label: 'Delete Piece',
+      icon: IconTrash,
       destructive: true,
       onSelect: async () => {
         const confirmed = await confirmAction({
@@ -1076,9 +1084,16 @@ export function PersonDetailsSample() {
   const lifespan = formatLifespan(MOCK_PERSON.birthYear, MOCK_PERSON.deathYear)
 
   const avatarContextMenuItems = [
-    { label: 'Change Portrait', onSelect: () => setUploadPortraitOpen(true) },
+    { label: 'Change Portrait', icon: IconCamera, onSelect: () => setUploadPortraitOpen(true) },
     ...(hasPortrait
-      ? [{ label: 'Remove Portrait', onSelect: () => setHasPortrait(false), destructive: true }]
+      ? [
+          {
+            label: 'Remove Portrait',
+            icon: IconCameraX,
+            onSelect: () => setHasPortrait(false),
+            destructive: true,
+          },
+        ]
       : []),
   ]
 

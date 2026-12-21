@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   IconArrowLeft,
+  IconCircleMinus,
   IconEditFilled,
   IconPin,
   IconPinFilled,
@@ -266,7 +267,11 @@ export function BinderPage() {
         }
         noMatchNoun="pieces in this binder"
         pieceMenuItems={(piece) => [
-          { label: `Remove from ${binder.name}`, onSelect: () => void removeFromBinder(piece.id) },
+          {
+            label: `Remove from ${binder.name}`,
+            icon: IconCircleMinus,
+            onSelect: () => void removeFromBinder(piece.id),
+          },
         ]}
       />
       <EditBinderModal
