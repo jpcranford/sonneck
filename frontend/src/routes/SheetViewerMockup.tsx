@@ -4430,7 +4430,15 @@ export function SheetViewerMockup() {
               {editableQueue && (
                 <HitButton
                   label={`Remove ${p?.title ?? ''} from the Practice List`}
-                  onClick={() => setListOverride(practiceList.filter((x) => x !== id))}
+                  onClick={() => {
+                    // The open piece: open the one before it (the next, if
+                    // it was first), as the real viewer does.
+                    if (id === currentKey) {
+                      const neighbor = practiceList[i - 1] ?? practiceList[i + 1]
+                      if (neighbor !== undefined) goToPiece(neighbor)
+                    }
+                    setListOverride(practiceList.filter((x) => x !== id))
+                  }}
                 >
                   <IconX size={18} />
                 </HitButton>

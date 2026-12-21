@@ -1561,10 +1561,15 @@ function PieceOrListSession({ pieceId }: { pieceId: number }) {
     queryFn: () => getPracticeList(day),
   })
   const [hint, setHint] = useState<string | null>(null)
+  // Once opened as the list it stays the list, so taking this piece off the
+  // list in the queue moves to the piece before it (ListSession's onRemove)
+  // rather than dropping out to the piece alone.
+  const [asList, setAsList] = useState(false)
   const shared = useSessionShared(hint)
   if (!entries && !isError) return <div className="fixed inset-0 bg-paper" />
-  if (entries?.some((e) => e.piece.id === pieceId))
-    return <ListSession startId={pieceId} exitTo={`/pieces/${pieceId}`} />
+  const onList = entries?.some((e) => e.piece.id === pieceId) ?? false
+  if (onList && !asList) setAsList(true)
+  if (onList || asList) return <ListSession startId={pieceId} exitTo={`/pieces/${pieceId}`} />
   const item: QueueItem = {
     kind: 'piece',
     key: `p:${pieceId}`,
@@ -1603,8 +1608,9 @@ function ListSession({ startId, exitTo }: { startId: number | null; exitTo: stri
   if (!entries && !isError) return <div className="fixed inset-0 bg-paper" />
   const list = entries ?? []
   const items = list.map((e) => pieceItem(e.piece, `p:${e.piece.id}`))
-  // The sidebar's entry starts at the top; a piece taken off the list while
-  // showing gives way to the top too.
+  // The sidebar's entry starts at the top. A piece taken off the list in the
+  // queue while showing gives way to the one before it (onRemove); taken off
+  // anywhere else, to the top.
   let index = items.findIndex((i) => i.kind === 'piece' && i.id === current.id)
   if (index < 0 && items.length) index = 0
 
@@ -1642,6 +1648,12 @@ function ListSession({ startId, exitTo }: { startId: number | null; exitTo: stri
         .catch(() => failed('Couldn’t save the mark'))
     },
     onRemove: (pieceId) => {
+      if (pieceId === current.id) {
+        // The open piece: open the one before it (the next, if it was first).
+        const at = list.findIndex((e) => e.piece.id === pieceId)
+        const neighbor = list[at - 1] ?? list[at + 1]
+        setCurrent({ id: neighbor?.piece.id ?? null, page: 'first' })
+      }
       updateList((old) => old.filter((e) => e.piece.id !== pieceId))
       removeFromPracticeList(pieceId).catch(() => failed('Couldn’t remove that piece'))
     },
