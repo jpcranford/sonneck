@@ -39,7 +39,7 @@ func readLaunchTheme(ctx context.Context, conn *sql.DB) launchTheme {
 // index.html's no-flash script; keep the copies in step.
 var (
 	windowColorLight = &options.RGBA{R: 0xf8, G: 0xf6, B: 0xf3, A: 0xff}
-	windowColorDark  = &options.RGBA{R: 0x23, G: 0x1e, B: 0x1a, A: 0xff}
+	windowColorDark  = &options.RGBA{R: 0x1b, G: 0x17, B: 0x14, A: 0xff}
 )
 
 // launchWindowColor is the window's starting background. Once the page is
@@ -76,10 +76,10 @@ var windowsTitleBarColors = &windows.ThemeSettings{
 	LightModeTitleTextInactive: windows.RGB(0x9a, 0x94, 0x8d),
 	LightModeBorder:            windows.RGB(0xe4, 0xe0, 0xd8),
 	LightModeBorderInactive:    windows.RGB(0xe4, 0xe0, 0xd8),
-	DarkModeTitleBar:           windows.RGB(0x23, 0x1e, 0x1a),
-	DarkModeTitleBarInactive:   windows.RGB(0x23, 0x1e, 0x1a),
+	DarkModeTitleBar:           windows.RGB(0x1b, 0x17, 0x14),
+	DarkModeTitleBarInactive:   windows.RGB(0x1b, 0x17, 0x14),
 	DarkModeTitleText:          windows.RGB(0xee, 0xe7, 0xdc),
 	DarkModeTitleTextInactive:  windows.RGB(0x8a, 0x81, 0x75),
-	DarkModeBorder:             windows.RGB(0x42, 0x39, 0x31),
-	DarkModeBorderInactive:     windows.RGB(0x42, 0x39, 0x31),
+	DarkModeBorder:             windows.RGB(0x3c, 0x34, 0x2e),
+	DarkModeBorderInactive:     windows.RGB(0x3c, 0x34, 0x2e),
 }

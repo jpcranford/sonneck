@@ -20,7 +20,7 @@ export const THEME_STORAGE_KEY = 'sonneck-theme'
 
 // The page color in each theme (--color-paper), for the browser's own bar
 // (<meta name="theme-color">) so it blends into the page.
-const BROWSER_BAR_COLOR = { light: '#f8f6f3', dark: '#231e1a' } as const
+const BROWSER_BAR_COLOR = { light: '#f8f6f3', dark: '#1b1714' } as const
 
 // Installed as an app (Chrome's or Edge's "Install", Android's home screen:
 // display-mode standalone), the bar is the app's own title or status bar,
@@ -45,7 +45,7 @@ const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
 // is hidden instead, lib/nativeTitleBar.ts; the call does nothing
 // there). Wails injects window.runtime into the page it serves; in a
 // browser it doesn't exist and none of this runs.
-const WINDOW_COLOR = { light: [0xf8, 0xf6, 0xf3], dark: [0x23, 0x1e, 0x1a] } as const
+const WINDOW_COLOR = { light: [0xf8, 0xf6, 0xf3], dark: [0x1b, 0x17, 0x14] } as const
 
 export function resolveTheme(preference: ThemePreference): 'light' | 'dark' {
   if (preference === 'system') return darkQuery().matches ? 'dark' : 'light'

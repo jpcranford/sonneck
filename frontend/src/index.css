@@ -667,11 +667,11 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
   --color-ink-muted: #a09688;
   --color-ink-faint: #8a8175;
   --color-ink-fainter: #7b7368;
-  --color-paper: #231e1a;
-  --color-paper-raised: #302a25;
-  --color-paper-sunken: #1b1714;
-  --color-paper-hover: #3b342e;
-  --color-border: #423931;
+  --color-paper: #1b1714;
+  --color-paper-raised: #2c2621;
+  --color-paper-sunken: #130f0d;
+  --color-paper-hover: #38312b;
+  --color-border: #3c342e;
   --color-page-edge: #cfc8bc;
   --color-page-edge-line: #a99f91;
 
