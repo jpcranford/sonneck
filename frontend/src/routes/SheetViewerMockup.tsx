@@ -5333,15 +5333,15 @@ export function SheetViewerMockup() {
   const annotating = mode === 'annotate'
   const drawing = markTool() !== null
 
-  // Plain like its toolbar neighbors (option A of
-  // https://claude.ai/artifact/2sGPaeuUQ4BzURCeSB2Czu): a hover fill and no
-  // border, labeled or not; the divider before it sets it apart.
+  // Lifted off the toolbar as the app's neutral outlined button (option A of
+  // https://claude.ai/artifact/FpNMCmUgTMsbqfpiLzDNro): raised fill, hairline
+  // border turning green on hover, labeled or not.
   const annotateButton = (
     <HitButton
       label="Annotate"
       onClick={enterAnnotate}
       inset
-      faceClassName={annotateLabel ? `${FACE_HOVER} px-3 font-medium` : ''}
+      faceClassName={`border border-border bg-paper-raised group-hover/b:border-accent ${annotateLabel ? 'px-3 font-medium' : ''}`}
     >
       <IconPencil size={20} />
       {annotateLabel && 'Annotate'}
