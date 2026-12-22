@@ -34,7 +34,6 @@ import {
   IconEraser,
   IconGripVertical,
   IconHighlight,
-  IconInfoCircle,
   IconNote,
   IconListNumbers,
   IconMetronome,
@@ -419,8 +418,9 @@ const CYCLERS_WIDTH = 173
 const SEPARATOR_WIDTH = 9
 const ANNOTATE_LABELED_WIDTH = 126
 const CLOCK_WIDTH_GUESS = 129
-// Practice Notes, Metronome, Theory reference, Photo filters and Info.
-const TOOL_COUNT = 5
+// Practice Notes, Metronome, Theory reference and Display. (Info opens from
+// the title.)
+const TOOL_COUNT = 4
 const QUEUE_WIDTH = 380
 // A piece counts as practiced today once at least this long has been spent
 // on it (30s; no longer also needing its last page reached, user 2026-10-27).
@@ -3224,15 +3224,16 @@ export function SheetViewerMockup() {
     )
 
   // The toolbar's right-hand group, in one order at every width: Clock,
-  // Practice Notes, Metronome, Theory reference, Photo filters, Info, then
-  // ⋯ (only when something is in it) and Annotate. As the window narrows,
-  // Annotate drops its label first; then the tools move into ⋯ from the
-  // right end (Info first, Practice Notes last), keeping their order there.
+  // Practice Notes, Metronome, Theory reference, Display, then ⋯ (only when
+  // something is in it) and Annotate. (Info opens from the title.) As the
+  // window narrows, Annotate drops its label first; then the tools move into
+  // ⋯ from the right end (Display first, Practice Notes last), keeping their
+  // order there.
   // The clock stays. Sized from the clock's measured width, so its seconds
   // or a stopwatch never push the group into the centered page cyclers;
   // when even the clock, ⋯ and Annotate can't fit, the toolbar takes the
-  // phones' two rows (tier). On phones Practice Notes and Info stay in the
-  // first row and the rest are in ⋯.
+  // phones' two rows (tier). On phones Practice Notes stays in the first row
+  // and the rest are in ⋯.
   const half = (width - 8 - CYCLERS_WIDTH) / 2
   // Beat or Tempo widens the metronome button (it's the
   // second tool).
@@ -3247,13 +3248,12 @@ export function SheetViewerMockup() {
       (label ? ANNOTATE_LABELED_WIDTH : 48) <=
     half
   const annotateLabel = tier !== 'phone' && fits(TOOL_COUNT, true)
-  const inlineTools = tier === 'phone' ? 0 : ([5, 4, 3, 2, 1].find((n) => fits(n, false)) ?? 0)
+  const inlineTools = tier === 'phone' ? 0 : ([4, 3, 2, 1].find((n) => fits(n, false)) ?? 0)
   const notesInline = tier === 'phone' || inlineTools >= 1
   const metronomeInline = inlineTools >= 2
   const theoryInline = inlineTools >= 3
   const photoInline = inlineTools >= 4
-  const infoInline = tier === 'phone' || inlineTools >= 5
-  const moreNeeded = !(notesInline && metronomeInline && theoryInline && photoInline && infoInline)
+  const moreNeeded = !(notesInline && metronomeInline && theoryInline && photoInline)
   const metronomeButton = (
     <div ref={metronomeAnchorRef} className="relative">
       <HitButton
@@ -3730,23 +3730,45 @@ export function SheetViewerMockup() {
       className={`pointer-events-none absolute top-[11px] right-[11px] size-[9px] rounded-full bg-accent-fill ring-2 ${mode === 'annotate' ? 'ring-accent-soft' : 'ring-paper'}`}
     />
   )
-  const infoButton = (
-    <div ref={infoAnchorRef} className="relative">
-      <HitButton
-        label="Info"
-        onClick={() => openInfo(!infoOpen)}
-        // Open, it takes the surface's own "on" look: the tint in Play; in
-        // Annotate, whose toolbar is that tint already, a picked tool's fill.
-        faceClassName={
-          infoOpen
-            ? mode === 'annotate'
-              ? 'bg-accent-fill text-white'
-              : 'bg-accent-soft text-accent'
-            : ''
-        }
-      >
-        <IconInfoCircle size={22} />
-      </HitButton>
+  // Info opens from the title (the piece's name and credit), which hugs its
+  // text with a hover fill like a toolbar button's and cuts off with an
+  // ellipsis when room runs short. A custom entry has no Info, so its name
+  // is plain text.
+  const infoOpenFace = infoOpen ? 'bg-accent-soft text-accent' : ''
+  const titleText = (
+    <>
+      <span className={`truncate font-display font-medium ${custom ? 'italic' : ''}`}>
+        {custom ? custom.name : (sc?.title ?? 'Loading…')}
+      </span>
+      {(custom ? custom.role : credit) && (
+        <span className={`truncate text-xs ${infoOpen ? 'text-accent' : 'text-ink-soft'}`}>
+          {custom ? custom.role : credit}
+        </span>
+      )}
+    </>
+  )
+  const titleBlock = (
+    <div className="flex min-w-0 flex-1 items-center">
+      {custom || !sc ? (
+        <div className="flex min-w-0 flex-col px-2">{titleText}</div>
+      ) : (
+        <div ref={infoAnchorRef} className="relative flex min-w-0">
+          <button
+            type="button"
+            data-hit
+            aria-label={`Info: ${sc.title}`}
+            aria-expanded={infoOpen}
+            onClick={() => openInfo(!infoOpen)}
+            className="group/b flex h-12 min-w-0 cursor-pointer items-center text-left"
+          >
+            <span
+              className={`flex min-w-0 flex-col rounded-[10px] px-2 py-0.5 ${infoOpenFace || FACE_HOVER}`}
+            >
+              {titleText}
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   )
   // Practice Notes: your practice status and notes, split off from Info
@@ -4085,18 +4107,13 @@ export function SheetViewerMockup() {
     </div>
   )
 
-  // Phase 3: a card hanging from Info on tablets and desktop, a bottom sheet
+  // Phase 3: a card hanging from the title on tablets and desktop, a bottom sheet
   // on phones. Portaled, over the backdrop — so a tap on the score closes
   // Info first rather than turning the page.
-  const infoStyle = useAnchoredPanel(
-    infoInline ? infoAnchorRef : moreAnchorRef,
-    infoOpen && tier !== 'phone',
-    'below-center',
-    {
-      gap: 6,
-      panelWidth: INFO_WIDTH,
-    },
-  )
+  const infoStyle = useAnchoredPanel(infoAnchorRef, infoOpen && tier !== 'phone', 'below', {
+    gap: 6,
+    panelWidth: INFO_WIDTH,
+  })
   const notesStyle = useAnchoredPanel(
     notesInline ? notesAnchorRef : moreAnchorRef,
     notesOpen && tier !== 'phone',
@@ -5685,25 +5702,15 @@ export function SheetViewerMockup() {
           ) : tier === 'phone' ? (
             <>
               {/* Phones take two rows in Play (a letter or A4 page leaves the
-                  height to spare): ✕, the title, Info, ⋯ and Annotate, then
+                  height to spare): ✕, the title, Notes, ⋯ and Annotate, then
                   the clock with the page cyclers pinned to the right edge,
                   so they never move as the clock's width changes. (Annotate
                   has its own rows, above.) */}
               <div className="flex h-14 items-center px-1">
                 {closeButton}
                 {queueButton}
-                <div className="flex min-w-0 flex-1 flex-col px-2">
-                  <span className={`truncate font-display font-medium ${custom ? 'italic' : ''}`}>
-                    {custom ? custom.name : (sc?.title ?? 'Loading…')}
-                  </span>
-                  {(custom ? custom.role : credit) && (
-                    <span className="truncate text-xs text-ink-soft">
-                      {custom ? custom.role : credit}
-                    </span>
-                  )}
-                </div>
+                {titleBlock}
                 {!custom && notesButton}
-                {!custom && infoButton}
                 {moreButton}
                 <span className="mx-1 h-7 w-px shrink-0 bg-border" />
                 {annotateButton}
@@ -5731,28 +5738,17 @@ export function SheetViewerMockup() {
               <div className="flex min-w-0 items-center">
                 {closeButton}
                 {queueButton}
-                {annotating ? (
-                  // Inline but not wide enough for all of them on the right:
-                  // Layers, Undo and Redo on the left; the tools sit by Done.
-                  !toolsAllRight && (
-                    <>
-                      <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
-                      {layersButton}
-                      {undoRedo}
-                    </>
-                  )
-                ) : (
-                  <div className="flex min-w-0 flex-col px-2">
-                    <span className={`truncate font-display font-medium ${custom ? 'italic' : ''}`}>
-                      {custom ? custom.name : (sc?.title ?? 'Loading…')}
-                    </span>
-                    {(custom ? custom.role : credit) && (
-                      <span className="truncate text-xs text-ink-soft">
-                        {custom ? custom.role : credit}
-                      </span>
-                    )}
-                  </div>
-                )}
+                {annotating
+                  ? // Inline but not wide enough for all of them on the right:
+                    // Layers, Undo and Redo on the left; the tools sit by Done.
+                    !toolsAllRight && (
+                      <>
+                        <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
+                        {layersButton}
+                        {undoRedo}
+                      </>
+                    )
+                  : titleBlock}
               </div>
               {cyclers}
               <div className="flex min-w-0 items-center justify-end">
@@ -5763,7 +5759,6 @@ export function SheetViewerMockup() {
                     {!custom && metronomeInline && metronomeButton}
                     {theoryInline && theoryButton}
                     {photoInline && photoButton}
-                    {!custom && infoInline && infoButton}
                     {moreNeeded && moreButton}
                     <span className="mx-1 h-7 w-px shrink-0 bg-border" />
                     {annotateButton}
@@ -5846,13 +5841,6 @@ export function SheetViewerMockup() {
                     label="Display"
                     trailing={photoChanged ? 'Filters on' : undefined}
                     onClick={() => openDisplay(true)}
-                  />
-                )}
-                {!infoInline && !custom && (
-                  <MenuRow
-                    icon={<IconInfoCircle size={20} />}
-                    label="Info"
-                    onClick={() => openInfo(true)}
                   />
                 )}
               </div>

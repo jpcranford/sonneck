@@ -205,6 +205,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
           'Select on an iPad (real viewer too) with a Pencil and a finger: loops, taps and drags.',
           'Annotate on an iPad in portrait: two rows, the tools right-aligned under Done.',
           "The Annotate button, outlined like the app's buttons: light, dark, labeled and icon-only.",
+          'Info opens from the title (tap the piece name); no Info button on the right.',
         ],
       },
     ],

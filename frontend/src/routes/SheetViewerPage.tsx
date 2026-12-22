@@ -40,7 +40,6 @@ import {
   IconHandFinger,
   IconHeart,
   IconHeartFilled,
-  IconInfoCircle,
   IconNote,
   IconListNumbers,
   IconMetronome,
@@ -314,7 +313,9 @@ const SLIDE_FADE_MS = 160
 const SEPARATOR_WIDTH = 9
 const ANNOTATE_LABELED_WIDTH = 126
 const CLOCK_WIDTH_GUESS = 129
-const TOOL_COUNT = 5
+// Practice Notes, Metronome, Theory reference and Display. (Info opens from
+// the title.)
+const TOOL_COUNT = 4
 const QUEUE_WIDTH = 380
 // A piece counts as practiced today once this long has been spent on it in
 // the viewer, across visits in a session.
@@ -1783,13 +1784,13 @@ function SheetViewer({
   const oneRowFits = clockWidth + SEPARATOR_WIDTH + 2 * 48 <= half
   const tier = width < 640 || !oneRowFits ? 'phone' : 'wide'
   // The toolbar's right-hand group, in one order at every width: Clock,
-  // Practice Notes, Metronome, Theory reference, Photo filters, Info, then
-  // ⋯ (only when something is in it) and Annotate. As the window narrows,
-  // Annotate drops its label first; then the tools move into ⋯ from the
-  // right end (Info first, Practice Notes last), keeping their order there.
-  // The clock stays. Sized from the clock's measured width, so its seconds
-  // or a stopwatch never push the group into the centered page cyclers. On
-  // phones Practice Notes and Info stay in the first row, the rest in ⋯.
+  // Practice Notes, Metronome, Theory reference, Display, then ⋯ (only when
+  // something is in it) and Annotate; Info opens from the title. As the
+  // window narrows, Annotate drops its label first; then the tools move into
+  // ⋯ from the right end (Display first, Practice Notes last), keeping their
+  // order there. The clock stays. Sized from the clock's measured width, so
+  // its seconds or a stopwatch never push the group into the centered page
+  // cyclers. On phones Practice Notes stays in the first row, the rest in ⋯.
   const fits = (tools: number, label: boolean) =>
     clockWidth +
       SEPARATOR_WIDTH +
@@ -1799,13 +1800,12 @@ function SheetViewer({
       (label ? ANNOTATE_LABELED_WIDTH : 48) <=
     half
   const annotateLabel = tier !== 'phone' && fits(TOOL_COUNT, true)
-  const inlineTools = tier === 'phone' ? 0 : ([5, 4, 3, 2, 1].find((n) => fits(n, false)) ?? 0)
+  const inlineTools = tier === 'phone' ? 0 : ([4, 3, 2, 1].find((n) => fits(n, false)) ?? 0)
   const notesInline = tier === 'phone' || inlineTools >= 1
   const metronomeInline = inlineTools >= 2
   const theoryInline = inlineTools >= 3
   const photoInline = inlineTools >= 4
-  const infoInline = tier === 'phone' || inlineTools >= 5
-  const moreNeeded = !(notesInline && metronomeInline && theoryInline && photoInline && infoInline)
+  const moreNeeded = !(notesInline && metronomeInline && theoryInline && photoInline)
 
   useThemeSync()
   useDarkScoresSync(settings?.darkModeScores)
@@ -4110,17 +4110,9 @@ function SheetViewer({
   // A custom setlist entry shows its name in italics (as the setlist's
   // program does) and its role.
   const subtitle = custom ? custom.role : credit
-  const titleBlock = (
-    <div className="flex min-w-0 flex-1 flex-col px-2">
-      <span className={`truncate font-display font-medium ${custom ? 'italic' : ''}`}>
-        {custom ? custom.name : item ? (piece?.title ?? 'Loading…') : session.title}
-      </span>
-      {subtitle && <span className="truncate text-xs text-ink-soft">{subtitle}</span>}
-    </div>
-  )
 
   // Info: your notes (edited in place), your practice status and the
-  // piece's details — a card under the Info button on tablets and desktop,
+  // piece's details — a card under the title on tablets and desktop,
   // a bottom sheet on phones. It shares the menus' backdrop, so a tap on the
   // score closes it first rather than turning the page.
   const notes = piece?.userNotes ?? ''
@@ -4191,22 +4183,47 @@ function SheetViewer({
   // Practice Notes keeps it, so its banner switch shows its effect behind it.
   const showBar = !custom && notes !== '' && notesBarShown && (menu === null || menu === 'notes')
 
-  // Info: the piece's own details. Your practice status and notes are in
-  // Practice Notes, beside it (the split of
-  // https://claude.ai/artifact/1my7Fq6HxJsynRmTp7w68n's option F).
-  const infoButton = (
-    <div ref={infoAnchorRef} className="relative">
-      <HitButton
-        label="Info"
-        onClick={() => openInfo(!infoOpen)}
-        // Annotate's toolbar is already the tint Play uses for "open", so
-        // there an open Info takes a picked tool's look.
-        faceClassName={
-          infoOpen ? (annotating ? 'bg-accent-fill text-white' : 'bg-accent-soft text-accent') : ''
-        }
-      >
-        <IconInfoCircle size={22} />
-      </HitButton>
+  // Info: the piece's own details (your practice status and notes are in
+  // Practice Notes, the split of
+  // https://claude.ai/artifact/1my7Fq6HxJsynRmTp7w68n's option F). It opens
+  // from the title — the piece's name and credit — which hugs its text with
+  // a hover fill like a toolbar button's, turns green while Info is open and
+  // cuts off with an ellipsis when room runs short. A custom entry, the
+  // loading title and an empty list's have no Info, so they're plain text.
+  const titleText = (
+    <>
+      <span className={`truncate font-display font-medium ${custom ? 'italic' : ''}`}>
+        {custom ? custom.name : item ? (piece?.title ?? 'Loading…') : session.title}
+      </span>
+      {subtitle && (
+        <span className={`truncate text-xs ${infoOpen ? 'text-accent' : 'text-ink-soft'}`}>
+          {subtitle}
+        </span>
+      )}
+    </>
+  )
+  const titleBlock = (
+    <div className="flex min-w-0 flex-1 items-center">
+      {pieceId !== null && piece ? (
+        <div ref={infoAnchorRef} className="relative flex min-w-0">
+          <button
+            type="button"
+            data-hit
+            aria-label={`Info: ${piece.title}`}
+            aria-expanded={infoOpen}
+            onClick={() => openInfo(!infoOpen)}
+            className="group/b flex h-12 min-w-0 cursor-pointer items-center text-left"
+          >
+            <span
+              className={`flex min-w-0 flex-col rounded-[10px] px-2 py-0.5 ${infoOpen ? 'bg-accent-soft text-accent' : FACE_HOVER}`}
+            >
+              {titleText}
+            </span>
+          </button>
+        </div>
+      ) : (
+        <div className="flex min-w-0 flex-col px-2">{titleText}</div>
+      )}
     </div>
   )
   // A dot on Practice Notes (or on ⋯, when it's in there) whenever the
@@ -4514,14 +4531,13 @@ function SheetViewer({
     </div>
   )
 
-  // Info and Practice Notes each hang from their button, or from ⋯ when
-  // they're in it; on phones they're bottom sheets.
-  const infoStyle = useAnchoredPanel(
-    infoInline ? infoAnchorRef : moreAnchorRef,
-    infoOpen && tier !== 'phone',
-    'below-center',
-    { gap: 6, panelWidth: INFO_WIDTH },
-  )
+  // Info hangs from the title, lined up with its left edge; Practice Notes
+  // from its button, or from ⋯ when it's in there. On phones both are
+  // bottom sheets.
+  const infoStyle = useAnchoredPanel(infoAnchorRef, infoOpen && tier !== 'phone', 'below', {
+    gap: 6,
+    panelWidth: INFO_WIDTH,
+  })
   const notesStyle = useAnchoredPanel(
     notesInline ? notesAnchorRef : moreAnchorRef,
     notesOpen && tier !== 'phone',
@@ -6271,7 +6287,7 @@ function SheetViewer({
           ) : tier === 'phone' ? (
             <>
               {/* Phones take two rows in Play (a letter or A4 page leaves the
-                  height to spare): exit, the title, Info, ⋯ and Annotate,
+                  height to spare): exit, the title, Notes, ⋯ and Annotate,
                   then the clock and the page cyclers pinned to the right
                   edge, so they never move as the clock's width changes.
                   (Annotate has its own rows, above.) */}
@@ -6280,7 +6296,6 @@ function SheetViewer({
                 {queueButton}
                 {titleBlock}
                 {pieceId !== null && notesButton}
-                {pieceId !== null && infoButton}
                 {moreButton}
                 <span className="mx-1 h-7 w-px shrink-0 bg-border" />
                 {!custom && annotateButton}
@@ -6329,7 +6344,6 @@ function SheetViewer({
                     {metronomeInline && !custom && pieceId !== null && metronomeButton}
                     {theoryInline && theoryButton}
                     {photoInline && photoButton}
-                    {pieceId !== null && infoInline && infoButton}
                     {moreNeeded && moreButton}
                     {!custom && (
                       <>
@@ -6415,13 +6429,6 @@ function SheetViewer({
                     label="Display"
                     trailing={photoChanged ? 'Filters on' : undefined}
                     onClick={() => openDisplay(true)}
-                  />
-                )}
-                {!infoInline && pieceId !== null && (
-                  <MenuRow
-                    icon={<IconInfoCircle size={20} />}
-                    label="Info"
-                    onClick={() => openInfo(true)}
                   />
                 )}
               </div>
