@@ -5230,8 +5230,8 @@ export function SheetViewerMockup() {
   const stylePanel = menu === 'style' && !zoomed && optionsPanel(styleBody, styleStyle, 312)
   // Pinch-zoomed in Annotate, the toolbar zooms off the screen, so a small
   // bar holds steady at the top right at its normal size (design B of
-  // https://claude.ai/artifact/45Cv8tYpwo5Bef9E9E5g5F): the last drawing
-  // tool, the Eraser, and Undo. Each tool button works as on the toolbar
+  // https://claude.ai/artifact/45Cv8tYpwo5Bef9E9E5g5F): every tool, in the
+  // toolbar's order, and Undo. Each tool button works as on the toolbar
   // (tap to pick, again for its color and size); the picked tool's colors and sizes
   // float under the bar. Held on a full-screen layer by lib/pinchZoom.ts'
   // holdWhileZoomed, which hides it while not zoomed.
@@ -5261,13 +5261,14 @@ export function SheetViewerMockup() {
     )
   }
   const zoomedBar = (
-    <div className="pointer-events-auto absolute top-[max(14px,env(safe-area-inset-top))] right-[max(14px,env(safe-area-inset-right))] flex flex-col items-end gap-1.5">
-      <div className="flex items-center rounded-2xl border border-accent/30 bg-accent-soft p-1 text-ink shadow-lg [--sv-hover:var(--color-accent-soft-hover)]">
-        {zoomedBarTool(lastDrawTool)}
-        {tool === lastDrawTool && toolOptionButtons(true)}
-        {zoomedBarTool('eraser')}
-        {tool === 'eraser' && toolOptionButtons(true)}
-        {zoomedBarTool('select')}
+    <div className="pointer-events-auto absolute top-[max(14px,env(safe-area-inset-top))] right-[max(14px,env(safe-area-inset-right))] flex max-w-[calc(100%-28px)] flex-col items-end gap-1.5">
+      <div className="flex flex-wrap items-center justify-end rounded-2xl border border-accent/30 bg-accent-soft p-1 text-ink shadow-lg [--sv-hover:var(--color-accent-soft-hover)]">
+        {TOOLS.map(({ key }) => (
+          <Fragment key={key}>
+            {zoomedBarTool(key)}
+            {tool === key && key !== 'select' && toolOptionButtons(true)}
+          </Fragment>
+        ))}
         <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
         <HitButton label="Undo" onClick={() => stepHistory('undo')} disabled={!canUndo}>
           <IconArrowBackUp size={22} />
