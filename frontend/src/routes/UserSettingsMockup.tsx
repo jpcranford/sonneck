@@ -623,8 +623,8 @@ export function UserSettingsMockup() {
             }
           />
           <SettingsRow
-            label="Turn pages"
-            help="With more than one page showing, turn a whole spread at a time, or slide along one page at a time."
+            label="Default page turn"
+            help="With more than one page showing, turn by spread or slide one page at a time. A piece set its own way keeps it."
             control={
               <SingleSelect
                 ariaLabel="Turn pages"
