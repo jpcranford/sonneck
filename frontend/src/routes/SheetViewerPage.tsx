@@ -5296,12 +5296,12 @@ function SheetViewer({
                 >
                   <span className="flex min-w-0 -translate-y-[0.5px] flex-col text-left">
                     <span
-                      className={`truncate font-display font-medium ${done && !current ? 'text-ink-faint' : ''}`}
+                      className={`truncate font-display font-medium ${done ? 'text-ink-faint' : ''}`}
                     >
                       {q.title}
                     </span>
                     <span
-                      className={`truncate text-xs ${done && !current ? 'text-ink-faint' : 'text-ink-soft'}`}
+                      className={`truncate text-xs ${done ? 'text-ink-faint' : 'text-ink-soft'}`}
                     >
                       {current
                         ? 'Now open'
