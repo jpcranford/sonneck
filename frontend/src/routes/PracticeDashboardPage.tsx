@@ -47,7 +47,7 @@ import { AppFooter } from '../components/AppFooter'
 import { Radio } from '../components/Radio'
 import { useDismiss } from '../hooks/useDismiss'
 import { useFitToScreen } from '../hooks/useFitToScreen'
-import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useContentWidth } from '../hooks/useContentWidth'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { useToday } from '../hooks/useToday'
 import { hasPermission, useAuth } from '../lib/AuthContext'
@@ -666,7 +666,7 @@ function ShelfRow({
     <div
       ref={ref}
       style={{ maskImage: mask, WebkitMaskImage: mask }}
-      className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2 lg:-mr-3 lg:pr-3"
+      className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2 @min-[43.75rem]/dash:-mr-3 @min-[43.75rem]/dash:pr-3"
     >
       {children}
     </div>
@@ -899,6 +899,10 @@ function movedTo(
   return next.some((v, i) => v !== r.order[i]) ? { id: r.id, order: next } : r
 }
 
+// The page width (content box) from which the dashboard takes its side
+// panel layout; keep in step with the `@min-[43.75rem]/dash:` classes.
+const DASH_WIDE_MIN = 700
+
 export function PracticeDashboardPage() {
   const me = useAuth()
   if (!hasPermission(me, 'practice')) return <Navigate to="/" replace />
@@ -910,7 +914,15 @@ function PracticeDashboard() {
   useFitToScreen(railRef)
   // Wide (lg), the list sits in the pinned column; narrower, it lives in a
   // drawer that unfolds from the bar pinned to the bottom of the screen.
-  const isWide = useMediaQuery('(min-width: 64rem)')
+  // Side panel or bottom drawer by the page's own width, not the window's,
+  // so collapsing the sidebar can make room for the side panel: 700px of
+  // content (43.75rem, the `@min-[43.75rem]/dash:` classes' breakpoint), what
+  // a 1024px window leaves beside the expanded sidebar. Guessed from the
+  // window until measured.
+  const [setDashEl, dashWidth] = useContentWidth<HTMLDivElement>(
+    typeof window !== 'undefined' && window.innerWidth >= 1024 ? DASH_WIDE_MIN : 0,
+  )
+  const isWide = dashWidth >= DASH_WIDE_MIN
   const [drawerOpen, setDrawerOpen] = useState(false)
   // A drag on a handle: the tab above the bar (up, to open) or the drawer's
   // own handle (down, to close). The drawer follows the finger; a tap, or
@@ -1629,7 +1641,10 @@ function PracticeDashboard() {
   }
 
   return (
-    <div className={`${CONTENT_MAX_W} flex flex-1 flex-col gap-5 px-4 py-6 md:px-8`}>
+    <div
+      ref={setDashEl}
+      className={`${CONTENT_MAX_W} @container/dash flex flex-1 flex-col gap-5 px-4 py-6 md:px-8`}
+    >
       {/* The page's title: an instruction with a line of help, like the
           book upload steps; the space is held while it's picked, so the page
           doesn't shift. Beside it on a wide screen, a big Start practicing
@@ -1661,10 +1676,10 @@ function PracticeDashboard() {
           With no gig coming up there's no gig row at all, so the shelves
           start level with the week. */}
       <div
-        className={`grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] ${
+        className={`grid grid-cols-1 gap-6 @min-[43.75rem]/dash:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] ${
           gigs.length > 0
-            ? "[grid-template-areas:'gigs'_'rail'_'shelves'] lg:[grid-template-areas:'gigs_rail'_'shelves_rail']"
-            : "[grid-template-areas:'rail'_'shelves'] lg:[grid-template-areas:'shelves_rail']"
+            ? "[grid-template-areas:'gigs'_'rail'_'shelves'] @min-[43.75rem]/dash:[grid-template-areas:'gigs_rail'_'shelves_rail']"
+            : "[grid-template-areas:'rail'_'shelves'] @min-[43.75rem]/dash:[grid-template-areas:'shelves_rail']"
         }`}
       >
         {gigs.length > 0 ? (
@@ -1693,7 +1708,7 @@ function PracticeDashboard() {
             fixed screen-height column ran off the bottom. */}
         <div
           ref={railRef}
-          className="relative z-10 flex flex-col gap-4 [grid-area:rail] lg:sticky lg:top-6 lg:h-[calc(100dvh-3rem)] lg:self-start"
+          className="relative z-10 flex flex-col gap-4 [grid-area:rail] @min-[43.75rem]/dash:sticky @min-[43.75rem]/dash:top-6 @min-[43.75rem]/dash:h-[calc(100dvh-3rem)] @min-[43.75rem]/dash:self-start"
         >
           {tracking && (
             <WeekBox

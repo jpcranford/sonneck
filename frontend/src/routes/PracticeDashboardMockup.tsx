@@ -36,7 +36,7 @@ import { AppFooter } from '../components/AppFooter'
 import { Radio } from '../components/Radio'
 import { useDismiss } from '../hooks/useDismiss'
 import { useFitToScreen } from '../hooks/useFitToScreen'
-import { useMediaQuery } from '../hooks/useMediaQuery'
+import { useContentWidth } from '../hooks/useContentWidth'
 import { PracticeStatusStrip } from './AddToSetlistMockup'
 import { CONTENT_MAX_W } from '../lib/layout'
 import { daysUntil, formatDateOnly, todayDateOnly } from '../lib/dateOnly'
@@ -1022,7 +1022,7 @@ function ShelfRow({
     <div
       ref={ref}
       style={{ maskImage: mask, WebkitMaskImage: mask }}
-      className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2 lg:-mr-3 lg:pr-3"
+      className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2 @min-[43.75rem]/dash:-mr-3 @min-[43.75rem]/dash:pr-3"
     >
       {children}
     </div>
@@ -1271,12 +1271,24 @@ function movedTo(rows: Map<number, HTMLDivElement>, list: number[], id: number, 
   return next.some((v, i) => v !== list[i]) ? next : list
 }
 
+// The page width (content box) from which the dashboard takes its side
+// panel layout; keep in step with the `@min-[43.75rem]/dash:` classes.
+const DASH_WIDE_MIN = 700
+
 export function PracticeDashboardMockup() {
   const railRef = useRef<HTMLDivElement>(null)
   useFitToScreen(railRef)
   // Wide (lg), the list sits in the pinned column; narrower, it lives in a
   // drawer that unfolds from the bar pinned to the bottom of the screen.
-  const isWide = useMediaQuery('(min-width: 64rem)')
+  // Side panel or bottom drawer by the page's own width, not the window's,
+  // so collapsing the sidebar can make room for the side panel: 700px of
+  // content (43.75rem, the `@min-[43.75rem]/dash:` classes' breakpoint), what
+  // a 1024px window leaves beside the expanded sidebar. Guessed from the
+  // window until measured.
+  const [setDashEl, dashWidth] = useContentWidth<HTMLDivElement>(
+    typeof window !== 'undefined' && window.innerWidth >= 1024 ? DASH_WIDE_MIN : 0,
+  )
+  const isWide = dashWidth >= DASH_WIDE_MIN
   const [drawerOpen, setDrawerOpen] = useState(false)
   // A drag on a handle: the tab above the bar (up, to open) or the drawer's
   // own handle (down, to close). The drawer follows the finger; a tap, or
@@ -1934,7 +1946,10 @@ export function PracticeDashboardMockup() {
   )
 
   return (
-    <div className={`${CONTENT_MAX_W} flex flex-1 flex-col gap-5 px-4 py-6 md:px-8`}>
+    <div
+      ref={setDashEl}
+      className={`${CONTENT_MAX_W} @container/dash flex flex-1 flex-col gap-5 px-4 py-6 md:px-8`}
+    >
       {/* The page's title, with Start practicing beside it on a wide
           screen; narrow, Practice is in the bar pinned to the bottom (D of
           https://claude.ai/artifact/My1kLD9LpjNwCKsDrejseh). */}
@@ -2019,7 +2034,7 @@ export function PracticeDashboardMockup() {
 
       {/* Narrow: gigs, week + list, shelves. Wide: gigs and shelves on the
           left, the week and list pinned on the right for the whole page. */}
-      <div className="grid grid-cols-1 gap-6 [grid-template-areas:'gigs'_'rail'_'shelves'] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:[grid-template-areas:'gigs_rail'_'shelves_rail']">
+      <div className="grid grid-cols-1 gap-6 [grid-template-areas:'gigs'_'rail'_'shelves'] @min-[43.75rem]/dash:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] @min-[43.75rem]/dash:[grid-template-areas:'gigs_rail'_'shelves_rail']">
         {gigs.length > 0 ? (
           <div className="@container [grid-area:gigs]">
             {/* Two across only where the column has room for them. */}
@@ -2039,7 +2054,7 @@ export function PracticeDashboardMockup() {
             </div>
           </div>
         ) : (
-          <div className="hidden [grid-area:gigs] lg:block lg:h-0" />
+          <div className="hidden [grid-area:gigs] @min-[43.75rem]/dash:block @min-[43.75rem]/dash:h-0" />
         )}
 
         {/* Pinned on a wide screen, and sized to the room it has there
@@ -2047,7 +2062,7 @@ export function PracticeDashboardMockup() {
             fixed screen-height column ran off the bottom. */}
         <div
           ref={railRef}
-          className="relative z-10 flex flex-col gap-4 [grid-area:rail] lg:sticky lg:top-6 lg:h-[calc(100dvh-3rem)] lg:self-start"
+          className="relative z-10 flex flex-col gap-4 [grid-area:rail] @min-[43.75rem]/dash:sticky @min-[43.75rem]/dash:top-6 @min-[43.75rem]/dash:h-[calc(100dvh-3rem)] @min-[43.75rem]/dash:self-start"
         >
           {/* Nothing is recorded with Track practice off, so no week. */}
           {trackPractice && (
