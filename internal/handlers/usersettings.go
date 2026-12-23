@@ -109,6 +109,10 @@ func (s *Server) handleUpdateUserSettings(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	if !slices.Contains(repo.LearningPaces, req.LearningPace) {
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "learningPace must be one of off, quick, steady, patient")
+		return
+	}
 	if !slices.Contains(repo.BinderSidebarModes, req.BinderSidebarMode) {
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "binderSidebarMode must be pinnedFirst or onlyPinned")
 		return

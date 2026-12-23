@@ -1,4 +1,5 @@
 import { todayDateOnly } from '../lib/dateOnly'
+import type { LearningPace } from '../lib/learningPace'
 import { apiGet, apiPatch } from './client'
 
 // Mirrors internal/repo/userdata.go's UserSettings — the three
@@ -21,6 +22,9 @@ export interface UserSettings {
   // User Settings › Sheet Viewer › Track practice: off, the viewer marks
   // nothing practiced and records nothing.
   trackPractice: boolean
+  // User Settings › Sheet Viewer › Move pieces to Learning: how much practice
+  // moves a piece to Learning by itself.
+  learningPace: LearningPace
   // User Settings › Sheet Viewer › Show practice notes as banner: whether
   // the notes banner shows on a piece whose banner hasn't been set.
   notesBarDefault: boolean

@@ -268,6 +268,9 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/user-settings',
         name: 'User Settings',
         note: 'User Settings as cards: Account (name, identity, Change Password), Appearance, Library, Sheet Viewer, Your Tags and Practice Status (create, rename, delete with a merge). Switch the identity to see the Account card change.',
+        testing: [
+          'Move pieces to Learning (Sheet Viewer card): each level, and Track practice off.',
+        ],
       },
       {
         to: '/mockup/admin-settings',

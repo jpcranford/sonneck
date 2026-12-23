@@ -16,6 +16,7 @@ import { Radio } from '../components/Radio'
 import { SingleSelect } from '../components/SingleSelect'
 import { Toggle } from '../components/Toggle'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { LEARNING_PACES, type LearningPace } from '../lib/learningPace'
 import { resetTips } from '../lib/sheetViewerTips'
 
 // User Settings — Option 2 ("separate cards per section"):
@@ -265,6 +266,58 @@ function ThemeControl({ theme, onChange }: { theme: Theme; onChange: (theme: The
   )
 }
 
+// When practice moves a piece to Learning by itself (lib/learningPace.ts).
+function LearningPaceRow({
+  pace,
+  onChange,
+  tracking,
+}: {
+  pace: LearningPace
+  onChange: (pace: LearningPace) => void
+  /** Track practice: off, no practice is counted, so the rule is paused. */
+  tracking: boolean
+}) {
+  const current = LEARNING_PACES.find((p) => p.key === pace)!
+  return (
+    <div className={`flex flex-col gap-2 ${tracking ? '' : 'opacity-50'}`}>
+      <div>
+        <p className="text-sm font-medium text-ink">Move pieces to Learning</p>
+        <p className="mt-0.5 text-xs text-ink-soft">
+          When you keep practicing a piece with no status, or Want to Learn, it moves to Learning.
+        </p>
+        <p className="mt-0.5 text-xs text-ink-soft">
+          <strong className="font-bold text-ink">Current rule:</strong>{' '}
+          {tracking ? current.rule : 'paused while Track practice is off.'}
+        </p>
+      </div>
+      <div
+        role="group"
+        aria-label="Move pieces to Learning"
+        className="grid grid-cols-4 rounded-md border border-border"
+      >
+        {LEARNING_PACES.map(({ key, label }, index) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={pace === key}
+            disabled={!tracking}
+            onClick={() => onChange(key)}
+            className={`cursor-pointer px-2.5 py-1.5 text-sm ${index === 0 ? 'rounded-l-md' : ''} ${
+              index === LEARNING_PACES.length - 1 ? 'rounded-r-md' : 'border-r border-border'
+            } ${
+              pace === key
+                ? 'bg-accent-fill text-white'
+                : 'bg-paper-raised text-ink-soft hover:bg-paper-hover'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // Shared shape for both Your Tags and Practice Status — same create/
 // delete-or-merge interaction `AdminSettingsMockup.tsx`'s Lookup Tables
 // section already built, factored into one local component here since
@@ -384,6 +437,7 @@ export function UserSettingsMockup() {
   const [hideBooksInSidebar, setHideBooksInSidebar] = useState(false)
   const [binderSidebarMode, setBinderSidebarMode] = useState('pinnedFirst')
   const [trackPractice, setTrackPractice] = useState(true)
+  const [learningPace, setLearningPace] = useState<LearningPace>('steady')
   const [tipsReset, setTipsReset] = useState(false)
   const [ghostMarks, setGhostMarks] = useState(true)
   const [keepAwake, setKeepAwake] = useState(true)
@@ -587,6 +641,11 @@ export function UserSettingsMockup() {
               />
             }
           />
+          <LearningPaceRow
+            pace={learningPace}
+            onChange={setLearningPace}
+            tracking={trackPractice}
+          />
           <SettingsRow
             label="Ignore double page turns"
             help="A second turn the same way this soon after the last one is ignored, so a double tap or a bouncing pedal doesn't skip a page. Turning back always works."
@@ -689,7 +748,7 @@ export function UserSettingsMockup() {
               <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">
                 Tags
               </p>
-              <p className="mb-3 text-sm text-ink-soft">
+              <p className="mb-3 text-xs text-ink-soft">
                 Private to your account — not shared with anyone else, even other people using this
                 library.
               </p>
@@ -707,7 +766,7 @@ export function UserSettingsMockup() {
               <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">
                 Practice Status
               </p>
-              <p className="mb-3 text-sm text-ink-soft">
+              <p className="mb-3 text-xs text-ink-soft">
                 The stages a piece moves through as you learn it. Sonneck ships with these five by
                 default — rename them to fit your own workflow. Adding your own statuses is coming
                 soon.

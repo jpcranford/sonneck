@@ -123,37 +123,66 @@ func SetPracticed(ctx context.Context, q Queryer, userID, pieceID int64, day str
 	return syncPracticeDay(ctx, q, userID, day)
 }
 
-// LearningAfterDays is how many days practiced, within the last four
-// weeks and not all in one week, move a piece the user hadn't started (no
-// status, or Want to Learn) to Learning.
-const LearningAfterDays = 3
+// LearningPaces are User Settings' choices for how much practice moves a
+// piece to Learning (learningPaceMet); 'steady' is the default.
+var LearningPaces = []string{"off", "quick", "steady", "patient"}
 
-// PromoteToLearning moves userID's pieceID to their Learning status when
-// it has been practiced on at least LearningAfterDays days within the last
-// four weeks (the day just marked and the 27 before it), at least one of
-// them in an earlier week than the marked day (7 to 27 days before it).
-// Weeks roll back from the marked day rather than following the calendar,
-// so a Sunday and the next Monday don't count as two weeks, and no
-// week-start setting is needed. Only a piece with no status, or Want to
-// Learn, moves (statuses are matched by icon key, which survives
-// renaming); any other status is left alone, as is a user without a
+// learningWindowDays is how far back the paces look: four weeks, the day
+// just marked included.
+const learningWindowDays = 28
+
+// learningPaceMet reports whether a piece has been practiced enough for
+// pace, given how many days before the day just marked each practiced day
+// was (0 is that day itself), within learningWindowDays. Weeks roll back
+// from the marked day rather than following the calendar, so a Sunday and
+// the next Monday don't count as two weeks, and no week-start setting is
+// needed.
+//   - quick: two days within two weeks that aren't back to back. Three days
+//     running count, since the first and last aren't.
+//   - steady: three days within four weeks, not all in one week.
+//   - patient: six days within four weeks, in at least three of the weeks.
+func learningPaceMet(pace string, daysAgo []int) bool {
+	weeks := map[int]bool{}
+	apart := false // a day two to thirteen days before
+	for _, ago := range daysAgo {
+		weeks[ago/7] = true
+		apart = apart || (ago >= 2 && ago < 14)
+	}
+	switch pace {
+	case "quick":
+		return apart
+	case "steady":
+		return len(daysAgo) >= 3 && len(weeks) >= 2
+	case "patient":
+		return len(daysAgo) >= 6 && len(weeks) >= 3
+	}
+	return false
+}
+
+// PromoteToLearning moves userID's pieceID to their Learning status when,
+// day having just been marked, it has been practiced enough for their
+// learning pace (learningPaceMet; User Settings). Only a piece with no
+// status, or Want to Learn, moves (statuses are matched by icon key, which
+// survives renaming); any other status is left alone, as is a user without a
 // Learning status. It's checked when a day is marked practiced, so it
 // reports whether it changed anything.
 func PromoteToLearning(ctx context.Context, q Queryer, userID, pieceID int64, day string) (bool, error) {
-	var days, earlierWeeks int
-	if err := q.QueryRowContext(ctx, `
-		SELECT COUNT(*), COALESCE(SUM(day <= date(?, '-7 days')), 0) FROM piece_practice_days
-		WHERE user_id = ? AND piece_id = ? AND practiced = 1
-			AND day BETWEEN date(?, '-27 days') AND ?`,
-		day, userID, pieceID, day, day,
-	).Scan(&days, &earlierWeeks); err != nil {
+	settings, err := GetUserSettings(ctx, q, userID)
+	if err != nil {
 		return false, err
 	}
-	if days < LearningAfterDays || earlierWeeks == 0 {
+	if settings.LearningPace == "off" {
+		return false, nil
+	}
+	daysAgo, err := practicedDaysAgo(ctx, q, userID, pieceID, day)
+	if err != nil {
+		return false, err
+	}
+	if !learningPaceMet(settings.LearningPace, daysAgo) {
 		return false, nil
 	}
 	var current sql.NullString
-	err := q.QueryRowContext(ctx, `
+	err = q.QueryRowContext(ctx, `
 		SELECT ps.icon_key FROM piece_practice_status pps
 		JOIN practice_statuses ps ON ps.id = pps.status_id
 		WHERE pps.user_id = ? AND pps.piece_id = ?`, userID, pieceID).Scan(&current)
@@ -177,6 +206,29 @@ func PromoteToLearning(ctx context.Context, q Queryer, userID, pieceID int64, da
 		return false, err
 	}
 	return true, nil
+}
+
+// practicedDaysAgo is how many days before day (0 for day itself) userID
+// practiced pieceID, within learningWindowDays.
+func practicedDaysAgo(ctx context.Context, q Queryer, userID, pieceID int64, day string) ([]int, error) {
+	rows, err := q.QueryContext(ctx, `
+		SELECT CAST(julianday(?) - julianday(day) AS INTEGER) AS ago FROM piece_practice_days
+		WHERE user_id = ? AND piece_id = ? AND practiced = 1
+			AND julianday(?) - julianday(day) BETWEEN 0 AND ?`,
+		day, userID, pieceID, day, learningWindowDays-1)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var daysAgo []int
+	for rows.Next() {
+		var ago int
+		if err := rows.Scan(&ago); err != nil {
+			return nil, err
+		}
+		daysAgo = append(daysAgo, ago)
+	}
+	return daysAgo, rows.Err()
 }
 
 // LastPracticed returns the latest day userID practiced pieceID, or nil.

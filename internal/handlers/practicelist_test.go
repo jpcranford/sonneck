@@ -238,3 +238,50 @@ func TestPracticedMovesToLearning(t *testing.T) {
 		t.Errorf("10-12, 11-01, 11-02: status %q, want Learning", status(other))
 	}
 }
+
+// User Settings' learning pace decides how much practice moves a piece to
+// Learning: Off never does, Quick takes two days that aren't back to back.
+func TestLearningPaceSetting(t *testing.T) {
+	h := newTestServer(t)
+	id := uploadTestPiece(t, h)
+	setPace := func(pace string) int {
+		t.Helper()
+		return doJSON(t, h, http.MethodPatch, "/api/user-settings", map[string]any{"learningPace": pace}).Code
+	}
+	mark := func(day string) bool {
+		t.Helper()
+		var r struct {
+			MovedToLearning bool `json:"movedToLearning"`
+		}
+		decodeData(t, doJSON(t, h, http.MethodPut, apiPiecesURL(id)+"/practiced/"+day, map[string]bool{"practiced": true}), &r)
+		return r.MovedToLearning
+	}
+
+	var s struct {
+		LearningPace string `json:"learningPace"`
+	}
+	decodeData(t, doJSON(t, h, http.MethodGet, "/api/user-settings", nil), &s)
+	if s.LearningPace != "steady" {
+		t.Errorf("default pace %q, want steady", s.LearningPace)
+	}
+	if code := setPace("fast"); code != http.StatusBadRequest {
+		t.Errorf("unknown pace: status %d, want 400", code)
+	}
+
+	if code := setPace("off"); code != http.StatusOK {
+		t.Fatalf("set off: %d", code)
+	}
+	for _, day := range []string{"2026-11-01", "2026-11-09", "2026-11-10"} {
+		if mark(day) {
+			t.Errorf("off: %s moved it to Learning", day)
+		}
+	}
+
+	setPace("quick")
+	if mark("2026-11-25") || mark("2026-11-26") {
+		t.Error("quick: two days back to back moved it to Learning")
+	}
+	if !mark("2026-11-27") {
+		t.Error("quick: a third day running didn't move it to Learning")
+	}
+}

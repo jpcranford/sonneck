@@ -497,6 +497,9 @@ type UserSettings struct {
 	// TrackPractice (migration 00033): off, the Sheet Viewer marks nothing
 	// practiced and records nothing.
 	TrackPractice bool `json:"trackPractice"`
+	// LearningPace (migration 00051): how much practice moves a piece to
+	// Learning by itself, one of LearningPaces.
+	LearningPace string `json:"learningPace"`
 	// NotesBarDefault (migration 00034): whether the notes bar shows on a
 	// piece whose banner the user hasn't set (PracticeSettings.NotesBarShown
 	// nil).
@@ -558,13 +561,13 @@ func GetUserSettings(ctx context.Context, q Queryer, userID int64) (*UserSetting
 			sheet_viewer_clock_seconds, track_practice, sheet_viewer_notes_bar_default,
 			sheet_viewer_ghost_marks, sheet_viewer_metronome_show, sheet_viewer_pages, sheet_viewer_turn,
 			practice_history_mode, practice_target_days, practice_week_start, sheet_viewer_keep_awake,
-			binder_sidebar_mode
+			binder_sidebar_mode, learning_pace
 		FROM user_settings WHERE user_id = ?`, userID,
 	).Scan(&s.ShowBooksInSidebar, &s.ThemePreference, &s.ContentViewMode, &s.DarkModeScores, &s.TurnGuardMs,
 		&s.ClockShown, &s.ClockMode, &s.ClockSeconds, &s.TrackPractice, &s.NotesBarDefault, &s.GhostMarks,
 		&s.MetronomeShow, &s.SheetViewerPages, &s.SheetViewerTurn,
 		&s.PracticeHistoryMode, &s.PracticeTargetDays, &s.PracticeWeekStart, &s.KeepAwake,
-		&s.BinderSidebarMode)
+		&s.BinderSidebarMode, &s.LearningPace)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
 	}
@@ -584,13 +587,13 @@ func UpdateUserSettings(ctx context.Context, q Queryer, userID int64, s UserSett
 			sheet_viewer_notes_bar_default = ?, sheet_viewer_ghost_marks = ?, sheet_viewer_metronome_show = ?,
 			sheet_viewer_pages = ?, sheet_viewer_turn = ?,
 			practice_history_mode = ?, practice_target_days = ?, practice_week_start = ?,
-			sheet_viewer_keep_awake = ?, binder_sidebar_mode = ?
+			sheet_viewer_keep_awake = ?, binder_sidebar_mode = ?, learning_pace = ?
 		WHERE user_id = ?`,
 		s.ShowBooksInSidebar, s.ThemePreference, s.ContentViewMode, s.DarkModeScores, s.TurnGuardMs,
 		s.ClockShown, s.ClockMode, s.ClockSeconds, s.TrackPractice, s.NotesBarDefault, s.GhostMarks,
 		s.MetronomeShow, s.SheetViewerPages, s.SheetViewerTurn,
 		s.PracticeHistoryMode, s.PracticeTargetDays, s.PracticeWeekStart, s.KeepAwake,
-		s.BinderSidebarMode, userID,
+		s.BinderSidebarMode, s.LearningPace, userID,
 	)
 	return err
 }

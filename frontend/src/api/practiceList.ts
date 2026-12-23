@@ -46,10 +46,9 @@ export function getPracticed(pieceId: number, day: string): Promise<PracticedSta
 
 export interface PracticedResult {
   practiced: boolean
-  /** The piece has now been practiced on three days within the last four
-   * weeks, not all in one week (at least one 7 to 27 days before this
-   * day), and it had no status or was Want to Learn, so it's now Learning
-   * (internal/repo's PromoteToLearning). */
+  /** The piece has now been practiced enough for User Settings' "Move pieces
+   * to Learning" level (internal/repo's PromoteToLearning), and it had no
+   * status or was Want to Learn, so it's now Learning. */
   movedToLearning: boolean
 }
 
