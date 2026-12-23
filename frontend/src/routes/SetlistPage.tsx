@@ -987,13 +987,14 @@ export function SetlistPage() {
                       >
                         {/* A piece row is a real link to its Piece Details page
                             (ClickableCard — cmd/middle-click open a new tab);
-                            hover treatment matches Book Details' own linked
-                            piece rows. A custom entry has no page to open. */}
+                            it reaches 1px over the lines around it, so its hover
+                            fill covers them (as Practice History's rows). A
+                            custom entry has no page to open. */}
                         {entry.kind === 'piece' && entry.piece ? (
                           <ClickableCard
                             to={`/pieces/${entry.piece.id}`}
                             state={{ backLabel: 'Setlist' }}
-                            className="-mx-1.5 block px-1.5 py-2.5 text-left hover:rounded-md hover:bg-accent-soft"
+                            className="relative -mx-1.5 -my-px block rounded-md px-1.5 py-2.75 text-left hover:bg-paper-hover"
                           >
                             {rowContent}
                           </ClickableCard>

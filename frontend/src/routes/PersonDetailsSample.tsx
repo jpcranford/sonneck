@@ -453,7 +453,7 @@ function RoleBadge({ role }: { role: 'Composer' | 'Arranger' }) {
     // (Libre Baskerville) for the title text; without an explicit
     // override here the badge silently inherited that serif instead of
     // the app's default sans.
-    <span className="shrink-0 rounded-full bg-paper-sunken px-2 py-0.5 font-sans text-[0.65rem] font-medium text-ink-soft">
+    <span className="shrink-0 rounded-full bg-badge px-2 py-0.5 font-sans text-[0.65rem] font-medium text-ink-soft">
       as Arranger
     </span>
   )
@@ -646,40 +646,45 @@ function WorkList({
       </div>
       <div>
         {works.map((work, index) => (
-          <ContextMenu
-            key={work.id}
-            items={workContextMenuItems(work, onToggleFavorite, onAction)}
-            hideTriggerButton
-          >
-            <div
-              className={`grid grid-cols-[96px_1fr_56px] items-center gap-3 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border px-1.5 py-2.5 text-left hover:rounded-md hover:bg-accent-soft ${ROW_COLLAPSE_CLASS}`}
+          <div key={work.id} className="border-t border-border">
+            {/* The line is the wrapper's; the row reaches past it, so its hover fill covers the lines and keeps its corners. */}
+            <ContextMenu
+              items={workContextMenuItems(work, onToggleFavorite, onAction)}
+              hideTriggerButton
             >
-              <div className="text-center text-sm font-medium tabular-nums text-ink">
-                {yearWrittenLabel(work.yearWritten)}
-              </div>
-              <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
-                  {workTitle(work)}
-                  {work.favorite && (
-                    <span className="text-accent" title="Favorite">
-                      <IconHeartFilled size={13} />
-                    </span>
-                  )}
-                  <RoleBadge role={work.role} />
-                </p>
-                <p className="mt-0.5 text-xs text-ink-soft">{workMetaLine(work)}</p>
-                <TagPills
-                  practiceStatus={work.practiceStatus}
-                  keys={work.keys ?? []}
-                  sheetType={work.sheetType}
-                  instruments={work.instruments ?? []}
-                  userTags={work.userTags}
-                  className="mt-1.5"
+              <div
+                className={`grid grid-cols-[96px_1fr_56px] items-center gap-3 relative -mx-1.5 -my-px px-3 py-2.75 rounded-md text-left hover:bg-paper-hover ${ROW_COLLAPSE_CLASS}`}
+              >
+                <div className="text-center text-sm font-medium tabular-nums text-ink">
+                  {yearWrittenLabel(work.yearWritten)}
+                </div>
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
+                    {workTitle(work)}
+                    {work.favorite && (
+                      <span className="text-accent" title="Favorite">
+                        <IconHeartFilled size={13} />
+                      </span>
+                    )}
+                    <RoleBadge role={work.role} />
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-soft">{workMetaLine(work)}</p>
+                  <TagPills
+                    practiceStatus={work.practiceStatus}
+                    keys={work.keys ?? []}
+                    sheetType={work.sheetType}
+                    instruments={work.instruments ?? []}
+                    userTags={work.userTags}
+                    className="mt-1.5"
+                  />
+                </div>
+                <WorkThumbnail
+                  paletteIndex={index}
+                  className={`h-[42px] w-14 ${THUMB_HIDE_CLASS}`}
                 />
               </div>
-              <WorkThumbnail paletteIndex={index} className={`h-[42px] w-14 ${THUMB_HIDE_CLASS}`} />
-            </div>
-          </ContextMenu>
+            </ContextMenu>
+          </div>
         ))}
       </div>
     </div>

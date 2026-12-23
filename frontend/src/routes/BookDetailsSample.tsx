@@ -364,7 +364,7 @@ function SheetThumb() {
 // The three neutral (keys/sheetType/instruments) pills carry a real
 // `bg-paper`, not just a border on transparent — matches the same fix on
 // the real, shared `TagPills.tsx`: a transparent pill let this row's own
-// `hover:bg-accent-soft` show straight through, reading as if the pill
+// `hover:bg-paper-hover` show straight through, reading as if the pill
 // "turned green" on hover. `bg-paper`, not `bg-paper-sunken` — keeps the
 // pill quiet against the page's own resting background rather than a
 // visibly distinct chip.
@@ -527,28 +527,30 @@ function PieceList({ pieces }: { pieces: SamplePiece[] }) {
         <div className={THUMB_HIDE_CLASS} />
       </div>
       {pieces.map((piece) => (
-        <div
-          key={piece.id}
-          className={`grid grid-cols-[var(--page-col)_1fr_56px] items-center gap-3 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border px-1.5 py-2.5 first:before:hidden hover:rounded-md hover:bg-accent-soft ${ROW_COLLAPSE_CLASS}`}
-        >
-          <div className="text-sm font-medium tabular-nums text-ink">{pageRangeLabel(piece)}</div>
-          <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
-              {piece.title}
-              {piece.workOpusNumber ? ` (${piece.workOpusNumber})` : ''}
-              {piece.favorite && (
-                <span className="text-accent" title="Favorite">
-                  <IconHeartFilled size={13} />
-                </span>
-              )}
-            </p>
-            <p className="mt-0.5 text-xs text-ink-soft">{pieceMetaLine(piece)}</p>
-            <PiecePills piece={piece} />
-          </div>
+        <div key={piece.id} className="border-t border-border">
+          {/* The line is the wrapper's; the row reaches past it, so its hover fill covers the lines and keeps its corners. */}
           <div
-            className={`relative h-[42px] w-14 overflow-hidden rounded-md border border-border ${THUMB_HIDE_CLASS}`}
+            className={`grid grid-cols-[var(--page-col)_1fr_56px] items-center gap-3 relative -mx-1.5 -my-px px-3 py-2.75 rounded-md hover:bg-paper-hover ${ROW_COLLAPSE_CLASS}`}
           >
-            <SheetThumb />
+            <div className="text-sm font-medium tabular-nums text-ink">{pageRangeLabel(piece)}</div>
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
+                {piece.title}
+                {piece.workOpusNumber ? ` (${piece.workOpusNumber})` : ''}
+                {piece.favorite && (
+                  <span className="text-accent" title="Favorite">
+                    <IconHeartFilled size={13} />
+                  </span>
+                )}
+              </p>
+              <p className="mt-0.5 text-xs text-ink-soft">{pieceMetaLine(piece)}</p>
+              <PiecePills piece={piece} />
+            </div>
+            <div
+              className={`relative h-[42px] w-14 overflow-hidden rounded-md border border-border ${THUMB_HIDE_CLASS}`}
+            >
+              <SheetThumb />
+            </div>
           </div>
         </div>
       ))}

@@ -508,6 +508,8 @@
   --color-paper-sunken: #f1eee8;
   /* A soft step off a raised surface: hover and selected fills (menu rows, search results, sort and filter buttons) and the small icon circles on cards. The same grey as paper-sunken here; the dark theme lifts it lighter instead of sinking it. */
   --color-paper-hover: #f1eee8;
+  /* A quiet badge on a row that highlights in paper-hover (Person Details' "as Arranger"): a step darker than both the page and the highlight, in both themes. */
+  --color-badge: #e4e0d8;
   /* Hairlines: card, field and button outlines, dividers, the off switch track. */
   --color-border: #e4e0d8;
   /* A book cover's fore-edge: the sliver of pages beside a Books library cover (.book-cover), and its outer line. */
@@ -673,6 +675,7 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
   --color-paper-raised: #2c2621;
   --color-paper-sunken: #130f0d;
   --color-paper-hover: #38312b;
+  --color-badge: #130f0d;
   --color-border: #3c342e;
   --color-page-edge: #cfc8bc;
   --color-page-edge-line: #a99f91;

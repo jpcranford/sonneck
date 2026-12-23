@@ -1140,13 +1140,13 @@ export function SetlistDetailsMockup() {
                 >
                   {/* A piece row links to its Piece Details page (here, the
                     Piece Details mockup) — a real <Link>, matching
-                    SetlistPage.tsx's ClickableCard, with Book Details' own
-                    linked-row hover treatment. Custom entries don't link. */}
+                    SetlistPage.tsx's ClickableCard, with its hover fill
+                    over the lines around it. Custom entries don't link. */}
                   {entry.kind === 'piece' ? (
                     <Link
                       to="/mockup/piece-details"
                       state={{ backLabel: 'Setlist' }}
-                      className="-mx-1.5 block cursor-pointer px-1.5 py-2.5 text-left hover:rounded-md hover:bg-accent-soft"
+                      className="relative -mx-1.5 -my-px block cursor-pointer rounded-md px-1.5 py-2.75 text-left hover:bg-paper-hover"
                     >
                       {rowContent}
                     </Link>

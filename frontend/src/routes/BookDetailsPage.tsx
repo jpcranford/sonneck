@@ -202,10 +202,9 @@ const ROW_COLLAPSE_CLASS = 'max-[501px]:grid-cols-[var(--page-col)_1fr]'
 // so it, not the first piece, holds the `:first-child` slot. Each row is
 // also separately wrapped in PieceContextMenu's own div for right-click/
 // long-press, so `:first-child` there matches every row's own sole-child
-// wrapper — deleting every divider, not just the first. Every row gets its
-// divider (a `::before` line, so it stays straight under the hover fill's
-// rounded corners) with no `first:` exception, which is what actually
-// produces a line under the header too, not just between pieces.
+// wrapper — deleting every divider, not just the first. Every row's divider is a
+// wrapper's own top border with no `first:` exception, which is what
+// actually produces a line under the header too, not just between pieces.
 //
 // Title includes each piece's own effective opus number in parentheses,
 // matching the header card's own `{book.bookTitle} ({book.workOpusNumber})`
@@ -253,27 +252,29 @@ function PieceList({ pieces }: { pieces: Piece[] }) {
       </div>
       <div>
         {pieces.map((piece) => (
-          <PieceContextMenu key={piece.id} piece={piece} hideTriggerButton siblingPieces={pieces}>
-            <ClickableCard
-              to={`/pieces/${piece.id}`}
-              state={{ backLabel: 'Book' }}
-              className={`grid grid-cols-[var(--page-col)_1fr_56px] items-center gap-3 relative before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border px-1.5 py-2.5 text-left hover:rounded-md hover:bg-accent-soft ${ROW_COLLAPSE_CLASS}`}
-            >
-              <div className="text-sm font-medium tabular-nums text-ink">
-                {pageRangeLabel(piece)}
-              </div>
-              <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
-                  {piece.title}
-                  {piece.workOpusNumber.value ? ` (${piece.workOpusNumber.value})` : ''}
-                  {piece.favorite && (
-                    <span className="text-accent" title="Favorite">
-                      <IconHeartFilled size={13} />
-                    </span>
-                  )}
-                </p>
-                <p className="mt-0.5 text-xs text-ink-soft">{pieceMetaLine(piece)}</p>
-                {/* sheetType/instruments only shown when they're this piece's
+          <div key={piece.id} className="border-t border-border">
+            {/* The line is the wrapper's; the row reaches past it, so its hover fill covers the lines and keeps its corners. */}
+            <PieceContextMenu piece={piece} hideTriggerButton siblingPieces={pieces}>
+              <ClickableCard
+                to={`/pieces/${piece.id}`}
+                state={{ backLabel: 'Book' }}
+                className={`grid grid-cols-[var(--page-col)_1fr_56px] items-center gap-3 relative -mx-1.5 -my-px px-3 py-2.75 rounded-md text-left hover:bg-paper-hover ${ROW_COLLAPSE_CLASS}`}
+              >
+                <div className="text-sm font-medium tabular-nums text-ink">
+                  {pageRangeLabel(piece)}
+                </div>
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
+                    {piece.title}
+                    {piece.workOpusNumber.value ? ` (${piece.workOpusNumber.value})` : ''}
+                    {piece.favorite && (
+                      <span className="text-accent" title="Favorite">
+                        <IconHeartFilled size={13} />
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-xs text-ink-soft">{pieceMetaLine(piece)}</p>
+                  {/* sheetType/instruments only shown when they're this piece's
                     own override, not the resolved/effective (book-inherited)
                     value — showing pills from inherited information would
                     just clutter the view: every piece in a book sharing the
@@ -284,32 +285,33 @@ function PieceList({ pieces }: { pieces: Piece[] }) {
                     once. Keys were never book-inheritable, and userTags is
                     the piece's own (the book's tags show in the header, not
                     as each piece's bookUserTags), so both pass through. */}
-                <TagPills
-                  practiceStatus={piece.practiceStatus}
-                  keys={piece.keys}
-                  sheetType={piece.sheetType.inherited ? null : piece.sheetType.value}
-                  instruments={piece.instruments.inherited ? [] : piece.instruments.values}
-                  userTags={piece.userTags}
-                  className="mt-1.5"
-                />
-              </div>
-              <div
-                className={`relative h-[42px] w-14 overflow-hidden rounded-md border border-border ${THUMB_HIDE_CLASS}`}
-              >
-                <img
-                  src={getPieceThumbnailUrl(
-                    piece.id,
-                    piece.thumbnailPage,
-                    thumbVersion(piece.fileHash),
-                  )}
-                  alt=""
-                  loading="lazy"
-                  ref={cancelImageOnUnmount}
-                  className="score-page h-full w-full object-cover object-top"
-                />
-              </div>
-            </ClickableCard>
-          </PieceContextMenu>
+                  <TagPills
+                    practiceStatus={piece.practiceStatus}
+                    keys={piece.keys}
+                    sheetType={piece.sheetType.inherited ? null : piece.sheetType.value}
+                    instruments={piece.instruments.inherited ? [] : piece.instruments.values}
+                    userTags={piece.userTags}
+                    className="mt-1.5"
+                  />
+                </div>
+                <div
+                  className={`relative h-[42px] w-14 overflow-hidden rounded-md border border-border ${THUMB_HIDE_CLASS}`}
+                >
+                  <img
+                    src={getPieceThumbnailUrl(
+                      piece.id,
+                      piece.thumbnailPage,
+                      thumbVersion(piece.fileHash),
+                    )}
+                    alt=""
+                    loading="lazy"
+                    ref={cancelImageOnUnmount}
+                    className="score-page h-full w-full object-cover object-top"
+                  />
+                </div>
+              </ClickableCard>
+            </PieceContextMenu>
+          </div>
         ))}
       </div>
     </div>
