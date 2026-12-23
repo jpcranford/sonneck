@@ -63,6 +63,7 @@ import { finishTip, tipDone } from '../lib/sheetViewerTips'
 import { usePageTitle } from '../lib/usePageTitle'
 import { useLockAppScroll } from '../hooks/useLockAppScroll'
 import { useTapNotScroll } from '../hooks/useTapNotScroll'
+import { libraryByStatusKeys, PRACTICING_KEYS } from '../lib/practiceStatusLink'
 
 // The Practice Dashboard (/practice), the sidebar's Practice. Ported from
 // routes/PracticeDashboardMockup.tsx (layout A3 of
@@ -1256,7 +1257,9 @@ function PracticeDashboard() {
           key: 'practicing',
           title: 'Currently Practicing',
           seeAll:
-            dashboard.totals.practicing > dashboard.practicing.length ? '/practicing' : undefined,
+            dashboard.totals.practicing > dashboard.practicing.length
+              ? libraryByStatusKeys(PRACTICING_KEYS)
+              : undefined,
           // Learning is the shelf's own status; Stalled is worth saying.
           cards: cardsFor(dashboard.practicing, credit, (p) =>
             p.practiceStatus ? iconKeyOf.get(p.practiceStatus) !== 'learning' : false,
@@ -1295,14 +1298,17 @@ function PracticeDashboard() {
           title: 'Want to Learn',
           seeAll:
             dashboard.totals.wantToLearn > dashboard.wantToLearn.length
-              ? '/want-to-learn'
+              ? libraryByStatusKeys(['want_to_learn'])
               : undefined,
           cards: cardsFor(dashboard.wantToLearn, credit, () => false),
         },
         {
           key: 'learned',
           title: 'Learned',
-          seeAll: dashboard.totals.learned > dashboard.learned.length ? '/learned' : undefined,
+          seeAll:
+            dashboard.totals.learned > dashboard.learned.length
+              ? libraryByStatusKeys(['learned'])
+              : undefined,
           cards: cardsFor(dashboard.learned, credit, () => false),
         },
       ]

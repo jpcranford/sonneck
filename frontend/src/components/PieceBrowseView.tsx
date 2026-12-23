@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ANY_PAGES, isAnyPages, pageRangeText } from '../lib/pageRange'
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { IconX } from '@tabler/icons-react'
 import { countPieces, getPieceFacets, searchPieces, type SearchPiecesParams } from '../api/pieces'
 import { ApiError } from '../api/client'
@@ -12,7 +12,9 @@ import type { ContextMenuItem } from './ContextMenu'
 import { SaveAsBinderModal } from './SaveAsBinderModal'
 import { SmartBinderIcon } from './BinderIcons'
 import { savedQueryFrom } from '../lib/savedQuery'
-import type { Piece } from '../api/types'
+import type { Piece, PracticeStatusItem } from '../api/types'
+import { listPracticeStatuses } from '../api/lookups'
+import { statusNamesForKeys } from '../lib/practiceStatusLink'
 import { type SortDirection, type SortFieldOption } from './SortControl'
 import { MatchCount } from './MatchCount'
 import { LibraryToolbar } from './LibraryToolbar'
@@ -142,7 +144,7 @@ const GRID_COLS_CLASS: Record<'default' | 'compact', string> = {
 }
 
 // Shared by LibraryPage (no filters — the whole collection), FavoritesPage
-// (favorite: true), and PracticingPage (practiceStatusSlot: 'practicing'):
+// (favorite: true), and Binder Details (binderId):
 // the same search box + grid/list toggle + loading/error/empty states +
 // card rendering, previously duplicated only in LibraryPage before the
 // other two filtered views existed. One implementation now rather than
@@ -199,30 +201,68 @@ export function PieceBrowseView({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   // Seeded from the URL on first render only (a lazy useState initializer
-  // — never re-read after mount) — Piece Details' user-tag/practice-status
-  // pills link here this way (e.g. `/?userTagId=5`, `/?practiceStatus=
-  // Learning`), so a click on one arrives with that filter already
-  // applied, same as if the user had opened the drawer and checked the
-  // box themselves. Every other filter field starts empty regardless —
-  // this is specifically for "arrived via a pill link," not a general
+  // — never re-read after mount): Piece Details' tag and practice-status
+  // pills link here this way (`/?userTagId=5`, `/?practiceStatus=Learning`),
+  // and the Practice Dashboard's See all links and the old practice-status
+  // view addresses by status key (`/?practiceStatusKey=learning,stalled`,
+  // lib/practiceStatusLink.ts), so a renamed status can't break them: the
+  // keys become the viewer's current names, at once when the statuses are
+  // already loaded (they are, coming from the dashboard), else when they
+  // arrive. `practiceStatus` takes a comma-separated list too. Every other
+  // filter starts empty — this is "arrived via a link," not a general
   // bookmarkable-filter-state feature.
+  const queryClient = useQueryClient()
+  const [pendingStatusKeys, setPendingStatusKeys] = useState<string | null>(() =>
+    searchParams.get('practiceStatusKey'),
+  )
   const [drawerFilters, setDrawerFilters] = useState<PieceFilterState>(() => {
     const userTagId = searchParams.get('userTagId')
-    const practiceStatus = searchParams.get('practiceStatus')
+    const names = (searchParams.get('practiceStatus') ?? '').split(',').filter(Boolean)
+    const keys = searchParams.get('practiceStatusKey')
+    const cached = queryClient.getQueryData<PracticeStatusItem[]>(['practice-statuses'])
+    if (keys && cached) names.push(...statusNamesForKeys(keys, cached))
     return {
       ...EMPTY_PIECE_FILTERS,
       userTagId: userTagId ? { [userTagId]: 'include' } : {},
-      practiceStatus: practiceStatus ? { [practiceStatus]: 'include' } : {},
+      practiceStatus: Object.fromEntries(names.map((n) => [n, 'include' as const])),
     }
   })
+  const { data: practiceStatuses } = useQuery({
+    queryKey: ['practice-statuses'],
+    queryFn: listPracticeStatuses,
+    enabled: pendingStatusKeys !== null,
+  })
+  // Keys that couldn't be named at mount (statuses not loaded yet) are named
+  // once they load, then dropped; already named from the cache, they're
+  // simply dropped.
+  if (
+    pendingStatusKeys !== null &&
+    (practiceStatuses || queryClient.getQueryData(['practice-statuses']))
+  ) {
+    const list =
+      practiceStatuses ?? queryClient.getQueryData<PracticeStatusItem[]>(['practice-statuses'])!
+    const names = statusNamesForKeys(pendingStatusKeys, list)
+    setPendingStatusKeys(null)
+    if (names.some((n) => !(n in drawerFilters.practiceStatus)))
+      setDrawerFilters((prev) => ({
+        ...prev,
+        practiceStatus: {
+          ...prev.practiceStatus,
+          ...Object.fromEntries(names.map((n) => [n, 'include' as const])),
+        },
+      }))
+  }
   // Clears the seed params right after the initial read above, so the URL
-  // doesn't keep showing `?userTagId=5` once the filter's been applied —
-  // matches this app's general "don't leave stale-looking URL/UI state
-  // around" polish level. Deliberately an empty dependency array: this
-  // must run only once, using whatever was in the URL at mount time, not
-  // re-fire in response to its own setSearchParams call below.
+  // doesn't keep showing them once the filter's been applied. Deliberately
+  // an empty dependency array: this must run only once, using whatever was
+  // in the URL at mount time, not re-fire in response to its own
+  // setSearchParams call below.
   useEffect(() => {
-    if (searchParams.has('userTagId') || searchParams.has('practiceStatus')) {
+    if (
+      searchParams.has('userTagId') ||
+      searchParams.has('practiceStatus') ||
+      searchParams.has('practiceStatusKey')
+    ) {
       setSearchParams({}, { replace: true })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

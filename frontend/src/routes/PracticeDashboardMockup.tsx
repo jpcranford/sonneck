@@ -56,6 +56,7 @@ import {
   usePinnedBinders,
   type MockBinder as MockBinderFixture,
 } from './mockBinders'
+import { libraryByStatusKeys, PRACTICING_KEYS } from '../lib/practiceStatusLink'
 
 // The Practice Dashboard: where the sidebar's "Practice" lands (real:
 // routes/PracticeDashboardPage.tsx). Layout A3 of https://claude.ai/artifact/AadkReodCUoqEqNqS8Acjn
@@ -1432,7 +1433,7 @@ export function PracticeDashboardMockup() {
         pieces: order('practicing', practicing),
         detail: (p) => p.composer,
         showStatus: (p) => p.status === 'Stalled',
-        seeAll: '/practicing',
+        seeAll: libraryByStatusKeys(PRACTICING_KEYS),
       },
       {
         key: 'played',
@@ -1485,7 +1486,7 @@ export function PracticeDashboardMockup() {
         ),
         detail: (p) => p.composer,
         showStatus: () => false,
-        seeAll: '/want-to-learn',
+        seeAll: libraryByStatusKeys(['want_to_learn']),
       },
       {
         key: 'learned',
@@ -1498,7 +1499,7 @@ export function PracticeDashboardMockup() {
         ),
         detail: (p) => p.composer,
         showStatus: () => false,
-        seeAll: '/learned',
+        seeAll: libraryByStatusKeys(['learned']),
         total: 31,
       },
     ]

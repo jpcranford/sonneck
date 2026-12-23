@@ -8,9 +8,6 @@ import {
   IconUser,
   IconCloudUpload,
   IconHeart,
-  IconCircleHalf2,
-  IconCircleDashed,
-  IconCircleCheckFilled,
   IconPlaylist,
 } from '@tabler/icons-react'
 
@@ -50,21 +47,14 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/upload', label: 'Upload', icon: IconCloudUpload, permission: 'upload' },
 ]
 
-// Personal/filtered views of the library, not browsing surfaces in their
-// own right — split below the divider from the primary nav above.
+// Personal views of the library, split below the divider from the primary
+// nav above. The practice-status views (Want to Learn, Currently
+// Practicing, Learned) left the sidebar once binders arrived; their pages
+// stay, reached from the Practice Dashboard's See all links.
 export const SECONDARY_NAV_ITEMS: NavItem[] = [
   { to: '/favorites', label: 'Favorites', icon: IconHeart },
   // The Practice Dashboard: the Practice List, the week, upcoming gigs and
   // shelves to add from (its Practice button opens the viewer on the list).
   // Needs `practice`, like the viewer.
   { to: '/practice', label: 'Practice', icon: IconPlaylist, permission: 'practice' },
-  // Same icon as the "Want to Learn" practice-status pill
-  // (PracticeStatusIcon) — this view is a filter on exactly that status.
-  { to: '/want-to-learn', label: 'Want to Learn', icon: IconCircleDashed },
-  // Same icon as the "Learning" practice-status pill (PracticeStatusIcon)
-  // — this nav item is literally about practicing pieces, so it borrows
-  // that icon rather than a generic progress one.
-  { to: '/practicing', label: 'Currently Practicing', icon: IconCircleHalf2 },
-  // Same icon as the "Learned" practice-status pill (PracticeStatusIcon).
-  { to: '/learned', label: 'Learned', icon: IconCircleCheckFilled },
 ]

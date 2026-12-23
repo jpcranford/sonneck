@@ -6,10 +6,7 @@ import {
   IconUser,
   IconCloudUpload,
   IconHeart,
-  IconCircleHalf2,
-  IconCircleDashed,
   IconPlaylist,
-  IconCircleCheckFilled,
   IconLayoutSidebarLeftCollapseFilled,
   IconLayoutSidebarLeftExpandFilled,
   IconMenu2,
@@ -78,9 +75,6 @@ const SECONDARY_NAV_ITEMS: NavItem[] = [
   // Sheet Viewer Phase 6: opens the viewer on your Practice List, from
   // the top. Hidden without the practice permission.
   { to: '/mockup/sheet-viewer?from=list', label: 'Practice List', icon: IconPlaylist },
-  { to: '/want-to-learn', label: 'Want to Learn', icon: IconCircleDashed },
-  { to: '/practicing', label: 'Currently Practicing', icon: IconCircleHalf2 },
-  { to: '/learned', label: 'Learned', icon: IconCircleCheckFilled },
 ]
 
 // Shared fixture (lib/setlistsMockupFixture.ts) — same "my setlists"

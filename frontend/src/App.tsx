@@ -61,14 +61,12 @@ import { StyleSamplerMockup } from './routes/StyleSamplerMockup'
 import { PeopleLibraryPage } from './routes/PeopleLibraryPage'
 import { PersonDetailsPage } from './routes/PersonDetailsPage'
 import { FavoritesPage } from './routes/FavoritesPage'
-import { WantToLearnPage } from './routes/WantToLearnPage'
-import { PracticingPage } from './routes/PracticingPage'
-import { LearnedPage } from './routes/LearnedPage'
 import { SetlistPage } from './routes/SetlistPage'
 import { SetlistsLibraryPage } from './routes/SetlistsLibraryPage'
 import { BindersLibraryPage } from './routes/BindersLibraryPage'
 import { BinderPage } from './routes/BinderPage'
 import { NotFoundPage } from './routes/NotFoundPage'
+import { libraryByStatusKeys, PRACTICING_KEYS } from './lib/practiceStatusLink'
 
 function App() {
   // First-time launch flow — gates the entire app behind setup completion,
@@ -214,10 +212,21 @@ function AppRoutes() {
         <Route path="mockup/states" element={<StatesMockup />} />
         <Route path="mockup/shortcut-help" element={<ShortcutHelpMockup />} />
         <Route path="favorites" element={<FavoritesPage />} />
-        <Route path="want-to-learn" element={<WantToLearnPage />} />
-        <Route path="practicing" element={<PracticingPage />} />
+        {/* The practice-status views left for the Library, filtered by status
+            key (lib/practiceStatusLink.ts); old addresses forward there. */}
+        <Route
+          path="want-to-learn"
+          element={<Navigate to={libraryByStatusKeys(['want_to_learn'])} replace />}
+        />
+        <Route
+          path="practicing"
+          element={<Navigate to={libraryByStatusKeys(PRACTICING_KEYS)} replace />}
+        />
         <Route path="practice" element={<PracticeDashboardPage />} />
-        <Route path="learned" element={<LearnedPage />} />
+        <Route
+          path="learned"
+          element={<Navigate to={libraryByStatusKeys(['learned'])} replace />}
+        />
         <Route path="setlists" element={<SetlistsLibraryPage />} />
         <Route path="setlists/:id" element={<SetlistPage />} />
         <Route path="binders" element={<BindersLibraryPage />} />
