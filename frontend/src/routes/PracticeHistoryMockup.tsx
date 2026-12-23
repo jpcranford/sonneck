@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { IconArrowLeft } from '@tabler/icons-react'
+import {
+  IconArrowLeft,
+  IconCalendarPlus,
+  IconHeart,
+  IconHeartOff,
+  IconPencil,
+  IconPlaylistAdd,
+  IconPlaylistX,
+  IconTrash,
+} from '@tabler/icons-react'
+import { BinderPlusIcon } from '../components/BinderIcons'
+import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
+import { confirmAction } from '../lib/dialogs'
+import { PracticeStatusStrip } from './AddToSetlistMockup'
 import { EmptyState } from '../components/EmptyState'
 import { SingleSelect } from '../components/SingleSelect'
 import { useContentWidth } from '../hooks/useContentWidth'
@@ -40,6 +53,7 @@ import {
   mockPracticeLog,
   mockTargetChanges,
   type HistoryGig,
+  type HistoryPiece,
   type HistoryPreview,
 } from './mockPracticeHistory'
 
@@ -869,6 +883,42 @@ function WeekPanel({
 }
 
 function Pieces({ today, log, gigs }: { today: string; log: PracticeLog; gigs: HistoryGig[] }) {
+  // The rows' right-click / long-press menu (the real page's is the shared
+  // piece menu); what it changes lasts for the visit.
+  const [status, setStatus] = useState<Record<number, string | null>>({})
+  const [favorites, setFavorites] = useState<Set<number>>(new Set([1]))
+  const [listed, setListed] = useState<Set<number>>(new Set())
+  const flip = (set: Set<number>, id: number) => {
+    const next = new Set(set)
+    if (!next.delete(id)) next.add(id)
+    return next
+  }
+  const menuFor = (piece: HistoryPiece): ContextMenuItem[] => [
+    {
+      label: favorites.has(piece.id) ? 'Remove from Favorites' : 'Add to Favorites',
+      icon: favorites.has(piece.id) ? IconHeartOff : IconHeart,
+      onSelect: () => setFavorites((cur) => flip(cur, piece.id)),
+    },
+    {
+      label: listed.has(piece.id) ? 'Remove from Practice List' : 'Add to Practice List',
+      icon: listed.has(piece.id) ? IconPlaylistX : IconPlaylistAdd,
+      onSelect: () => setListed((cur) => flip(cur, piece.id)),
+    },
+    { label: 'Add to setlist', icon: IconCalendarPlus, onSelect: () => {} },
+    { label: 'Add to binder', icon: BinderPlusIcon, onSelect: () => {} },
+    { label: 'Edit piece…', icon: IconPencil, onSelect: () => {} },
+    {
+      label: 'Delete piece',
+      icon: IconTrash,
+      destructive: true,
+      onSelect: () =>
+        void confirmAction({
+          title: `Delete "${piece.title}"?`,
+          message: 'Nothing is deleted in this mockup.',
+          confirmLabel: 'Delete piece',
+        }),
+    },
+  ]
   // Where each piece stands today, from the last 90 days (a piece rolls off
   // going cold on day 91), whatever the span or week picked above.
   const g = pieceRecency(addDays(today, -GOING_COLD_DAYS), today, log)
@@ -906,34 +956,49 @@ function Pieces({ today, log, gigs }: { today: string; log: PracticeLog; gigs: H
                 const piece = pieceById.get(p.pieceId)!
                 const gig = cold ? oldGigFor(p.pieceId) : undefined
                 return (
-                  <Link
-                    key={p.pieceId}
-                    to="/mockup/piece-details"
-                    className="flex items-center gap-3 border-t border-border py-2 hover:bg-paper-hover"
-                  >
-                    {/* A fixed slot as wide as a landscape page, so titles line up
-                        whatever each page's shape. */}
-                    <span className="flex w-14 shrink-0 justify-center">
-                      <MiniPage seed={p.pieceId} shape={piece.shape} />
-                    </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span
-                        className={`truncate font-display text-sm font-medium ${cold ? 'text-ink-soft' : 'text-ink'}`}
-                      >
-                        {piece.title}
-                      </span>
-                      <span className="truncate text-xs text-ink-soft">
-                        {relativeDays(p.ago)} • {p.days}{' '}
-                        {plural(p.days, { one: 'day', other: 'days' })}
-                      </span>
-                      {gig && (
-                        <span className="text-xs text-gig-ink">
-                          On the {gig.name} setlist,{' '}
-                          {formatDateOnly(gig.date, { month: 'short', day: 'numeric' })}
-                        </span>
+                  <div key={p.pieceId} className="border-t border-border">
+                    {/* The line is the wrapper's; the row reaches 1px over it and the
+                        next one, so its hover fill covers both and keeps its corners. */}
+                    <ContextMenu
+                      hideTriggerButton
+                      items={menuFor(piece)}
+                      header={(close) => (
+                        <PracticeStatusStrip
+                          status={status[piece.id] ?? null}
+                          onChange={(s) => setStatus((cur) => ({ ...cur, [piece.id]: s }))}
+                          close={close}
+                        />
                       )}
-                    </span>
-                  </Link>
+                    >
+                      <Link
+                        to="/mockup/piece-details"
+                        className="relative -mx-1.5 -my-px flex items-center gap-3 rounded-md px-1.5 py-2.25 hover:bg-paper-hover"
+                      >
+                        {/* A fixed slot as wide as a landscape page, so titles line up
+                        whatever each page's shape. */}
+                        <span className="flex w-14 shrink-0 justify-center">
+                          <MiniPage seed={p.pieceId} shape={piece.shape} />
+                        </span>
+                        <span className="flex min-w-0 flex-col">
+                          <span
+                            className={`truncate font-display text-sm font-medium ${cold ? 'text-ink-soft' : 'text-ink'}`}
+                          >
+                            {piece.title}
+                          </span>
+                          <span className="truncate text-xs text-ink-soft">
+                            {relativeDays(p.ago)} • {p.days}{' '}
+                            {plural(p.days, { one: 'day', other: 'days' })}
+                          </span>
+                          {gig && (
+                            <span className="text-xs text-gig-ink">
+                              On the {gig.name} setlist,{' '}
+                              {formatDateOnly(gig.date, { month: 'short', day: 'numeric' })}
+                            </span>
+                          )}
+                        </span>
+                      </Link>
+                    </ContextMenu>
+                  </div>
                 )
               })
             )}

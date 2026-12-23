@@ -122,10 +122,6 @@ export function getPracticeDashboard(
   return apiGet<PracticeDashboard>(`/api/practice/dashboard?day=${day}${q}${b}`)
 }
 
-/** A piece as Practice History shows it. */
-export type HistoryPiece = Pick<Piece, 'id' | 'title' | 'thumbnailPage' | 'fileHash'> &
-  Pick<SetlistPieceSummary, 'composer' | 'arranger'>
-
 /** A setlist whose gig date has come. */
 export interface HistoryGig {
   setlistId: number
@@ -141,7 +137,7 @@ export interface PracticeHistory {
    * practiced that day have all been deleted. */
   days: { day: string; pieceIds: number[] }[]
   /** Every piece the days name. */
-  pieces: HistoryPiece[]
+  pieces: Piece[]
   /** Oldest first, archived setlists included. */
   gigs: HistoryGig[]
   /** The weekly target over time, oldest first, never empty. */

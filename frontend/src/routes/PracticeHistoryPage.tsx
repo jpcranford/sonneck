@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { EmptyState } from '../components/EmptyState'
+import { PieceContextMenu } from '../components/PieceContextMenu'
 import { SingleSelect } from '../components/SingleSelect'
 import { useContentWidth } from '../hooks/useContentWidth'
 import { useFitToScreen } from '../hooks/useFitToScreen'
@@ -17,12 +18,8 @@ import { personCreditPart } from '../lib/joinNames'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { useToday } from '../hooks/useToday'
 import { getPieceThumbnailUrl } from '../api/pieces'
-import {
-  getPracticeHistory,
-  type HistoryGig,
-  type HistoryPiece,
-  type PracticeHistory,
-} from '../api/practiceList'
+import { getPracticeHistory, type HistoryGig, type PracticeHistory } from '../api/practiceList'
+import type { Piece } from '../api/types'
 import { getUserSettings } from '../api/userSettings'
 import { HitArea } from '../components/HitArea'
 import { formatDateRange, localeWeekStart, plural, relativeDays } from '../lib/localeFormat'
@@ -109,7 +106,9 @@ export function PracticeHistoryPage() {
   const today = useToday()
   const allowed = hasPermission(me, 'practice')
   const history = useQuery({
-    queryKey: ['practice-history', today],
+    // Under 'pieces', as the dashboard's, so the piece menu's own changes
+    // (status, favorite, edit, delete) refresh it.
+    queryKey: ['pieces', 'practice-history', today],
     queryFn: () => getPracticeHistory(today),
     enabled: allowed,
   })
@@ -796,10 +795,10 @@ function Legend() {
   )
 }
 
-const credit = (p: HistoryPiece) =>
+const credit = (p: Piece) =>
   personCreditPart(
-    p.composer.map((c) => c.name),
-    p.arranger.map((a) => a.name),
+    p.composer.values.map((c) => c.name),
+    p.arranger.values.map((a) => a.name),
   )
 
 function WeekPanel({
@@ -822,7 +821,7 @@ function WeekPanel({
   gigOn: Map<string, HistoryGig>
   practiced: (iso: string) => boolean
   changes: TargetChange[]
-  pieceById: Map<number, HistoryPiece>
+  pieceById: Map<number, Piece>
 }) {
   const end = addDays(weekStart, 6)
   const short = (iso: string) => formatDateOnly(iso, { month: 'short', day: 'numeric' })
@@ -916,7 +915,7 @@ function Pieces({
   today: string
   log: PracticeLog
   gigs: HistoryGig[]
-  pieceById: Map<number, HistoryPiece>
+  pieceById: Map<number, Piece>
 }) {
   const thumbVersion = useThumbnailVersion()
   // Where each piece stands today, from the last 90 days (a piece rolls off
@@ -927,6 +926,8 @@ function Pieces({
     ['1 to 4 weeks ago', g.recent, false],
     ['Going cold', g.cold, true],
   ]
+  // Every piece listed, in reading order, for Edit Piece's arrows.
+  const shown = groups.flatMap(([, list]) => list.map((p) => pieceById.get(p.pieceId)!))
   // A cold piece that was on a setlist for a gig 28 or more days ago says
   // so: the latest such gig.
   const oldGigFor = (pieceId: number) =>
@@ -956,45 +957,50 @@ function Pieces({
                 const piece = pieceById.get(p.pieceId)!
                 const gig = cold ? oldGigFor(p.pieceId) : undefined
                 return (
-                  <Link
-                    key={p.pieceId}
-                    to={`/pieces/${p.pieceId}`}
-                    state={{ backLabel: 'Practice History' }}
-                    className="flex items-center gap-3 border-t border-border py-2 hover:bg-paper-hover"
-                  >
-                    {/* A fixed slot as wide as a landscape page, so titles line up
-                        whatever each page's shape. */}
-                    <span className="flex w-14 shrink-0 justify-center">
-                      <img
-                        src={getPieceThumbnailUrl(
-                          piece.id,
-                          piece.thumbnailPage,
-                          thumbVersion(piece.fileHash),
-                        )}
-                        alt=""
-                        loading="lazy"
-                        ref={cancelImageOnUnmount}
-                        className="score-page h-11 w-auto max-w-full rounded-sm border border-border object-contain"
-                      />
-                    </span>
-                    <span className="flex min-w-0 flex-col">
-                      <span
-                        className={`truncate font-display text-sm font-medium ${cold ? 'text-ink-soft' : 'text-ink'}`}
+                  <div key={p.pieceId} className="border-t border-border">
+                    {/* The line is the wrapper's; the row reaches 1px over it and the
+                        next one, so its hover fill covers both and keeps its corners. */}
+                    <PieceContextMenu piece={piece} hideTriggerButton siblingPieces={shown}>
+                      <Link
+                        to={`/pieces/${p.pieceId}`}
+                        state={{ backLabel: 'Practice History' }}
+                        className="relative -mx-1.5 -my-px flex items-center gap-3 rounded-md px-1.5 py-2.25 hover:bg-paper-hover"
                       >
-                        {piece.title}
-                      </span>
-                      <span className="truncate text-xs text-ink-soft">
-                        {relativeDays(p.ago)} • {p.days}{' '}
-                        {plural(p.days, { one: 'day', other: 'days' })}
-                      </span>
-                      {gig && (
-                        <span className="text-xs text-gig-ink">
-                          On the {gig.name} setlist,{' '}
-                          {formatDateOnly(gig.date, { month: 'short', day: 'numeric' })}
+                        {/* A fixed slot as wide as a landscape page, so titles line up
+                        whatever each page's shape. */}
+                        <span className="flex w-14 shrink-0 justify-center">
+                          <img
+                            src={getPieceThumbnailUrl(
+                              piece.id,
+                              piece.thumbnailPage,
+                              thumbVersion(piece.fileHash),
+                            )}
+                            alt=""
+                            loading="lazy"
+                            ref={cancelImageOnUnmount}
+                            className="score-page h-11 w-auto max-w-full rounded-sm border border-border object-contain"
+                          />
                         </span>
-                      )}
-                    </span>
-                  </Link>
+                        <span className="flex min-w-0 flex-col">
+                          <span
+                            className={`truncate font-display text-sm font-medium ${cold ? 'text-ink-soft' : 'text-ink'}`}
+                          >
+                            {piece.title}
+                          </span>
+                          <span className="truncate text-xs text-ink-soft">
+                            {relativeDays(p.ago)} • {p.days}{' '}
+                            {plural(p.days, { one: 'day', other: 'days' })}
+                          </span>
+                          {gig && (
+                            <span className="text-xs text-gig-ink">
+                              On the {gig.name} setlist,{' '}
+                              {formatDateOnly(gig.date, { month: 'short', day: 'numeric' })}
+                            </span>
+                          )}
+                        </span>
+                      </Link>
+                    </PieceContextMenu>
+                  </div>
                 )
               })
             )}

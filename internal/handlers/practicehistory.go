@@ -13,21 +13,13 @@ import (
 // `practice` like the dashboard. Track practice being off changes nothing
 // here: it stops recording, and what was recorded before still shows.
 
-type practiceHistoryPiece struct {
-	ID            int64      `json:"id"`
-	Title         string     `json:"title"`
-	Composer      []repo.Tag `json:"composer"`
-	Arranger      []repo.Tag `json:"arranger"`
-	ThumbnailPage int        `json:"thumbnailPage"`
-	FileHash      string     `json:"fileHash"`
-}
-
 type practiceHistoryResponse struct {
 	// Every practiced day through ?day=, oldest first. A day with no pieces
 	// was practiced on pieces since deleted.
 	Days []repo.PracticeDay `json:"days"`
-	// Every piece the days name.
-	Pieces []practiceHistoryPiece `json:"pieces"`
+	// Every piece the days name, whole, as the piece menu on the page's rows
+	// needs (its favorite and practice status are the caller's).
+	Pieces []*api.PieceResponse `json:"pieces"`
 	// The caller's setlists whose gig date has come, archived included.
 	Gigs []repo.PastGig `json:"gigs"`
 	// The weekly target over time, oldest first, never empty.
@@ -45,7 +37,7 @@ func (s *Server) handlePracticeHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	resp := practiceHistoryResponse{Pieces: []practiceHistoryPiece{}}
+	resp := practiceHistoryResponse{}
 	var err error
 	if resp.Days, err = repo.ListPracticeDays(ctx, s.DB, user.ID, day); err != nil {
 		s.writeError(w, err)
@@ -60,22 +52,18 @@ func (s *Server) handlePracticeHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	seen := map[int64]bool{}
+	var ids []int64
 	for _, d := range resp.Days {
 		for _, id := range d.PieceIDs {
-			if seen[id] {
-				continue
+			if !seen[id] {
+				seen[id] = true
+				ids = append(ids, id)
 			}
-			seen[id] = true
-			summary, thumb, err := api.BuildPieceSummaryWithPage(ctx, s.DB, id)
-			if err != nil {
-				s.writeError(w, err)
-				return
-			}
-			resp.Pieces = append(resp.Pieces, practiceHistoryPiece{
-				ID: id, Title: summary.Title, Composer: summary.Composer, Arranger: summary.Arranger,
-				ThumbnailPage: thumb.ThumbnailPage, FileHash: thumb.FileHash,
-			})
 		}
+	}
+	if resp.Pieces, err = s.pieceResponses(ctx, ids, user.ID); err != nil {
+		s.writeError(w, err)
+		return
 	}
 	api.WriteData(w, http.StatusOK, resp)
 }
