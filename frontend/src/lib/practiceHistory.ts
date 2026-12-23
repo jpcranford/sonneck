@@ -271,9 +271,15 @@ export interface PieceRecency {
  * days ago is listed; on the day after, it rolls off. */
 export const GOING_COLD_DAYS = 90
 
+/** A piece not played this week is listed only when it was practiced on at
+ * least this many days in the span, so one tried once drops off
+ * after its week instead of going cold. */
+export const MIN_DAYS_LISTED = 2
+
 /** "Pieces": every piece practiced in the span, newest first, grouped by
  * how long ago it was last played — this week (under 7 days), 1 to 4 weeks
- * ago (7–27) and going cold (28–90). A piece rolls off on day 91. */
+ * ago (7–27) and going cold (28–90), the last two only with
+ * MIN_DAYS_LISTED days practiced. A piece rolls off on day 91. */
 export function pieceRecency(
   start: string,
   today: string,
@@ -292,10 +298,11 @@ export function pieceRecency(
   const all = [...by.values()]
     .map((p) => ({ ...p, ago: daysBetween(p.last, today) }))
     .sort((a, b) => a.ago - b.ago || a.pieceId - b.pieceId)
+  const kept = all.filter((p) => p.days >= MIN_DAYS_LISTED)
   return {
     thisWeek: all.filter((p) => p.ago < 7),
-    recent: all.filter((p) => p.ago >= 7 && p.ago < 28),
-    cold: all.filter((p) => p.ago >= 28 && p.ago <= GOING_COLD_DAYS),
+    recent: kept.filter((p) => p.ago >= 7 && p.ago < 28),
+    cold: kept.filter((p) => p.ago >= 28 && p.ago <= GOING_COLD_DAYS),
   }
 }
 

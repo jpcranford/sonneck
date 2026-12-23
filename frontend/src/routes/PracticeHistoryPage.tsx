@@ -33,6 +33,7 @@ import {
   GOING_COLD_DAYS,
   historyRows,
   historyStart,
+  MIN_DAYS_LISTED,
   newestFirst,
   pieceRecency,
   spanOptions,
@@ -937,10 +938,11 @@ function Pieces({
   return (
     <section className="flex flex-col gap-3 border-t border-border pt-5">
       <div className="flex flex-col gap-0.5">
-        <h2 className="font-display text-lg font-medium text-ink">Your pieces today</h2>
+        <h2 className="font-display text-lg font-medium text-ink">Your pieces, at a glance</h2>
         <p className="text-sm text-ink-soft">
           When you last played each piece, counted from today, then how many of the last{' '}
-          {GOING_COLD_DAYS} days you played it.
+          {GOING_COLD_DAYS} days you played it. After a week without playing it, a piece stays
+          listed only if you played it on at least {MIN_DAYS_LISTED} of those days.
         </p>
       </div>
       <div className="grid grid-cols-1 gap-6 @min-[42rem]/hist:grid-cols-3">

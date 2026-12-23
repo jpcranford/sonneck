@@ -214,27 +214,40 @@ describe('weeklySummary and weekStreaks', () => {
 })
 
 describe('pieceRecency', () => {
+  const today = '2026-12-22'
+  // Each piece's days practiced, as days ago.
+  const from = (pieces: Record<number, number[]>) => {
+    const l = log({})
+    for (const [id, agos] of Object.entries(pieces))
+      for (const ago of agos) {
+        const d = addDays(today, -ago)
+        l.set(d, [...(l.get(d) ?? []), Number(id)])
+      }
+    return pieceRecency(addDays(today, -100), today, l)
+  }
+
   it('groups by how long ago each was last played, through day 90', () => {
-    const today = '2026-12-22'
-    const g = pieceRecency(
-      '2026-09-01',
-      today,
-      log({
-        [addDays(today, -91)]: [4],
-        [addDays(today, -90)]: [5],
-        [addDays(today, -40)]: [1, 2],
-        [addDays(today, -10)]: [2],
-        [addDays(today, -2)]: [3],
-        [addDays(today, -6)]: [3],
-      }),
-    )
+    const g = from({
+      1: [40, 41, 42],
+      2: [10, 11, 40],
+      3: [2, 6],
+      4: [91, 92, 93],
+      5: [90, 91, 92],
+    })
     expect(g.thisWeek.map((p) => [p.pieceId, p.ago, p.days])).toEqual([[3, 2, 2]])
-    expect(g.recent.map((p) => p.pieceId)).toEqual([2])
+    expect(g.recent.map((p) => [p.pieceId, p.ago, p.days])).toEqual([[2, 10, 3]])
     // Piece 5 (90 days ago) is still going cold; piece 4 (91) has rolled off.
     expect(g.cold.map((p) => [p.pieceId, p.ago])).toEqual([
       [1, 40],
       [5, 90],
     ])
+  })
+
+  it('past this week, lists only pieces practiced on 2 or more days', () => {
+    const g = from({ 1: [6], 2: [7], 3: [7, 8], 4: [28], 5: [28, 29] })
+    expect(g.thisWeek.map((p) => p.pieceId)).toEqual([1])
+    expect(g.recent.map((p) => p.pieceId)).toEqual([3])
+    expect(g.cold.map((p) => p.pieceId)).toEqual([5])
   })
 })
 
