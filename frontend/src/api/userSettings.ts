@@ -1,3 +1,4 @@
+import { todayDateOnly } from '../lib/dateOnly'
 import { apiGet, apiPatch } from './client'
 
 // Mirrors internal/repo/userdata.go's UserSettings — the three
@@ -68,7 +69,8 @@ export function getUserSettings(): Promise<UserSettings> {
 
 // Full-replace, same convention as UpdateUserSettings server-side — always
 // send the complete object (read current values, flip one field) rather
-// than a partial patch.
+// than a partial patch. The viewer's own day goes with it: a changed weekly
+// target is kept with the day it was set, for Practice History.
 export function updateUserSettings(settings: UserSettings): Promise<UserSettings> {
-  return apiPatch<UserSettings>('/api/user-settings', settings)
+  return apiPatch<UserSettings>(`/api/user-settings?day=${todayDateOnly()}`, settings)
 }

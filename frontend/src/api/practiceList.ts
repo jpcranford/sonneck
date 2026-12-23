@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { apiDelete, apiGet, apiPost, apiPut } from './client'
+import type { TargetChange } from '../lib/practiceHistory'
 import type { Piece, SetlistPieceSummary } from './types'
 
 // The Sheet Viewer's Practice List and practiced days (internal/handlers/
@@ -93,7 +94,8 @@ export interface PracticeDashboard {
   favorites: Piece[]
   wantToLearn: Piece[]
   learned: Piece[]
-  /** Each day ('YYYY-MM-DD') with a piece marked practiced, oldest first. */
+  /** Each practiced day ('YYYY-MM-DD'), oldest first; one whose pieces have
+   * all been deleted since still counts. */
   practiceDays: string[]
   /** Each shelf-with-a-page's whole count, for See all: shown only when
    * the shelf doesn't already hold them all. */
@@ -118,4 +120,34 @@ export function getPracticeDashboard(
   const q = pairs.length ? `&shuffle=${pairs.join(',')}` : ''
   const b = binderId !== undefined ? `&binder=${binderId}` : ''
   return apiGet<PracticeDashboard>(`/api/practice/dashboard?day=${day}${q}${b}`)
+}
+
+/** A piece as Practice History shows it. */
+export type HistoryPiece = Pick<Piece, 'id' | 'title' | 'thumbnailPage' | 'fileHash'> &
+  Pick<SetlistPieceSummary, 'composer' | 'arranger'>
+
+/** A setlist whose gig date has come. */
+export interface HistoryGig {
+  setlistId: number
+  name: string
+  date: string
+  pieceIds: number[]
+}
+
+/** GET /api/practice/history (internal/handlers/practicehistory.go): the
+ * whole practice log, whether or not Track practice is still on. */
+export interface PracticeHistory {
+  /** Every practiced day through `day`, oldest first. No pieces: the ones
+   * practiced that day have all been deleted. */
+  days: { day: string; pieceIds: number[] }[]
+  /** Every piece the days name. */
+  pieces: HistoryPiece[]
+  /** Oldest first, archived setlists included. */
+  gigs: HistoryGig[]
+  /** The weekly target over time, oldest first, never empty. */
+  targets: TargetChange[]
+}
+
+export function getPracticeHistory(day: string): Promise<PracticeHistory> {
+  return apiGet<PracticeHistory>(`/api/practice/history?day=${day}`)
 }

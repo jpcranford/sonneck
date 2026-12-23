@@ -135,8 +135,12 @@ func UpdatePiece(ctx context.Context, q Queryer, p *models.Piece) error {
 // DeletePiece removes only the DB row. Deleting the extracted file, and
 // cleaning up an orphaned Book, are the caller's responsibility (they need
 // the file path/hash before this call removes the row) — see CLAUDE.md >
-// File handling and > Logging for the full deletion sequence.
+// File handling and > Logging for the full deletion sequence. The days
+// anyone practiced it stay practiced (keepPracticeDays).
 func DeletePiece(ctx context.Context, q Queryer, id int64) error {
+	if err := keepPracticeDays(ctx, q, id); err != nil {
+		return err
+	}
 	_, err := q.ExecContext(ctx, `DELETE FROM pieces WHERE id = ?`, id)
 	return err
 }

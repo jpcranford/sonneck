@@ -209,6 +209,12 @@ func BuildPieceSummary(ctx context.Context, q repo.Queryer, pieceID int64) (*Set
 	return summary, err
 }
 
+// BuildPieceSummaryWithPage is BuildPieceSummary with the piece's thumbnail
+// page and file hash (Practice History's rows).
+func BuildPieceSummaryWithPage(ctx context.Context, q repo.Queryer, pieceID int64) (*SetlistPieceSummary, SetlistCardPage, error) {
+	return buildSetlistPieceSummary(ctx, q, pieceID)
+}
+
 // buildSetlistPieceSummary resolves pieceID's own lean setlist-row shape,
 // and its page for a Setlists library card. Composer/Arranger go through
 // repo.ResolveEffective (the one shared resolver); Keys/Duration/PageCount

@@ -56,8 +56,8 @@ type practiceDashboardResponse struct {
 	// the device), in its own sort, capped like a view's shelf; null when
 	// none is asked for or it isn't one of the caller's binders.
 	Binder *binderShelf `json:"binder"`
-	// Every day with a piece marked practiced, from six weeks before ?day=
-	// through it, oldest first.
+	// Every practiced day (a piece deleted since doesn't take its day away),
+	// from six weeks before ?day= through it, oldest first.
 	PracticeDays []string `json:"practiceDays"`
 	// How many pieces each shelf with a page of its own has in all, so the
 	// page shows See all only when the shelf doesn't already hold them all.
@@ -302,8 +302,8 @@ func (s *Server) practiceDays(ctx context.Context, userID int64, day string) ([]
 	end, _ := time.Parse("2006-01-02", day)
 	start := end.AddDate(0, 0, -practiceDaysBack).Format("2006-01-02")
 	rows, err := s.DB.QueryContext(ctx, `
-		SELECT DISTINCT day FROM piece_practice_days
-		WHERE user_id = ? AND practiced = 1 AND day >= ? AND day <= ?
+		SELECT day FROM practice_days
+		WHERE user_id = ? AND day >= ? AND day <= ?
 		ORDER BY day`, userID, start, day)
 	if err != nil {
 		return nil, err

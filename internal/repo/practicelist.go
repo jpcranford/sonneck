@@ -111,13 +111,16 @@ func PracticedOn(ctx context.Context, q Queryer, userID int64, day string, piece
 }
 
 // SetPracticed marks pieceID practiced (or, false, explicitly unmarked) on
-// day for userID.
+// day for userID, and the day itself with it (syncPracticeDay).
 func SetPracticed(ctx context.Context, q Queryer, userID, pieceID int64, day string, practiced bool) error {
 	_, err := q.ExecContext(ctx, `
 		INSERT INTO piece_practice_days (user_id, piece_id, day, practiced) VALUES (?, ?, ?, ?)
 		ON CONFLICT (user_id, piece_id, day) DO UPDATE SET practiced = excluded.practiced`,
 		userID, pieceID, day, practiced)
-	return err
+	if err != nil {
+		return err
+	}
+	return syncPracticeDay(ctx, q, userID, day)
 }
 
 // LearningAfterDays is how many days practiced, within the last four

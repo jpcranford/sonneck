@@ -256,6 +256,20 @@ func TestAuthChangeComplete_MultiAccountDowngrade_ValidatesAndCollapses(t *testi
 		t.Fatalf("seeding Alex's setlist entry: %v", err)
 	}
 
+	// Practice History moves too: Alex's practiced day and target replace
+	// id=1's.
+	for _, stmt := range []string{
+		`INSERT INTO practice_days (user_id, day) VALUES (1, '2026-12-01')`,
+		`INSERT INTO practice_days (user_id, day) SELECT id, '2026-12-02' FROM users WHERE display_name = 'Alex'`,
+		`INSERT INTO practice_target_changes (user_id, day, target_days) VALUES (1, '2026-12-01', 2)`,
+		`INSERT INTO practice_target_changes (user_id, day, target_days)
+			SELECT id, '2026-12-02', 6 FROM users WHERE display_name = 'Alex'`,
+	} {
+		if _, err := conn.ExecContext(ctx, stmt); err != nil {
+			t.Fatalf("seeding practice history: %v", err)
+		}
+	}
+
 	// Missing keepUserId: rejected.
 	rec := doJSON(t, restarted, http.MethodPost, "/api/auth-change/complete", map[string]string{"password": "correcthorse"})
 	if rec.Code != http.StatusBadRequest {
@@ -343,6 +357,16 @@ func TestAuthChangeComplete_MultiAccountDowngrade_ValidatesAndCollapses(t *testi
 	rows.Close()
 	if len(setlistNames) != 1 || setlistNames[0] != "Alex set" {
 		t.Errorf("setlists owned by id=1 = %v, want exactly [Alex set]", setlistNames)
+	}
+
+	var history string
+	if err := conn.QueryRowContext(ctx, `
+		SELECT (SELECT group_concat(user_id || ':' || day) FROM practice_days) || ' ' ||
+			(SELECT group_concat(user_id || ':' || target_days) FROM practice_target_changes)`).Scan(&history); err != nil {
+		t.Fatalf("reading practice history: %v", err)
+	}
+	if history != "1:2026-12-02 1:6" {
+		t.Errorf("practice history = %q, want Alex's alone under id=1", history)
 	}
 	var entryCount int
 	if err := conn.QueryRowContext(ctx, `

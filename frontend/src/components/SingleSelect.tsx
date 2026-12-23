@@ -27,7 +27,9 @@ import { InheritedNote } from './InheritedNote'
 //
 // Compact use (an Admin/User Settings control, a merge picker inside a
 // dialog): no label (ariaLabel names it instead), size="sm" for the
-// smaller trigger, className sizes the whole field.
+// smaller trigger, className sizes the whole field. With `fitOptions` it
+// sizes itself instead, to its longest option (so a translation never
+// clips one).
 export function SingleSelect({
   label,
   ariaLabel,
@@ -42,6 +44,7 @@ export function SingleSelect({
   placeholderDescription,
   onClear,
   clearLabel = 'Clear',
+  fitOptions = false,
 }: {
   label?: string
   ariaLabel?: string
@@ -56,6 +59,8 @@ export function SingleSelect({
   placeholderDescription?: string
   onClear?: () => void
   clearLabel?: string
+  /** Size the field to its longest option rather than through className. */
+  fitOptions?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -114,7 +119,7 @@ export function SingleSelect({
   const currentDescription = selected?.description ?? (!value ? placeholderDescription : undefined)
 
   return (
-    <div className={`flex flex-col gap-1 ${className}`}>
+    <div className={`flex flex-col gap-1 ${fitOptions ? 'w-max' : ''} ${className}`}>
       {(label || onClear) && (
         <div className="flex items-center justify-between gap-2">
           {/* Clicking the label focuses the trigger, as a native select's
@@ -156,6 +161,19 @@ export function SingleSelect({
           {/* Solid pre-blend, not opacity — overlapping icon strokes would re-blend unevenly under real translucency. */}
           <IconChevronDown size={16} className="text-ink-faint" />
         </button>
+        {/* fitOptions: an invisible copy of every option, laid out like a
+            menu row (its padding, the gap and the check), sets the width. */}
+        {fitOptions &&
+          options.map((o) => (
+            <span
+              key={o.value}
+              aria-hidden="true"
+              className="invisible flex h-0 items-start gap-2 overflow-hidden border-x border-transparent px-3 whitespace-nowrap"
+            >
+              {o.label}
+              <span className="w-3.5 shrink-0" />
+            </span>
+          ))}
         {open && (
           <div className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-border bg-paper-raised py-1 shadow-lg">
             {options.map((opt, index) => (

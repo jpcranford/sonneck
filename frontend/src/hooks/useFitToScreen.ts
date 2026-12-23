@@ -9,10 +9,20 @@ import { useLayoutEffect, type RefObject } from 'react'
  * scrolls away it has more room. Only while `query` matches (the wide
  * layout); otherwise the height is left to the stylesheet. The Practice
  * Dashboard's week-and-list column and its mockup's.
+ *
+ * With `max`, it sets the most the element may grow to instead (its
+ * `max-height`), so something shorter keeps its own height and only a long
+ * one stops at the screen's bottom, never shorter than `minHeight`: Practice
+ * History's week panel, whose day list then scrolls.
  */
 export function useFitToScreen(
   ref: RefObject<HTMLElement | null>,
-  { query = '(min-width: 64rem)', bottomGap = 24 }: { query?: string; bottomGap?: number } = {},
+  {
+    query = '(min-width: 64rem)',
+    bottomGap = 24,
+    max = false,
+    minHeight = 0,
+  }: { query?: string; bottomGap?: number; max?: boolean; minHeight?: number } = {},
 ) {
   // A layout effect, so the first fit lands before the page is painted.
   useLayoutEffect(() => {
@@ -24,13 +34,14 @@ export function useFitToScreen(
 
     const fit = () => {
       frame = 0
+      const prop = max ? 'maxHeight' : 'height'
       if (!media.matches) {
-        el.style.height = ''
+        el.style[prop] = ''
         return
       }
       const bottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight
       const top = el.getBoundingClientRect().top
-      el.style.height = `${Math.max(0, bottom - bottomGap - top)}px`
+      el.style[prop] = `${Math.max(minHeight, bottom - bottomGap - top)}px`
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(fit)
@@ -46,7 +57,7 @@ export function useFitToScreen(
       target.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
       media.removeEventListener('change', schedule)
-      el.style.height = ''
+      el.style[max ? 'maxHeight' : 'height'] = ''
     }
-  }, [ref, query, bottomGap])
+  }, [ref, query, bottomGap, max, minHeight])
 }

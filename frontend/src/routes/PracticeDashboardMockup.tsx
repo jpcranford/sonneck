@@ -561,7 +561,13 @@ function WeekBox({
         <span className="text-xs font-semibold tracking-wider text-ink-soft uppercase">
           {settings.mode === 'daily' ? 'Last 7 days' : 'This week'}
         </span>
-        <div ref={wrapRef} className="relative">
+        <div ref={wrapRef} className="relative flex items-baseline gap-2">
+          <Link to="/mockup/practice-history" className="text-sm text-accent hover:underline">
+            History
+          </Link>
+          <span aria-hidden="true" className="text-sm text-ink-faint">
+            •
+          </span>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}

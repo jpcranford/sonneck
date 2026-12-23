@@ -191,6 +191,18 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         testing: ['Customize the week on one device; it shows the same on another.'],
       },
       {
+        to: '/mockup/practice-history',
+        name: 'Practice History',
+        note: "A summary, week rows in columns (newest first on phones; gig days ringed yellow), the picked week's pieces at the right (a popover on phones), and pieces by how recently played. Pick the span at the top right; the Mockup line switches goal, week start and history length.",
+        testing: [
+          'Pick weeks in both goal modes; older weeks use the target set then.',
+          'Phone: the popover points at its week, scrolls with it, closes on a tap away.',
+          'Scroll a long span: the week panel and weekday letters float; the panel never runs off the screen.',
+          'Weekly target: end a custom range mid-week; that week is still judged whole.',
+          'Phone: the newest week leads, and rows are easy to tap.',
+        ],
+      },
+      {
         to: '/mockup/pen-playground',
         name: 'Pen Playground',
         note: 'Tune the Sheet Viewer’s pen and highlighter with a stylus: write on blank staves and every stroke redraws as the sliders move. Shows the old pen underneath, the raw stylus points, and the last stroke enlarged.',

@@ -53,6 +53,7 @@ import { useToday } from '../hooks/useToday'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { daysUntil, formatDateOnly } from '../lib/dateOnly'
+import { localeWeekStart } from '../lib/localeFormat'
 import { confirmAction, showAlert } from '../lib/dialogs'
 import { personCreditPart } from '../lib/joinNames'
 import { CONTENT_MAX_W } from '../lib/layout'
@@ -142,21 +143,6 @@ function addDays(iso: string, n: number): string {
 function formatMinutes(seconds: number): string {
   const m = Math.round(seconds / 60)
   return m < 60 ? `about ${m} min` : `about ${Math.floor(m / 60)} h ${m % 60} min`
-}
-
-/** The browser locale's first day of the week, for a week start left to
- * follow it. */
-function localeWeekStart(): 'sunday' | 'monday' {
-  try {
-    const locale = new Intl.Locale(navigator.language) as Intl.Locale & {
-      getWeekInfo?: () => { firstDay: number }
-      weekInfo?: { firstDay: number }
-    }
-    const firstDay = locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay
-    return firstDay === 1 ? 'monday' : 'sunday'
-  } catch {
-    return 'sunday'
-  }
 }
 
 // ---------------------------------------------------------------------
@@ -265,7 +251,13 @@ function WeekBox({
         <span className="text-xs font-semibold tracking-wider text-ink-soft uppercase">
           {daily ? 'Last 7 days' : 'This week'}
         </span>
-        <div ref={wrapRef} className="relative">
+        <div ref={wrapRef} className="relative flex items-baseline gap-2">
+          <Link to="/practice/history" className="text-sm text-accent hover:underline">
+            History
+          </Link>
+          <span aria-hidden="true" className="text-sm text-ink-faint">
+            •
+          </span>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}

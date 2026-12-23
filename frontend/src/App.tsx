@@ -28,8 +28,10 @@ import { EditSetlistMockup } from './routes/EditSetlistMockup'
 import { EditEntryMockup } from './routes/EditEntryMockup'
 import { SetlistsLibraryMockup } from './routes/SetlistsLibraryMockup'
 import { PracticeDashboardMockup } from './routes/PracticeDashboardMockup'
+import { PracticeHistoryMockup } from './routes/PracticeHistoryMockup'
 import { PenPlaygroundMockup } from './routes/PenPlaygroundMockup'
 import { PracticeDashboardPage } from './routes/PracticeDashboardPage'
+import { PracticeHistoryPage } from './routes/PracticeHistoryPage'
 import { SetlistProgramPageMockup } from './routes/SetlistProgramPageMockup'
 import { BooksLibrarySample } from './routes/BooksLibrarySample'
 import { PeopleLibrarySample } from './routes/PeopleLibrarySample'
@@ -189,6 +191,7 @@ function AppRoutes() {
         <Route path="mockup/edit-entry" element={<EditEntryMockup />} />
         <Route path="mockup/setlists-library" element={<SetlistsLibraryMockup />} />
         <Route path="mockup/practice-dashboard" element={<PracticeDashboardMockup />} />
+        <Route path="mockup/practice-history" element={<PracticeHistoryMockup />} />
         <Route path="mockup/pen-playground" element={<PenPlaygroundMockup />} />
         <Route path="mockup/setlist-program-page" element={<SetlistProgramPageMockup />} />
         <Route path="mockup/books-library" element={<BooksLibrarySample />} />
@@ -223,6 +226,7 @@ function AppRoutes() {
           element={<Navigate to={libraryByStatusKeys(PRACTICING_KEYS)} replace />}
         />
         <Route path="practice" element={<PracticeDashboardPage />} />
+        <Route path="practice/history" element={<PracticeHistoryPage />} />
         <Route
           path="learned"
           element={<Navigate to={libraryByStatusKeys(['learned'])} replace />}

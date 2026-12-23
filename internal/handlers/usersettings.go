@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"database/sql"
 	"net/http"
 	"slices"
+	"time"
 
 	"github.com/jpcranford/sonneck/internal/api"
 	"github.com/jpcranford/sonneck/internal/models"
@@ -112,7 +114,26 @@ func (s *Server) handleUpdateUserSettings(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	if err := repo.UpdateUserSettings(r.Context(), s.DB, user.ID, req); err != nil {
+	// A changed weekly target is also kept with its day, for Practice History
+	// (repo.RecordTargetChange). ?day= is the caller's local day; an older
+	// client that doesn't send it gets the server's.
+	day := r.URL.Query().Get("day")
+	if day == "" {
+		day = time.Now().Format("2006-01-02")
+	} else if !validDay(day) {
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "day must be YYYY-MM-DD")
+		return
+	}
+	err = s.withTx(r.Context(), func(tx *sql.Tx) error {
+		if req.PracticeTargetDays != current.PracticeTargetDays {
+			if err := repo.RecordTargetChange(r.Context(), tx, user.ID, day,
+				current.PracticeTargetDays, req.PracticeTargetDays); err != nil {
+				return err
+			}
+		}
+		return repo.UpdateUserSettings(r.Context(), tx, user.ID, req)
+	})
+	if err != nil {
 		s.writeError(w, err)
 		return
 	}
