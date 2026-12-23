@@ -1,16 +1,8 @@
 import { useState, Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  IconArchive,
-  IconArchiveOff,
-  IconArrowLeft,
-  IconCopy,
-  IconPencil,
-  IconPlus,
-  IconTrash,
-} from '@tabler/icons-react'
+import { IconArrowLeft, IconPlus } from '@tabler/icons-react'
 import { ClickableCard } from '../components/ClickableCard'
-import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
+import { ContextMenu } from '../components/ContextMenu'
 import { Modal } from '../components/Modal'
 import { CONTENT_MAX_W } from '../lib/layout'
 import { formatRelativeWeeks } from '../lib/relativeWeeks'
@@ -25,6 +17,7 @@ import { runningOrderLayout } from '../lib/runningOrder'
 import { formatDateOnly, todayDateOnly } from '../lib/dateOnly'
 import { confirmAction } from '../lib/dialogs'
 import { useShortcuts } from '../lib/shortcuts'
+import { setlistMenuItems } from '../lib/collectionMenus'
 
 // Setlists design pass, Phase 12 — the setlists browse page (§13), built
 // against Phase 4's approved artifact: Option C, one unified `/setlists`
@@ -318,24 +311,13 @@ function SetlistCard({
   const direction = archiveDirectionFor(setlist)
   const isUpcoming = direction !== null
 
-  const items: ContextMenuItem[] = []
-  if (direction) {
-    items.push({
-      label: direction === 'archive' ? 'Archive' : 'Unarchive',
-      icon: direction === 'archive' ? IconArchive : IconArchiveOff,
-      onSelect: () => onArchiveToggle(setlist),
-    })
-  }
-  items.push(
-    { label: 'Edit Setlist', icon: IconPencil, onSelect: () => onEdit(setlist) },
-    { label: 'Duplicate', icon: IconCopy, onSelect: () => onDuplicate(setlist) },
-    {
-      label: 'Delete Setlist',
-      icon: IconTrash,
-      destructive: true,
-      onSelect: () => onDelete(setlist),
-    },
-  )
+  const items = setlistMenuItems({
+    archive: direction,
+    onArchiveToggle: () => onArchiveToggle(setlist),
+    onEdit: () => onEdit(setlist),
+    onDuplicate: () => onDuplicate(setlist),
+    onDelete: () => onDelete(setlist),
+  })
 
   return (
     <ContextMenu hideTriggerButton items={items}>

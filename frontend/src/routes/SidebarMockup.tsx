@@ -25,6 +25,7 @@ import {
   IconDeviceDesktop,
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { ContextMenu } from '../components/ContextMenu'
 import { BindersSection } from './MockSidebarBinders'
 import { BINDERS, usePinnedBinders, type BinderListMode } from './mockBinders'
 import { formatRelativeWeeks } from '../lib/relativeWeeks'
@@ -33,6 +34,7 @@ import {
   getUpcomingSetlists,
   type MockSetlist,
 } from '../lib/setlistsMockupFixture'
+import { setlistMenuItems } from '../lib/collectionMenus'
 
 // Setlists design pass — replaces the inert "Coming soon" placeholder
 // (Sidebar.tsx/MobileNav.tsx's own SETLISTS.length === 0 branch) with the
@@ -482,6 +484,18 @@ function SetlistsMenu() {
 // passed in rather than read off the module-level fixture directly, so the
 // page-level "no upcoming sets" preview switcher below can swap it for an
 // empty array live.
+// A sidebar setlist's right-click / long-press menu: the Setlists library
+// card's items. Every set listed here is upcoming, so Archive is always
+// offered. Inert in the mockup.
+const noop = () => {}
+const SETLIST_MENU = setlistMenuItems({
+  archive: 'archive',
+  onArchiveToggle: noop,
+  onEdit: noop,
+  onDuplicate: noop,
+  onDelete: noop,
+})
+
 function SetlistsSection({
   collapsed,
   setlists,
@@ -502,20 +516,21 @@ function SetlistsSection({
     return (
       <div className="mt-6 flex flex-col items-center gap-1 px-2">
         {setlists.map((setlist) => (
-          <NavLink
-            key={setlist.id}
-            to={`/setlists/${setlist.id}`}
-            title={setlist.name}
-            className={({ isActive }) =>
-              `flex size-10 items-center justify-center rounded-md font-display text-base font-medium ${
-                isActive
-                  ? 'bg-sidebar-panel text-sidebar-text'
-                  : 'text-sidebar-text hover:bg-sidebar-hover'
-              }`
-            }
-          >
-            {setlist.name.charAt(0).toUpperCase()}
-          </NavLink>
+          <ContextMenu key={setlist.id} hideTriggerButton items={SETLIST_MENU}>
+            <NavLink
+              to={`/setlists/${setlist.id}`}
+              title={setlist.name}
+              className={({ isActive }) =>
+                `flex size-10 items-center justify-center rounded-md font-display text-base font-medium ${
+                  isActive
+                    ? 'bg-sidebar-panel text-sidebar-text'
+                    : 'text-sidebar-text hover:bg-sidebar-hover'
+                }`
+              }
+            >
+              {setlist.name.charAt(0).toUpperCase()}
+            </NavLink>
+          </ContextMenu>
         ))}
       </div>
     )
@@ -530,24 +545,25 @@ function SetlistsSection({
       {setlists.length === 0 ? (
         <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">No upcoming sets</p>
       ) : (
-        <div className="mt-1 flex flex-col">
+        <div className="mt-1 flex flex-col gap-1">
           {setlists.map((setlist) => (
-            <NavLink
-              key={setlist.id}
-              to={`/setlists/${setlist.id}`}
-              className={({ isActive }) =>
-                `mt-1 flex items-center justify-between gap-2 truncate rounded-md px-2 py-1.5 font-display text-sm font-medium first:mt-0 ${
-                  isActive
-                    ? 'bg-sidebar-panel text-sidebar-text'
-                    : 'text-sidebar-text hover:bg-sidebar-hover'
-                }`
-              }
-            >
-              <span className="truncate">{setlist.name}</span>
-              <span className="shrink-0 font-sans text-xs font-normal text-sidebar-text-dim">
-                {formatRelativeWeeks(setlist.gigDate)}
-              </span>
-            </NavLink>
+            <ContextMenu key={setlist.id} hideTriggerButton items={SETLIST_MENU}>
+              <NavLink
+                to={`/setlists/${setlist.id}`}
+                className={({ isActive }) =>
+                  `flex items-center justify-between gap-2 truncate rounded-md px-2 py-1.5 font-display text-sm font-medium ${
+                    isActive
+                      ? 'bg-sidebar-panel text-sidebar-text'
+                      : 'text-sidebar-text hover:bg-sidebar-hover'
+                  }`
+                }
+              >
+                <span className="truncate">{setlist.name}</span>
+                <span className="shrink-0 font-sans text-xs font-normal text-sidebar-text-dim">
+                  {formatRelativeWeeks(setlist.gigDate)}
+                </span>
+              </NavLink>
+            </ContextMenu>
           ))}
         </div>
       )}

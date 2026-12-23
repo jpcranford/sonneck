@@ -8,6 +8,7 @@ import {
 import { createPortal } from 'react-dom'
 import { Link, NavLink } from 'react-router-dom'
 import { IconCheck, IconDots, IconGripVertical, IconPinFilled, IconX } from '@tabler/icons-react'
+import { ContextMenu } from '../components/ContextMenu'
 import { useShortcutBlocker } from '../lib/shortcuts'
 import { Modal } from '../components/Modal'
 import { BinderIcon, SmartBinderIcon } from './MockBinderIcons'
@@ -18,6 +19,7 @@ import {
   type BinderListMode,
   type MockBinder,
 } from './mockBinders'
+import { binderMenuItems } from '../lib/collectionMenus'
 
 // The sidebar's Binders section (1A of https://claude.ai/artifact/LVW5icSbCvpMUE8JsjURos,
 // with the later switch and cap): under Upcoming Sets, at most 5 binders,
@@ -426,7 +428,27 @@ export function BindersSection({
   const [reorderOpens, setReorderOpens] = useState(0)
   const [newOpen, setNewOpen] = useState(false)
   const [newOpens, setNewOpens] = useState(0)
+  const [editing, setEditing] = useState<MockBinder | null>(null)
+  const [editOpens, setEditOpens] = useState(0)
   const shown = sidebarBinders(binders, pins, mode)
+  // A sidebar binder's right-click / long-press menu: the Binders library
+  // card's items. Pinning past the cap would ask which pin to replace (the
+  // library's window); the mockup leaves that out. Delete is inert.
+  const binderMenu = (b: MockBinder) => {
+    const pinned = pins.includes(b.key)
+    return binderMenuItems({
+      pinned,
+      onEdit: () => {
+        setEditOpens((n) => n + 1)
+        setEditing(b)
+      },
+      onTogglePin: () => {
+        if (pinned) onPins(pins.filter((k) => k !== b.key))
+        else if (pins.length < SIDEBAR_BINDER_CAP) onPins([...pins, b.key])
+      },
+      onDelete: () => {},
+    })
+  }
 
   const windows = (
     <>
@@ -446,6 +468,12 @@ export function BindersSection({
         open={newOpen}
         binder={null}
         onClose={() => setNewOpen(false)}
+      />
+      <EditBinderWindow
+        key={`edit-${editOpens}`}
+        open={editing !== null}
+        binder={editing}
+        onClose={() => setEditing(null)}
       />
     </>
   )
@@ -490,25 +518,26 @@ export function BindersSection({
       {empty ? (
         <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">{empty}</p>
       ) : (
-        <div className="mt-1 flex flex-col">
+        <div className="mt-1 flex flex-col gap-1">
           {shown.map((b) => (
-            <NavLink
-              key={b.key}
-              to="/mockup/binder-details"
-              className={({ isActive }) =>
-                `mt-1 flex items-center gap-2 rounded-md px-2 py-1.5 font-display text-sm font-medium first:mt-0 ${
-                  isActive
-                    ? 'bg-sidebar-panel text-sidebar-text'
-                    : 'text-sidebar-text hover:bg-sidebar-hover'
-                }`
-              }
-            >
-              <KindIcon binder={b} />
-              <span className="min-w-0 flex-1 truncate">{b.name}</span>
-              {pins.includes(b.key) && mode === 'pinnedFirst' && (
-                <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
-              )}
-            </NavLink>
+            <ContextMenu key={b.key} hideTriggerButton items={binderMenu(b)}>
+              <NavLink
+                to="/mockup/binder-details"
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-md px-2 py-1.5 font-display text-sm font-medium ${
+                    isActive
+                      ? 'bg-sidebar-panel text-sidebar-text'
+                      : 'text-sidebar-text hover:bg-sidebar-hover'
+                  }`
+                }
+              >
+                <KindIcon binder={b} />
+                <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                {pins.includes(b.key) && mode === 'pinnedFirst' && (
+                  <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
+                )}
+              </NavLink>
+            </ContextMenu>
           ))}
         </div>
       )}

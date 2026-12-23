@@ -2,26 +2,12 @@ import { useState } from 'react'
 import { TimeText } from '../components/TimeText'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  IconArchive,
-  IconArchiveOff,
-  IconCopy,
-  IconPencil,
-  IconPlus,
-  IconTrash,
-} from '@tabler/icons-react'
+import { IconPlus } from '@tabler/icons-react'
 import { ApiError } from '../api/client'
-import {
-  addSetlistEntry,
-  createSetlist,
-  deleteSetlist,
-  getSetlist,
-  listSetlists,
-  updateSetlist,
-} from '../api/setlists'
+import { deleteSetlist, listSetlists } from '../api/setlists'
 import type { Setlist } from '../api/types'
 import { ClickableCard } from '../components/ClickableCard'
-import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
+import { ContextMenu } from '../components/ContextMenu'
 import { EditSetlistModal } from '../components/EditSetlistModal'
 import { SetlistRunningOrder } from '../components/SetlistRunningOrder'
 import { hasPermission, useAuth } from '../lib/AuthContext'
@@ -33,6 +19,8 @@ import { formatDateOnly } from '../lib/dateOnly'
 import { confirmAction, showAlert } from '../lib/dialogs'
 import { useShortcuts } from '../lib/shortcuts'
 import { useToday } from '../hooks/useToday'
+import { duplicateSetlist, toggleSetlistArchived } from '../lib/setlistActions'
+import { setlistMenuItems } from '../lib/collectionMenus'
 
 // The real Setlists Library page (§13, decision 12) — built against
 // SetlistsLibraryMockup.tsx (the approved Phase 12 mockup: one unified
@@ -123,22 +111,12 @@ function SetlistCard({
   const direction = archiveDirectionFor(setlist, today)
   const isUpcoming = direction !== null
 
-  const items: ContextMenuItem[] = []
-  if (direction) {
-    items.push({
-      label: direction === 'archive' ? 'Archive' : 'Unarchive',
-      icon: direction === 'archive' ? IconArchive : IconArchiveOff,
-      onSelect: () => onArchiveToggle(setlist),
-    })
-  }
-  items.push({ label: 'Edit Setlist', icon: IconPencil, onSelect: () => onEdit(setlist) })
-  if (onDuplicate)
-    items.push({ label: 'Duplicate', icon: IconCopy, onSelect: () => onDuplicate(setlist) })
-  items.push({
-    label: 'Delete Setlist',
-    icon: IconTrash,
-    destructive: true,
-    onSelect: () => onDelete(setlist),
+  const items = setlistMenuItems({
+    archive: direction,
+    onArchiveToggle: () => onArchiveToggle(setlist),
+    onEdit: () => onEdit(setlist),
+    onDuplicate: onDuplicate && (() => onDuplicate(setlist)),
+    onDelete: () => onDelete(setlist),
   })
 
   return (
@@ -248,20 +226,10 @@ export function SetlistsLibraryPage() {
   const active = sortActiveSetlists(setlists.filter((s) => !s.effectiveArchived))
   const archived = sortArchivedSetlists(setlists.filter((s) => s.effectiveArchived))
 
-  // Archive toggle is a full-replace PATCH (internal/handlers/setlist.go's
-  // own setlistUpdateRequest) — the summary list this page renders from
-  // doesn't carry `description`, so this fetches the full detail first
-  // rather than risking silently nulling it out.
+  // Archive and Duplicate fetch the full setlist first (lib/setlistActions.ts,
+  // shared with the sidebar's setlist menus).
   const archiveMutation = useMutation({
-    mutationFn: async (target: Setlist) => {
-      const full = await getSetlist(target.id)
-      return updateSetlist(target.id, {
-        name: target.name,
-        gigDate: target.gigDate,
-        description: full.description,
-        archived: !target.archived,
-      })
-    },
+    mutationFn: toggleSetlistArchived,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['setlists'] })
       setArchiveTarget(null)
@@ -277,36 +245,8 @@ export function SetlistsLibraryPage() {
       showAlert(err instanceof ApiError ? err.message : 'Could not delete this setlist.'),
   })
 
-  // Same duplicate-by-copying-every-entry flow as SetlistPage.tsx's own —
-  // this list only has the lean summary shape, so the full detail
-  // (entries + description) is fetched first.
   const duplicateMutation = useMutation({
-    mutationFn: async (target: Setlist) => {
-      const full = await getSetlist(target.id)
-      const created = await createSetlist({
-        name: `${target.name} (Copy)`,
-        gigDate: target.gigDate,
-        description: full.description,
-      })
-      for (const entry of full.entries) {
-        if (entry.kind === 'piece' && entry.piece) {
-          await addSetlistEntry(created.id, {
-            pieceId: entry.piece.id,
-            role: entry.role,
-            description: entry.description ?? null,
-          })
-        } else {
-          await addSetlistEntry(created.id, {
-            customName: entry.customName,
-            customDurationSeconds: entry.customDurationSeconds ?? null,
-            description: entry.description ?? null,
-            customCountsAsMusic: entry.customCountsAsMusic,
-            role: entry.role,
-          })
-        }
-      }
-      return created
-    },
+    mutationFn: duplicateSetlist,
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['setlists'] })
       navigate(`/setlists/${created.id}`)

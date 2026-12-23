@@ -50,7 +50,10 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/sidebar',
         name: 'Sidebar',
         note: 'The whole sidebar: nav, Upcoming Sets, Binders (pinned first or only pinned, up to 5; its ⋯ holds Reorder Pinned… and the switch) and the account menu. Collapse the rail for the setlist letters and the Binders flyout; narrow the window for the phone drawer.',
-        testing: ['The Binders ⋯ menu opens upward near the foot of a short window.'],
+        testing: [
+          'The Binders ⋯ menu opens upward near the foot of a short window.',
+          'Right-click or long-press a setlist or binder (setlist letters too) for its menu.',
+        ],
       },
       {
         to: '/mockup/device-info',

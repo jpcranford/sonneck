@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { IconCheck, IconDots, IconPinFilled } from '@tabler/icons-react'
 import { bindersInSidebarOrder, listBinders, MAX_PINNED_BINDERS, type Binder } from '../api/binders'
 import { getUserSettings, updateUserSettings, type BinderSidebarMode } from '../api/userSettings'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { useShortcutBlocker } from '../lib/shortcuts'
+import { confirmDeleteBinder, toggleBinderPin } from '../lib/binderActions'
 import { BinderIcon, SmartBinderIcon } from './BinderIcons'
+import { ContextMenu } from './ContextMenu'
 import { EditBinderModal } from './EditBinderModal'
 import { ReorderPinsModal } from './ReorderPinsModal'
+import { ReplacePinModal } from './ReplacePinModal'
+import { binderMenuItems } from '../lib/collectionMenus'
 
 // The sidebar's Binders section (ported from /mockup/sidebar's
 // MockSidebarBinders; 1A of https://claude.ai/artifact/LVW5icSbCvpMUE8JsjURos,
@@ -287,7 +291,39 @@ export function BindersSection({
   const [reorderOpens, setReorderOpens] = useState(0)
   const [newOpen, setNewOpen] = useState(false)
   const [newOpens, setNewOpens] = useState(0)
+  const [editing, setEditing] = useState<Binder | null>(null)
+  const [editOpens, setEditOpens] = useState(0)
+  const [replacing, setReplacing] = useState<Binder | null>(null)
+  const { pathname } = useLocation()
   const shown = sidebarBinders(binders, mode)
+
+  // Each binder's right-click / long-press menu: the Binders library card's
+  // items (lib/binderActions.ts). The phone drawer closes first.
+  const menuItems = (b: Binder) =>
+    binderMenuItems({
+      pinned: b.pinPosition !== null,
+      onEdit: () => {
+        onNavigate?.()
+        setEditOpens((n) => n + 1)
+        setEditing(b)
+      },
+      onTogglePin: () => {
+        void toggleBinderPin(b, binders, queryClient).then((r) => {
+          if (r === 'full') {
+            onNavigate?.()
+            setReplacing(b)
+          }
+        })
+      },
+      onDelete: () => void remove(b),
+    })
+  async function remove(b: Binder) {
+    onNavigate?.()
+    if (!(await confirmDeleteBinder(b, queryClient))) return
+    setEditing(null)
+    // Deleting the binder on screen leaves its page for the library.
+    if (pathname.startsWith(`/binders/${b.id}`)) navigate('/binders')
+  }
 
   async function setMode(next: BinderSidebarMode) {
     if (!settings || next === mode) return
@@ -318,6 +354,14 @@ export function BindersSection({
           onSaved={(saved) => navigate(`/binders/${saved.id}`)}
         />
       )}
+      <EditBinderModal
+        key={`edit-${editOpens}`}
+        open={editing !== null}
+        binder={editing}
+        onClose={() => setEditing(null)}
+        onDelete={() => editing && void remove(editing)}
+      />
+      <ReplacePinModal binder={replacing} binders={binders} onClose={() => setReplacing(null)} />
     </>
   )
 
@@ -371,26 +415,27 @@ export function BindersSection({
       {empty ? (
         <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">{empty}</p>
       ) : (
-        <div className="mt-1 flex flex-col">
+        <div className="mt-1 flex flex-col gap-1">
           {shown.map((b) => (
-            <NavLink
-              key={b.id}
-              to={`/binders/${b.id}`}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `mt-1 flex items-center gap-2 rounded-md px-2 py-1.5 font-display text-sm font-medium first:mt-0 ${
-                  isActive
-                    ? 'bg-sidebar-panel text-sidebar-text'
-                    : 'text-sidebar-text hover:bg-sidebar-hover'
-                }`
-              }
-            >
-              <KindIcon binder={b} />
-              <span className="min-w-0 flex-1 truncate">{b.name}</span>
-              {b.pinPosition !== null && mode === 'pinnedFirst' && (
-                <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
-              )}
-            </NavLink>
+            <ContextMenu key={b.id} hideTriggerButton items={menuItems(b)}>
+              <NavLink
+                to={`/binders/${b.id}`}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `flex items-center gap-2 rounded-md px-2 py-1.5 font-display text-sm font-medium ${
+                    isActive
+                      ? 'bg-sidebar-panel text-sidebar-text'
+                      : 'text-sidebar-text hover:bg-sidebar-hover'
+                  }`
+                }
+              >
+                <KindIcon binder={b} />
+                <span className="min-w-0 flex-1 truncate">{b.name}</span>
+                {b.pinPosition !== null && mode === 'pinnedFirst' && (
+                  <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
+                )}
+              </NavLink>
+            </ContextMenu>
           ))}
         </div>
       )}

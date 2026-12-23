@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { IconDots } from '@tabler/icons-react'
 import { formatRelativeWeeks } from '../lib/relativeWeeks'
+import { ApiError } from '../api/client'
+import { deleteSetlist } from '../api/setlists'
 import type { Setlist } from '../api/types'
+import { hasPermission, useAuth } from '../lib/AuthContext'
+import { confirmAction, showAlert } from '../lib/dialogs'
+import { duplicateSetlist, toggleSetlistArchived } from '../lib/setlistActions'
 import { useShortcutBlocker } from '../lib/shortcuts'
 import { useToday } from '../hooks/useToday'
+import { ContextMenu } from './ContextMenu'
+import { EditSetlistModal } from './EditSetlistModal'
+import { setlistMenuItems } from '../lib/collectionMenus'
 
 // Real port of SidebarMockup.tsx's own SetlistsSection/SetlistsMenu
 // (Setlists design pass, Phase 5 mockup approved; this is Phase 14's real
@@ -113,6 +122,84 @@ export function SetlistsSection({
   onNavigate?: () => void
 }) {
   const today = useToday()
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const canCreate = hasPermission(useAuth(), 'create')
+  const [editing, setEditing] = useState<number | null>(null)
+
+  // Each setlist's right-click / long-press menu: the Setlists library card's
+  // items (lib/setlistActions.ts). Every set listed here is upcoming, so
+  // Archive is always offered. The phone drawer closes first (onNavigate).
+  const refresh = (id: number) => {
+    queryClient.invalidateQueries({ queryKey: ['setlists'] })
+    queryClient.invalidateQueries({ queryKey: ['setlist', id] })
+  }
+  async function archive(setlist: Setlist) {
+    onNavigate?.()
+    const ok = await confirmAction({
+      title: 'Archive this setlist?',
+      message: `"${setlist.name}" will move out of your active list. You can unarchive it any time.`,
+      confirmLabel: 'Archive',
+      destructive: false,
+    })
+    if (!ok) return
+    try {
+      await toggleSetlistArchived(setlist)
+      refresh(setlist.id)
+    } catch (err) {
+      showAlert(err instanceof ApiError ? err.message : 'Could not archive this setlist.')
+    }
+  }
+  async function duplicate(setlist: Setlist) {
+    onNavigate?.()
+    try {
+      const created = await duplicateSetlist(setlist)
+      queryClient.invalidateQueries({ queryKey: ['setlists'] })
+      navigate(`/setlists/${created.id}`)
+    } catch (err) {
+      showAlert(err instanceof ApiError ? err.message : 'Could not duplicate this setlist.')
+    }
+  }
+  async function remove(setlist: Setlist) {
+    onNavigate?.()
+    const ok = await confirmAction({
+      title: `Delete "${setlist.name}"?`,
+      message: "This can't be undone.",
+      confirmLabel: 'Delete setlist',
+    })
+    if (!ok) return
+    try {
+      await deleteSetlist(setlist.id)
+      queryClient.invalidateQueries({ queryKey: ['setlists'] })
+      queryClient.removeQueries({ queryKey: ['setlist', setlist.id] })
+      // Deleting the setlist on screen leaves its page for the library.
+      if (pathname.startsWith(`/setlists/${setlist.id}`)) navigate('/setlists')
+    } catch (err) {
+      showAlert(err instanceof ApiError ? err.message : 'Could not delete this setlist.')
+    }
+  }
+  const menuItems = (setlist: Setlist) =>
+    setlistMenuItems({
+      archive: 'archive',
+      onArchiveToggle: () => void archive(setlist),
+      onEdit: () => {
+        onNavigate?.()
+        setEditing(setlist.id)
+      },
+      onDuplicate: canCreate ? () => void duplicate(setlist) : undefined,
+      onDelete: () => void remove(setlist),
+    })
+  const editWindow = editing !== null && (
+    <EditSetlistModal
+      key={editing}
+      open
+      onClose={() => setEditing(null)}
+      mode="edit"
+      setlistId={editing}
+    />
+  )
+
   if (collapsed) {
     // Collapsed rail: no room for a label/menu row — just the same
     // single-letter-circle treatment every other collapsed nav item gets.
@@ -121,22 +208,24 @@ export function SetlistsSection({
     return (
       <div className="mt-6 flex flex-col items-center gap-1 px-2">
         {setlists.map((setlist) => (
-          <NavLink
-            key={setlist.id}
-            to={`/setlists/${setlist.id}`}
-            onClick={onNavigate}
-            title={setlist.name}
-            className={({ isActive }) =>
-              `flex size-10 items-center justify-center rounded-md font-display text-base font-medium ${
-                isActive
-                  ? 'bg-sidebar-panel text-sidebar-text'
-                  : 'text-sidebar-text hover:bg-sidebar-hover'
-              }`
-            }
-          >
-            {setlist.name.charAt(0).toUpperCase()}
-          </NavLink>
+          <ContextMenu key={setlist.id} hideTriggerButton items={menuItems(setlist)}>
+            <NavLink
+              to={`/setlists/${setlist.id}`}
+              onClick={onNavigate}
+              title={setlist.name}
+              className={({ isActive }) =>
+                `flex size-10 items-center justify-center rounded-md font-display text-base font-medium ${
+                  isActive
+                    ? 'bg-sidebar-panel text-sidebar-text'
+                    : 'text-sidebar-text hover:bg-sidebar-hover'
+                }`
+              }
+            >
+              {setlist.name.charAt(0).toUpperCase()}
+            </NavLink>
+          </ContextMenu>
         ))}
+        {editWindow}
       </div>
     )
   }
@@ -150,28 +239,30 @@ export function SetlistsSection({
       {setlists.length === 0 ? (
         <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">No upcoming sets</p>
       ) : (
-        <div className="mt-1 flex flex-col">
+        <div className="mt-1 flex flex-col gap-1">
           {setlists.map((setlist) => (
-            <NavLink
-              key={setlist.id}
-              to={`/setlists/${setlist.id}`}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `mt-1 flex items-center justify-between gap-2 truncate rounded-md px-2 py-1.5 font-display text-sm font-medium first:mt-0 ${
-                  isActive
-                    ? 'bg-sidebar-panel text-sidebar-text'
-                    : 'text-sidebar-text hover:bg-sidebar-hover'
-                }`
-              }
-            >
-              <span className="truncate">{setlist.name}</span>
-              <span className="shrink-0 font-sans text-xs font-normal text-sidebar-text-dim">
-                {formatRelativeWeeks(setlist.gigDate, { today })}
-              </span>
-            </NavLink>
+            <ContextMenu key={setlist.id} hideTriggerButton items={menuItems(setlist)}>
+              <NavLink
+                to={`/setlists/${setlist.id}`}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `flex items-center justify-between gap-2 truncate rounded-md px-2 py-1.5 font-display text-sm font-medium ${
+                    isActive
+                      ? 'bg-sidebar-panel text-sidebar-text'
+                      : 'text-sidebar-text hover:bg-sidebar-hover'
+                  }`
+                }
+              >
+                <span className="truncate">{setlist.name}</span>
+                <span className="shrink-0 font-sans text-xs font-normal text-sidebar-text-dim">
+                  {formatRelativeWeeks(setlist.gigDate, { today })}
+                </span>
+              </NavLink>
+            </ContextMenu>
           ))}
         </div>
       )}
+      {editWindow}
     </div>
   )
 }

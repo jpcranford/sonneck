@@ -2,12 +2,8 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import {
   IconArrowsSort,
   IconChevronDown,
-  IconPencil,
-  IconPin,
   IconPinFilled,
-  IconPinnedOff,
   IconPlus,
-  IconTrash,
   IconX,
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
@@ -32,6 +28,7 @@ import {
   type MockBinder,
 } from './mockBinders'
 import type { MockPiece } from './mockLibraryPieces'
+import { binderMenuItems } from '../lib/collectionMenus'
 
 // The Binders library (/binders), from https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr:
 // a plain page like the Setlists library's (frame 1A), a Pinned section over
@@ -143,25 +140,17 @@ function FannedPages({ binder }: { binder: MockBinder }) {
   )
 }
 
-function binderMenuItems(
+function mockBinderMenuItems(
   binder: MockBinder,
   pinned: boolean,
   actions: BinderActions,
 ): ContextMenuItem[] {
-  return [
-    { label: 'Edit Binder…', icon: IconPencil, onSelect: () => actions.edit(binder) },
-    {
-      label: pinned ? 'Unpin from sidebar' : 'Pin to sidebar',
-      icon: pinned ? IconPinnedOff : IconPin,
-      onSelect: () => actions.togglePin(binder),
-    },
-    {
-      label: 'Delete…',
-      icon: IconTrash,
-      destructive: true,
-      onSelect: () => actions.remove(binder),
-    },
-  ]
+  return binderMenuItems({
+    pinned,
+    onEdit: () => actions.edit(binder),
+    onTogglePin: () => actions.togglePin(binder),
+    onDelete: () => actions.remove(binder),
+  })
 }
 
 interface BinderActions {
@@ -190,7 +179,7 @@ function BinderGridCard({
 }) {
   const count = binderPieces(binder).length
   return (
-    <ContextMenu hideTriggerButton items={binderMenuItems(binder, pinned, actions)}>
+    <ContextMenu hideTriggerButton items={mockBinderMenuItems(binder, pinned, actions)}>
       <ClickableCard
         to="/mockup/binder-details"
         className="-m-1.5 flex flex-col gap-1.5 rounded-xl p-1.5 text-left transition-colors hover:bg-accent-soft/55 hover:ring-1 hover:ring-accent hover:ring-inset"

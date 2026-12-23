@@ -1,27 +1,10 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  IconArrowsSort,
-  IconChevronDown,
-  IconPencil,
-  IconPin,
-  IconPinFilled,
-  IconPinnedOff,
-  IconPlus,
-  IconTrash,
-} from '@tabler/icons-react'
-import {
-  MAX_PINNED_BINDERS,
-  deleteBinder,
-  listBinders,
-  pinOrder,
-  setBinderPins,
-  type Binder,
-} from '../api/binders'
+import { IconArrowsSort, IconChevronDown, IconPinFilled, IconPlus } from '@tabler/icons-react'
+import { listBinders, pinOrder, type Binder } from '../api/binders'
 import { getPieceThumbnailUrl } from '../api/pieces'
 import { listInstruments, listKeys, listSheetTypes, listUserTags } from '../api/lookups'
-import { ApiError } from '../api/client'
 import { BinderIcon, SmartBinderIcon } from '../components/BinderIcons'
 import { ClickableCard } from '../components/ClickableCard'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
@@ -33,12 +16,13 @@ import { useDismiss } from '../hooks/useDismiss'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
-import { confirmAction, showAlert } from '../lib/dialogs'
 import { CONTENT_MAX_W } from '../lib/layout'
 import { parseSavedQuery } from '../lib/savedQuery'
 import { savedSearchChips, type ChipNames } from '../lib/savedSearchChips'
 import { useShortcuts } from '../lib/shortcuts'
 import { usePageTitle } from '../lib/usePageTitle'
+import { confirmDeleteBinder, toggleBinderPin } from '../lib/binderActions'
+import { binderMenuItems } from '../lib/collectionMenus'
 
 // The Binders library (/binders), ported from /mockup/binders-library: a
 // plain page like the Setlists library's (frame A of
@@ -294,23 +278,6 @@ export function BindersLibraryPage() {
 
   const pins = pinOrder(binders)
 
-  async function remove(b: Binder) {
-    const ok = await confirmAction({
-      title: `Delete "${b.name}"?`,
-      message: 'Its pieces stay in your library. This can’t be undone.',
-      confirmLabel: 'Delete binder',
-    })
-    if (!ok) return
-    try {
-      await deleteBinder(b.id)
-      setWindowOpen(false)
-      queryClient.invalidateQueries({ queryKey: ['binders'] })
-      queryClient.removeQueries({ queryKey: ['binder', b.id] })
-    } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : 'Couldn’t delete the binder.')
-    }
-  }
-
   const actions: BinderActions = {
     edit: (b) => {
       setOpens((n) => n + 1)
@@ -318,31 +285,20 @@ export function BindersLibraryPage() {
       setEditing(b)
       setWindowOpen(true)
     },
-    togglePin: async (b) => {
-      if (b.pinPosition === null && pins.length >= MAX_PINNED_BINDERS) {
-        setReplacing(b)
-        return
-      }
-      const next = b.pinPosition !== null ? pins.filter((x) => x !== b.id) : [...pins, b.id]
-      try {
-        await setBinderPins(next)
-        queryClient.invalidateQueries({ queryKey: ['binders'] })
-        queryClient.invalidateQueries({ queryKey: ['binder'] })
-      } catch (e) {
-        showAlert(e instanceof ApiError ? e.message : 'Couldn’t change the pin.')
-      }
+    togglePin: (b) => {
+      void toggleBinderPin(b, binders, queryClient).then((r) => r === 'full' && setReplacing(b))
     },
-    remove: (b) => void remove(b),
+    remove: (b) => {
+      void confirmDeleteBinder(b, queryClient).then((gone) => gone && setWindowOpen(false))
+    },
   }
-  const menuItems = (b: Binder): ContextMenuItem[] => [
-    { label: 'Edit Binder…', icon: IconPencil, onSelect: () => actions.edit(b) },
-    {
-      label: b.pinPosition !== null ? 'Unpin from sidebar' : 'Pin to sidebar',
-      icon: b.pinPosition !== null ? IconPinnedOff : IconPin,
-      onSelect: () => actions.togglePin(b),
-    },
-    { label: 'Delete…', icon: IconTrash, destructive: true, onSelect: () => actions.remove(b) },
-  ]
+  const menuItems = (b: Binder) =>
+    binderMenuItems({
+      pinned: b.pinPosition !== null,
+      onEdit: () => actions.edit(b),
+      onTogglePin: () => actions.togglePin(b),
+      onDelete: () => actions.remove(b),
+    })
 
   // Pins keep your order (the sidebar's); the rest go by last opened, newest
   // first (never opened last), then by name.
@@ -424,7 +380,7 @@ export function BindersLibraryPage() {
           if (editing === null) navigate(`/binders/${saved.id}`)
         }}
         onDelete={() => {
-          if (editing) void remove(editing)
+          if (editing) actions.remove(editing)
         }}
       />
       <ReorderPinsModal
