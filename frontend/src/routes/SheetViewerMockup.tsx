@@ -4142,8 +4142,8 @@ export function SheetViewerMockup() {
         <HitButton
           label={
             exportShown > 0
-              ? 'Download PDF + Annotations'
-              : 'Download PDF + Annotations (nothing to export)'
+              ? 'Download PDF + annotations'
+              : 'Download PDF + annotations (nothing to export)'
           }
           onClick={() =>
             flash(
@@ -5637,7 +5637,7 @@ export function SheetViewerMockup() {
           },
           {
             key: 'f',
-            label: 'Toggle fullscreen',
+            label: 'Toggle full screen',
             run: () =>
               void toggleFullscreen().catch(() => flash('Full screen isn’t available here')),
             enabled: canFullscreen(),
@@ -6015,7 +6015,7 @@ export function SheetViewerMockup() {
                 options={[
                   { value: 'piece', label: 'Play on a piece' },
                   { value: 'list', label: 'The sidebar’s Practice List' },
-                  { value: 'setlist', label: 'Play Set (example setlist)' },
+                  { value: 'setlist', label: 'Play set (example setlist)' },
                 ]}
                 value={sessionKind}
                 onChange={(v) => openSession(v as SessionKind)}

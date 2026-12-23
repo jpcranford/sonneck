@@ -33,9 +33,9 @@ export function setlistMenuItems(h: SetlistMenuHandlers): ContextMenuItem[] {
       icon: h.archive === 'archive' ? IconArchive : IconArchiveOff,
       onSelect: h.onArchiveToggle,
     })
-  items.push({ label: 'Edit Setlist', icon: IconPencil, onSelect: h.onEdit })
+  items.push({ label: 'Edit setlist…', icon: IconPencil, onSelect: h.onEdit })
   if (h.onDuplicate) items.push({ label: 'Duplicate', icon: IconCopy, onSelect: h.onDuplicate })
-  items.push({ label: 'Delete Setlist', icon: IconTrash, destructive: true, onSelect: h.onDelete })
+  items.push({ label: 'Delete setlist', icon: IconTrash, destructive: true, onSelect: h.onDelete })
   return items
 }
 
@@ -48,12 +48,12 @@ export interface BinderMenuHandlers {
 
 export function binderMenuItems(h: BinderMenuHandlers): ContextMenuItem[] {
   return [
-    { label: 'Edit Binder…', icon: IconPencil, onSelect: h.onEdit },
+    { label: 'Edit binder…', icon: IconPencil, onSelect: h.onEdit },
     {
       label: h.pinned ? 'Unpin from sidebar' : 'Pin to sidebar',
       icon: h.pinned ? IconPinnedOff : IconPinned,
       onSelect: h.onTogglePin,
     },
-    { label: 'Delete…', icon: IconTrash, destructive: true, onSelect: h.onDelete },
+    { label: 'Delete binder', icon: IconTrash, destructive: true, onSelect: h.onDelete },
   ]
 }

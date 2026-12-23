@@ -116,7 +116,7 @@ export const BINDERS: MockBinder[] = [
     key: 'wedding',
     name: 'Wedding Ceremony',
     smart: null,
-    sort: { field: 'Date Added', direction: 'desc' },
+    sort: { field: 'Date added', direction: 'desc' },
     added: [7, 2, 4, 8],
     hidden: [],
     openedDaysAgo: 1,
@@ -136,7 +136,7 @@ export const BINDERS: MockBinder[] = [
     key: 'learn',
     name: 'Next to Learn',
     smart: { search: '', filters: { ...EMPTY_FILTERS, status: { 'Want to Learn': 'include' } } },
-    sort: { field: 'Date Added', direction: 'desc' },
+    sort: { field: 'Date added', direction: 'desc' },
     added: [],
     hidden: [],
     openedDaysAgo: 30,
@@ -146,7 +146,7 @@ export const BINDERS: MockBinder[] = [
     key: 'empty',
     name: 'Students, Beginner',
     smart: null,
-    sort: { field: 'Date Added', direction: 'desc' },
+    sort: { field: 'Date added', direction: 'desc' },
     added: [],
     hidden: [],
     openedDaysAgo: 60,
@@ -197,7 +197,7 @@ export function binderPiecesSorted(b: MockBinder): MockPiece[] {
         return bare(p.title)
       case 'Composer':
         return p.composer
-      case 'Year Written':
+      case 'Year written':
         return p.yearWritten || '9999'
       default:
         return p.id

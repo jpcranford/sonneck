@@ -56,7 +56,7 @@ export function SaveAsBinderModal({
       refreshAfterBinderChange(queryClient)
       onSaved(saved)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Couldn’t save the binder.')
+      setError(e instanceof ApiError ? e.message : "Couldn't save the binder.")
     } finally {
       setSaving(false)
     }
@@ -77,7 +77,7 @@ export function SaveAsBinderModal({
       header={
         <div className="flex items-start justify-between gap-4">
           <h2 id="save-binder-title" className="font-display text-2xl font-medium text-ink">
-            Save as Binder
+            Save as binder
           </h2>
           <button
             type="button"
@@ -128,7 +128,7 @@ export function SaveAsBinderModal({
         </div>
         <section className="flex flex-col gap-2">
           <h3 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
-            Saved Search
+            Saved search
             {count !== undefined && ` • ${count} ${count === 1 ? 'piece' : 'pieces'}`}
           </h3>
           <div className="flex flex-wrap gap-1.5">

@@ -695,7 +695,7 @@ export function BookDetailsSample() {
   useShortcuts(
     [
       { key: 'e', label: 'Edit book', run: () => {} },
-      { key: 'o', label: 'Open the book’s PDF', run: () => {} },
+      { key: 'o', label: "Open the book's PDF", run: () => {} },
       {
         key: 'v',
         label: 'Toggle grid / list view',
@@ -762,11 +762,11 @@ export function BookDetailsSample() {
   }
 
   const coverContextMenuItems = [
-    { label: 'Change Cover Image', icon: IconPhoto, onSelect: openCoverFilePicker },
+    { label: 'Change cover image…', icon: IconPhoto, onSelect: openCoverFilePicker },
     ...(customCoverUrl
       ? [
           {
-            label: 'Remove Cover Image',
+            label: 'Remove cover image',
             icon: IconPhotoX,
             onSelect: handleRemoveCustomCover,
             destructive: true,
@@ -919,13 +919,13 @@ export function BookDetailsSample() {
               little headroom rather than the exact measured threshold. */}
           <button
             type="button"
-            aria-label="Edit Book"
+            aria-label="Edit book"
             title="Edit Book — not wired in this mockup"
             className={`relative flex cursor-not-allowed items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
           >
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconEditFilled size={16} />
-            <span className="max-[360px]:hidden">Edit Book</span>
+            <span className="max-[360px]:hidden">Edit book</span>
           </button>
         </div>
       </div>

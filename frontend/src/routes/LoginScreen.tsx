@@ -159,7 +159,7 @@ export function LoginScreen({
           disabled={password.length === 0 || loginMutation.isPending}
           className="flex w-auto min-w-[180px] items-center justify-center gap-2 rounded-md bg-accent-fill px-8 py-2.5 font-display font-medium text-white enabled:cursor-pointer enabled:hover:bg-accent-fill/90 disabled:opacity-50"
         >
-          {loginMutation.isPending ? 'Signing in…' : 'Log In'}
+          {loginMutation.isPending ? 'Signing in…' : 'Log in'}
         </button>
       </form>
     </div>

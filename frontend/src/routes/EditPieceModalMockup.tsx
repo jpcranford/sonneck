@@ -1544,7 +1544,7 @@ export function EditPieceModalMockup() {
                 form="edit-piece-form"
                 className="cursor-pointer rounded-md bg-accent-fill px-3 py-2 font-display whitespace-nowrap sm:px-4 font-medium text-white hover:bg-accent-fill/90"
               >
-                Save &amp; Close
+                Save &amp; close
               </button>
             </div>
           </div>
@@ -1763,7 +1763,7 @@ export function EditPieceModalMockup() {
               organizational label, not a musical-classification fact about
               the piece. */}
           <div className="flex flex-col gap-3 border-t border-border pt-4">
-            <SectionHeading>Musical Details</SectionHeading>
+            <SectionHeading>Musical details</SectionHeading>
             {/* Sheet Type/Instruments share a row, first in this section.
                 Sheet Type is a small fixed lookup (5 seeded values) — a
                 single-select dropdown, not a searchable combobox/pill;

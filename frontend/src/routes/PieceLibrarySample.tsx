@@ -125,7 +125,7 @@ function PieceThumb({ seed }: { seed: number }) {
 // combined "Title A–Z"/"Title Z–A" list: most compact, and a single
 // icon toggle for a binary choice fits this app's device-aware "buttons
 // over menus" convention better than a second dropdown would).
-const SORT_FIELDS = ['Date Added', 'Title', 'Composer', 'Year Written'] as const
+const SORT_FIELDS = ['Date added', 'Title', 'Composer', 'Year written'] as const
 export type SortField = (typeof SORT_FIELDS)[number]
 export type SortDirection = 'asc' | 'desc'
 
@@ -139,10 +139,10 @@ export type SortDirection = 'asc' | 'desc'
 // composed — matching the real page's own DIRECTION_LABEL
 // (PieceBrowseView.tsx) and BooksPage.tsx's existing yearWritten wording.
 const DIRECTION_LABEL: Record<SortField, Record<SortDirection, string>> = {
-  'Date Added': { asc: 'Oldest first', desc: 'Newest first' },
+  'Date added': { asc: 'Oldest first', desc: 'Newest first' },
   Title: { asc: 'A to Z', desc: 'Z to A' },
   Composer: { asc: 'A to Z', desc: 'Z to A' },
-  'Year Written': { asc: 'Earliest first', desc: 'Latest first' },
+  'Year written': { asc: 'Earliest first', desc: 'Latest first' },
 }
 
 // One fused, segmented button — same shared-pill
@@ -314,7 +314,7 @@ export function FilterFacets({
         />
       </FacetSection>
 
-      <FacetSection title="Your Tags">
+      <FacetSection title="Your tags">
         {USER_TAG_OPTIONS.map((v) => (
           <FacetRow
             key={v}
@@ -328,7 +328,7 @@ export function FilterFacets({
         ))}
       </FacetSection>
 
-      <FacetSection title="Practice Status">
+      <FacetSection title="Practice status">
         {STATUS_OPTIONS.map((v) => (
           <FacetRow
             key={v}
@@ -342,7 +342,7 @@ export function FilterFacets({
         ))}
       </FacetSection>
 
-      <FacetSection title="Sheet Type">
+      <FacetSection title="Sheet type">
         {SHEET_TYPE_OPTIONS.map((v) => (
           <FacetRow
             key={v}
@@ -594,7 +594,7 @@ function sortPieces(pieces: MockPiece[], field: SortField, direction: SortDirect
   const sorted = [...pieces]
   if (field === 'Title') sorted.sort((a, b) => a.title.localeCompare(b.title))
   else if (field === 'Composer') sorted.sort((a, b) => a.composer.localeCompare(b.composer))
-  else if (field === 'Year Written') {
+  else if (field === 'Year written') {
     // Blank years always trail, regardless of direction — the real
     // backend's own pieceSortColumns (internal/handlers/search.go) applies
     // this same direction-invariant rule so a year-less piece doesn't jump
@@ -742,7 +742,7 @@ export function MockLibraryView({
   noMatch,
   ofTotal = false,
   showCountLine = true,
-  initialSort = { field: 'Date Added', direction: 'desc' },
+  initialSort = { field: 'Date added', direction: 'desc' },
   onSortChange,
   toolbarInline = false,
   detailsWidth = false,

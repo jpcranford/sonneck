@@ -1544,7 +1544,7 @@ export function PracticeListPlayPage() {
   return <ListSession startId={null} exitTo="/practice" />
 }
 
-/** /setlists/:id/play — Play Set: the setlist in its order, for this
+/** /setlists/:id/play — Play set: the setlist in its order, for this
  * session only (the Practice List is left alone). */
 export function SetlistPlayPage() {
   const { id } = useParams()
@@ -4557,8 +4557,8 @@ function SheetViewer({
         <HitButton
           label={
             exportBlocked
-              ? `Download PDF + Annotations (${exportBlocked.toLowerCase()})`
-              : 'Download PDF + Annotations'
+              ? `Download PDF + annotations (${exportBlocked.toLowerCase()})`
+              : 'Download PDF + annotations'
           }
           onClick={downloadAnnotated}
           faceClassName={exportBlocked ? 'opacity-50' : ''}
@@ -6228,7 +6228,7 @@ function SheetViewer({
             },
             {
               key: 'f',
-              label: 'Toggle fullscreen',
+              label: 'Toggle full screen',
               run: () =>
                 void toggleFullscreen().catch(() => flash('Full screen isn’t available here')),
               enabled: canFullscreen(),

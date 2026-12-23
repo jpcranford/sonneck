@@ -480,7 +480,7 @@ export function EditPersonModalMockup() {
               className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border bg-paper-raised px-3 py-2 text-sm text-ink hover:border-accent"
             >
               <IconCameraFilled size={14} />
-              Change Portrait
+              Change portrait
             </button>
           </div>
 

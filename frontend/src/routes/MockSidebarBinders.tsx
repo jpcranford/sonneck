@@ -103,15 +103,15 @@ function BindersMenu({
             style={pos}
             className="fixed z-[60] w-max max-w-[13rem] overflow-hidden rounded-md border border-sidebar-border bg-sidebar-panel py-1 shadow-lg"
           >
-            {item('New Binder…', onNew)}
-            {canReorder && item('Reorder Pinned…', onReorder)}
+            {item('New binder…', onNew)}
+            {canReorder && item('Reorder pinned…', onReorder)}
             <Link
               to="/mockup/binders-library"
               role="menuitem"
               onClick={() => setOpen(false)}
               className={menuItem}
             >
-              View All Binders
+              View all binders
             </Link>
             <div className="my-1 border-t border-sidebar-border" />
             <p className="px-3 pt-0.5 pb-1 text-[0.7rem] text-sidebar-text-dim">Show in sidebar</p>
@@ -223,7 +223,7 @@ export function ReorderPinsWindow({
       header={
         <div className="flex items-start justify-between gap-4">
           <h2 id="reorder-pins-title" className="font-display text-xl font-medium text-ink">
-            Reorder Pinned Binders
+            Reorder pinned binders
           </h2>
           <button
             type="button"
@@ -255,7 +255,7 @@ export function ReorderPinsWindow({
       }
     >
       <p className="mb-3 text-sm text-ink-soft">
-        Pinned binders lead the sidebar’s Binders section in this order, up to {SIDEBAR_BINDER_CAP}.
+        Pinned binders lead the sidebar's Binders section in this order, up to {SIDEBAR_BINDER_CAP}.
       </p>
       {order.length === 0 ? (
         <p className="text-sm text-ink-muted italic">No pinned binders.</p>

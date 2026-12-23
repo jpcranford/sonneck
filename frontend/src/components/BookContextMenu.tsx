@@ -79,19 +79,19 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
             ...(canCreate
               ? [
                   {
-                    label: 'Add to Binder',
+                    label: 'Add to binder',
                     icon: BinderPlusIcon,
                     onSelect: () => setBinderPickerOpen(true),
                   },
                 ]
               : []),
             ...(canEdit
-              ? [{ label: 'Edit Book', icon: IconPencil, onSelect: () => setEditOpen(true) }]
+              ? [{ label: 'Edit book…', icon: IconPencil, onSelect: () => setEditOpen(true) }]
               : []),
             ...(canDelete
               ? [
                   {
-                    label: 'Delete Book',
+                    label: 'Delete book',
                     icon: IconTrash,
                     destructive: true,
                     onSelect: async () => {

@@ -175,7 +175,7 @@ export function AddToBinderPicker({
         }`}
       >
         <IconPlus size={14} />
-        {q ? `New Binder “${query.trim()}”…` : 'New Binder…'}
+        {q ? `New binder “${query.trim()}”…` : 'New binder…'}
       </button>
     </div>
   )
@@ -350,7 +350,7 @@ export function AddBookToBinderPicker({
         }`}
       >
         <IconPlus size={14} />
-        {q ? `New Binder “${query.trim()}”…` : 'New Binder…'}
+        {q ? `New binder “${query.trim()}”…` : 'New binder…'}
       </button>
     </div>
   )

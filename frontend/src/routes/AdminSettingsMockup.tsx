@@ -338,11 +338,11 @@ const INITIAL_LOOKUP_TABLES: Record<LookupColumn, LookupItem[]> = {
 // filters it out of the pill strip in Docker mode, matching the section
 // itself (SectionBlock) only rendering there too.
 const JUMP_LINKS: { id: string; label: string; nativeOnly?: boolean }[] = [
-  { id: 'share-network', label: 'Share on Network', nativeOnly: true },
+  { id: 'share-network', label: 'Share on network', nativeOnly: true },
   { id: 'version', label: 'Version' },
-  { id: 'library-settings', label: 'Library Settings' },
+  { id: 'library-settings', label: 'Library settings' },
   { id: 'users', label: 'Users' },
-  { id: 'lookup', label: 'Lookup Tables' },
+  { id: 'lookup', label: 'Lookup tables' },
 ]
 
 type EnvKey = 'backupSchedule' | 'backupRetention' | 'logLevel' | 'copyrightRegion' | 'security'
@@ -883,7 +883,7 @@ export function AdminSettingsMockup() {
         {runtimeMode === 'native' && (
           <SectionBlock
             id="share-network"
-            title="Share on Network"
+            title="Share on network"
             headerExtra={
               // Reflects appliedShareOnNetwork (the live truth), never the
               // pending toggle value — see that state's own comment above.
@@ -919,7 +919,7 @@ export function AdminSettingsMockup() {
                 showRestartBanner, not restartPending directly, so it
                 appears only after the fade below has had a moment to
                 play (RESTART_BANNER_DELAY_MS) rather than popping in at
-                the same instant the fade starts. "Restart Now" is a real,
+                the same instant the fade starts. "Restart now" is a real,
                 working affordance here (not just instructive text telling
                 the user to quit and reopen the app themselves) — the real
                 build (Phase 7) should make this a genuine native
@@ -940,7 +940,7 @@ export function AdminSettingsMockup() {
                   onClick={restartNow}
                   className="shrink-0 cursor-pointer rounded-md bg-accent-fill px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-fill/90"
                 >
-                  Restart Now
+                  Restart now
                 </button>
               </div>
             )}
@@ -1083,7 +1083,7 @@ export function AdminSettingsMockup() {
           </div>
         </SectionBlock>
 
-        <SectionBlock id="library-settings" title="Library Settings">
+        <SectionBlock id="library-settings" title="Library settings">
           <div className="divide-y divide-border">
             <div className="flex gap-3 py-2.5">
               {[
@@ -1214,7 +1214,7 @@ export function AdminSettingsMockup() {
                 onClick={restartLibraryNow}
                 className="shrink-0 cursor-pointer rounded-md bg-accent-fill px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-fill/90"
               >
-                {libraryRestarting ? 'Restarting…' : 'Restart Now'}
+                {libraryRestarting ? 'Restarting…' : 'Restart now'}
               </button>
             </div>
           )}
@@ -1326,7 +1326,7 @@ export function AdminSettingsMockup() {
           </div>
         </SectionBlock>
 
-        <SectionBlock id="lookup" title="Lookup Tables">
+        <SectionBlock id="lookup" title="Lookup tables">
           <p className="mb-4 text-sm text-ink-soft">
             These names are shared across the whole library — every piece and book already tagged
             with one updates automatically when you rename it here, rather than creating a new,

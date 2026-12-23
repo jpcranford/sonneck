@@ -60,7 +60,7 @@ export function ReorderPinsModal({
       queryClient.invalidateQueries({ queryKey: ['binder'] })
       onClose()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Couldn’t save the order.')
+      setError(e instanceof ApiError ? e.message : "Couldn't save the order.")
     } finally {
       setSaving(false)
     }
@@ -76,7 +76,7 @@ export function ReorderPinsModal({
       header={
         <div className="flex items-start justify-between gap-4">
           <h2 id="reorder-pins-title" className="font-display text-xl font-medium text-ink">
-            Reorder Pinned Binders
+            Reorder pinned binders
           </h2>
           <button
             type="button"
@@ -112,7 +112,7 @@ export function ReorderPinsModal({
       }
     >
       <p className="mb-3 text-sm text-ink-soft">
-        Pinned binders lead the sidebar’s Binders section in this order, up to 5.
+        Pinned binders lead the sidebar's Binders section in this order, up to 5.
       </p>
       {order.length === 0 ? (
         <p className="text-sm text-ink-muted italic">No pinned binders.</p>

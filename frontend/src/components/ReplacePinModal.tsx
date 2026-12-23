@@ -35,7 +35,7 @@ export function ReplacePinModal({
       queryClient.invalidateQueries({ queryKey: ['binder'] })
       onClose()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Couldn’t change the pins.')
+      setError(e instanceof ApiError ? e.message : "Couldn't change the pins.")
     }
   }
 

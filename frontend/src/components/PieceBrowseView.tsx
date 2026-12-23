@@ -42,10 +42,10 @@ const PAGE_SIZE = 50
 type SortField = 'dateAdded' | 'title' | 'composer' | 'yearWritten'
 
 const SORT_FIELDS: SortFieldOption<SortField>[] = [
-  { value: 'dateAdded', label: 'Date Added' },
+  { value: 'dateAdded', label: 'Date added' },
   { value: 'title', label: 'Title' },
   { value: 'composer', label: 'Composer' },
-  { value: 'yearWritten', label: 'Year Written' },
+  { value: 'yearWritten', label: 'Year written' },
 ]
 
 // What each direction actually means depends on the field — "ascending" on

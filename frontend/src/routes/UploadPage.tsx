@@ -891,7 +891,7 @@ export function UploadPage() {
                 <div className="flex flex-col gap-3 min-[525px]:flex-row min-[525px]:items-end">
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <label htmlFor="yearWritten" className="text-sm text-ink-soft">
-                      Year Written
+                      Year written
                     </label>
                     <input
                       id="yearWritten"
@@ -1022,7 +1022,7 @@ export function UploadPage() {
                             control={control}
                             render={({ field }) => (
                               <SingleSelect
-                                label="Sheet Type"
+                                label="Sheet type"
                                 options={sheetTypeSelectOptions}
                                 value={field.value}
                                 onChange={field.onChange}
@@ -1315,7 +1315,7 @@ export function UploadPage() {
               className="flex cursor-pointer items-center gap-1.5 rounded-md border border-transparent bg-accent-fill px-4 py-2 font-display font-medium whitespace-nowrap text-white hover:bg-accent-fill/90"
             >
               <IconMusic size={16} />
-              View Piece
+              View piece
             </Link>
           </div>
         </div>

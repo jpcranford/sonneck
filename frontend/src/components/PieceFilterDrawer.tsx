@@ -172,7 +172,7 @@ export function PieceFilterSections({
       )}
 
       {facets.userTags.length > 0 && (
-        <FacetSection title="Your Tags">
+        <FacetSection title="Your tags">
           {facets.userTags.map((v) => (
             <FacetRow
               key={v.id}
@@ -191,7 +191,7 @@ export function PieceFilterSections({
       )}
 
       {!hidePracticeStatus && facets.practiceStatuses.length > 0 && (
-        <FacetSection title="Practice Status">
+        <FacetSection title="Practice status">
           {facets.practiceStatuses.map((v) => (
             <FacetRow
               key={v.status}
@@ -210,7 +210,7 @@ export function PieceFilterSections({
       )}
 
       {facets.sheetTypes.length > 0 && (
-        <FacetSection title="Sheet Type">
+        <FacetSection title="Sheet type">
           {facets.sheetTypes.map((v) => (
             <FacetRow
               key={v.id}

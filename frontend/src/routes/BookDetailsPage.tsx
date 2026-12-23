@@ -510,11 +510,11 @@ export function BookDetailsPage() {
   const coverContextMenuItems = !canEdit
     ? []
     : [
-        { label: 'Change Cover Image', icon: IconPhoto, onSelect: openCoverFilePicker },
+        { label: 'Change cover image…', icon: IconPhoto, onSelect: openCoverFilePicker },
         ...(book?.hasCustomCover
           ? [
               {
-                label: 'Remove Cover Image',
+                label: 'Remove cover image',
                 icon: IconPhotoX,
                 onSelect: () => removeCoverMutation.mutate(),
                 destructive: true,
@@ -532,7 +532,7 @@ export function BookDetailsPage() {
           { key: 'e', label: 'Edit book', enabled: canEdit, run: () => setBookEditOpen(true) },
           {
             key: 'o',
-            label: 'Open the book’s PDF',
+            label: "Open the book's PDF",
             enabled: !!book.fileHash && canDownload,
             run: () => openPdfLinkRef.current?.click(),
           },
@@ -767,12 +767,12 @@ export function BookDetailsPage() {
               <button
                 type="button"
                 onClick={() => setBookEditOpen(true)}
-                aria-label="Edit Book"
+                aria-label="Edit book"
                 className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
               >
                 <HitArea />
                 <IconEditFilled size={16} />
-                <span className="max-[360px]:hidden">Edit Book</span>
+                <span className="max-[360px]:hidden">Edit book</span>
               </button>
             )}
           </div>

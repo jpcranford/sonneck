@@ -27,6 +27,7 @@ import {
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { ContextMenu } from '../components/ContextMenu'
 import { BindersSection } from './MockSidebarBinders'
+import { EditSetlistModal } from './EditSetlistMockup'
 import { BINDERS, usePinnedBinders, type BinderListMode } from './mockBinders'
 import { formatRelativeWeeks } from '../lib/relativeWeeks'
 import {
@@ -46,7 +47,7 @@ import { setlistMenuItems } from '../lib/collectionMenus'
 // (relative-date rows, abbreviated "wks" form — the fuller "weeks"
 // spelling is the Setlists Library page's own, more spacious version of the
 // same underlying formatRelativeWeeks helper), and a "⋯" menu on the
-// section header for "View All Setlists"/"Archive" — both real as of
+// section header for "View all setlists"/"Archive" — both real as of
 // Phase 12, linking to SetlistsLibraryMockup.tsx (/mockup/setlists-library).
 //
 // Hand-copied from Sidebar.tsx/MobileNav.tsx (nav items, collapse/drawer
@@ -87,7 +88,7 @@ const SECONDARY_NAV_ITEMS: NavItem[] = [
 // list (computed with the same getUpcomingSetlists call) is honestly the
 // same data this section shows, not just visually similar. Cap at ~5
 // soonest upcoming (decision 10) — everything past this point is reached
-// via the "⋯" menu's "View All Setlists" item instead.
+// via the "⋯" menu's "View all setlists" item instead.
 const VISIBLE_SETLISTS = getUpcomingSetlists(ALL_MOCK_SETLISTS, 5)
 
 // The account menu at the sidebar's foot ("identity card, dark popup"),
@@ -339,7 +340,7 @@ function UserMenuButton({
                 className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[0.85rem] text-[#e2a29a] hover:bg-[rgba(226,162,154,0.12)]"
               >
                 <IconLogout size={16} className="opacity-85" />
-                Log Out
+                Log out
               </button>
             </div>
           </>
@@ -402,11 +403,11 @@ function DrawerNavList({ items, onNavigate }: { items: NavItem[]; onNavigate: ()
 // (SetlistsLibraryMockup.tsx, /mockup/setlists-library) — decision 12's own
 // "the sidebar menu's 'Archive' item just scrolls/lands on its own
 // section" — "Archive" links straight to that page's `#archived` anchor,
-// "View All Setlists" to the bare page. Not wired to the eventual real
+// "View all setlists" to the bare page. Not wired to the eventual real
 // `/setlists` route (doesn't exist until Phase 15's real build), same
 // "link to whatever real destination actually exists today" posture
 // SetlistsLibraryMockup.tsx's own cards already take with `/mockup/setlist-details`.
-function SetlistsMenu() {
+function SetlistsMenu({ onNew }: { onNew: () => void }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -443,7 +444,7 @@ function SetlistsMenu() {
         // nested inside the section heading's own uppercase-styled row
         // ("Upcoming Sets" + this trigger button share one flex container),
         // and text-transform inherits through CSS regardless of this
-        // popup's own absolute positioning — "View All Setlists"/"Archive"
+        // popup's own absolute positioning — "View all setlists"/"Archive"
         // were rendering as "VIEW ALL SETLISTS"/"ARCHIVE" even though the
         // source text itself was already correctly Title Case.
         // w-max (shrink to the widest item's own single-line width),
@@ -458,12 +459,23 @@ function SetlistsMenu() {
         // future item wraps onto a second line instead of overflowing the
         // sidebar or getting clipped by it.
         <div className="absolute top-6 right-0 z-10 w-max max-w-[13rem] overflow-hidden rounded-md border border-sidebar-border bg-sidebar-panel py-1 shadow-lg normal-case">
+          {/* New setlist… first, as New Binder… leads the Binders ⋯. */}
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false)
+              onNew()
+            }}
+            className="block w-full cursor-pointer px-3 py-1.5 text-left text-[0.82rem] text-sidebar-text hover:bg-sidebar-menu-hover"
+          >
+            New setlist…
+          </button>
           <Link
             to="/mockup/setlists-library"
             onClick={() => setOpen(false)}
             className="block w-full cursor-pointer px-3 py-1.5 text-left text-[0.82rem] text-sidebar-text hover:bg-sidebar-menu-hover"
           >
-            View All Setlists
+            View all setlists
           </Link>
           <Link
             to="/mockup/setlists-library#archived"
@@ -506,6 +518,7 @@ function SetlistsSection({
   // nullable field.
   setlists: (MockSetlist & { gigDate: string })[]
 }) {
+  const [newOpen, setNewOpen] = useState(false)
   if (collapsed) {
     // Collapsed rail: no room for a label/chevron/menu row at all — just
     // the same single-letter-circle treatment every other collapsed nav
@@ -539,8 +552,8 @@ function SetlistsSection({
   return (
     <div className="mt-6 flex flex-col px-2">
       <div className="flex items-center justify-between px-2 py-0.5 text-xs tracking-wide text-sidebar-text-dim uppercase">
-        <span>Upcoming Sets</span>
-        <SetlistsMenu />
+        <span>Upcoming sets</span>
+        <SetlistsMenu onNew={() => setNewOpen(true)} />
       </div>
       {setlists.length === 0 ? (
         <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">No upcoming sets</p>
@@ -567,6 +580,12 @@ function SetlistsSection({
           ))}
         </div>
       )}
+      <EditSetlistModal
+        open={newOpen}
+        onClose={() => setNewOpen(false)}
+        mode="create"
+        onSave={() => {}}
+      />
     </div>
   )
 }
@@ -719,7 +738,7 @@ export function SidebarMockup() {
           <p>
             <span className="font-medium text-ink">Binders</span> (under Upcoming Sets): at most 5,
             pinned first or only pinned (switch in its ⋯, which also has New Binder…, Reorder
-            Pinned… and View All Binders). Collapsed, it’s one button with a flyout.
+            Pinned… and View All Binders). Collapsed, it's one button with a flyout.
           </p>
           <div className="flex items-center gap-2 text-xs">
             <span className="font-medium text-ink-soft">Binders:</span>

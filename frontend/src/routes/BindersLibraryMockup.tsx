@@ -111,7 +111,7 @@ function FannedPages({ binder }: { binder: MockBinder }) {
         ))}
         <span className="absolute inset-0 z-10 flex items-center justify-center">
           <span className="max-w-[80%] rounded-md bg-paper px-1.5 py-0.5 text-center text-xs text-ink-muted italic">
-            {binder.smart ? 'Matches appear here' : 'Add pieces from any piece’s menu'}
+            {binder.smart ? 'Matches appear here' : "Add pieces from any piece's menu"}
           </span>
         </span>
       </>
@@ -237,7 +237,7 @@ function NewBinderButton({ onNew }: { onNew: (kind?: 'smart' | 'manual') => void
           className="flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-display text-sm font-medium hover:bg-white/10"
         >
           <IconPlus size={14} />
-          New Binder
+          New binder
         </button>
         <button
           type="button"
@@ -377,7 +377,7 @@ export function BindersLibraryMockup() {
     setNewKind(kind)
     setWindowOpen(true)
   }
-  useShortcuts([{ key: 'n', label: 'New Binder', run: () => openNew() }], { title: 'Binders' })
+  useShortcuts([{ key: 'n', label: 'New binder', run: () => openNew() }], { title: 'Binders' })
 
   const actions: BinderActions = {
     edit: (b) => {
@@ -394,7 +394,7 @@ export function BindersLibraryMockup() {
     remove: async (b) => {
       const ok = await confirmAction({
         title: `Delete "${b.name}"?`,
-        message: 'Its pieces stay in your library. This can’t be undone.',
+        message: "Its pieces stay in your library. This can't be undone.",
         confirmLabel: 'Delete binder',
       })
       if (!ok) return
@@ -426,7 +426,7 @@ export function BindersLibraryMockup() {
       <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         <p>
           Design mockup — <span className="font-medium text-ink">Binders library</span>, frame A (a
-          plain page). Pinned binders keep your order (Reorder changes it, as the sidebar’s ⋯ does);
+          plain page). Pinned binders keep your order (Reorder changes it, as the sidebar's ⋯ does);
           the rest go by last opened. A card opens the Binder Details mockup; right-click (or
           long-press) for Edit, Pin and Delete. Try New Binder and its caret (N). Nothing is saved.
         </p>
@@ -464,7 +464,7 @@ export function BindersLibraryMockup() {
       {all.length === 0 && (
         <EmptyState
           title="No binders yet"
-          detail="Save a search from the Library as a binder, or start one here with New Binder."
+          detail="Save a search from the Library as a binder, or start one here with New binder."
         />
       )}
 
@@ -520,7 +520,7 @@ export function BindersLibraryMockup() {
         }}
         onCreate={(name, smart) =>
           setNote(
-            `“${name}” (${smart ? 'smart' : 'manual'}) would be created now, and you’d land on its page.`,
+            `“${name}” (${smart ? 'smart' : 'manual'}) would be created now, and you'd land on its page.`,
           )
         }
       />

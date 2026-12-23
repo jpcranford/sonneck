@@ -422,7 +422,7 @@ export function AddToSetlistPicker({
               }`}
             >
               <IconCalendarPlus size={14} />
-              New Setlist…
+              New setlist…
             </button>
           </div>
         )}
@@ -451,7 +451,7 @@ export function AddToSetlistPicker({
         className="mt-1 flex w-full cursor-pointer items-center gap-2 border-t border-border px-3 py-1.5 text-left text-sm text-ink-soft hover:bg-paper-hover hover:text-ink"
       >
         <IconPlus size={14} />
-        {query.trim() ? `New Setlist “${query.trim()}”…` : 'New Setlist…'}
+        {query.trim() ? `New setlist “${query.trim()}”…` : 'New setlist…'}
       </button>
     </div>
   )
@@ -506,14 +506,14 @@ function FixtureGridCard({
             icon: onPracticeList ? IconPlaylistX : IconPlaylistAdd,
             onSelect: () => setOnPracticeList(!onPracticeList),
           },
-          { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => setPickerOpen(true) },
+          { label: 'Add to setlist', icon: IconCalendarPlus, onSelect: () => setPickerOpen(true) },
           {
-            label: 'Add to Binder',
+            label: 'Add to binder',
             icon: BinderPlusIcon,
             onSelect: () => setBinderPickerOpen(true),
           },
-          { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
-          { label: 'Delete Piece', icon: IconTrash, destructive: true, onSelect: () => {} },
+          { label: 'Edit piece…', icon: IconPencil, onSelect: () => {} },
+          { label: 'Delete piece', icon: IconTrash, destructive: true, onSelect: () => {} },
         ]}
       >
         <div className="flex w-56 flex-col overflow-hidden rounded-lg border border-border bg-paper-raised text-left">
@@ -613,14 +613,14 @@ function FixtureListCard({
             icon: onPracticeList ? IconPlaylistX : IconPlaylistAdd,
             onSelect: () => setOnPracticeList(!onPracticeList),
           },
-          { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => setPickerOpen(true) },
+          { label: 'Add to setlist', icon: IconCalendarPlus, onSelect: () => setPickerOpen(true) },
           {
-            label: 'Add to Binder',
+            label: 'Add to binder',
             icon: BinderPlusIcon,
             onSelect: () => setBinderPickerOpen(true),
           },
-          { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
-          { label: 'Delete Piece', icon: IconTrash, destructive: true, onSelect: () => {} },
+          { label: 'Edit piece…', icon: IconPencil, onSelect: () => {} },
+          { label: 'Delete piece', icon: IconTrash, destructive: true, onSelect: () => {} },
         ]}
       >
         <div className="flex w-full max-w-md items-center justify-between gap-4 rounded-lg border border-border bg-paper-raised p-3 text-left">

@@ -224,13 +224,13 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
             ...(canCreate
               ? [
                   {
-                    label: 'Add to Setlist',
+                    label: 'Add to setlist',
                     icon: IconCalendarPlus,
                     onSelect: () => setPickerOpen(true),
                   },
                   // Binders follow setlists' permissions: adding needs `create`.
                   {
-                    label: 'Add to Binder',
+                    label: 'Add to binder',
                     icon: BinderPlusIcon,
                     onSelect: () => setBinderPickerOpen(true),
                   },
@@ -240,7 +240,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
             ...(canEdit
               ? [
                   {
-                    label: 'Edit Piece',
+                    label: 'Edit piece…',
                     icon: IconPencil,
                     onSelect: () => {
                       setEditMounted(true)
@@ -252,7 +252,7 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
             ...(canDelete
               ? [
                   {
-                    label: 'Delete Piece',
+                    label: 'Delete piece',
                     icon: IconTrash,
                     destructive: true,
                     onSelect: async () => {

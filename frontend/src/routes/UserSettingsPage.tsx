@@ -376,7 +376,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Modal open={open} onClose={onClose} labelledBy="change-password-title">
       <h2 id="change-password-title" className="font-display text-lg font-medium text-ink">
-        Change Password
+        Change password
       </h2>
       <div className="mt-4 flex flex-col gap-2.5">
         <PasswordFields
@@ -425,7 +425,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
           onClick={() => mutation.mutate()}
           className="cursor-pointer rounded-md bg-accent-fill px-4 py-2 text-sm text-white hover:bg-accent-fill/90 disabled:opacity-50"
         >
-          {mutation.isPending ? 'Saving…' : 'Change Password'}
+          {mutation.isPending ? 'Saving…' : 'Change password'}
         </button>
       </div>
     </Modal>
@@ -560,7 +560,7 @@ export function UserSettingsPage() {
                 onClick={() => setChangePasswordOpen(true)}
                 className="shrink-0 cursor-pointer rounded-md border border-border bg-paper-raised px-3 py-1.5 text-sm whitespace-nowrap text-ink hover:border-accent"
               >
-                Change Password
+                Change password
               </button>
             )}
           </div>
@@ -777,7 +777,7 @@ export function UserSettingsPage() {
           </SettingsCard>
         )}
 
-        <SettingsCard title="Your Tags & Practice Status">
+        <SettingsCard title="Your Tags and Practice Status">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">

@@ -342,7 +342,7 @@ export function AddToSetlistPicker({
               }`}
             >
               <IconCalendarPlus size={14} />
-              New Setlist…
+              New setlist…
             </button>
           </div>
         )}
@@ -372,7 +372,7 @@ export function AddToSetlistPicker({
         className="mt-1 flex w-full cursor-pointer items-center gap-2 border-t border-border px-3 py-1.5 text-left text-sm text-ink-soft hover:bg-paper-hover hover:text-ink"
       >
         <IconPlus size={14} />
-        {query.trim() ? `New Setlist “${query.trim()}”…` : 'New Setlist…'}
+        {query.trim() ? `New setlist “${query.trim()}”…` : 'New setlist…'}
       </button>
     </div>,
     document.body,

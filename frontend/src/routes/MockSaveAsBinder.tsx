@@ -44,7 +44,7 @@ export function SaveAsBinderWindow({
       header={
         <div className="flex items-start justify-between gap-4">
           <h2 id="save-binder-title" className="font-display text-2xl font-medium text-ink">
-            Save as Binder
+            Save as binder
           </h2>
           <button
             type="button"

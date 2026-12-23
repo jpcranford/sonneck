@@ -352,10 +352,10 @@ function getEntryMenuItems(
         icon: onPracticeList ? IconPlaylistX : IconPlaylistAdd,
         onSelect: onTogglePracticeList,
       },
-      { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
-      { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditRole(entry) },
+      { label: 'Edit piece…', icon: IconPencil, onSelect: () => {} },
+      { label: 'Edit entry…', icon: IconPencil, onSelect: () => onEditRole(entry) },
       {
-        label: 'Remove from Setlist',
+        label: 'Remove from setlist',
         icon: IconCalendarMinus,
         destructive: true,
         // Removed at once, so ask first.
@@ -365,9 +365,9 @@ function getEntryMenuItems(
     ]
   }
   return [
-    { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditEntry(entry) },
+    { label: 'Edit entry…', icon: IconPencil, onSelect: () => onEditEntry(entry) },
     {
-      label: 'Remove from Setlist',
+      label: 'Remove from setlist',
       icon: IconCalendarMinus,
       destructive: true,
       // Removed at once, and its typed-in text can't be got back: ask first.
@@ -585,8 +585,8 @@ export function SetlistDetailsMockup() {
   useShortcuts(
     [
       { key: 'e', label: 'Edit setlist', run: () => openEditSetlist('details') },
-      { key: 'd', label: 'Download Set PDF', run: () => {} },
-      { key: 'a', label: 'Download Set PDF + Annotations', run: () => {} },
+      { key: 'd', label: 'Download set PDF', run: () => {} },
+      { key: 'a', label: 'Download set PDF + annotations', run: () => {} },
       { key: 'c', label: 'Copy program as plain text', run: () => copyProgramFromKey('text') },
       { key: 'm', label: 'Copy program as Markdown', run: () => copyProgramFromKey('markdown') },
     ],
@@ -676,13 +676,13 @@ export function SetlistDetailsMockup() {
           <button
             type="button"
             onClick={() => openEditSetlist('details')}
-            aria-label="Edit Setlist"
-            title="Edit Setlist"
+            aria-label="Edit setlist"
+            title="Edit setlist"
             className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
           >
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconEditFilled size={16} />
-            <span className="max-[360px]:hidden">Edit Setlist</span>
+            <span className="max-[360px]:hidden">Edit setlist</span>
           </button>
         </div>
       </div>
@@ -690,8 +690,8 @@ export function SetlistDetailsMockup() {
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Reference sample — <span className="font-medium text-ink">Setlist Details</span> (design doc
         §13, Phase 6). Built against the approved Option B ("Stats dashboard") layout and Phase 3's
-        rough-in decisions. Play Set (moved above the description, direct instruction) is inert —
-        its own dependency, the Sheet Viewer's core playback, isn't built yet; Download Set PDF,
+        rough-in decisions. Play set (moved above the description, direct instruction) is inert —
+        its own dependency, the Sheet Viewer's core playback, isn't built yet; Download set PDF,
         right next to it, is a literal port of PieceDetailsSample.tsx's own Download PDF
         split-button/"+ Annotations" dropdown, relabeled for the whole set. Edit setlist, Edit
         Program, Archive, Duplicate, and Delete are genuinely interactive — Edit setlist and Edit
@@ -774,12 +774,12 @@ export function SetlistDetailsMockup() {
           stats line, and below the whole description+stats block) before
           settling back here, direct instruction each time. Play kept its
           accent-solid treatment and `InfoTooltip` "coming soon" posture
-          (same as before, just relabeled "Play Set") — genuinely still
+          (same as before, just relabeled "Play set") — genuinely still
           blocked on the Sheet Viewer's own core playback existing first;
           direct instruction: it'll play the set's pieces one after
           another once built, with placeholder pages standing in for
           custom entries (which have no real pages of their own to show).
-          Download Set PDF is a literal port of PieceDetailsSample.tsx's
+          Download set PDF is a literal port of PieceDetailsSample.tsx's
           own Download PDF split-button + "+ Annotations" dropdown
           (re-read directly before building this, not assumed) — same
           bordered/paper-raised pill, same clickable-but-inert main action
@@ -814,7 +814,7 @@ export function SetlistDetailsMockup() {
             >
               <span data-hit aria-hidden="true" className="hit-area" />
               <IconPlayerPlay size={16} />
-              Play Set
+              Play set
             </Link>
             <button
               type="button"
@@ -886,7 +886,7 @@ export function SetlistDetailsMockup() {
             >
               <span data-hit aria-hidden="true" className="hit-area" />
               <IconDownload size={16} />
-              Download Set PDF
+              Download set PDF
             </button>
             <button
               ref={downloadMenuButtonRef}
@@ -911,7 +911,7 @@ export function SetlistDetailsMockup() {
               >
                 <IconDownload size={16} className="mt-0.5 shrink-0 text-ink-soft" />
                 <span>
-                  Download Set PDF + Annotations
+                  Download set PDF + annotations
                   <span className="block text-xs text-ink-muted italic">
                     Hidden colors are left out
                   </span>
@@ -1022,7 +1022,7 @@ export function SetlistDetailsMockup() {
             same EditSetlistModal as the header's own "Edit setlist" button,
             landed on its "Program Order" tab instead of "Setlist Details."
             Relabeled from "Add Entries" (its own name while this depended
-            on a still-unbuilt separate Edit Program modal) to "Edit
+            on a still-unbuilt separate Edit program modal) to "Edit
             Program," matching that tab's own name, since the real action
             now covers reorder/edit/remove too, not just adding — a real
             forward note left in the plan when this was first built as
@@ -1037,7 +1037,7 @@ export function SetlistDetailsMockup() {
           >
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconListDetails size={16} />
-            Edit Program
+            Edit program
           </button>
         </div>
 

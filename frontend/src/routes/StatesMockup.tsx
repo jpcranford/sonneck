@@ -147,13 +147,13 @@ function EmptyStates() {
       <Specimen where="Books — no books at all">
         <EmptyState
           title="Your shelf is empty"
-          detail="Upload a book, or use New Book to add one without a file."
+          detail="Upload a book, or use New book to add one without a file."
         />
       </Specimen>
       <Specimen where="People — no people at all">
         <EmptyState
           title="No people yet"
-          detail="Add someone with New Person, or credit them on a piece."
+          detail="Add someone with New person, or credit them on a piece."
         />
       </Specimen>
       <Specimen
@@ -190,7 +190,7 @@ function EmptyStates() {
       <Specimen where="Setlist Details — empty program">
         <EmptyState
           title="No pieces yet"
-          detail="Use Edit Program to add pieces and other entries."
+          detail="Use Edit program to add pieces and other entries."
           className="py-6"
         />
       </Specimen>

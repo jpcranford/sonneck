@@ -56,7 +56,7 @@ import { resetTips } from '../lib/sheetViewerTips'
 // Types/Instruments — those stay global/admin-owned; nothing here
 // contradicts that.
 //
-// Combined into one "Your Tags & Practice Status" card matching Admin
+// Combined into one "Your Tags and Practice Status" card matching Admin
 // Settings' own Lookup Tables layout: one bordered card, a
 // `grid grid-cols-1 gap-6 sm:grid-cols-2` two-column interior (1 column
 // on mobile, 2 from `sm` up), each column keeping its own uppercase
@@ -474,7 +474,7 @@ export function UserSettingsMockup() {
             User Settings, Option 2 (separate cards per section)
           </span>
           . Reached from the sidebar's account menu. Switch the identity state above to see the
-          Account card's identity line and Change Password action adapt — everything else stays
+          Account card's identity line and Change password action adapt — everything else stays
           identical across states.
         </div>
 
@@ -498,7 +498,7 @@ export function UserSettingsMockup() {
                 type="button"
                 className="shrink-0 cursor-pointer rounded-md border border-border bg-paper-raised px-3 py-1.5 text-sm whitespace-nowrap text-ink hover:border-accent"
               >
-                Change Password
+                Change password
               </button>
             )}
           </div>
@@ -683,7 +683,7 @@ export function UserSettingsMockup() {
           />
         </SettingsCard>
 
-        <SettingsCard title="Your Tags & Practice Status">
+        <SettingsCard title="Your Tags and Practice Status">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-xs font-semibold tracking-wide text-ink-soft uppercase">

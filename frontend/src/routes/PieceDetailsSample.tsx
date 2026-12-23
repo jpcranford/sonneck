@@ -761,7 +761,7 @@ export function PieceDetailsSample() {
       },
       { key: 'p', label: 'Open the page viewer', run: () => setLightboxOpen(true) },
       { key: 'd', label: 'Download PDF', run: () => {} },
-      { key: 'a', label: 'Download PDF + Annotations', run: () => {} },
+      { key: 'a', label: 'Download PDF + annotations', run: () => {} },
       { key: 's', label: 'Add to setlist', run: () => setAddToSetlistOpen(true) },
       {
         key: 'c',
@@ -945,7 +945,7 @@ export function PieceDetailsSample() {
               />
             )}
           </div>
-          <ActionButton icon={<IconEditFilled size={16} />} label="Edit Piece" disabled />
+          <ActionButton icon={<IconEditFilled size={16} />} label="Edit piece" disabled />
         </div>
       </div>
 
@@ -1084,7 +1084,7 @@ export function PieceDetailsSample() {
             {/* Download PDF — still matches the other buttons' bordered/
                 paper-raised palette (not the accent-solid treatment Play
                 now owns alone), but back to being a split button: the
-                "Download PDF + Annotations" placeholder moved out of the
+                "Download PDF + annotations" placeholder moved out of the
                 overflow menu and back to its own dropdown here, per direct
                 feedback — it reads more naturally as a *download variant*
                 right next to the download action itself than buried among
@@ -1100,7 +1100,7 @@ export function PieceDetailsSample() {
                 `hover:border-accent` recolors it — so the seam genuinely
                 recolors from whichever side is actually hovered. Same fix
                 ported to the real `PiecePage.tsx` and
-                `SetlistDetailsMockup.tsx`'s own Download Set PDF copy.
+                `SetlistDetailsMockup.tsx`'s own Download set PDF copy.
                 touch:mr-3: the caret's tap area reaches rightward past it. */}
             <div className="relative touch:mr-3">
               <div className="flex">
@@ -1135,7 +1135,7 @@ export function PieceDetailsSample() {
                     type="button"
                     className="block w-full cursor-pointer px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                   >
-                    Download PDF + Annotations
+                    Download PDF + annotations
                     <span className="block text-xs text-ink-muted italic">
                       Hidden colors are left out
                     </span>
@@ -1173,7 +1173,7 @@ export function PieceDetailsSample() {
                     className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                   >
                     <IconRefresh size={16} />
-                    Replace File
+                    Replace file…
                   </button>
                   <button
                     type="button"
@@ -1185,7 +1185,7 @@ export function PieceDetailsSample() {
                     className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover disabled:text-ink-soft/50 disabled:hover:bg-transparent"
                   >
                     <IconImageInPicture size={16} />
-                    Use Page as Thumbnail
+                    Use page as thumbnail
                   </button>
                   <button
                     type="button"
@@ -1250,7 +1250,7 @@ export function PieceDetailsSample() {
                   onClick={simulateReplace}
                   className="rounded-md bg-accent-fill px-3 py-1 text-white hover:bg-accent-fill/90"
                 >
-                  Choose File…
+                  Choose file…
                 </button>
               </div>
             </div>
@@ -1628,7 +1628,7 @@ export function PieceDetailsSample() {
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
                   <IconBook2 size={16} />
-                  Source Book
+                  Source book
                 </span>
                 <button
                   type="button"

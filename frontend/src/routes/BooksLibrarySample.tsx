@@ -355,9 +355,9 @@ function BookCardMenu({ book, children }: { book: MockBook; children: ReactNode 
       <ContextMenu
         hideTriggerButton
         items={[
-          { label: 'Add to Binder', icon: BinderPlusIcon, onSelect: () => setPickerOpen(true) },
-          { label: 'Edit Book', icon: IconPencil, onSelect: () => {} },
-          { label: 'Delete Book', icon: IconTrash, destructive: true, onSelect: () => {} },
+          { label: 'Add to binder', icon: BinderPlusIcon, onSelect: () => setPickerOpen(true) },
+          { label: 'Edit book…', icon: IconPencil, onSelect: () => {} },
+          { label: 'Delete book', icon: IconTrash, destructive: true, onSelect: () => {} },
         ]}
       >
         {children}
@@ -670,7 +670,7 @@ function BookFilterDrawer({
         </p>
 
         <div className="flex-1 overflow-y-auto px-4 py-2">
-          <BookFacetSection title="Your Tags">
+          <BookFacetSection title="Your tags">
             {USER_TAG_OPTIONS.map((v) => (
               <BookFacetRow
                 key={v}
@@ -684,7 +684,7 @@ function BookFilterDrawer({
             ))}
           </BookFacetSection>
 
-          <BookFacetSection title="Sheet Type">
+          <BookFacetSection title="Sheet type">
             {SHEET_TYPE_OPTIONS.map((v) => (
               <BookFacetRow
                 key={v}
@@ -730,15 +730,15 @@ function BookFilterDrawer({
   )
 }
 
-const BOOK_SORT_FIELDS = ['Date Added', 'Title', 'Composer', 'Year Published'] as const
+const BOOK_SORT_FIELDS = ['Date added', 'Title', 'Composer', 'Year published'] as const
 type BookSortField = (typeof BOOK_SORT_FIELDS)[number]
 type SortDirection = 'asc' | 'desc'
 
 const BOOK_DIRECTION_LABEL: Record<BookSortField, Record<SortDirection, string>> = {
-  'Date Added': { asc: 'Oldest first', desc: 'Newest first' },
+  'Date added': { asc: 'Oldest first', desc: 'Newest first' },
   Title: { asc: 'A to Z', desc: 'Z to A' },
   Composer: { asc: 'A to Z', desc: 'Z to A' },
-  'Year Published': { asc: 'Earliest first', desc: 'Latest first' },
+  'Year published': { asc: 'Earliest first', desc: 'Latest first' },
 }
 
 // One fused, segmented button — same as PieceLibrarySample.tsx's own
@@ -854,7 +854,7 @@ function sortBooks(books: MockBook[], field: BookSortField, direction: SortDirec
   if (field === 'Title') sorted.sort((a, b) => a.bookTitle.localeCompare(b.bookTitle))
   else if (field === 'Composer')
     sorted.sort((a, b) => (effectiveComposer(a) ?? '').localeCompare(effectiveComposer(b) ?? ''))
-  else if (field === 'Year Published') {
+  else if (field === 'Year published') {
     sorted.sort((a, b) => {
       if (!a.yearWritten && !b.yearWritten) return 0
       if (!a.yearWritten) return 1
@@ -1034,12 +1034,12 @@ export function BooksLibrarySample() {
         label: 'Reverse the sort',
         run: () => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc')),
       },
-      { key: 'n', label: 'New Book', run: () => setNewBookOpen(true) },
+      { key: 'n', label: 'New book', run: () => setNewBookOpen(true) },
     ],
     { title: 'Books' },
   )
   const [appliedFilters, setAppliedFilters] = useState<BookFilterState>(EMPTY_BOOK_FILTERS)
-  const [sortField, setSortField] = useState<BookSortField>('Date Added')
+  const [sortField, setSortField] = useState<BookSortField>('Date added')
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
   // Stable, incrementing placeholder ids for mockup-created books, well
   // clear of the seeded 1-8 range — a real create would get its id back
@@ -1191,7 +1191,7 @@ export function BooksLibrarySample() {
                   className="flex h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-paper-raised px-3 text-sm text-ink hover:bg-paper-hover"
                 >
                   <IconPlus size={16} />
-                  New Book
+                  New book
                 </button>
               </div>
 

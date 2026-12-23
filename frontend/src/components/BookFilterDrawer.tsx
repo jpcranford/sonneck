@@ -159,7 +159,7 @@ export function BookFilterDrawer({
           {facets && (
             <>
               {facets.userTags.length > 0 && (
-                <FacetSection title="Your Tags">
+                <FacetSection title="Your tags">
                   {facets.userTags.map((v) => (
                     <FacetRow
                       key={v.id}
@@ -178,7 +178,7 @@ export function BookFilterDrawer({
               )}
 
               {facets.sheetTypes.length > 0 && (
-                <FacetSection title="Sheet Type">
+                <FacetSection title="Sheet type">
                   {facets.sheetTypes.map((v) => (
                     <FacetRow
                       key={v.id}

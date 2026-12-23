@@ -271,7 +271,7 @@ export function UserMenuButton({
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[0.85rem] text-[#e2a29a] hover:bg-[rgba(226,162,154,0.12)] disabled:opacity-60"
                 >
                   <IconLogout size={16} className="opacity-85" />
-                  {logoutMutation.isPending ? 'Logging out…' : 'Log Out'}
+                  {logoutMutation.isPending ? 'Logging out…' : 'Log out'}
                 </button>
               </div>
             </>

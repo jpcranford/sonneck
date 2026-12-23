@@ -997,7 +997,7 @@ export function EditPieceModal({
                 disabled={isSaving || loadingFresh}
                 className="cursor-pointer rounded-md bg-accent-fill px-3 py-2 font-display whitespace-nowrap sm:px-4 font-medium text-white hover:bg-accent-fill/90 disabled:opacity-50"
               >
-                {isSaving ? 'Saving…' : 'Save & Close'}
+                {isSaving ? 'Saving…' : 'Save & close'}
               </button>
             </div>
           </div>
@@ -1267,7 +1267,7 @@ export function EditPieceModal({
             lives in Personal instead — it's the user's own organizational
             label, not a musical-classification fact about the piece. */}
           <div className="flex flex-col gap-3 border-t border-border pt-4">
-            <SectionHeading>Musical Details</SectionHeading>
+            <SectionHeading>Musical details</SectionHeading>
             {/* Sheet Type/Instruments share a row, first in this section.
               min-[525px]:flex-row — same unified breakpoint as every other
               paired row in this form (see Composer/Arranger above). */}

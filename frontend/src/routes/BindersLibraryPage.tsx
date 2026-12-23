@@ -67,7 +67,7 @@ function FannedPages({ binder }: { binder: Binder }) {
           <span className="max-w-[80%] rounded-md bg-paper px-1.5 py-0.5 text-center text-xs text-ink-muted italic">
             {binder.savedQuery !== null
               ? 'Matches appear here'
-              : 'Add pieces from any piece’s menu'}
+              : "Add pieces from any piece's menu"}
           </span>
         </span>
       </>
@@ -186,7 +186,7 @@ function NewBinderButton({ onNew }: { onNew: (kind?: 'smart' | 'manual') => void
           className="flex cursor-pointer items-center gap-1.5 px-3 py-1.5 font-display text-sm font-medium hover:bg-white/10"
         >
           <IconPlus size={14} />
-          New Binder
+          New binder
         </button>
         <button
           type="button"
@@ -272,7 +272,7 @@ export function BindersLibraryPage() {
     setNewKind(kind)
     setWindowOpen(true)
   }
-  useShortcuts(canCreate ? [{ key: 'n', label: 'New Binder', run: () => openNew() }] : [], {
+  useShortcuts(canCreate ? [{ key: 'n', label: 'New binder', run: () => openNew() }] : [], {
     title: 'Binders',
   })
 
@@ -324,7 +324,7 @@ export function BindersLibraryPage() {
           title="No binders yet"
           detail={
             canCreate
-              ? 'Save a search from the Library as a binder, or start one here with New Binder.'
+              ? 'Save a search from the Library as a binder, or start one here with New binder.'
               : 'Binders collect pieces you choose, or every piece a saved search finds.'
           }
         />

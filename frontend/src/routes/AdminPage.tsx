@@ -93,11 +93,11 @@ const PERM_DESCRIPTIONS: Record<Permission, string> = {
 }
 
 const JUMP_LINKS = [
-  { id: 'share-network', label: 'Share on Network', nativeOnly: true },
+  { id: 'share-network', label: 'Share on network', nativeOnly: true },
   { id: 'version', label: 'Version' },
-  { id: 'library-settings', label: 'Library Settings' },
+  { id: 'library-settings', label: 'Library settings' },
   { id: 'users', label: 'Users' },
-  { id: 'lookup', label: 'Lookup Tables' },
+  { id: 'lookup', label: 'Lookup tables' },
 ]
 
 // Matches AdminSettingsMockup.tsx's own delay — long enough that the fade
@@ -616,7 +616,7 @@ function LookupTablesSection() {
   }
 
   return (
-    <SectionBlock id="lookup" title="Lookup Tables">
+    <SectionBlock id="lookup" title="Lookup tables">
       <p className="mb-4 text-sm text-ink-soft">
         These names are shared across the whole library — every piece and book already tagged with
         one updates automatically when you rename it here, rather than creating a new, separate
@@ -626,7 +626,7 @@ function LookupTablesSection() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <LookupColumn
           resource="sheet-types"
-          label="Sheet Types"
+          label="Sheet types"
           items={sheetTypes}
           onOpenDelete={openDelete}
         />
@@ -922,7 +922,7 @@ function ShareOnNetworkSection() {
   return (
     <SectionBlock
       id="share-network"
-      title="Share on Network"
+      title="Share on network"
       headerExtra={
         settings.appliedShareOnNetwork ? (
           <span className="ml-2.5 inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
@@ -967,7 +967,7 @@ function ShareOnNetworkSection() {
             disabled={restartMutation.isPending}
             className="shrink-0 cursor-pointer rounded-md bg-accent-fill px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-fill/90 disabled:opacity-50"
           >
-            {restartMutation.isPending ? 'Restarting…' : 'Restart Now'}
+            {restartMutation.isPending ? 'Restarting…' : 'Restart now'}
           </button>
         </div>
       )}
@@ -1161,7 +1161,7 @@ function LibraryLocationModal({
       )}
       <p className="mt-3 flex items-start gap-1.5 text-xs text-ink-soft">
         <IconInfoCircle size={14} className="mt-0.5 shrink-0" />
-        Takes effect after a restart — you'll get a "Restart Now" button once this is saved.
+        Takes effect after a restart — you'll get a "Restart now" button once this is saved.
       </p>
     </Modal>
   )
@@ -1209,7 +1209,7 @@ function LibrarySettingsSection() {
   if (!settings) return null
 
   return (
-    <SectionBlock id="library-settings" title="Library Settings">
+    <SectionBlock id="library-settings" title="Library settings">
       <div className="divide-y divide-border">
         <div className="flex gap-3 py-2.5">
           {[
@@ -1339,7 +1339,7 @@ function LibrarySettingsSection() {
             disabled={restartMutation.isPending}
             className="shrink-0 cursor-pointer rounded-md bg-accent-fill px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-fill/90 disabled:opacity-50"
           >
-            {restartMutation.isPending ? 'Restarting…' : 'Restart Now'}
+            {restartMutation.isPending ? 'Restarting…' : 'Restart now'}
           </button>
         </div>
       )}

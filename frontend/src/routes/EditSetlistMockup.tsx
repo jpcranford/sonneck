@@ -1151,7 +1151,7 @@ export function EditSetlistModal({
                     : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
-                Setlist Details
+                Setlist details
               </button>
               <button
                 type="button"
@@ -1162,7 +1162,7 @@ export function EditSetlistModal({
                     : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
-                Program Order
+                Program order
               </button>
             </div>
           </div>
@@ -1191,7 +1191,7 @@ export function EditSetlistModal({
               disabled={!name.trim()}
               className="cursor-pointer rounded-md bg-accent-fill px-4 py-2 font-display font-medium text-white hover:bg-accent-fill/90 disabled:opacity-50"
             >
-              Save Setlist
+              Save setlist
             </button>
           </div>
         }
@@ -1447,7 +1447,7 @@ export function EditSetlistModal({
                     }`}
                   >
                     <IconPlus size={14} />
-                    Custom Entry
+                    Custom entry
                   </button>
                 </div>
 

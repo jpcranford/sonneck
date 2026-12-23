@@ -449,7 +449,7 @@ function ExampleWindowSection() {
           </nav>
           <div className="mx-2 my-3 border-t border-sidebar-border" />
           <p className="px-2 text-xs tracking-wide text-sidebar-text-dim uppercase">
-            Upcoming Sets
+            Upcoming sets
           </p>
           <span className="mt-1 flex items-center gap-2 rounded-md px-2 py-1.5 font-display text-sm font-medium text-sidebar-text">
             <IconPlaylist size={16} className="text-accent-on-dark" />
@@ -531,7 +531,7 @@ function ExampleWindowSection() {
 
           <div className="absolute right-6 bottom-6 w-52 rounded-lg border border-border bg-paper-raised py-1 shadow-lg">
             {[
-              [IconPencil, 'Edit Piece', ''],
+              [IconPencil, 'Edit piece…', ''],
               [IconCalendar, 'Add to Setlist', 'bg-accent-soft'],
             ].map(([Icon, label, cls]) => {
               const I = Icon as typeof IconMusic
@@ -812,7 +812,7 @@ function LiveComponents({ disabled }: { disabled: boolean }) {
         <div>
           <p className="mb-1 font-mono text-xs text-ink-soft">SingleSelect</p>
           <SingleSelect
-            label="Practice Status"
+            label="Practice status"
             value={select}
             onChange={setSelect}
             options={[
@@ -840,7 +840,7 @@ function LiveComponents({ disabled }: { disabled: boolean }) {
             TagComboBox • pillStyle="accent" (per-user data)
           </p>
           <TagComboBox
-            label="Your Tags"
+            label="Your tags"
             options={[{ id: 10, name: 'Christmas' }]}
             selected={tags}
             multiple

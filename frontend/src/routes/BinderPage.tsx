@@ -117,7 +117,7 @@ export function BinderPage() {
       queryClient.invalidateQueries({ queryKey: ['binders'] })
       queryClient.invalidateQueries({ queryKey: ['binder'] })
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : 'Couldn’t change the pin.')
+      showAlert(e instanceof ApiError ? e.message : "Couldn't change the pin.")
     }
   }
 
@@ -143,7 +143,7 @@ export function BinderPage() {
       window.clearTimeout(toastTimer.current)
       toastTimer.current = window.setTimeout(() => setToast(null), 6000)
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : 'Couldn’t remove the piece.')
+      showAlert(e instanceof ApiError ? e.message : "Couldn't remove the piece.")
     }
   }
 
@@ -156,7 +156,7 @@ export function BinderPage() {
       await setBinderPieceState(undoBinder, pieceId, was)
       refreshAfterBinderChange(queryClient)
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : 'Couldn’t put the piece back.')
+      showAlert(e instanceof ApiError ? e.message : "Couldn't put the piece back.")
     }
   }
 
@@ -164,7 +164,7 @@ export function BinderPage() {
     if (!binder) return
     const ok = await confirmAction({
       title: `Delete "${binder.name}"?`,
-      message: 'Its pieces stay in your library. This can’t be undone.',
+      message: "Its pieces stay in your library. This can't be undone.",
       confirmLabel: 'Delete binder',
     })
     if (!ok) return
@@ -175,7 +175,7 @@ export function BinderPage() {
       queryClient.removeQueries({ queryKey: ['binder', binder.id] })
       navigate('/binders')
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : 'Couldn’t delete the binder.')
+      showAlert(e instanceof ApiError ? e.message : "Couldn't delete the binder.")
     }
   }
 
@@ -217,13 +217,13 @@ export function BinderPage() {
           <button
             type="button"
             onClick={openEdit}
-            aria-label="Edit Binder"
-            title="Edit Binder"
+            aria-label="Edit binder"
+            title="Edit binder"
             className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
           >
             <HitArea />
             <IconEditFilled size={16} />
-            <span className="max-[360px]:hidden">Edit Binder</span>
+            <span className="max-[360px]:hidden">Edit binder</span>
           </button>
         </div>
       </div>
@@ -276,8 +276,8 @@ export function BinderPage() {
               <button
                 type="button"
                 onClick={openEdit}
-                aria-label="Edit Binder"
-                title="Edit Binder"
+                aria-label="Edit binder"
+                title="Edit binder"
                 className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
               >
                 <HitArea />
@@ -294,18 +294,18 @@ export function BinderPage() {
             .catch(() => {})
         }}
         extraShortcuts={[
-          { key: 'e', label: 'Edit Binder', run: openEdit },
+          { key: 'e', label: 'Edit binder', run: openEdit },
           { key: 'p', label: 'Toggle pin', run: () => void togglePin() },
         ]}
         empty={
           binder.savedQuery !== null
             ? {
                 title: 'Nothing matches yet',
-                detail: 'Pieces matching this binder’s search appear here on their own.',
+                detail: "Pieces matching this binder's search appear here on their own.",
               }
             : {
                 title: 'Nothing in this binder yet',
-                detail: 'Add pieces from any piece’s menu, or from Piece Details.',
+                detail: "Add pieces from any piece's menu, or from Piece Details.",
               }
         }
         noMatchNoun="pieces in this binder"

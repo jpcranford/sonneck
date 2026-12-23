@@ -403,7 +403,7 @@ function PersonFilterDrawer({
             </label>
           </FacetSection>
 
-          <FacetSection title="Musical Era">
+          <FacetSection title="Musical era">
             {eras.map((era) => (
               <FacetRow
                 key={era}
@@ -454,7 +454,7 @@ const SORT_FIELDS: SortFieldOption<PersonSortField>[] = [
   { value: 'pieceCount', label: 'Piece Count' },
   { value: 'birthYear', label: 'Birth Year' },
   { value: 'deathYear', label: 'Death Year' },
-  { value: 'dateAdded', label: 'Date Added' },
+  { value: 'dateAdded', label: 'Date added' },
 ]
 const DIRECTION_LABEL: Record<PersonSortField, Record<SortDirection, string>> = {
   name: { asc: 'A to Z', desc: 'Z to A' },
@@ -695,7 +695,7 @@ export function PeopleLibraryPage() {
     !debouncedQuery && !narrowing && people.length === 0
       ? {
           title: 'No people yet',
-          detail: 'Add someone with New Person, or credit them on a piece.',
+          detail: 'Add someone with New person, or credit them on a piece.',
         }
       : !debouncedQuery && !narrowing && hiddenCount > 0
         ? {
@@ -748,7 +748,7 @@ export function PeopleLibraryPage() {
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         newButton={
-          canEdit ? { label: 'New Person', onClick: () => setNewPersonOpen(true) } : undefined
+          canEdit ? { label: 'New person', onClick: () => setNewPersonOpen(true) } : undefined
         }
       >
         {/* Shown while any filter or a search is active, opening with the

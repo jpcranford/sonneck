@@ -27,7 +27,7 @@ import { setlistMenuItems } from '../lib/collectionMenus'
 // route — SetlistsLibraryPage.tsx isn't built for real until Phase 15, but
 // the route itself is real and reachable now (scaffold-and-hide), so a
 // shipped nav item never links into a /mockup/* URL.
-function SetlistsMenu({ onNavigate }: { onNavigate?: () => void }) {
+function SetlistsMenu({ onNavigate, onNew }: { onNavigate?: () => void; onNew?: () => void }) {
   const [open, setOpen] = useState(false)
   // Page shortcuts pause while the menu is open (lib/shortcuts.ts).
   useShortcutBlocker(open)
@@ -66,7 +66,7 @@ function SetlistsMenu({ onNavigate }: { onNavigate?: () => void }) {
         // own uppercase-styled row ("Upcoming Sets" + this trigger button
         // share one flex container), and text-transform inherits through
         // CSS regardless of this popup's own absolute positioning; without
-        // it, "View All Setlists"/"Archive" render as "VIEW ALL
+        // it, "View all setlists"/"Archive" render as "VIEW ALL
         // SETLISTS"/"ARCHIVE" despite the source text already being
         // correctly Title Case. w-max max-w-[13rem] (not a flat w-44) —
         // shrinks to the widest item's own single-line width, capped at a
@@ -82,6 +82,21 @@ function SetlistsMenu({ onNavigate }: { onNavigate?: () => void }) {
         // SidebarMockup.tsx first (mockup-first standing rule)
         // before landing here.
         <div className="absolute top-6 right-0 z-10 w-max max-w-[13rem] overflow-hidden rounded-md border border-sidebar-border bg-sidebar-panel py-1 shadow-lg normal-case">
+          {/* New setlist… first, as New Binder… leads the Binders ⋯; left out
+              without `create`. */}
+          {onNew && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false)
+                onNavigate?.()
+                onNew()
+              }}
+              className="block w-full cursor-pointer px-3 py-1.5 text-left text-[0.82rem] text-sidebar-text hover:bg-sidebar-menu-hover"
+            >
+              New setlist…
+            </button>
+          )}
           <Link
             to="/setlists"
             onClick={() => {
@@ -90,7 +105,7 @@ function SetlistsMenu({ onNavigate }: { onNavigate?: () => void }) {
             }}
             className="block w-full cursor-pointer px-3 py-1.5 text-left text-[0.82rem] text-sidebar-text hover:bg-sidebar-menu-hover"
           >
-            View All Setlists
+            View all setlists
           </Link>
           <Link
             to="/setlists#archived"
@@ -127,6 +142,7 @@ export function SetlistsSection({
   const { pathname } = useLocation()
   const canCreate = hasPermission(useAuth(), 'create')
   const [editing, setEditing] = useState<number | null>(null)
+  const [newOpen, setNewOpen] = useState(false)
 
   // Each setlist's right-click / long-press menu: the Setlists library card's
   // items (lib/setlistActions.ts). Every set listed here is upcoming, so
@@ -190,14 +206,26 @@ export function SetlistsSection({
       onDuplicate: canCreate ? () => void duplicate(setlist) : undefined,
       onDelete: () => void remove(setlist),
     })
-  const editWindow = editing !== null && (
-    <EditSetlistModal
-      key={editing}
-      open
-      onClose={() => setEditing(null)}
-      mode="edit"
-      setlistId={editing}
-    />
+  const editWindow = (
+    <>
+      {editing !== null && (
+        <EditSetlistModal
+          key={editing}
+          open
+          onClose={() => setEditing(null)}
+          mode="edit"
+          setlistId={editing}
+        />
+      )}
+      {canCreate && (
+        <EditSetlistModal
+          open={newOpen}
+          onClose={() => setNewOpen(false)}
+          mode="create"
+          onCreated={(created) => navigate(`/setlists/${created.id}`)}
+        />
+      )}
+    </>
   )
 
   if (collapsed) {
@@ -233,8 +261,11 @@ export function SetlistsSection({
   return (
     <div className="mt-6 flex flex-col px-2">
       <div className="flex items-center justify-between px-2 py-0.5 text-xs tracking-wide text-sidebar-text-dim uppercase">
-        <span>Upcoming Sets</span>
-        <SetlistsMenu onNavigate={onNavigate} />
+        <span>Upcoming sets</span>
+        <SetlistsMenu
+          onNavigate={onNavigate}
+          onNew={canCreate ? () => setNewOpen(true) : undefined}
+        />
       </div>
       {setlists.length === 0 ? (
         <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">No upcoming sets</p>

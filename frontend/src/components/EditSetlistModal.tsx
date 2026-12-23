@@ -1046,7 +1046,7 @@ export function EditSetlistModal({
                     : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
-                Setlist Details
+                Setlist details
               </button>
               <button
                 type="button"
@@ -1057,7 +1057,7 @@ export function EditSetlistModal({
                     : 'border-transparent text-ink-soft hover:text-ink'
                 }`}
               >
-                Program Order
+                Program order
               </button>
             </div>
           </div>
@@ -1080,7 +1080,7 @@ export function EditSetlistModal({
               {/* "Save Setlist", not "Save": the Program tab's inline role and
                   custom-entry cards have small Save buttons of their own. It
                   saves both tabs. */}
-              {saving ? 'Saving…' : 'Save Setlist'}
+              {saving ? 'Saving…' : 'Save setlist'}
             </button>
           </div>
         }
@@ -1294,7 +1294,7 @@ export function EditSetlistModal({
                           }`}
                         >
                           <IconPlus size={14} />
-                          Custom Entry
+                          Custom entry
                         </button>
                       </div>
 

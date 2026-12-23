@@ -139,8 +139,8 @@ function BindersMenu({
             style={pos}
             className="fixed z-[60] w-max max-w-[13rem] overflow-hidden rounded-md border border-sidebar-border bg-sidebar-panel py-1 shadow-lg"
           >
-            {onNew && item('New Binder…', onNew)}
-            {canReorder && item('Reorder Pinned…', onReorder)}
+            {onNew && item('New binder…', onNew)}
+            {canReorder && item('Reorder pinned…', onReorder)}
             <Link
               to="/binders"
               role="menuitem"
@@ -150,7 +150,7 @@ function BindersMenu({
               }}
               className={menuItem}
             >
-              View All Binders
+              View all binders
             </Link>
             <div className="my-1 border-t border-sidebar-border" />
             <p className="px-3 pt-0.5 pb-1 text-[0.7rem] text-sidebar-text-dim">Show in sidebar</p>

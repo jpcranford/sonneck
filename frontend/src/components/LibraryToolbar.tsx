@@ -148,7 +148,9 @@ export function LibraryToolbar<Field extends string>({
         ? [
             {
               key: 'n',
-              label: newButton.label,
+              // Sentence case in the shortcut help ("New book"), whatever the
+              // button says.
+              label: newButton.label.charAt(0) + newButton.label.slice(1).toLowerCase(),
               run: newButton.onClick,
             },
           ]

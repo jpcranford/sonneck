@@ -514,7 +514,7 @@ export function EditBinderWindow({
     const ok = await confirmAction({
       title: `Convert "${name}" to a manual binder?`,
       message:
-        'It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won’t appear on their own.',
+        "It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won't appear on their own.",
       confirmLabel: 'Convert',
       destructive: false,
     })
@@ -652,7 +652,7 @@ export function EditBinderWindow({
       header={
         <div className="flex items-start justify-between gap-4">
           <h2 id="edit-binder-title" className="font-display text-2xl font-medium text-ink">
-            {isNew ? 'New Binder' : 'Edit Binder'}
+            {isNew ? 'New binder' : 'Edit binder'}
           </h2>
           <button
             type="button"
@@ -971,7 +971,7 @@ export function BinderDetailsMockup() {
   async function deleteBinder() {
     const ok = await confirmAction({
       title: `Delete "${binder.name}"?`,
-      message: 'Its pieces stay in your library. This can’t be undone.',
+      message: "Its pieces stay in your library. This can't be undone.",
       confirmLabel: 'Delete binder',
     })
     if (ok) {
@@ -1028,25 +1028,25 @@ export function BinderDetailsMockup() {
             <button
               type="button"
               onClick={openEdit}
-              aria-label="Edit Binder"
-              title="Edit Binder"
+              aria-label="Edit binder"
+              title="Edit binder"
               className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
             >
               <span data-hit aria-hidden="true" className="hit-area" />
               <IconEditFilled size={16} />
-              <span className="max-[360px]:hidden">Edit Binder</span>
+              <span className="max-[360px]:hidden">Edit binder</span>
             </button>
           </div>
         </div>
         <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           <p>
             Design mockup — <span className="font-medium text-ink">Binder Details</span>, layout E
-            (the details pages’ toolbar, the title on the page, the controls over a rule, as the
-            Piece Library’s toolbar). Search, Filters, Sort and grid/list work on the binder’s
-            pieces; each binder keeps the sort you last used. A piece’s right-click menu ends with
+            (the details pages' toolbar, the title on the page, the controls over a rule, as the
+            Piece Library's toolbar). Search, Filters, Sort and grid/list work on the binder's
+            pieces; each binder keeps the sort you last used. A piece's right-click menu ends with
             Remove from the binder (Undo in the toast). Pin, Edit Binder (E) and Delete work too. In
-            Edit Binder, Edit search and filters… shows the library mockup’s own Filter Drawer
-            sections, as the app’s Filter Drawer would. Nothing is saved.
+            Edit Binder, Edit search and filters… shows the library mockup's own Filter Drawer
+            sections, as the app's Filter Drawer would. Nothing is saved.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span>Binder:</span>
@@ -1075,7 +1075,7 @@ export function BinderDetailsMockup() {
           </div>
           {deleted && (
             <p className="font-medium text-ink">
-              “{deleted}” would be deleted now, and you’d land on the Binders library.
+              “{deleted}” would be deleted now, and you'd land on the Binders library.
             </p>
           )}
         </div>
@@ -1088,7 +1088,7 @@ export function BinderDetailsMockup() {
         searchPlaceholder="Search this binder…"
         shortcutTitle="Binder Details"
         extraShortcuts={[
-          { key: 'e', label: 'Edit Binder', run: openEdit },
+          { key: 'e', label: 'Edit binder', run: openEdit },
           { key: 'p', label: 'Toggle pin', run: togglePin },
         ]}
         header={<BinderHeader binder={binder} count={universe.length} />}
@@ -1125,8 +1125,8 @@ export function BinderDetailsMockup() {
               <button
                 type="button"
                 onClick={openEdit}
-                aria-label="Edit Binder"
-                title="Edit Binder"
+                aria-label="Edit binder"
+                title="Edit binder"
                 className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
               >
                 <span data-hit aria-hidden="true" className="hit-area" />
@@ -1143,8 +1143,8 @@ export function BinderDetailsMockup() {
             icon: piece.favorite ? IconHeartOff : IconHeart,
             onSelect: () => {},
           },
-          { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => {} },
-          { label: 'Add to Binder', icon: BinderPlusIcon, onSelect: () => {} },
+          { label: 'Add to setlist', icon: IconCalendarPlus, onSelect: () => {} },
+          { label: 'Add to binder', icon: BinderPlusIcon, onSelect: () => {} },
           {
             label: `Remove from ${binder.name}`,
             icon: IconCircleMinus,
@@ -1160,11 +1160,11 @@ export function BinderDetailsMockup() {
           binder.smart
             ? {
                 title: 'Nothing matches yet',
-                detail: 'Pieces matching this binder’s search appear here on their own.',
+                detail: "Pieces matching this binder's search appear here on their own.",
               }
             : {
                 title: 'Nothing in this binder yet',
-                detail: 'Add pieces from any piece’s menu, or from Piece Details.',
+                detail: "Add pieces from any piece's menu, or from Piece Details.",
               }
         }
         noMatch={(query, hasFilters) =>

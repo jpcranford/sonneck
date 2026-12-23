@@ -52,12 +52,12 @@ export const PersonContextMenu = forwardRef<ContextMenuHandle, PersonContextMenu
             // Each item is left out without its permission; with neither,
             // ContextMenu doesn't open at all.
             ...(canEdit
-              ? [{ label: 'Edit Person', icon: IconPencil, onSelect: () => setEditOpen(true) }]
+              ? [{ label: 'Edit person…', icon: IconPencil, onSelect: () => setEditOpen(true) }]
               : []),
             ...(canDelete
               ? [
                   {
-                    label: 'Delete Person',
+                    label: 'Delete person',
                     icon: IconTrash,
                     destructive: true,
                     onSelect: async () => {

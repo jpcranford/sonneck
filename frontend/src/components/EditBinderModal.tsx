@@ -231,7 +231,7 @@ export function EditBinderModal({
       onSaved?.(saved)
       onClose()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Couldn’t save the binder.')
+      setError(e instanceof ApiError ? e.message : "Couldn't save the binder.")
     } finally {
       setSaving(false)
     }
@@ -242,7 +242,7 @@ export function EditBinderModal({
     const ok = await confirmAction({
       title: `Convert "${name.trim() || binder.name}" to a manual binder?`,
       message:
-        'It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won’t appear on their own. Books it holds stay, and keep following their pieces.',
+        "It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won't appear on their own. Books it holds stay, and keep following their pieces.",
       confirmLabel: 'Convert',
       destructive: false,
     })
@@ -266,7 +266,7 @@ export function EditBinderModal({
       onSaved?.(saved)
       onClose()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Couldn’t convert the binder.')
+      setError(e instanceof ApiError ? e.message : "Couldn't convert the binder.")
     }
   }
 
@@ -413,7 +413,7 @@ export function EditBinderModal({
       header={
         <div className="flex items-start justify-between gap-4">
           <h2 id="edit-binder-title" className="font-display text-2xl font-medium text-ink">
-            {isNew ? 'New Binder' : 'Edit Binder'}
+            {isNew ? 'New binder' : 'Edit binder'}
           </h2>
           <button
             type="button"

@@ -16,7 +16,7 @@ import { confirmAction, showAlert } from './dialogs'
 export async function confirmDeleteBinder(b: Binder, queryClient: QueryClient) {
   const ok = await confirmAction({
     title: `Delete "${b.name}"?`,
-    message: 'Its pieces stay in your library. This can’t be undone.',
+    message: "Its pieces stay in your library. This can't be undone.",
     confirmLabel: 'Delete binder',
   })
   if (!ok) return false
@@ -26,7 +26,7 @@ export async function confirmDeleteBinder(b: Binder, queryClient: QueryClient) {
     queryClient.removeQueries({ queryKey: ['binder', b.id] })
     return true
   } catch (e) {
-    showAlert(e instanceof ApiError ? e.message : 'Couldn’t delete the binder.')
+    showAlert(e instanceof ApiError ? e.message : "Couldn't delete the binder.")
     return false
   }
 }
@@ -42,7 +42,7 @@ export async function toggleBinderPin(b: Binder, binders: Binder[], queryClient:
     queryClient.invalidateQueries({ queryKey: ['binders'] })
     queryClient.invalidateQueries({ queryKey: ['binder'] })
   } catch (e) {
-    showAlert(e instanceof ApiError ? e.message : 'Couldn’t change the pin.')
+    showAlert(e instanceof ApiError ? e.message : "Couldn't change the pin.")
   }
   return 'done'
 }

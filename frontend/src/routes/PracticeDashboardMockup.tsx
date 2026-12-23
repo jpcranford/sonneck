@@ -1609,10 +1609,10 @@ export function PracticeDashboardMockup() {
               addedNudge()
             },
           },
-      { label: 'Add to Setlist', icon: IconCalendarPlus, onSelect: () => {} },
-      { label: 'Edit Piece', icon: IconPencil, onSelect: () => {} },
+      { label: 'Add to setlist', icon: IconCalendarPlus, onSelect: () => {} },
+      { label: 'Edit piece…', icon: IconPencil, onSelect: () => {} },
       {
-        label: 'Delete Piece',
+        label: 'Delete piece',
         icon: IconTrash,
         destructive: true,
         onSelect: () =>

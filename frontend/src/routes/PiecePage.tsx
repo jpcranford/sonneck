@@ -539,7 +539,7 @@ export function PiecePage() {
             // starts the download itself; inert, like the faded item, when
             // there's nothing to export.
             key: 'a',
-            label: 'Download PDF + Annotations',
+            label: 'Download PDF + annotations',
             enabled: canDownload && canPractice && !!annotationSummary && !annotationsBlocked,
             run: () => startDownload(withAnnotations(getPieceFileUrl(piece.id))),
           },
@@ -842,7 +842,7 @@ export function PiecePage() {
             {canEdit && (
               <ActionButton
                 icon={<IconEditFilled size={16} />}
-                label="Edit Piece"
+                label="Edit piece"
                 onClick={() => setEditOpen(true)}
               />
             )}
@@ -1011,7 +1011,7 @@ export function PiecePage() {
                 // touch:mr-2: the caret's tap area reaches rightward past it.
                 <div className="relative touch:mr-3">
                   {/* Download PDF — still a split button (main action + a
-                    caret opening "Download Piece PDF"/"Download PDF +
+                    caret opening "Download piece PDF"/"Download PDF +
                     Annotations"), but recolored to the same bordered/
                     paper-raised palette every other action button here
                     uses, now that Play owns the accent-solid treatment —
@@ -1064,7 +1064,7 @@ export function PiecePage() {
                         href={getPieceFileUrl(piece.id)}
                         className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                       >
-                        Download Piece PDF
+                        Download piece PDF
                       </DownloadLink>
                       {/* Your Sheet Viewer marks as real PDF annotations
                         (needs practice, like the viewer). With nothing to
@@ -1073,7 +1073,7 @@ export function PiecePage() {
                         (annotationsBlocked ? (
                           <div aria-disabled="true" className="px-3 py-2 text-left text-sm">
                             <span className="block text-ink opacity-50">
-                              Download PDF + Annotations
+                              Download PDF + annotations
                             </span>
                             <span className="block text-xs text-ink-muted italic">
                               {annotationsBlocked}
@@ -1084,7 +1084,7 @@ export function PiecePage() {
                             href={withAnnotations(getPieceFileUrl(piece.id))}
                             className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                           >
-                            Download PDF + Annotations
+                            Download PDF + annotations
                             {!!annotationSummary?.hidden && (
                               <span className="block text-xs text-ink-muted italic">
                                 Hidden colors are left out
@@ -1132,7 +1132,7 @@ export function PiecePage() {
                           className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                         >
                           <IconRefresh size={16} />
-                          Replace File
+                          Replace file…
                         </button>
                       )}
                       {canEdit && (
@@ -1146,7 +1146,7 @@ export function PiecePage() {
                           className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover disabled:opacity-50"
                         >
                           <IconImageInPicture size={16} />
-                          Use Page as Thumbnail
+                          Use page as thumbnail
                         </button>
                       )}
                       {canEdit && (
@@ -1222,7 +1222,7 @@ export function PiecePage() {
                     onClick={() => replaceFileInputRef.current?.click()}
                     className="rounded-md bg-accent-fill px-3 py-1 text-white hover:bg-accent-fill/90"
                   >
-                    Choose File…
+                    Choose file…
                   </button>
                 </div>
               </div>
@@ -1719,7 +1719,7 @@ export function PiecePage() {
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
                     <IconBook2 size={16} />
-                    Source Book
+                    Source book
                   </span>
                   <button
                     type="button"

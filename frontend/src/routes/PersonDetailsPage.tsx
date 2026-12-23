@@ -382,7 +382,7 @@ function SplitPeopleModal({
             disabled={replacements.length === 0 || isSubmitting}
             className="cursor-pointer rounded-md bg-accent-fill px-4 py-2 font-display font-medium text-white hover:bg-accent-fill/90 disabled:opacity-50"
           >
-            {isSubmitting ? 'Splitting…' : 'Split Person'}
+            {isSubmitting ? 'Splitting…' : 'Split person'}
           </button>
         </div>
       }
@@ -550,14 +550,14 @@ export function PersonDetailsPage() {
     person && canEdit
       ? [
           {
-            label: 'Change Portrait',
+            label: 'Change portrait…',
             icon: IconCamera,
             onSelect: () => setUploadPortraitOpen(true),
           },
           ...(person.hasCustomPortrait
             ? [
                 {
-                  label: 'Remove Portrait',
+                  label: 'Remove portrait',
                   icon: IconCameraX,
                   onSelect: () => removePortraitMutation.mutate(),
                   destructive: true,
@@ -612,12 +612,12 @@ export function PersonDetailsPage() {
                 <button
                   type="button"
                   onClick={() => setEditOpen(true)}
-                  aria-label="Edit Person"
+                  aria-label="Edit person"
                   className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
                 >
                   <HitArea />
                   <IconEditFilled size={16} />
-                  <span className="max-[360px]:hidden">Edit Person</span>
+                  <span className="max-[360px]:hidden">Edit person</span>
                 </button>
               </>
             )}

@@ -559,13 +559,13 @@ function workContextMenuItems(
       onSelect: () => onToggleFavorite(work.id),
     },
     {
-      label: 'Edit Piece',
+      label: 'Edit piece…',
       icon: IconPencil,
       onSelect: () =>
         onAction(`Mock action: this opens the Edit Piece modal for "${workTitle(work)}".`),
     },
     {
-      label: 'Delete Piece',
+      label: 'Delete piece',
       icon: IconTrash,
       destructive: true,
       onSelect: async () => {
@@ -1017,7 +1017,7 @@ function SplitPeopleModal({
             disabled={replacements.length === 0}
             className="cursor-pointer rounded-md bg-accent-fill px-4 py-2 font-display font-medium text-white hover:bg-accent-fill/90 disabled:opacity-50"
           >
-            Split Person
+            Split person
           </button>
         </div>
       }
@@ -1077,11 +1077,11 @@ export function PersonDetailsSample() {
   const lifespan = formatLifespan(MOCK_PERSON.birthYear, MOCK_PERSON.deathYear)
 
   const avatarContextMenuItems = [
-    { label: 'Change Portrait', icon: IconCamera, onSelect: () => setUploadPortraitOpen(true) },
+    { label: 'Change portrait…', icon: IconCamera, onSelect: () => setUploadPortraitOpen(true) },
     ...(hasPortrait
       ? [
           {
-            label: 'Remove Portrait',
+            label: 'Remove portrait',
             icon: IconCameraX,
             onSelect: () => setHasPortrait(false),
             destructive: true,
@@ -1167,7 +1167,7 @@ export function PersonDetailsSample() {
           >
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconEditFilled size={16} />
-            <span className="max-[360px]:hidden">Edit Person</span>
+            <span className="max-[360px]:hidden">Edit person</span>
           </button>
         </div>
       </div>

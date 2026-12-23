@@ -277,7 +277,7 @@ export function SetlistsLibraryPage() {
             className="flex cursor-pointer items-center gap-1.5 rounded-md bg-accent-fill px-3 py-1.5 font-display font-medium text-sm text-white hover:bg-accent-fill/90"
           >
             <IconPlus size={14} />
-            New Setlist
+            New setlist
           </button>
         )}
       </div>

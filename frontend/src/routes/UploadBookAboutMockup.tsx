@@ -744,7 +744,7 @@ export function UploadBookAboutMockup() {
           <div className="flex flex-col gap-3 min-[525px]:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label htmlFor="f-year" className="text-sm text-ink-soft">
-                Year Written
+                Year written
               </label>
               <input
                 id="f-year"
@@ -857,7 +857,7 @@ export function UploadBookAboutMockup() {
                 control={control}
                 render={({ field }) => (
                   <SingleSelect
-                    label="Sheet Type"
+                    label="Sheet type"
                     options={SHEET_TYPE_SELECT_OPTIONS}
                     value={field.value}
                     onChange={field.onChange}

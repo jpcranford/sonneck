@@ -10,7 +10,7 @@ export function useFullscreenShortcut() {
     [
       {
         key: 'f',
-        label: 'Toggle fullscreen',
+        label: 'Toggle full screen',
         run: () => void toggleFullscreen().catch(() => {}),
         enabled: canFullscreen(),
       },

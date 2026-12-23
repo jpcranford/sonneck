@@ -336,9 +336,9 @@ function PersonContextMenu({
     <ContextMenu
       hideTriggerButton
       items={[
-        { label: 'Edit Person', icon: IconPencil, onSelect: () => {} },
+        { label: 'Edit person…', icon: IconPencil, onSelect: () => {} },
         {
-          label: 'Delete Person',
+          label: 'Delete person',
           icon: IconTrash,
           destructive: true,
           onSelect: async () => {
@@ -700,7 +700,7 @@ function PersonFilterDrawer({
             </label>
           </FacetSection>
 
-          <FacetSection title="Musical Era">
+          <FacetSection title="Musical era">
             {distinctEras().map((era) => (
               <FacetRow
                 key={era}
@@ -746,7 +746,7 @@ const PERSON_SORT_FIELDS = [
   'Piece Count',
   'Birth Year',
   'Death Year',
-  'Date Added',
+  'Date added',
 ] as const
 type PersonSortField = (typeof PERSON_SORT_FIELDS)[number]
 type SortDirection = 'asc' | 'desc'
@@ -756,7 +756,7 @@ const PERSON_DIRECTION_LABEL: Record<PersonSortField, Record<SortDirection, stri
   'Piece Count': { asc: 'Fewest first', desc: 'Most first' },
   'Birth Year': { asc: 'Earliest first', desc: 'Latest first' },
   'Death Year': { asc: 'Earliest first', desc: 'Latest first' },
-  'Date Added': { asc: 'Oldest first', desc: 'Newest first' },
+  'Date added': { asc: 'Oldest first', desc: 'Newest first' },
 }
 
 function PersonSortControl({
@@ -1054,7 +1054,7 @@ export function PeopleLibrarySample() {
         label: 'Reverse the sort',
         run: () => setSortDirection((d) => (d === 'asc' ? 'desc' : 'asc')),
       },
-      { key: 'n', label: 'New Person', run: () => setNewPersonOpen(true) },
+      { key: 'n', label: 'New person', run: () => setNewPersonOpen(true) },
     ],
     { title: 'People' },
   )
@@ -1126,7 +1126,7 @@ export function PeopleLibrarySample() {
     !query.trim() && !narrowing && people.length === 0
       ? {
           title: 'No people yet',
-          detail: 'Add someone with New Person, or credit them on a piece.',
+          detail: 'Add someone with New person, or credit them on a piece.',
         }
       : !query.trim() && !narrowing && hiddenCount > 0
         ? {
@@ -1237,7 +1237,7 @@ export function PeopleLibrarySample() {
                   className="flex h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-paper-raised px-3 text-sm text-ink hover:bg-paper-hover"
                 >
                   <IconPlus size={16} />
-                  New Person
+                  New person
                 </button>
               </div>
 

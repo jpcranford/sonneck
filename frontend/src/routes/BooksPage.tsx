@@ -34,10 +34,10 @@ type BookSortField = 'dateAdded' | 'title' | 'composer' | 'yearPublished'
 const PAGE_SIZE = 50
 
 const SORT_FIELDS: SortFieldOption<BookSortField>[] = [
-  { value: 'dateAdded', label: 'Date Added' },
+  { value: 'dateAdded', label: 'Date added' },
   { value: 'title', label: 'Title' },
   { value: 'composer', label: 'Composer' },
-  { value: 'yearPublished', label: 'Year Published' },
+  { value: 'yearPublished', label: 'Year published' },
 ]
 
 const DIRECTION_LABEL: Record<BookSortField, Record<SortDirection, string>> = {
@@ -204,7 +204,7 @@ export function BooksPage() {
         sortDirectionLabel={DIRECTION_LABEL[sortField][sortDirection]}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
-        newButton={canEdit ? { label: 'New Book', onClick: () => setNewBookOpen(true) } : undefined}
+        newButton={canEdit ? { label: 'New book', onClick: () => setNewBookOpen(true) } : undefined}
       >
         {showFilterRow && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -262,7 +262,7 @@ export function BooksPage() {
         {books && books.length === 0 && !debouncedQuery && activeCount === 0 && (
           <EmptyState
             title="Your shelf is empty"
-            detail="Upload a book, or use New Book to add one without a file."
+            detail="Upload a book, or use New book to add one without a file."
           />
         )}
 

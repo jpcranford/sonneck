@@ -52,7 +52,7 @@ const PAGES = {
       { keys: ['L'], label: 'Add to favorites', needs: 'edit' },
       { keys: ['P'], label: 'Open the page viewer' },
       { keys: ['D'], label: 'Download PDF', needs: 'download' },
-      { keys: ['A'], label: 'Download PDF + Annotations', needs: 'download' },
+      { keys: ['A'], label: 'Download PDF + annotations', needs: 'download' },
       { keys: ['S'], label: 'Add to setlist', needs: 'create' },
       { keys: ['C'], label: 'Copy citation' },
     ],
@@ -71,7 +71,7 @@ const PAGES = {
     title: 'Book Details',
     keys: [
       { keys: ['E'], label: 'Edit book', needs: 'edit' },
-      { keys: ['O'], label: 'Open the book’s PDF', needs: 'download' },
+      { keys: ['O'], label: "Open the book's PDF", needs: 'download' },
       { keys: ['V'], label: 'Toggle grid / list view' },
     ],
     window: { title: 'In Edit Book', needs: 'edit', keys: SAVE_CLOSE },
@@ -89,8 +89,8 @@ const PAGES = {
     title: 'Setlist Details',
     keys: [
       { keys: ['E'], label: 'Edit setlist' },
-      { keys: ['D'], label: 'Download Set PDF', needs: 'download' },
-      { keys: ['A'], label: 'Download Set PDF + Annotations', needs: 'download' },
+      { keys: ['D'], label: 'Download set PDF', needs: 'download' },
+      { keys: ['A'], label: 'Download set PDF + annotations', needs: 'download' },
       { keys: ['C'], label: 'Copy program as plain text' },
       { keys: ['M'], label: 'Copy program as Markdown' },
     ],
@@ -99,11 +99,11 @@ const PAGES = {
   library: { title: 'Library', keys: LIBRARY_KEYS },
   books: {
     title: 'Books',
-    keys: [...LIBRARY_KEYS, { keys: ['N'], label: 'New Book', needs: 'edit' }],
+    keys: [...LIBRARY_KEYS, { keys: ['N'], label: 'New book', needs: 'edit' }],
   },
   people: {
     title: 'People',
-    keys: [...LIBRARY_KEYS, { keys: ['N'], label: 'New Person', needs: 'edit' }],
+    keys: [...LIBRARY_KEYS, { keys: ['N'], label: 'New person', needs: 'edit' }],
   },
   setlists: { title: 'Setlists', keys: [{ keys: ['N'], label: 'New setlist', needs: 'create' }] },
   settings: { title: 'User Settings', keys: [] },
@@ -208,7 +208,7 @@ function ShortcutCard({
           </span>
           <span>Sidebar, top to bottom</span>
         </div>
-        <KeyRow keys={['F']} label="Toggle fullscreen" />
+        <KeyRow keys={['F']} label="Toggle full screen" />
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-muted">
         Let go of <Key>{heldKey}</Key> to close

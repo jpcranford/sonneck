@@ -133,13 +133,13 @@ function getEntryMenuItems(
           ]
         : []),
       {
-        label: 'Edit Piece',
+        label: 'Edit piece…',
         icon: IconPencil,
         onSelect: () => entry.piece && onEditPiece(entry.piece.id),
       },
-      { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditRole(entry) },
+      { label: 'Edit entry…', icon: IconPencil, onSelect: () => onEditRole(entry) },
       {
-        label: 'Remove from Setlist',
+        label: 'Remove from setlist',
         icon: IconCalendarMinus,
         destructive: true,
         // Removed at once, so ask first.
@@ -151,9 +151,9 @@ function getEntryMenuItems(
     ]
   }
   return [
-    { label: 'Edit Entry', icon: IconPencil, onSelect: () => onEditEntry(entry) },
+    { label: 'Edit entry…', icon: IconPencil, onSelect: () => onEditEntry(entry) },
     {
-      label: 'Remove from Setlist',
+      label: 'Remove from setlist',
       icon: IconCalendarMinus,
       destructive: true,
       // Removed at once, and its typed-in text can't be got back: ask first.
@@ -502,7 +502,7 @@ export function SetlistPage() {
           { key: 'e', label: 'Edit setlist', run: () => openEditSetlist('details') },
           {
             key: 'd',
-            label: 'Download Set PDF',
+            label: 'Download set PDF',
             enabled: canDownload,
             run: () => downloadLinkRef.current?.click(),
           },
@@ -512,7 +512,7 @@ export function SetlistPage() {
             // starts the download itself; inert, like the faded item, when
             // there's nothing to export.
             key: 'a',
-            label: 'Download Set PDF + Annotations',
+            label: 'Download set PDF + annotations',
             enabled: canDownload && canPractice && !!annotationSummary && !annotationsBlocked,
             run: () => startDownload(withAnnotations(getSetlistPdfUrl(setlistId))),
           },
@@ -580,13 +580,13 @@ export function SetlistPage() {
             <button
               type="button"
               onClick={() => openEditSetlist('details')}
-              aria-label="Edit Setlist"
-              title="Edit Setlist"
+              aria-label="Edit setlist"
+              title="Edit setlist"
               className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
             >
               <HitArea />
               <IconEditFilled size={16} />
-              <span className="max-[360px]:hidden">Edit Setlist</span>
+              <span className="max-[360px]:hidden">Edit setlist</span>
             </button>
           </div>
         )}
@@ -646,7 +646,7 @@ export function SetlistPage() {
                   >
                     <HitArea />
                     <IconPlayerPlay size={16} />
-                    Play Set
+                    Play set
                   </Link>
                   <button
                     type="button"
@@ -695,7 +695,7 @@ export function SetlistPage() {
             <div className="relative">
               {/* Without `download` the download half is hidden, and the menu's
                   copy items (view access is enough) open from a plain
-                  "Copy Program" button in its place. */}
+                  "Copy program" button in its place. */}
               {canDownload ? (
                 <div className="flex">
                   <DownloadLink
@@ -705,7 +705,7 @@ export function SetlistPage() {
                   >
                     <HitArea />
                     <IconDownload size={16} />
-                    Download Set PDF
+                    Download set PDF
                   </DownloadLink>
                   <button
                     ref={downloadMenuButtonRef}
@@ -727,14 +727,14 @@ export function SetlistPage() {
                 >
                   <HitArea />
                   <IconCopy size={16} />
-                  Copy Program
+                  Copy program
                   <IconChevronDown size={16} />
                 </button>
               )}
               {downloadOpen && (
                 <div className="absolute top-full left-0 z-10 mt-1 w-64 rounded-md border border-border bg-paper-raised py-1 text-left shadow-lg">
                   {/* The Set PDF with annotations first, right after the
-                      button's own Download Set PDF; the copy items below
+                      button's own Download set PDF; the copy items below
                       the divider. */}
                   {canDownload && canPractice && (
                     <>
@@ -753,7 +753,7 @@ export function SetlistPage() {
                           />
                           <span>
                             <span className="block text-ink opacity-50">
-                              Download Set PDF + Annotations
+                              Download set PDF + annotations
                             </span>
                             <span className="block text-xs text-ink-muted italic">
                               {annotationsBlocked}
@@ -767,7 +767,7 @@ export function SetlistPage() {
                         >
                           <IconDownload size={16} className="mt-0.5 shrink-0 text-ink-soft" />
                           <span>
-                            Download Set PDF + Annotations
+                            Download set PDF + annotations
                             {!!annotationSummary?.hidden && (
                               <span className="block text-xs text-ink-muted italic">
                                 Hidden colors are left out
@@ -855,7 +855,7 @@ export function SetlistPage() {
               >
                 <HitArea />
                 <IconListDetails size={16} />
-                Edit Program
+                Edit program
               </button>
             </div>
 
@@ -863,7 +863,7 @@ export function SetlistPage() {
               {setlist.entries.length === 0 ? (
                 <EmptyState
                   title="No pieces yet"
-                  detail="Use Edit Program to add pieces and other entries."
+                  detail="Use Edit program to add pieces and other entries."
                   className="py-6"
                 />
               ) : (
