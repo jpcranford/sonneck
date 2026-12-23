@@ -1768,27 +1768,18 @@ export function PracticeDashboardMockup() {
         <span className="text-xs font-semibold tracking-wider text-ink-soft uppercase">
           Practice List
         </span>
-        {/* Wide, the header holds Practice; narrow, Practice is on the bar
-            right under the drawer, so Clear comes up here, well away from
-            it. */}
-        {list.length > 0 &&
-          (isWide ? (
-            <Link
-              to="/mockup/sheet-viewer?from=list"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-accent-fill px-2.5 font-display text-sm font-medium text-white hover:bg-accent-fill/90"
-            >
-              <IconPlayerPlayFilled size={11} />
-              Practice
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={clearList}
-              className="cursor-pointer text-sm text-accent hover:underline"
-            >
-              Clear
-            </button>
-          ))}
+        {/* Clear, in the header at every width: narrow, Practice is on the
+            bar right under the drawer, well away from it; wide, Start
+            practicing beside the page's heading plays the list. */}
+        {list.length > 0 && (
+          <button
+            type="button"
+            onClick={clearList}
+            className="cursor-pointer text-sm text-accent hover:underline"
+          >
+            Clear
+          </button>
+        )}
       </div>
 
       {list.length === 0 && !shelfDrag ? (
@@ -1936,16 +1927,6 @@ export function PracticeDashboardMockup() {
           </span>
           <span className="flex items-center gap-2">
             <span className="tabular-nums">{formatMinutes(totalSeconds)}</span>
-            {/* Wide, Clear sits here, since Practice took the header. */}
-            {isWide && (
-              <button
-                type="button"
-                onClick={clearList}
-                className="cursor-pointer text-accent hover:underline"
-              >
-                Clear
-              </button>
-            )}
           </span>
         </div>
       )}
@@ -1954,16 +1935,29 @@ export function PracticeDashboardMockup() {
 
   return (
     <div className={`${CONTENT_MAX_W} flex flex-1 flex-col gap-5 px-4 py-6 md:px-8`}>
-      {/* The page's title. Its Practice button lives with the list it
-          plays (D of https://claude.ai/artifact/My1kLD9LpjNwCKsDrejseh): in
-          the list's header on a wide screen, where the column is pinned, and
-          in a bar pinned to the bottom on a narrow one. */}
+      {/* The page's title, with Start practicing beside it on a wide
+          screen; narrow, Practice is in the bar pinned to the bottom (D of
+          https://claude.ai/artifact/My1kLD9LpjNwCKsDrejseh). */}
       {/* The heading is an instruction with a line of help, like the book
           upload steps, picked from what the page shows
           (lib/practiceHeading.ts). */}
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-2xl font-medium text-ink">{heading.title}</h1>
-        <p className="text-sm text-ink-soft">{heading.help}</p>
+      {/* A big Start practicing in the top-right corner, beside the
+          heading, from the wide layout up (narrow, the bar pinned to the
+          bottom holds Practice); only with something on the list. */}
+      <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h1 className="font-display text-2xl font-medium text-ink">{heading.title}</h1>
+          <p className="text-sm text-ink-soft">{heading.help}</p>
+        </div>
+        {isWide && list.length > 0 && (
+          <Link
+            to="/mockup/sheet-viewer?from=list"
+            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-lg bg-accent-fill px-5 font-display text-base font-medium text-white shadow-sm hover:bg-accent-fill/90"
+          >
+            <IconPlayerPlayFilled size={16} />
+            Start practicing
+          </Link>
+        )}
       </div>
 
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
@@ -2156,7 +2150,7 @@ export function PracticeDashboardMockup() {
       {!isWide && (
         <div
           ref={barRef}
-          className="sticky bottom-0 z-10 -mx-4 -mb-6 flex items-center select-none justify-between gap-3 border-t border-border bg-paper-raised px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] md:-mx-8 md:px-8"
+          className="sticky bottom-0 z-10 -mx-4 -mb-6 flex flex-col items-center select-none gap-2 border-t border-border bg-paper-raised px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] md:-mx-8 md:px-8"
         >
           {/* The drawer tip's dimmed page: everything above the bar (the
               scroller clips it to the page), under the tab, which comes
@@ -2259,14 +2253,17 @@ export function PracticeDashboardMockup() {
               </button>
             </div>
           )}
-          <span className="min-w-0 truncate text-sm text-ink-soft">{barSummary}</span>
+          {/* The summary over a big Start practicing, the same button as the
+              wide layout's beside the heading, always in reach (B of
+              https://claude.ai/artifact/MSPHTmHYy3SgPawwjNn1Ln). */}
+          <span className="max-w-full min-w-0 truncate text-sm text-ink-soft">{barSummary}</span>
           {list.length > 0 && (
             <Link
               to="/mockup/sheet-viewer?from=list"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-accent-fill px-3 py-1.5 font-display text-sm font-medium text-white hover:bg-accent-fill/90"
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-accent-fill px-5 font-display text-base font-medium text-white shadow-sm hover:bg-accent-fill/90"
             >
-              <IconPlayerPlayFilled size={12} />
-              Practice
+              <IconPlayerPlayFilled size={16} />
+              Start practicing
             </Link>
           )}
         </div>
