@@ -319,7 +319,7 @@ export function PieceBrowseView({
           sort: sortField,
           dir: sortDirection,
           // Spread last: a page's own fixed filter (e.g. Favorites'
-          // favorite:true, Practicing's practiceStatusSlot) always wins over
+          // favorite:true) always wins over
           // whatever the drawer independently has set for that same field.
           ...filters,
           limit: PAGE_SIZE,
@@ -687,9 +687,7 @@ export function PieceBrowseView({
         hideBookless={filters?.bookless !== undefined}
         hideHasImslpNumber={filters?.hasImslpNumber !== undefined}
         hideHasAnnotations={filters?.hasAnnotations !== undefined}
-        hidePracticeStatus={
-          filters?.practiceStatus !== undefined || filters?.practiceStatusSlot !== undefined
-        }
+        hidePracticeStatus={filters?.practiceStatus !== undefined}
       />
     </div>
   )

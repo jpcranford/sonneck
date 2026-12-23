@@ -212,11 +212,6 @@ export interface SearchPiecesParams {
   favorite?: boolean
   practiceStatus?: string
   excludePracticeStatus?: string
-  /** Matches practice_statuses.sidebar_slot server-side instead of the
-   * live name (rename-proof). Its callers, the old Want to Learn/Currently
-   * Practicing/Learned views, are gone (they forward to the Library filtered
-   * by status key, lib/practiceStatusLink.ts); the server still takes it. */
-  practiceStatusSlot?: 'want_to_learn' | 'practicing' | 'learned'
   /** Pieces with no sourceBookId at all (design doc §3/§5 — a normal,
    * first-class case, e.g. a single downloaded score). Genuinely
    * tri-state — `true` books-none only, `false` book-having only, omitted
@@ -306,7 +301,6 @@ export interface PieceFacetsParams {
   favorite?: boolean
   practiceStatus?: string
   excludePracticeStatus?: string
-  practiceStatusSlot?: 'want_to_learn' | 'practicing' | 'learned'
   bookless?: boolean
   hasImslpNumber?: boolean
   hasAnnotations?: boolean
