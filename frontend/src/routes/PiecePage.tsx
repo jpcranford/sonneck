@@ -1122,17 +1122,17 @@ export function PiecePage() {
                       ref={openMenuRef}
                       className="absolute top-full right-0 z-10 mt-1 w-64 overflow-hidden rounded-md border border-border bg-paper-raised py-1 text-left shadow-lg"
                     >
-                      {canUpload && (
+                      {canEdit && (
                         <button
                           type="button"
                           onClick={() => {
-                            setReplaceConfirming(true)
+                            setManagePagesOpen(true)
                             setOpenMenu(null)
                           }}
                           className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                         >
-                          <IconRefresh size={16} />
-                          Replace file…
+                          <IconFiles size={16} />
+                          Manage Pages…
                         </button>
                       )}
                       {canEdit && (
@@ -1149,17 +1149,17 @@ export function PiecePage() {
                           Use page as thumbnail
                         </button>
                       )}
-                      {canEdit && (
+                      {canUpload && (
                         <button
                           type="button"
                           onClick={() => {
-                            setManagePagesOpen(true)
+                            setReplaceConfirming(true)
                             setOpenMenu(null)
                           }}
                           className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                         >
-                          <IconFiles size={16} />
-                          Manage Pages…
+                          <IconRefresh size={16} />
+                          Replace file…
                         </button>
                       )}
                     </div>

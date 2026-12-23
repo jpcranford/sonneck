@@ -1167,13 +1167,13 @@ export function PieceDetailsSample() {
                   <button
                     type="button"
                     onClick={() => {
-                      setReplaceConfirming(true)
+                      setManagePagesOpen(true)
                       setOpenMenu(null)
                     }}
                     className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                   >
-                    <IconRefresh size={16} />
-                    Replace file…
+                    <IconFiles size={16} />
+                    Manage Pages…
                   </button>
                   <button
                     type="button"
@@ -1190,13 +1190,13 @@ export function PieceDetailsSample() {
                   <button
                     type="button"
                     onClick={() => {
-                      setManagePagesOpen(true)
+                      setReplaceConfirming(true)
                       setOpenMenu(null)
                     }}
                     className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover"
                   >
-                    <IconFiles size={16} />
-                    Manage Pages…
+                    <IconRefresh size={16} />
+                    Replace file…
                   </button>
                 </div>
               )}
