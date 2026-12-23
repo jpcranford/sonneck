@@ -9,6 +9,7 @@ import type { Setlist } from '../api/types'
 import { ClickableCard } from '../components/ClickableCard'
 import { ContextMenu } from '../components/ContextMenu'
 import { EditSetlistModal } from '../components/EditSetlistModal'
+import { EmptyState } from '../components/EmptyState'
 import { SetlistRunningOrder } from '../components/SetlistRunningOrder'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { Modal } from '../components/Modal'
@@ -284,12 +285,34 @@ export function SetlistsLibraryPage() {
 
       {isLoading && <p className="text-ink-soft">Loading…</p>}
 
-      {!isLoading && (
+      {/* Empty states (B of https://claude.ai/artifact/WugkU9bJV7qPu98g5Xr4Fi):
+          with no setlists, one for the page and no sections; otherwise an
+          empty Active says so, and a section with nothing in it (Archived)
+          isn't shown. */}
+      {!isLoading && setlists.length === 0 && (
+        <EmptyState
+          title="No setlists yet"
+          detail={
+            canCreate
+              ? 'Plan a program with New setlist, or add a piece to one from its details page.'
+              : 'Setlists put pieces in program order for a gig.'
+          }
+        />
+      )}
+
+      {!isLoading && setlists.length > 0 && (
         <>
           <section id="active" className="flex flex-col gap-3">
             <h2 className="font-display text-lg font-medium text-ink">Active</h2>
             {active.length === 0 ? (
-              <p className="text-sm text-ink-muted italic">No active setlists.</p>
+              <EmptyState
+                title="No upcoming sets"
+                detail={
+                  canCreate
+                    ? 'Archived sets are below. Plan your next one with New setlist.'
+                    : 'Archived sets are below.'
+                }
+              />
             ) : (
               <SetlistGrid
                 setlists={active}
@@ -301,11 +324,9 @@ export function SetlistsLibraryPage() {
             )}
           </section>
 
-          <section id="archived" className="flex flex-col gap-3">
-            <h2 className="font-display text-lg font-medium text-ink">Archived</h2>
-            {archived.length === 0 ? (
-              <p className="text-sm text-ink-muted italic">No archived setlists.</p>
-            ) : (
+          {archived.length > 0 && (
+            <section id="archived" className="flex flex-col gap-3">
+              <h2 className="font-display text-lg font-medium text-ink">Archived</h2>
               <SetlistGrid
                 setlists={archived}
                 onArchiveToggle={setArchiveTarget}
@@ -313,8 +334,8 @@ export function SetlistsLibraryPage() {
                 onEdit={setEditTarget}
                 onDelete={confirmDelete}
               />
-            )}
-          </section>
+            </section>
+          )}
         </>
       )}
 

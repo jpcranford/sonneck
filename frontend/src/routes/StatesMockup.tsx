@@ -180,11 +180,18 @@ function EmptyStates() {
         />
       </Specimen>
       <Specimen where="Setlists Library — no setlists">
+        <EmptyState
+          title="No setlists yet"
+          detail="Plan a program with New setlist, or add a piece to one from its details page."
+        />
+      </Specimen>
+      <Specimen where="Setlists Library — only archived setlists">
         <div className="flex flex-col gap-3">
           <h2 className="font-display text-lg font-medium text-ink">Active</h2>
-          <p className="text-sm text-ink-muted italic">No active setlists.</p>
-          <h2 className="font-display text-lg font-medium text-ink">Archived</h2>
-          <p className="text-sm text-ink-muted italic">No archived setlists.</p>
+          <EmptyState
+            title="No upcoming sets"
+            detail="Archived sets are below. Plan your next one with New setlist."
+          />
         </div>
       </Specimen>
       <Specimen where="Setlist Details — empty program">

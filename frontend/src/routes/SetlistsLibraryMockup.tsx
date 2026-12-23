@@ -18,6 +18,7 @@ import { formatDateOnly, todayDateOnly } from '../lib/dateOnly'
 import { confirmAction } from '../lib/dialogs'
 import { useShortcuts } from '../lib/shortcuts'
 import { setlistMenuItems } from '../lib/collectionMenus'
+import { EmptyState } from '../components/EmptyState'
 
 // Setlists design pass, Phase 12 — the setlists browse page (§13), built
 // against Phase 4's approved artifact: Option C, one unified `/setlists`
@@ -420,8 +421,17 @@ export function SetlistsLibraryMockup() {
     title: 'Setlists',
   })
 
-  const active = sortActiveSetlists(setlists.filter((s) => !isEffectivelyArchived(s)))
-  const archived = sortArchivedSetlists(setlists.filter((s) => isEffectivelyArchived(s)))
+  // The Mockup line's preview of the empty states: every setlist, only the
+  // archived ones, or none.
+  const [preview, setPreview] = useState<'all' | 'archivedOnly' | 'none'>('all')
+  const shown =
+    preview === 'none'
+      ? []
+      : preview === 'archivedOnly'
+        ? setlists.filter((s) => isEffectivelyArchived(s))
+        : setlists
+  const active = sortActiveSetlists(shown.filter((s) => !isEffectivelyArchived(s)))
+  const archived = sortArchivedSetlists(shown.filter((s) => isEffectivelyArchived(s)))
 
   function openArchiveModal(setlist: MockSetlist) {
     setArchiveTarget(setlist)
@@ -484,6 +494,29 @@ export function SetlistsLibraryMockup() {
         create/edit states — saving is a no-op close there, same posture as everywhere else this
         modal is demoed. Cards link to the one Setlist Details mockup that actually exists,
         regardless of which card you click.
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span>Library:</span>
+          {(
+            [
+              ['all', 'Active and archived'],
+              ['archivedOnly', 'Only archived'],
+              ['none', 'No setlists'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setPreview(value)}
+              className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-xs ${
+                preview === value
+                  ? 'border-accent bg-accent-soft text-accent'
+                  : 'border-border bg-paper-raised text-ink hover:border-accent'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-center justify-between gap-4">
@@ -498,35 +531,49 @@ export function SetlistsLibraryMockup() {
         </button>
       </div>
 
-      <section id="active" className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-medium text-ink">Active</h2>
-        {active.length === 0 ? (
-          <p className="text-sm text-ink-muted italic">No active setlists.</p>
-        ) : (
-          <SetlistGrid
-            setlists={active}
-            onArchiveToggle={openArchiveModal}
-            onDuplicate={openDuplicateModal}
-            onEdit={setEditTarget}
-            onDelete={confirmDelete}
-          />
-        )}
-      </section>
+      {/* Empty states (B of https://claude.ai/artifact/WugkU9bJV7qPu98g5Xr4Fi):
+          with no setlists, one for the page and no sections; otherwise an
+          empty Active says so, and a section with nothing in it (Archived)
+          isn't shown. */}
+      {shown.length === 0 ? (
+        <EmptyState
+          title="No setlists yet"
+          detail="Plan a program with New setlist, or add a piece to one from its details page."
+        />
+      ) : (
+        <>
+          <section id="active" className="flex flex-col gap-3">
+            <h2 className="font-display text-lg font-medium text-ink">Active</h2>
+            {active.length === 0 ? (
+              <EmptyState
+                title="No upcoming sets"
+                detail="Archived sets are below. Plan your next one with New setlist."
+              />
+            ) : (
+              <SetlistGrid
+                setlists={active}
+                onArchiveToggle={openArchiveModal}
+                onDuplicate={openDuplicateModal}
+                onEdit={setEditTarget}
+                onDelete={confirmDelete}
+              />
+            )}
+          </section>
 
-      <section id="archived" className="flex flex-col gap-3">
-        <h2 className="font-display text-lg font-medium text-ink">Archived</h2>
-        {archived.length === 0 ? (
-          <p className="text-sm text-ink-muted italic">No archived setlists.</p>
-        ) : (
-          <SetlistGrid
-            setlists={archived}
-            onArchiveToggle={openArchiveModal}
-            onDuplicate={openDuplicateModal}
-            onEdit={setEditTarget}
-            onDelete={confirmDelete}
-          />
-        )}
-      </section>
+          {archived.length > 0 && (
+            <section id="archived" className="flex flex-col gap-3">
+              <h2 className="font-display text-lg font-medium text-ink">Archived</h2>
+              <SetlistGrid
+                setlists={archived}
+                onArchiveToggle={openArchiveModal}
+                onDuplicate={openDuplicateModal}
+                onEdit={setEditTarget}
+                onDelete={confirmDelete}
+              />
+            </section>
+          )}
+        </>
+      )}
 
       {/* Archive/Unarchive confirm — its own Modal rather than the shared
           confirm dialog, matching decision 14's own reasoning exactly
