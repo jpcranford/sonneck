@@ -744,7 +744,7 @@ function GigCard({
       tabIndex={0}
       onClick={() => navigate('/mockup/setlist-details')}
       onKeyDown={(e) => e.key === 'Enter' && navigate('/mockup/setlist-details')}
-      className="flex cursor-pointer items-center gap-[19px] rounded-lg border border-gig-border bg-gig p-4 hover:border-accent"
+      className="flex cursor-pointer items-center gap-[19px] rounded-lg border border-gig-border bg-gig p-4 hover:border-gig-hover"
     >
       <div className="w-16 shrink-0 text-center">
         {days === 0 ? (
@@ -798,7 +798,7 @@ function GigCard({
                   ? `Add ${missing.length} missing ${missing.length === 1 ? 'piece' : 'pieces'} to the Practice List`
                   : 'All of this set’s pieces are on the Practice List'
               }
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 px-2 rounded-md border border-gig-border bg-paper-raised text-sm leading-none font-medium text-accent tabular-nums hover:border-accent disabled:cursor-default disabled:text-ink-faint disabled:hover:border-gig-border"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 px-2 rounded-md border border-gig-border bg-paper-raised text-sm leading-none font-medium text-accent tabular-nums hover:border-gig-hover disabled:cursor-default disabled:text-ink-faint disabled:hover:border-gig-border"
             >
               {missing.length ? (
                 <>

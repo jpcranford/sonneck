@@ -439,7 +439,7 @@ function GigCard({
     ? `Add ${missing.length} missing ${missing.length === 1 ? 'piece' : 'pieces'} to the Practice List`
     : 'All of this set’s pieces are on the Practice List'
   return (
-    <div className="relative flex items-center gap-[19px] rounded-lg border border-gig-border bg-gig p-4 hover:border-accent">
+    <div className="relative flex items-center gap-[19px] rounded-lg border border-gig-border bg-gig p-4 hover:border-gig-hover">
       <div className="w-16 shrink-0 text-center">
         {days === 0 ? (
           <div className="font-display text-xl leading-tight font-bold text-gig-ink">Today</div>
@@ -488,7 +488,7 @@ function GigCard({
               onClick={() => onAddMissing(missing)}
               aria-label={addLabel}
               title={addLabel}
-              className="relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 px-2 rounded-md border border-gig-border bg-paper-raised text-sm leading-none font-medium text-accent tabular-nums hover:border-accent disabled:cursor-default disabled:text-ink-faint disabled:hover:border-gig-border"
+              className="relative z-10 inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 px-2 rounded-md border border-gig-border bg-paper-raised text-sm leading-none font-medium text-accent tabular-nums hover:border-gig-hover disabled:cursor-default disabled:text-ink-faint disabled:hover:border-gig-border"
             >
               {missing.length ? (
                 <>

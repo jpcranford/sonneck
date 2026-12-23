@@ -546,6 +546,8 @@
   --color-gig: #f5ecd9;
   --color-gig-border: #e6d3ad;
   --color-gig-ink: #7a5a1e;
+  /* An imminent gig's card and its +N button when hovered: golden yellow, warm like the card (B of https://claude.ai/artifact/B2NRH4JhyjJJCUvY85BwoM). */
+  --color-gig-hover: #d4a12e;
 
   /* The keyboard focus outline. Same as accent, referenced directly so
      the two can't drift apart. */
@@ -693,6 +695,7 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
   --color-gig: #3a3021;
   --color-gig-border: #5a4a30;
   --color-gig-ink: #e0c48c;
+  --color-gig-hover: #d6ad52;
 
   --color-danger: #f66e5f;
   --color-danger-strong: #ff8f81;
