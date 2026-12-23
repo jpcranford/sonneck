@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import {
   IconArrowsSort,
   IconChevronDown,
-  IconPinFilled,
+  IconPinnedFilled,
   IconPlus,
   IconX,
 } from '@tabler/icons-react'
@@ -472,7 +472,7 @@ export function BindersLibraryMockup() {
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-1.5 font-display text-lg font-medium text-ink">
-              <IconPinFilled size={15} className="text-ink-soft" />
+              <IconPinnedFilled size={15} className="text-ink-soft" />
               Pinned
             </h2>
             {/* The sidebar's Reorder Pinned… window, reached from here too. */}

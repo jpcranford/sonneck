@@ -3,7 +3,7 @@ import {
   IconArchiveOff,
   IconCopy,
   IconPencil,
-  IconPin,
+  IconPinned,
   IconPinnedOff,
   IconTrash,
 } from '@tabler/icons-react'
@@ -51,7 +51,7 @@ export function binderMenuItems(h: BinderMenuHandlers): ContextMenuItem[] {
     { label: 'Edit Binder…', icon: IconPencil, onSelect: h.onEdit },
     {
       label: h.pinned ? 'Unpin from sidebar' : 'Pin to sidebar',
-      icon: h.pinned ? IconPinnedOff : IconPin,
+      icon: h.pinned ? IconPinnedOff : IconPinned,
       onSelect: h.onTogglePin,
     },
     { label: 'Delete…', icon: IconTrash, destructive: true, onSelect: h.onDelete },

@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { IconArrowsSort, IconChevronDown, IconPinFilled, IconPlus } from '@tabler/icons-react'
+import { IconArrowsSort, IconChevronDown, IconPinnedFilled, IconPlus } from '@tabler/icons-react'
 import { listBinders, pinOrder, type Binder } from '../api/binders'
 import { getPieceThumbnailUrl } from '../api/pieces'
 import { listInstruments, listKeys, listSheetTypes, listUserTags } from '../api/lookups'
@@ -334,7 +334,7 @@ export function BindersLibraryPage() {
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-1.5 font-display text-lg font-medium text-ink">
-              <IconPinFilled size={15} className="text-ink-soft" />
+              <IconPinnedFilled size={15} className="text-ink-soft" />
               Pinned
             </h2>
             <button

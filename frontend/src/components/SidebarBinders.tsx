@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { IconCheck, IconDots, IconPinFilled } from '@tabler/icons-react'
+import { IconCheck, IconDots, IconPinnedFilled } from '@tabler/icons-react'
 import { bindersInSidebarOrder, listBinders, MAX_PINNED_BINDERS, type Binder } from '../api/binders'
 import { getUserSettings, updateUserSettings, type BinderSidebarMode } from '../api/userSettings'
 import { hasPermission, useAuth } from '../lib/AuthContext'
@@ -253,7 +253,7 @@ function RailBinders({ shown, total }: { shown: Binder[]; total: number }) {
                 <KindIcon binder={b} />
                 <span className="min-w-0 flex-1 truncate">{b.name}</span>
                 {b.pinPosition !== null && (
-                  <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
+                  <IconPinnedFilled size={12} className="shrink-0 text-sidebar-text-dim" />
                 )}
               </Link>
             ))}
@@ -432,7 +432,7 @@ export function BindersSection({
                 <KindIcon binder={b} />
                 <span className="min-w-0 flex-1 truncate">{b.name}</span>
                 {b.pinPosition !== null && mode === 'pinnedFirst' && (
-                  <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
+                  <IconPinnedFilled size={12} className="shrink-0 text-sidebar-text-dim" />
                 )}
               </NavLink>
             </ContextMenu>

@@ -5,8 +5,8 @@ import {
   IconArrowLeft,
   IconCircleMinus,
   IconEditFilled,
-  IconPin,
-  IconPinFilled,
+  IconPinned,
+  IconPinnedFilled,
   IconTrash,
 } from '@tabler/icons-react'
 import {
@@ -212,7 +212,7 @@ export function BinderPage() {
             className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
           >
             <HitArea />
-            {pinned ? <IconPinFilled size={16} /> : <IconPin size={16} />}
+            {pinned ? <IconPinnedFilled size={16} /> : <IconPinned size={16} />}
           </button>
           <button
             type="button"
@@ -271,7 +271,7 @@ export function BinderPage() {
                 className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
               >
                 <HitArea />
-                {pinned ? <IconPinFilled size={15} /> : <IconPin size={15} />}
+                {pinned ? <IconPinnedFilled size={15} /> : <IconPinned size={15} />}
               </button>
               <button
                 type="button"

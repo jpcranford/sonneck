@@ -7,7 +7,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink } from 'react-router-dom'
-import { IconCheck, IconDots, IconGripVertical, IconPinFilled, IconX } from '@tabler/icons-react'
+import { IconCheck, IconDots, IconGripVertical, IconPinnedFilled, IconX } from '@tabler/icons-react'
 import { ContextMenu } from '../components/ContextMenu'
 import { useShortcutBlocker } from '../lib/shortcuts'
 import { Modal } from '../components/Modal'
@@ -390,7 +390,7 @@ function RailBinders({
                 <KindIcon binder={b} />
                 <span className="min-w-0 flex-1 truncate">{b.name}</span>
                 {pins.includes(b.key) && (
-                  <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
+                  <IconPinnedFilled size={12} className="shrink-0 text-sidebar-text-dim" />
                 )}
               </Link>
             ))}
@@ -534,7 +534,7 @@ export function BindersSection({
                 <KindIcon binder={b} />
                 <span className="min-w-0 flex-1 truncate">{b.name}</span>
                 {pins.includes(b.key) && mode === 'pinnedFirst' && (
-                  <IconPinFilled size={12} className="shrink-0 text-sidebar-text-dim" />
+                  <IconPinnedFilled size={12} className="shrink-0 text-sidebar-text-dim" />
                 )}
               </NavLink>
             </ContextMenu>

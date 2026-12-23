@@ -11,8 +11,8 @@ import {
   IconFilter,
   IconHeart,
   IconHeartOff,
-  IconPin,
-  IconPinFilled,
+  IconPinned,
+  IconPinnedFilled,
   IconSearch,
   IconTrash,
   IconX,
@@ -1023,7 +1023,7 @@ export function BinderDetailsMockup() {
               className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
             >
               <span data-hit aria-hidden="true" className="hit-area" />
-              {isPinned ? <IconPinFilled size={16} /> : <IconPin size={16} />}
+              {isPinned ? <IconPinnedFilled size={16} /> : <IconPinned size={16} />}
             </button>
             <button
               type="button"
@@ -1120,7 +1120,7 @@ export function BinderDetailsMockup() {
                 className="relative flex size-8 cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent"
               >
                 <span data-hit aria-hidden="true" className="hit-area" />
-                {isPinned ? <IconPinFilled size={15} /> : <IconPin size={15} />}
+                {isPinned ? <IconPinnedFilled size={15} /> : <IconPinned size={15} />}
               </button>
               <button
                 type="button"
