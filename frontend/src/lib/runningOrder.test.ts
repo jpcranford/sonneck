@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LETTER, runningOrderLayout } from './runningOrder'
+import { LETTER } from './pageSize'
+import { runningOrderLayout } from './runningOrder'
 
 const diag = (w: number, a: number) => Math.hypot(w * 3, ((w * 3) / a) * (100 / 100)) // box units ×100
 

@@ -3,7 +3,8 @@ import { getPieceThumbnailUrl } from '../api/pieces'
 import type { SetlistCardPage } from '../api/types'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
-import { LETTER, runningOrderLayout } from '../lib/runningOrder'
+import { LETTER } from '../lib/pageSize'
+import { runningOrderLayout } from '../lib/runningOrder'
 
 // A Setlists library card's picture: its running order (B of
 // https://claude.ai/artifact/RBbreoRDYFASgRrnqjpaEi; mockup:

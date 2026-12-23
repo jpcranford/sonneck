@@ -8,18 +8,19 @@
 // further left than the one in front of it, so none peeks out on the wrong
 // side; a wider page behind just shows a little more. Centered.
 
+import { letterDiagonal, pageAtDiagonal } from './pageSize'
+
 export const PAGE_HEIGHT = 66 // % of the box, for a letter page
-export const LETTER = 8.5 / 11
 
 // In box units where the box is 3 wide and 2 tall.
 const BOX_W = 3
 const BOX_H = 2
-const DIAGONAL = Math.hypot((PAGE_HEIGHT / 100) * BOX_H, (PAGE_HEIGHT / 100) * BOX_H * LETTER)
+const DIAGONAL = letterDiagonal((PAGE_HEIGHT / 100) * BOX_H)
 
 /** Widths and left edges, in % of the box's width, for pages of these
  * shapes (width ÷ height). */
 export function runningOrderLayout(aspects: number[]): { widths: number[]; lefts: number[] } {
-  const widths = aspects.map((a) => ((DIAGONAL / Math.hypot(1, a)) * a * 100) / BOX_W)
+  const widths = aspects.map((a) => (pageAtDiagonal(DIAGONAL, a).width * 100) / BOX_W)
   if (widths.length === 0) return { widths, lefts: [] }
   const place = (step: number) => {
     const lefts = [0]

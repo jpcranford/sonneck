@@ -15,6 +15,7 @@ import { usePageTitle } from '../lib/usePageTitle'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { personCreditPart } from '../lib/joinNames'
+import { LETTER, letterDiagonal, pageAtDiagonal } from '../lib/pageSize'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { useToday } from '../hooks/useToday'
 import { getPieceThumbnailUrl } from '../api/pieces'
@@ -918,7 +919,6 @@ function Pieces({
   gigs: HistoryGig[]
   pieceById: Map<number, Piece>
 }) {
-  const thumbVersion = useThumbnailVersion()
   // Where each piece stands today, from the last 90 days (a piece rolls off
   // going cold on day 91), whatever the span or week picked above.
   const g = pieceRecency(addDays(today, -GOING_COLD_DAYS), today, log)
@@ -968,20 +968,10 @@ function Pieces({
                         state={{ backLabel: 'Practice History' }}
                         className="relative -mx-1.5 -my-px flex items-center gap-3 rounded-md px-1.5 py-2.25 hover:bg-paper-hover"
                       >
-                        {/* A fixed slot as wide as a landscape page, so titles line up
-                        whatever each page's shape. */}
-                        <span className="flex w-14 shrink-0 justify-center">
-                          <img
-                            src={getPieceThumbnailUrl(
-                              piece.id,
-                              piece.thumbnailPage,
-                              thumbVersion(piece.fileHash),
-                            )}
-                            alt=""
-                            loading="lazy"
-                            ref={cancelImageOnUnmount}
-                            className="score-page h-11 w-auto max-w-full rounded-sm border border-border object-contain"
-                          />
+                        {/* A fixed slot as wide as a landscape page, so titles
+                        line up and rows are one height whatever each page's shape. */}
+                        <span className="flex h-11.5 w-12 shrink-0 items-center justify-center">
+                          <PageThumb piece={piece} />
                         </span>
                         <span className="flex min-w-0 flex-col">
                           <span
@@ -1010,5 +1000,29 @@ function Pieces({
         ))}
       </div>
     </section>
+  )
+}
+
+/** A piece's thumbnail in its own page's shape, every one with a 44px-tall
+ * letter page's diagonal, so no shape looks bigger than another. The shape
+ * is read once the thumbnail loads (letter until then). */
+const THUMB_DIAGONAL = letterDiagonal(44)
+
+function PageThumb({ piece }: { piece: Piece }) {
+  const thumbVersion = useThumbnailVersion()
+  const [aspect, setAspect] = useState(LETTER)
+  return (
+    <img
+      src={getPieceThumbnailUrl(piece.id, piece.thumbnailPage, thumbVersion(piece.fileHash))}
+      alt=""
+      loading="lazy"
+      ref={cancelImageOnUnmount}
+      onLoad={(e) => {
+        const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+        if (w && h) setAspect(w / h)
+      }}
+      style={pageAtDiagonal(THUMB_DIAGONAL, aspect)}
+      className="score-page box-content max-w-none shrink-0 rounded-sm border border-border"
+    />
   )
 }

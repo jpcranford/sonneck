@@ -13,6 +13,7 @@ import {
 import { BinderPlusIcon } from '../components/BinderIcons'
 import { ContextMenu, type ContextMenuItem } from '../components/ContextMenu'
 import { confirmAction } from '../lib/dialogs'
+import { LETTER, letterDiagonal, pageAtDiagonal } from '../lib/pageSize'
 import { PracticeStatusStrip } from './AddToSetlistMockup'
 import { EmptyState } from '../components/EmptyState'
 import { SingleSelect } from '../components/SingleSelect'
@@ -976,9 +977,9 @@ function Pieces({ today, log, gigs }: { today: string; log: PracticeLog; gigs: H
                         to="/mockup/piece-details"
                         className="relative -mx-1.5 -my-px flex items-center gap-3 rounded-md px-1.5 py-2.25 hover:bg-paper-hover"
                       >
-                        {/* A fixed slot as wide as a landscape page, so titles line up
-                        whatever each page's shape. */}
-                        <span className="flex w-14 shrink-0 justify-center">
+                        {/* A fixed slot as wide as a landscape page, so titles
+                        line up and rows are one height whatever each page's shape. */}
+                        <span className="flex h-11.5 w-12 shrink-0 items-center justify-center">
                           <MiniPage seed={p.pieceId} shape={piece.shape} />
                         </span>
                         <span className="flex min-w-0 flex-col">
@@ -1011,16 +1012,16 @@ function Pieces({ today, log, gigs }: { today: string; log: PracticeLog; gigs: H
   )
 }
 
-/** Mockup stand-in for a piece's thumbnail: a tiny score page at a fixed
- * height and its own page's shape (the real page uses PieceListCard's
- * `h-* w-auto object-contain` on the real thumbnail, never a crop). */
-function MiniPage({ seed, shape = 8.5 / 11 }: { seed: number; shape?: number }) {
+/** Mockup stand-in for a piece's thumbnail: a tiny score page in its own
+ * page's shape, every one with a 44px-tall letter page's diagonal, so no
+ * shape looks bigger than another (as the real page's PageThumb). */
+function MiniPage({ seed, shape = LETTER }: { seed: number; shape?: number }) {
   const w = 44 * shape
   const staffYs = shape > 1 ? [9, 19, 29] : [10, 18, 26, 34]
   return (
     <span
-      style={{ aspectRatio: shape }}
-      className="h-11 w-auto shrink-0 overflow-hidden rounded-sm border border-border bg-white"
+      style={pageAtDiagonal(letterDiagonal(44), shape)}
+      className="box-content shrink-0 overflow-hidden rounded-sm border border-border bg-white"
     >
       <svg viewBox={`0 0 ${w} 44`} className="score-page h-full w-full" aria-hidden="true">
         <rect
