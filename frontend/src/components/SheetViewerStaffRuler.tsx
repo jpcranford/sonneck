@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { moveRuler, stretchRuler, type StaffRuler } from '../lib/sheetViewerNoteSize'
+import { moveRuler, stretchRuler, type StaffRuler } from '../lib/sheetViewerStaffRuler'
 
-// The Note Size mode's ruler on the page (design B of
+// Even Out Pages' ruler on the page (design B of
 // https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8): five green lines to
 // lay on a staff. Drag it by its lines to move it; drag the handle on its
 // left end (the top line) or its right end (the bottom line) to stretch it
@@ -20,11 +20,14 @@ export function StaffRulerOverlay({
   ruler,
   onChange,
   src,
+  rotation = 0,
 }: {
   ruler: StaffRuler
   onChange: (ruler: StaffRuler) => void
   /** The page's image, for the magnifier. */
   src: string
+  /** How far the page under it is rotated (Even Out Pages), in degrees. */
+  rotation?: number
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{
@@ -144,17 +147,26 @@ export function StaffRulerOverlay({
       </div>
       {loupe && (
         <div
-          className="absolute overflow-hidden rounded-full border-[3px] border-white bg-white bg-no-repeat shadow-[0_4px_14px_rgb(0_0_0/0.35)]"
+          className="absolute overflow-hidden rounded-full border-[3px] border-white bg-white shadow-[0_4px_14px_rgb(0_0_0/0.35)]"
           style={{
             width: LOUPE,
             height: LOUPE,
             left: loupe.x - LOUPE / 2,
             top: loupe.y - LOUPE / 2 - (loupe.y > LOUPE + 40 ? 110 : -110),
-            backgroundImage: `url(${src})`,
-            backgroundSize: `${loupe.width * LOUPE_ZOOM}px ${loupe.height * LOUPE_ZOOM}px`,
-            backgroundPosition: `${LOUPE / 2 - loupe.x * LOUPE_ZOOM}px ${LOUPE / 2 - loupe.y * LOUPE_ZOOM}px`,
           }}
         >
+          {/* The whole page at the magnifier's size, rotated as the page is. */}
+          <span
+            className="absolute bg-size-[100%_100%] bg-no-repeat"
+            style={{
+              width: loupe.width * LOUPE_ZOOM,
+              height: loupe.height * LOUPE_ZOOM,
+              left: LOUPE / 2 - loupe.x * LOUPE_ZOOM,
+              top: LOUPE / 2 - loupe.y * LOUPE_ZOOM,
+              backgroundImage: `url(${src})`,
+              rotate: rotation ? `${rotation}deg` : undefined,
+            }}
+          />
           <svg width={LOUPE} height={LOUPE} className="absolute inset-0" aria-hidden="true">
             {lines.map((i) => {
               const y =

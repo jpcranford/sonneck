@@ -64,8 +64,10 @@ import {
   IconCopy,
   IconTrash,
   IconRuler2,
+  IconWand,
+  IconFilePencil,
 } from '@tabler/icons-react'
-import type { Piece } from '../api/types'
+import type { EvenOut, Piece } from '../api/types'
 import { getPiece, getPiecePageUrl, getPieceThumbnailUrl, searchPieces } from '../api/pieces'
 import { listPracticeStatuses } from '../api/lookups'
 import { Checkbox } from '../components/Checkbox'
@@ -97,18 +99,33 @@ import {
 } from '../lib/sheetViewerSpreads'
 import { ManagePagesWindow } from './ManagePagesMockup'
 import { TrimFrame } from '../components/SheetViewerTrimFrame'
-import { StaffRulerOverlay } from '../components/SheetViewerStaffRuler'
+import { RULER_WIDTH, StaffRulerOverlay } from '../components/SheetViewerStaffRuler'
+import { EvenOutPanel, LevelLines } from '../components/SheetViewerEvenOut'
+import { measurePageImage } from '../lib/pageMeasure'
 import {
+  applyMeasured,
+  evenOutCounts,
+  evenOutStatus,
+  isAdjusted,
+  measuredMessage,
   NO_NOTE_SIZES,
-  RULER_START,
   noteScales,
   noteSizeFor,
-  ownSizeCount,
-  rulerFor,
-  rulerSpace,
-  type NoteSizes,
-  type StaffRuler,
-} from '../lib/sheetViewerNoteSize'
+  resetPage,
+  sameSize,
+  tidyEvenOut,
+  withRotation,
+  withSize,
+  type Measured,
+} from '../lib/sheetViewerEvenOut'
+import {
+  pointOnRotated,
+  roomForRotation,
+  rotatedBack,
+  rotationAbout,
+  type DrawnRotation,
+} from '../lib/sheetViewerRotation'
+import { RULER_START, rulerFor, rulerSpace, type StaffRuler } from '../lib/sheetViewerStaffRuler'
 import {
   FULL_PAGE,
   TRIMMED_GAP,
@@ -1372,20 +1389,36 @@ export function SheetViewerMockup() {
   // The Trim mode's advice shows until the first drag.
   const [trimAdvice, setTrimAdvice] = useState(false)
   const trimming = trimDraft !== null
-  // Note Size (design B of https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8):
-  // each piece's staff-line spacing, for all pages and any page measured
-  // on its own (shared by everyone in the real thing), and the
-  // measurements being made while its mode is open.
-  const [noteSizesByPiece, setNoteSizesByPiece] = useState<Record<number, NoteSizes>>({})
-  const [noteDraft, setNoteDraft] = useState<NoteSizes | null>(null)
-  const [ruler, setRuler] = useState<StaffRuler>(RULER_START)
-  // Its advice shows until the ruler is first moved.
-  const [noteAdvice, setNoteAdvice] = useState(false)
-  const noting = noteDraft !== null
+  // Even Out Pages (S1 and M3 of
+  // https://claude.ai/artifact/8Y17Ajmff4JToSMJCPzgFc): how far each of a
+  // piece's pages is rotated and how large its notes are (shared by everyone
+  // in the real thing), and the settings being made while its mode is open.
+  const [evenOutByPiece, setEvenOutByPiece] = useState<Record<number, EvenOut>>({})
+  const [evenDraft, setEvenDraft] = useState<EvenOut | null>(null)
+  // Where the ruler sits on each page.
+  const [rulers, setRulers] = useState<Record<number, StaffRuler>>({})
+  const [evenAdvice, setEvenAdvice] = useState(false)
+  // Its by-hand panel, the page whose size was just changed by hand (offered
+  // to all pages), the pages the automatic buttons couldn't read, how far
+  // they've got, and whether the level lines show.
+  const [evenPanel, setEvenPanel] = useState(false)
+  const [sizeOffer, setSizeOffer] = useState<number | null>(null)
+  const [evenUnread, setEvenUnread] = useState<number[]>([])
+  const [measuring, setMeasuring] = useState<{ done: number; total: number } | null>(null)
+  const [leveling, setLeveling] = useState(false)
+  const evening = evenDraft !== null
   // Either Piece Preparation mode: one page, the edge margin on, and the
   // piece's own pages only.
-  const preparing = trimming || noting
-  const noteSizes = (activeId !== null && !custom && noteSizesByPiece[activeId]) || NO_NOTE_SIZES
+  const preparing = trimming || evening
+  const evenOut: EvenOut = (activeId !== null && !custom && evenOutByPiece[activeId]) || {
+    rotations: {},
+    sizes: NO_NOTE_SIZES,
+  }
+  const noteSizes = evenOut.sizes
+  const [pageAspect, setPageAspect] = useState(8.5 / 11)
+  // The page's height in millimeters, for the staff size: a thumbnail is
+  // drawn at 100 pixels to the inch.
+  const [pageMm, setPageMm] = useState(279.4)
   const savedTrims = (activeId !== null && !custom && trimsByPiece[activeId]) || {}
   const trims = activeId !== null && trimsOff.includes(activeId) ? {} : savedTrims
   // The pages this piece runs through: `first` to `last`. The viewer counts
@@ -1407,11 +1440,23 @@ export function SheetViewerMockup() {
     (_, i) => trims[pageRange.first + i] ?? FULL_PAGE,
   )
   const trimmedCount = shownTrims.filter(isTrimmed).length
-  const noteOwnCount = ownSizeCount(noteSizes, pageRange.first, pageRange.last)
+  const evenDone = noteSizes.all !== null || Object.keys(evenOut.rotations).length > 0
+  const evenCounts = evenOutCounts(evenOut, pageRange.first, pageRange.last)
   const prepared = Object.keys(trims).length > 0
   const showOriginal = activeId === null || (originalByPiece[activeId] ?? true)
   const trimView = prepared && !showOriginal && !preparing
-  // Note Size draws a page with smaller notes larger, so every page's
+  // How a page is drawn rotated: about its frame's middle when trimmed, and
+  // about its own while evening out.
+  const rotationOf = (n: number): DrawnRotation | null =>
+    evenDraft
+      ? rotationAbout(FULL_PAGE, evenDraft.rotations[n] ?? 0)
+      : trimView
+        ? rotationAbout(trims[n] ?? FULL_PAGE, evenOut.rotations[n] ?? 0)
+        : null
+  // The part of the page its frame covers once rotated.
+  const rotatedFrame = (n: number) =>
+    roomForRotation(trims[n] ?? FULL_PAGE, evenOut.rotations[n] ?? 0, pageAspect)
+  // Even Out Pages draws a page with smaller notes larger, so every page's
   // notes come out one size; the page that grows most sets the extent.
   const pageScale = (n: number) =>
     noteScales(noteSizes, [
@@ -1419,7 +1464,7 @@ export function SheetViewerMockup() {
       ...Array.from({ length: shownCount }, (_, i) => pageRange.first + i),
     ])[0]
   const extent = trimExtent(
-    shownTrims,
+    shownTrims.map((_, i) => rotatedFrame(pageRange.first + i)),
     noteScales(
       noteSizes,
       shownTrims.map((_, i) => pageRange.first + i),
@@ -1449,7 +1494,6 @@ export function SheetViewerMockup() {
   // Phase 11 trial: color layers hidden (kept per piece in the real thing),
   // and the page image's shape, so the marks can be laid over it.
   const [hiddenLayers, setHiddenLayers] = useState<number[]>([])
-  const [pageAspect, setPageAspect] = useState(8.5 / 11)
   // Phase 15: every page's marks, by "pieceId:page" (a page not yet touched
   // shows its sample marks), the stroke being drawn, where the eraser is,
   // and the session's undo history.
@@ -1759,10 +1803,10 @@ export function SheetViewerMockup() {
   function tip(id: string, text: string) {
     if (takeTip(id)) flash(text)
   }
-  function flash(text: string) {
+  function flash(text: string, ms = HINT_MS) {
     window.clearTimeout(hintTimer.current)
     setHint({ text, id: Date.now() })
-    hintTimer.current = window.setTimeout(() => setHint(null), HINT_MS)
+    hintTimer.current = window.setTimeout(() => setHint(null), ms)
   }
 
   function turn(dir: -1 | 1) {
@@ -2051,55 +2095,141 @@ export function SheetViewerMockup() {
     setTrimDraft(all)
     flash(`This frame on all ${shownCount} pages`)
   }
-  // The Note Size mode (design B): its own bar, the page whole with a
-  // five-line ruler on it. All pages starts it: one measurement for the
-  // piece; This page gives the page on screen its own (only once all pages
-  // have one). Done keeps the measurements, Cancel drops them.
-  function enterNoteSize() {
+  // The Even Out Pages mode: its own bar, the page whole and rotated, with a
+  // five-line ruler on it for the size of its notes. Each page has its own
+  // rotation and size. Done keeps the settings, Cancel drops them.
+  const evenDraftRef = useRef(evenDraft)
+  useLayoutEffect(() => {
+    evenDraftRef.current = evenDraft
+  })
+  // Counts the automatic runs, so one still going when the mode closes is
+  // dropped.
+  const measureRun = useRef(0)
+  const levelTimer = useRef(0)
+  function enterEvenOut() {
     if (activeId === null || custom) return
     if (mode === 'annotate') leaveAnnotate()
     setMenu(null)
-    setNoteDraft({ all: noteSizes.all, pages: { ...noteSizes.pages } })
-    setNoteAdvice(true)
+    setEvenDraft(evenOut)
+    setRulers({})
+    setEvenUnread([])
+    setSizeOffer(null)
+    setEvenAdvice(true)
   }
-  function finishNoteSize() {
-    if (activeId === null || !noteDraft) return
-    setNoteDraft(null)
-    if (noteDraft.all === null) {
-      flash('Nothing measured')
+  function leaveEvenOut() {
+    measureRun.current++
+    setMeasuring(null)
+    setEvenDraft(null)
+    setEvenPanel(false)
+  }
+  function finishEvenOut() {
+    if (activeId === null || !evenDraft) return
+    const kept = tidyEvenOut(evenDraft)
+    leaveEvenOut()
+    if (kept.sizes.all === null && !Object.keys(kept.rotations).length) {
+      const { [activeId]: _, ...others } = evenOutByPiece
+      void _
+      setEvenOutByPiece(others)
+      flash('Nothing to even out')
       return
     }
-    setNoteSizesByPiece({ ...noteSizesByPiece, [activeId]: noteDraft })
+    setEvenOutByPiece({ ...evenOutByPiece, [activeId]: kept })
     setOriginalByPiece({ ...originalByPiece, [activeId]: false })
-    flash('Note size saved (mockup: nothing is written)')
+    flash('Pages evened out (mockup: nothing is written)')
   }
-  const notePage = shown[0]
-  const noteOwn = !!noteDraft && notePage in noteDraft.pages
-  // The ruler on screen takes the page's measurement, where it has one.
-  const shownRuler = noteDraft ? rulerFor(ruler, noteSizeFor(noteDraft, notePage)) : ruler
+  const evenPage = shown[0]
+  // The by-hand button's name, shorter on a phone.
+  const adjustName = tier === 'phone' ? 'Adjust' : 'Adjust page'
+  // The ruler on screen takes the page's size, where it has one.
+  const evenSpace = evenDraft ? noteSizeFor(evenDraft.sizes, evenPage) : null
+  // It starts toward the page's right, clear of the panel.
+  const rulerLeft = Math.max(0.05, 0.92 - RULER_WIDTH / fit.alone)
+  const shownRuler = rulerFor(rulers[evenPage] ?? { ...RULER_START, left: rulerLeft }, evenSpace)
+  function showLevelLines() {
+    setLeveling(true)
+    window.clearTimeout(levelTimer.current)
+    levelTimer.current = window.setTimeout(() => setLeveling(false), 1400)
+  }
+  function rotatePage(deg: number) {
+    if (!evenDraft) return
+    setEvenAdvice(false)
+    setEvenDraft({ ...evenDraft, rotations: withRotation(evenDraft.rotations, evenPage, deg) })
+    showLevelLines()
+  }
   function changeRuler(next: StaffRuler) {
-    if (!noteDraft) return
-    setRuler(next)
-    setNoteAdvice(false)
-    const space = rulerSpace(next)
-    setNoteDraft(
-      noteOwn
-        ? { ...noteDraft, pages: { ...noteDraft.pages, [notePage]: space } }
-        : { ...noteDraft, all: space },
-    )
+    if (!evenDraft) return
+    setEvenAdvice(false)
+    setRulers({ ...rulers, [evenPage]: next })
+    // Moved without being stretched, it measures nothing new.
+    if (evenSpace !== null && next.height === shownRuler.height) return
+    setEvenDraft({ ...evenDraft, sizes: withSize(evenDraft.sizes, evenPage, rulerSpace(next)) })
+    setSizeOffer(evenPage)
   }
-  function setNoteScope(own: boolean) {
-    if (!noteDraft || own === noteOwn) return
-    if (own) {
-      if (noteDraft.all === null) return
-      setNoteDraft({ ...noteDraft, pages: { ...noteDraft.pages, [notePage]: noteDraft.all } })
-      flash(`Page ${viewerNumber(notePage)} measured on its own`)
-    } else {
-      const { [notePage]: _, ...rest } = noteDraft.pages
-      void _
-      setNoteDraft({ ...noteDraft, pages: rest })
-      flash(`Page ${viewerNumber(notePage)} same as all pages`)
+  function giveSizeToAllPages() {
+    if (!evenDraft || evenSpace === null) return
+    setEvenDraft({ ...evenDraft, sizes: sameSize(evenSpace) })
+    setSizeOffer(null)
+    flash(`Same note size on all ${shownCount} pages`)
+  }
+  function resetEvenPage() {
+    if (!evenDraft) return
+    setEvenDraft(resetPage(evenDraft, evenPage))
+    const { [evenPage]: _, ...rest } = rulers
+    void _
+    setRulers(rest)
+    setSizeOffer(null)
+  }
+  // The automatic buttons: each page's tilt and staff size, found from its
+  // thumbnail (lib/pageMeasure.ts), three pages at a time. The ruler lands on
+  // the first staff found.
+  async function autoMeasure(pages: number[]) {
+    if (activeId === null || measuring) return
+    const id = activeId
+    const run = ++measureRun.current
+    setEvenAdvice(false)
+    setSizeOffer(null)
+    setMeasuring({ done: 0, total: pages.length })
+    const found: Measured = {}
+    const waiting = [...pages]
+    let done = 0
+    await Promise.all(
+      [1, 2, 3].map(async () => {
+        for (let n = waiting.shift(); n !== undefined; n = waiting.shift()) {
+          try {
+            found[n] = await measurePageImage(getPieceThumbnailUrl(id, n))
+          } catch {
+            // It didn't load: left as it was, like a page not measured.
+          }
+          if (measureRun.current !== run) return
+          setMeasuring({ done: ++done, total: pages.length })
+        }
+      }),
+    )
+    const now = evenDraftRef.current
+    if (measureRun.current !== run || !now) return
+    setMeasuring(null)
+    const read = Object.keys(found).map(Number)
+    if (!read.length) {
+      flash("Couldn't load the pages")
+      return
     }
+    const next = applyMeasured(now, found, pages.length === shownCount)
+    setEvenDraft(next)
+    setEvenUnread([
+      ...evenUnread.filter((n) => !read.includes(n)),
+      ...read.filter((n) => found[n] === null),
+    ])
+    setRulers({
+      ...rulers,
+      ...Object.fromEntries(
+        read.flatMap((n) => {
+          const m = found[n]
+          return m ? [[n, { left: rulerLeft, top: m.staffTop, height: m.space * 4 }]] : []
+        }),
+      ),
+    })
+    showLevelLines()
+    flash(measuredMessage(next, found, viewerNumber), 4500)
   }
 
   // Reset undoes Trim onward (skipped pages stay), after a second tap.
@@ -2141,13 +2271,18 @@ export function SheetViewerMockup() {
       clearSelection()
       return true
     }
-    // In the Trim and Note Size modes, Esc is Cancel.
+    // Even Out Pages' panel closes first; then, there and in the Trim mode,
+    // Esc is Cancel.
+    if (evenPanel) {
+      setEvenPanel(false)
+      return true
+    }
     if (trimming) {
       cancelTrim()
       return true
     }
-    if (noting) {
-      setNoteDraft(null)
+    if (evening) {
+      leaveEvenOut()
       return true
     }
     // In Annotate (a panel already closed above) Esc leaves it — a tool is
@@ -2475,7 +2610,7 @@ export function SheetViewerMockup() {
   function pagePoint(event: { clientX: number; clientY: number }): [number, number] | null {
     const box = pageBoxRef.current?.getBoundingClientRect()
     if (!box?.width) return null
-    return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height]
+    return pointOnRotated(box, rotationOf(markPage), event.clientX, event.clientY)
   }
   function startMark(event: React.PointerEvent<HTMLDivElement>) {
     const current = marking.current
@@ -2673,7 +2808,7 @@ export function SheetViewerMockup() {
   }
   // Pixels to page shares of its width.
   function pxToPage(px: number) {
-    const w = pageBoxRef.current?.getBoundingClientRect().width
+    const w = pageBoxRef.current?.offsetWidth
     return w ? px / w : 0
   }
   function startSelect(event: React.PointerEvent<HTMLDivElement>) {
@@ -2955,6 +3090,20 @@ export function SheetViewerMockup() {
     if (!page || !box?.width) return boxes
     page.querySelectorAll<HTMLElement>('[data-text-mark]').forEach((el) => {
       const r = el.getBoundingClientRect()
+      const rotation = rotationOf(markPage)
+      if (rotation) {
+        // On a rotated page: its middle there, and its own size.
+        const [x, y] = pointOnRotated(box, rotation, r.left + r.width / 2, r.top + r.height / 2)
+        const w = el.offsetWidth / box.width / 2
+        const h = el.offsetHeight / box.height / 2
+        boxes.set(el.dataset.textMark ?? '', {
+          left: x - w,
+          right: x + w,
+          top: y - h,
+          bottom: y + h,
+        })
+        return
+      }
       boxes.set(el.dataset.textMark ?? '', {
         left: (r.left - box.left) / box.width,
         right: (r.right - box.left) / box.width,
@@ -3491,17 +3640,15 @@ export function SheetViewerMockup() {
               start: !prepared,
               onClick: enterTrim,
             })}
-            {prepStep(3, 'Note size', prepared && noteSizes.all !== null, {
-              hint: 'Even out note sizes between pages.',
+            {prepStep(3, 'Even out pages', prepared && evenDone, {
+              hint: 'Straighten pages and match their note sizes.',
               trailing: !prepared
                 ? 'After trimming'
-                : noteSizes.all === null
-                  ? 'Start'
-                  : noteOwnCount
-                    ? `${noteOwnCount} ${noteOwnCount === 1 ? 'page differs' : 'pages differ'}`
-                    : 'Same on all pages',
-              start: prepared && noteSizes.all === null,
-              onClick: prepared ? enterNoteSize : undefined,
+                : evenDone
+                  ? evenOutStatus(evenCounts)
+                  : 'Start',
+              start: prepared && !evenDone,
+              onClick: prepared ? enterEvenOut : undefined,
             })}
             {prepStep(4, 'Slice & reflow', false, {
               hint: 'Cut systems apart to fill the screen.',
@@ -4688,6 +4835,8 @@ export function SheetViewerMockup() {
             ? `calc(${box.bottom * 100}% + ${SELECT_PAD_PX + 8}px)`
             : `calc(${box.top * 100}% - ${SELECT_PAD_PX + 8}px)`,
           transform: below ? 'translateX(-50%)' : 'translate(-50%, -100%)',
+          // Level, on a page Even Out Pages rotated.
+          rotate: `${-(rotationOf(markPage)?.deg ?? 0)}deg`,
         }}
       >
         <HitButton
@@ -4801,11 +4950,25 @@ export function SheetViewerMockup() {
     const fitted = trimView
       ? placeTrimmed(
           { width: Number(place.width), height: Number(place.height) },
-          trims[n] ?? FULL_PAGE,
+          rotatedFrame(n),
           extent,
           pageScale(n),
         )
       : null
+    const rotation = rotationOf(n)
+    const easeRotation = evening && n === evenPage
+    const frame = trims[n] ?? FULL_PAGE
+    // The page image and the text on it rotate as boxes; the strokes, within
+    // their drawing (PageMarks). Eased while it's being adjusted.
+    const rotating: CSSProperties = rotation
+      ? {
+          rotate: `${rotation.deg}deg`,
+          transformOrigin: `${rotation.x * 100}% ${rotation.y * 100}%`,
+        }
+      : {}
+    const rotatingClass = easeRotation
+      ? 'transition-[rotate] duration-200 ease-out motion-reduce:transition-none'
+      : ''
     const pageBox = (children: ReactNode) =>
       fitted ? (
         <div
@@ -4843,12 +5006,16 @@ export function SheetViewerMockup() {
         >
           {children}
           {trimming && n === trimPage && <TrimFrame box={trimBox} onChange={setTrimBox} />}
-          {noting && n === notePage && (
-            <StaffRulerOverlay
-              ruler={shownRuler}
-              onChange={changeRuler}
-              src={getPieceThumbnailUrl(activeId, n)}
-            />
+          {evening && n === evenPage && (
+            <>
+              <LevelLines show={leveling} />
+              <StaffRulerOverlay
+                ruler={shownRuler}
+                onChange={changeRuler}
+                src={getPieceThumbnailUrl(activeId, n)}
+                rotation={rotation?.deg}
+              />
+            </>
           )}
         </div>
       )
@@ -4861,12 +5028,23 @@ export function SheetViewerMockup() {
           draggable={false}
           onLoad={(event) => {
             const img = event.currentTarget
-            if (img.naturalWidth) setPageAspect(img.naturalWidth / img.naturalHeight)
+            if (img.naturalWidth) {
+              setPageAspect(img.naturalWidth / img.naturalHeight)
+              setPageMm((img.naturalHeight / 100) * 25.4)
+            }
             pageShown(key)
           }}
           onError={() => pageShown(key)}
-          style={{ filter: scoreFilter }}
-          className="block h-full w-full"
+          style={{
+            filter: scoreFilter,
+            ...rotating,
+            // Trimmed, only the frame's part of a rotated page shows.
+            clipPath:
+              fitted && rotation
+                ? `inset(${frame.top * 100}% ${(1 - frame.right) * 100}% ${(1 - frame.bottom) * 100}% ${frame.left * 100}%)`
+                : undefined,
+          }}
+          className={`block h-full w-full ${rotatingClass}`}
         />
         <PageMarks
           marks={marks}
@@ -4880,97 +5058,102 @@ export function SheetViewerMockup() {
           ghosts={ghostsOn}
           aspect={pageAspect}
           look={pageLook}
+          rotation={rotation}
+          easeRotation={easeRotation}
           // In Annotate with no tool, a faint mark brings its layer
           // back (I); with a tool picked, a touch there marks.
         />
-        <TextMarks
-          marks={marks.filter(
-            (m): m is TextMark => m.kind === 'text' && m.id !== textEdit?.original?.id,
-          )}
-          hidden={hiddenLayers}
-          ghosts={ghostsOn}
-          look={pageLook}
-          drag={textDrag}
-          selected={focused ? selectedIds : []}
-          shift={focused ? selectDrag : null}
-          onDrag={
-            focused && annotating && tool === 'text'
-              ? {
-                  start: () => finishText(),
-                  move: (id, dx, dy) => setTextDrag({ id, dx, dy }),
-                  end: (m, dx, dy, moved) => {
-                    setTextDrag(null)
-                    if (moved) moveText(m, dx, dy)
-                    else editText(m)
-                  },
-                  cancel: () => setTextDrag(null),
-                }
-              : undefined
-          }
-        >
-          {/* The text box: mounted while the Text tool is picked (see
+        <div className={`pointer-events-none absolute inset-0 ${rotatingClass}`} style={rotating}>
+          <TextMarks
+            marks={marks.filter(
+              (m): m is TextMark => m.kind === 'text' && m.id !== textEdit?.original?.id,
+            )}
+            hidden={hiddenLayers}
+            ghosts={ghostsOn}
+            look={pageLook}
+            drag={textDrag}
+            selected={focused ? selectedIds : []}
+            shift={focused ? selectDrag : null}
+            onDrag={
+              focused && annotating && tool === 'text'
+                ? {
+                    start: () => finishText(),
+                    move: (id, dx, dy) => setTextDrag({ id, dx, dy }),
+                    end: (m, dx, dy, moved) => {
+                      setTextDrag(null)
+                      if (moved) moveText(m, dx, dy)
+                      else editText(m)
+                    },
+                    cancel: () => setTextDrag(null),
+                  }
+                : undefined
+            }
+            rotation={rotation}
+          >
+            {/* The text box: mounted while the Text tool is picked (see
             openTextBox), shown while one is open. It sizes itself
             to what's typed (the grid's ::after copy), up to the
             page's right edge, where it wraps. */}
-          {focused && annotating && tool === 'text' && (
-            <div
-              ref={textWrapRef}
-              data-value={textEdit?.text ?? ''}
-              onPointerDown={(event) => event.stopPropagation()}
-              onPointerUp={(event) => event.stopPropagation()}
-              className="pointer-events-auto absolute inline-grid w-max font-hand after:invisible after:whitespace-pre-wrap after:content-[attr(data-value)_'_'] after:[grid-area:1/1] after:[overflow-wrap:anywhere]"
-              style={{
-                ...(textEdit ? textBoxStyle(textEdit) : { left: 0, top: 0 }),
-                visibility: textEdit ? 'visible' : 'hidden',
-                lineHeight: TEXT_LINE_HEIGHT,
-                outline: `1.5px dashed ${textEdit ? layerColor(textEdit.layer, pageLook) : 'transparent'}`,
-                outlineOffset: '0.25em',
-                borderRadius: '0.15em',
-              }}
-            >
-              <textarea
-                ref={textFieldRef}
-                rows={1}
-                value={textEdit?.text ?? ''}
-                onChange={(event) =>
-                  textEdit && setTextEdit({ ...textEdit, text: event.target.value })
-                }
-                onKeyDown={(event) => {
-                  // Esc or Shift+Enter (as in the app's edit windows)
-                  // finishes the box, keeping it, like a tap
-                  // elsewhere; plain Enter starts a new line.
-                  if (event.key === 'Escape' || (event.key === 'Enter' && event.shiftKey)) {
-                    event.preventDefault()
-                    finishText()
-                  }
-                }}
-                aria-label="Text mark"
-                spellCheck={false}
-                autoCapitalize="off"
-                className="min-w-[0.6em] resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre-wrap outline-none [font:inherit] [grid-area:1/1] [overflow-wrap:anywhere]"
+            {focused && annotating && tool === 'text' && (
+              <div
+                ref={textWrapRef}
+                data-value={textEdit?.text ?? ''}
+                onPointerDown={(event) => event.stopPropagation()}
+                onPointerUp={(event) => event.stopPropagation()}
+                className="pointer-events-auto absolute inline-grid w-max font-hand after:invisible after:whitespace-pre-wrap after:content-[attr(data-value)_'_'] after:[grid-area:1/1] after:[overflow-wrap:anywhere]"
                 style={{
-                  color: textEdit ? layerColor(textEdit.layer, pageLook) : undefined,
-                  fontStyle: textEdit?.italic ? 'italic' : undefined,
+                  ...(textEdit ? textBoxStyle(textEdit) : { left: 0, top: 0 }),
+                  visibility: textEdit ? 'visible' : 'hidden',
+                  lineHeight: TEXT_LINE_HEIGHT,
+                  outline: `1.5px dashed ${textEdit ? layerColor(textEdit.layer, pageLook) : 'transparent'}`,
+                  outlineOffset: '0.25em',
+                  borderRadius: '0.15em',
+                }}
+              >
+                <textarea
+                  ref={textFieldRef}
+                  rows={1}
+                  value={textEdit?.text ?? ''}
+                  onChange={(event) =>
+                    textEdit && setTextEdit({ ...textEdit, text: event.target.value })
+                  }
+                  onKeyDown={(event) => {
+                    // Esc or Shift+Enter (as in the app's edit windows)
+                    // finishes the box, keeping it, like a tap
+                    // elsewhere; plain Enter starts a new line.
+                    if (event.key === 'Escape' || (event.key === 'Enter' && event.shiftKey)) {
+                      event.preventDefault()
+                      finishText()
+                    }
+                  }}
+                  aria-label="Text mark"
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  className="min-w-[0.6em] resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre-wrap outline-none [font:inherit] [grid-area:1/1] [overflow-wrap:anywhere]"
+                  style={{
+                    color: textEdit ? layerColor(textEdit.layer, pageLook) : undefined,
+                    fontStyle: textEdit?.italic ? 'italic' : undefined,
+                  }}
+                />
+              </div>
+            )}
+          </TextMarks>
+          {focused && selectBox && (
+            <>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute rounded-lg border-2 border-dashed border-accent bg-accent/5"
+                style={{
+                  left: `calc(${selectBox.left * 100}% - ${SELECT_PAD_PX}px)`,
+                  top: `calc(${selectBox.top * 100}% - ${SELECT_PAD_PX}px)`,
+                  width: `calc(${(selectBox.right - selectBox.left) * 100}% + ${2 * SELECT_PAD_PX}px)`,
+                  height: `calc(${(selectBox.bottom - selectBox.top) * 100}% + ${2 * SELECT_PAD_PX}px)`,
                 }}
               />
-            </div>
+              {!selectDrag && selectBar(selectBox, Number((fitted ? fitted.page : place).height))}
+            </>
           )}
-        </TextMarks>
-        {focused && selectBox && (
-          <>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute rounded-lg border-2 border-dashed border-accent bg-accent/5"
-              style={{
-                left: `calc(${selectBox.left * 100}% - ${SELECT_PAD_PX}px)`,
-                top: `calc(${selectBox.top * 100}% - ${SELECT_PAD_PX}px)`,
-                width: `calc(${(selectBox.right - selectBox.left) * 100}% + ${2 * SELECT_PAD_PX}px)`,
-                height: `calc(${(selectBox.bottom - selectBox.top) * 100}% + ${2 * SELECT_PAD_PX}px)`,
-              }}
-            />
-            {!selectDrag && selectBar(selectBox, Number((fitted ? fitted.page : place).height))}
-          </>
-        )}
+        </div>
       </>,
     )
   }
@@ -5478,47 +5661,89 @@ export function SheetViewerMockup() {
         </div>
       </div>
     )
-  // The Note Size mode's bar: its name, All pages / This page, the page
-  // cyclers, Cancel and Done.
-  const noteName = (
-    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium text-accent">
+  // The Even Out Pages mode's bar (M3): its name, Auto all pages, Adjust page
+  // (which opens the by-hand panel), the page cyclers, Cancel and Done.
+  // The name keeps its icon and words at every width; Auto all pages loses
+  // its own first.
+  const evenWords = tier === 'phone' ? width >= 384 : width >= 820
+  const evenAdjusted = !!evenDraft && isAdjusted(evenDraft, evenPage)
+  const evenAnchorRef = useRef<HTMLDivElement>(null)
+  const evenPanelStyle = useAnchoredPanel(
+    evenAnchorRef,
+    evening && evenPanel && tier !== 'phone',
+    'below-center',
+    { gap: 6, panelWidth: 312 },
+  )
+  const evenName = (
+    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium whitespace-nowrap text-accent">
       <IconRuler2 size={20} />
-      Note size
+      Even out pages
     </span>
   )
-  const noteScope = (
-    <div className="flex items-center">
-      {([false, true] as const).map((own) => (
-        <HitButton
-          key={String(own)}
-          label={own ? 'Measure this page on its own' : 'Same as all pages'}
-          onClick={() => setNoteScope(own)}
-          disabled={own && noteDraft?.all == null}
-          inset
-          faceClassName={`px-3 ${
-            own === noteOwn
-              ? 'bg-paper-raised font-medium text-ink shadow-sm'
-              : `${FACE_HOVER} text-ink-soft`
-          }`}
-        >
-          {own ? 'This page' : 'All pages'}
-        </HitButton>
-      ))}
-    </div>
-  )
-  const noteDone = (
+  const evenTools = (
     <>
       <HitButton
-        label="Cancel note size"
-        onClick={() => setNoteDraft(null)}
+        label="Straighten and measure all pages"
+        onClick={() =>
+          void autoMeasure(Array.from({ length: shownCount }, (_, i) => pageRange.first + i))
+        }
+        disabled={!!measuring}
+        inset={evenWords || !!measuring}
+        faceClassName={
+          evenWords || measuring ? `${FACE_HOVER} ${tier === 'phone' ? 'px-2' : 'px-3'}` : ''
+        }
+      >
+        <IconWand size={20} />
+        {measuring ? (
+          <span className="tabular-nums">
+            {measuring.done}/{measuring.total}
+          </span>
+        ) : (
+          evenWords && (shownCount < 2 ? 'Auto' : tier === 'phone' ? 'Auto all' : 'Auto all pages')
+        )}
+      </HitButton>
+      {/* Opens the by-hand panel: a plain toolbar button, like Trim
+          margins' (style 2 of
+          https://claude.ai/artifact/Kr4pvjfYcdBZFARn3vdwpz), filled while
+          it's open, with a dot when this page has been adjusted. */}
+      <div ref={evenAnchorRef}>
+        <HitButton
+          label={`Adjust page${evenAdjusted ? ' (adjusted)' : ''}`}
+          onClick={() => setEvenPanel(!evenPanel)}
+          inset
+          faceClassName={`${evenPanel ? 'bg-(--sv-hover)' : FACE_HOVER} ${tier === 'phone' ? 'px-2' : 'px-3'}`}
+        >
+          <span className="relative">
+            <IconFilePencil size={20} />
+            {evenAdjusted && (
+              <span
+                className={`absolute -top-1 -right-1 size-2 rounded-full bg-accent ring-2 ${
+                  evenPanel
+                    ? 'ring-accent-soft-hover'
+                    : 'ring-accent-soft group-hover/b:ring-accent-soft-hover'
+                }`}
+              />
+            )}
+          </span>
+          {adjustName}
+        </HitButton>
+      </div>
+    </>
+  )
+  const evenFinish = (
+    <>
+      <HitButton
+        label="Cancel evening out"
+        onClick={leaveEvenOut}
         inset
         faceClassName={`${FACE_HOVER} px-3`}
       >
         Cancel
       </HitButton>
       <HitButton
-        label="Done with note size"
-        onClick={finishNoteSize}
+        label="Done evening out"
+        onClick={finishEvenOut}
+        disabled={!!measuring}
         inset
         faceClassName="bg-accent-fill px-3 font-medium text-white group-hover/b:bg-accent-fill/90"
       >
@@ -5527,29 +5752,67 @@ export function SheetViewerMockup() {
       </HitButton>
     </>
   )
-  const noteBar =
+  const evenBar =
     tier === 'phone' ? (
       <>
         <div className="flex h-14 items-center px-1">
-          {noteName}
+          {evenName}
           <span className="flex-1" />
-          {noteDone}
+          {evenFinish}
         </div>
         <div className="flex h-14 items-center border-t border-accent/30 px-1">
-          <div className="flex min-w-0 flex-1 items-center">{noteScope}</div>
+          <div className="flex min-w-0 flex-1 items-center">{evenTools}</div>
           {cyclers}
         </div>
       </>
     ) : (
-      <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
+      // The cyclers sit in the middle once both sides fit beside them there.
+      <div
+        className={`h-14 items-center px-1 ${width >= 1100 ? 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'flex justify-between'}`}
+      >
         <div className="flex min-w-0 items-center">
-          {noteName}
+          {evenName}
           <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
-          {noteScope}
+          {evenTools}
         </div>
         {cyclers}
-        <div className="flex min-w-0 items-center justify-end">{noteDone}</div>
+        <div className="flex min-w-0 items-center justify-end">{evenFinish}</div>
       </div>
+    )
+  // The by-hand panel: under its button, or along the foot of a phone, so
+  // the page's top and the ruler stay in view.
+  const evenPanelBody = evenDraft && evenPanel && (
+    <EvenOutPanel
+      title={`Page ${viewerNumber(evenPage)}`}
+      rotation={evenDraft.rotations[evenPage] ?? 0}
+      onRotate={rotatePage}
+      staff={evenSpace === null ? null : evenSpace * 4}
+      onStaff={(height) => changeRuler({ ...shownRuler, height })}
+      pageMm={pageMm}
+      unread={evenUnread.includes(evenPage)}
+      busy={!!measuring}
+      onAuto={() => void autoMeasure([evenPage])}
+      onReset={resetEvenPage}
+      resetDisabled={!rotationOf(evenPage) && !(evenPage in evenDraft.sizes.pages)}
+      onAllPages={sizeOffer === evenPage && shownCount > 1 ? giveSizeToAllPages : undefined}
+      onClose={() => setEvenPanel(false)}
+    />
+  )
+  const evenPanelCard =
+    evenPanelBody &&
+    (tier === 'phone' || evenPanelStyle) &&
+    createPortal(
+      <div
+        style={tier === 'phone' ? undefined : { ...evenPanelStyle, width: 312 }}
+        className={`z-50 border-border bg-paper px-3 pt-3 font-sans text-ink shadow-xl select-none ${
+          tier === 'phone'
+            ? 'fixed inset-x-0 bottom-0 rounded-t-2xl border-t pb-[calc(0.5rem+env(safe-area-inset-bottom))]'
+            : 'relative rounded-xl border pb-2'
+        }`}
+      >
+        {evenPanelBody}
+      </div>,
+      document.body,
     )
   const moreButton = (
     <div ref={moreAnchorRef} className="relative">
@@ -5673,8 +5936,8 @@ export function SheetViewerMockup() {
         <div className="relative z-40">
           {trimming ? (
             trimBar
-          ) : noting ? (
-            noteBar
+          ) : evening ? (
+            evenBar
           ) : annotating && !toolsInline ? (
             // Annotate without room for the tools in this row (under 720px,
             // phones included): back, the page cyclers and Done, the tools
@@ -5936,15 +6199,51 @@ export function SheetViewerMockup() {
             the edge of your screen.
           </div>
         )}
-        {noting && noteAdvice && (
-          <div className="pointer-events-none absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
-            Lay the ruler on a staff, then stretch it until its five lines sit on the staff’s lines.
+        {/* Even Out Pages' advice, at the top by the buttons it's about, until
+            the first one's used; a message there takes its place. */}
+        {evening && evenAdvice && !evenPanel && !hint && (
+          <div className="pointer-events-none absolute top-4 left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
+            {/* The wand rather than the button's words, which the narrowest
+                phones leave out. */}
+            <span className="block text-balance">
+              Tap <IconWand size={16} className="mx-0.5 inline align-[-3px]" aria-label="Auto" /> to{' '}
+              {shownCount > 1
+                ? 'straighten every page and match their note sizes.'
+                : 'straighten the page and measure its notes.'}
+            </span>
+            <span className="mt-1 block text-balance text-white/80">
+              To adjust a page by hand, tap{' '}
+              <span className="font-medium text-white">{adjustName}</span>, or stretch the ruler to
+              fit a staff.
+            </span>
+          </div>
+        )}
+        {/* A size just set by hand, offered to every page (in the panel
+            while that's open). */}
+        {evening && !evenPanel && sizeOffer === evenPage && shownCount > 1 && (
+          <div
+            className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-10 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center rounded-full bg-scrim/90 pl-4 text-sm text-white"
+            onPointerDown={(event) => event.stopPropagation()}
+            onPointerUp={(event) => event.stopPropagation()}
+          >
+            Page {viewerNumber(evenPage)} only
+            <button
+              type="button"
+              data-hit
+              onClick={giveSizeToAllPages}
+              className="h-12 cursor-pointer px-4 font-semibold underline underline-offset-2"
+            >
+              Use on all pages
+            </button>
           </div>
         )}
         {hint && (
           <div
             key={hint.id}
-            className={`pointer-events-none absolute ${showBar ? 'top-16' : 'top-4'} left-1/2 z-10 -translate-x-1/2 rounded-full bg-scrim/90 px-4 py-2 text-sm whitespace-nowrap text-white`}
+            className={`pointer-events-none absolute ${
+              // Clear of Even Out Pages' panel, which hangs from the bar.
+              evenPanel && tier !== 'phone' ? 'bottom-4' : showBar ? 'top-16' : 'top-4'
+            } left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-[20px] bg-scrim/90 px-4 py-2 text-center text-sm text-balance text-white`}
           >
             {hint.text}
           </div>
@@ -5955,6 +6254,7 @@ export function SheetViewerMockup() {
           {zoomedBar}
         </div>
       )}
+      {evenPanelCard}
       {/* Manage Pages, opened from Display. */}
       {activeId !== null && piece && (
         <ManagePagesWindow
@@ -5980,7 +6280,12 @@ export function SheetViewerMockup() {
           above the cards), opening upward; outside the score, so they never
           turn a page. */}
       {createPortal(
-        <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-[60] flex flex-col-reverse items-start gap-2">
+        <div
+          className={`fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-[60] flex-col-reverse items-start gap-2 ${
+            // Out of the way of Even Out Pages' panel on a phone.
+            evenPanel && tier === 'phone' ? 'hidden' : 'flex'
+          }`}
+        >
           <button
             type="button"
             onClick={() => setPanelOpen(!panelOpen)}
@@ -6215,6 +6520,7 @@ function TextMarks({
   selected = [],
   shift = null,
   onDrag,
+  rotation = null,
   children,
 }: {
   marks: TextMark[]
@@ -6231,6 +6537,7 @@ function TextMarks({
     end: (m: TextMark, dx: number, dy: number, moved: boolean) => void
     cancel: () => void
   }
+  rotation?: DrawnRotation | null
   children?: ReactNode
 }) {
   const press = useRef<{ x: number; y: number; moved: boolean; dx: number; dy: number } | null>(
@@ -6287,14 +6594,15 @@ function TextMarks({
               live
                 ? (event) => {
                     const p = press.current
-                    const page = event.currentTarget.parentElement?.getBoundingClientRect()
-                    if (!p || !page?.width) return
+                    const page = event.currentTarget.parentElement
+                    if (!p || !page?.offsetWidth) return
                     const mx = event.clientX - p.x
                     const my = event.clientY - p.y
                     if (!p.moved && Math.hypot(mx, my) < 8) return
                     p.moved = true
-                    p.dx = mx / page.width
-                    p.dy = my / page.height
+                    const [dx, dy] = rotatedBack(rotation, mx, my)
+                    p.dx = dx / page.offsetWidth
+                    p.dy = dy / page.offsetHeight
                     onDrag.move(m.id, p.dx, p.dy)
                   }
                 : undefined
@@ -6347,6 +6655,8 @@ function PageMarks({
   ghosts,
   aspect,
   look,
+  rotation,
+  easeRotation,
 }: {
   marks: Mark[]
   live: StrokeMark | null
@@ -6362,66 +6672,91 @@ function PageMarks({
   ghosts: boolean
   aspect: number
   look: PageLook
+  // Rotated with the page (Even Out Pages), eased while it's being adjusted.
+  rotation: DrawnRotation | null
+  easeRotation: boolean
 }) {
   const w = MARKS_W
   const h = w / aspect
   const shown = ghosts ? marks : marks.filter((m) => !hidden.includes(m.layer))
+  // Rotated in here, not by rotating the drawing's own box: in Chrome that
+  // makes a highlighter mark cover the notes instead of multiplying with
+  // the page. Unclipped, since a rotated mark can pass the page's edge.
+  const rotating =
+    rotation || easeRotation
+      ? {
+          transform: `rotate(${rotation?.deg ?? 0}deg)`,
+          transformBox: 'view-box' as const,
+          transformOrigin: `${(rotation?.x ?? 0.5) * 100}% ${(rotation?.y ?? 0.5) * 100}%`,
+        }
+      : undefined
   return (
     <>
       {/* Strokes only; text marks are real text (TextMarks). */}
       <svg
         viewBox={`0 0 ${w} ${h}`}
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className={`pointer-events-none absolute inset-0 h-full w-full ${rotating ? 'overflow-visible' : ''}`}
         aria-hidden="true"
       >
-        {shown.map((m) => {
-          if (m.kind !== 'stroke') return null
-          const picked = selected.includes(m.id)
-          return (
-            <g
-              key={m.id}
-              transform={picked && shift ? `translate(${shift[0] * w} ${shift[1] * h})` : undefined}
-            >
-              <MarkShape
-                mark={m}
-                ghost={hidden.includes(m.layer)}
-                look={look}
-                aspect={aspect}
-                glow={picked}
-              />
-            </g>
-          )
-        })}
-        {lasso && lasso.length > 1 && (
-          <path
-            d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
-            style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
-            fillOpacity={0.06}
-            strokeWidth={2}
-            strokeDasharray="7 5"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        )}
-        {live && (
-          <MarkShape
-            mark={live}
-            ghost={hidden.includes(live.layer)}
-            look={look}
-            aspect={aspect}
-            live
-          />
-        )}
-        {eraserAt && (
-          <circle
-            cx={eraserAt[0] * w}
-            cy={eraserAt[1] * h}
-            r={eraserRadius * w}
-            fill="rgb(122 116 110 / 0.12)"
-            stroke="#7a746e"
-            strokeWidth={1.5}
-          />
-        )}
+        <g
+          style={rotating}
+          className={
+            easeRotation
+              ? 'transition-transform duration-200 ease-out motion-reduce:transition-none'
+              : undefined
+          }
+        >
+          {shown.map((m) => {
+            if (m.kind !== 'stroke') return null
+            const picked = selected.includes(m.id)
+            return (
+              <g
+                key={m.id}
+                transform={
+                  picked && shift ? `translate(${shift[0] * w} ${shift[1] * h})` : undefined
+                }
+              >
+                <MarkShape
+                  mark={m}
+                  ghost={hidden.includes(m.layer)}
+                  look={look}
+                  aspect={aspect}
+                  glow={picked}
+                />
+              </g>
+            )
+          })}
+          {lasso && lasso.length > 1 && (
+            <path
+              d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
+              style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+              fillOpacity={0.06}
+              strokeWidth={2}
+              strokeDasharray="7 5"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          {live && (
+            <MarkShape
+              mark={live}
+              ghost={hidden.includes(live.layer)}
+              look={look}
+              aspect={aspect}
+              live
+            />
+          )}
+          {eraserAt && (
+            <circle
+              cx={eraserAt[0] * w}
+              cy={eraserAt[1] * h}
+              r={eraserRadius * w}
+              fill="rgb(122 116 110 / 0.12)"
+              stroke="#7a746e"
+              strokeWidth={1.5}
+            />
+          )}
+        </g>
       </svg>
     </>
   )

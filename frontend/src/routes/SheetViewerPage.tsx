@@ -58,6 +58,8 @@ import {
   IconStack2,
   IconStopwatch,
   IconSun,
+  IconWand,
+  IconFilePencil,
   IconX,
 } from '@tabler/icons-react'
 import {
@@ -80,7 +82,7 @@ import {
   type PracticeListEntry,
 } from '../api/practiceList'
 import { getSetlist } from '../api/setlists'
-import type { SetlistPieceSummary } from '../api/types'
+import type { EvenOut, SetlistPieceSummary } from '../api/types'
 import { listPracticeStatuses } from '../api/lookups'
 import {
   DEFAULT_PRACTICE_SETTINGS,
@@ -95,7 +97,7 @@ import {
   setPieceSkippedPages,
   resetPieceTrims,
   setPieceTrims,
-  setPieceNoteSizes,
+  setPieceEvenOut,
   setPieceUserNotes,
   updatePiece,
   type PracticeSettings,
@@ -113,18 +115,33 @@ import {
 import { InfoTooltip } from '../components/InfoTooltip'
 import { PageMarks, TextMarks } from '../components/SheetViewerAnnotations'
 import { TrimFrame } from '../components/SheetViewerTrimFrame'
-import { StaffRulerOverlay } from '../components/SheetViewerStaffRuler'
+import { RULER_WIDTH, StaffRulerOverlay } from '../components/SheetViewerStaffRuler'
+import { EvenOutPanel, LevelLines } from '../components/SheetViewerEvenOut'
+import { drawPage, type RotatedPage } from '../lib/drawPage'
+import { measurePageImage } from '../lib/pageMeasure'
 import {
+  applyMeasured,
+  evenOutCounts,
+  evenOutStatus,
+  isAdjusted,
+  measuredMessage,
   NO_NOTE_SIZES,
-  RULER_START,
   noteScales,
   noteSizeFor,
-  ownSizeCount,
-  rulerFor,
-  rulerSpace,
-  type NoteSizes,
-  type StaffRuler,
-} from '../lib/sheetViewerNoteSize'
+  resetPage,
+  sameSize,
+  tidyEvenOut,
+  withRotation,
+  withSize,
+  type Measured,
+} from '../lib/sheetViewerEvenOut'
+import {
+  pointOnRotated,
+  roomForRotation,
+  rotationAbout,
+  type DrawnRotation,
+} from '../lib/sheetViewerRotation'
+import { RULER_START, rulerFor, rulerSpace, type StaffRuler } from '../lib/sheetViewerStaffRuler'
 import {
   FULL_PAGE,
   TRIMMED_GAP,
@@ -341,6 +358,8 @@ function firstLine(markdown: string) {
 // fires, and every turn resets both.
 const CLOSE_CONFIRM_MS = 3000
 const HINT_MS = 1800
+// A Letter page's height, for the staff size until the page is in.
+const LETTER_MM = 279.4
 // How long a page may take before "Preparing page…" shows, so a page that's
 // already rendered never flashes it.
 const SLOW_PAGE_MS = 300
@@ -1864,20 +1883,33 @@ function SheetViewer({
   const [trimDraft, setTrimDraft] = useState<Record<number, TrimBox> | null>(null)
   const [trimAdvice, setTrimAdvice] = useState(false)
   const trimming = trimDraft !== null
-  // Adjust Note Size (design B of
-  // https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8;
-  // lib/sheetViewerNoteSize.ts): the piece's staff-line spacing, for all
-  // pages and any page measured on its own (shared by everyone, set with
-  // edit), and the measurements being made while its mode is open, with
-  // the ruler's place. Its advice shows until the ruler first moves.
-  const noteSizes: NoteSizes = (!custom && piece?.noteSizes) || NO_NOTE_SIZES
-  const [noteDraft, setNoteDraft] = useState<NoteSizes | null>(null)
-  const [ruler, setRuler] = useState<StaffRuler>(RULER_START)
-  const [noteAdvice, setNoteAdvice] = useState(false)
-  const noting = noteDraft !== null
+  // Even Out Pages (S1 and M3 of
+  // https://claude.ai/artifact/8Y17Ajmff4JToSMJCPzgFc;
+  // lib/sheetViewerEvenOut.ts): how far each of the piece's pages is rotated
+  // and how large its notes are (shared by everyone, set with edit), and
+  // the settings being made while its mode is open.
+  const evenOut: EvenOut = {
+    rotations: (!custom && piece?.pageRotations) || {},
+    sizes: (!custom && piece?.noteSizes) || NO_NOTE_SIZES,
+  }
+  const noteSizes = evenOut.sizes
+  const [evenDraft, setEvenDraft] = useState<EvenOut | null>(null)
+  // Where the ruler sits on each page.
+  const [rulers, setRulers] = useState<Record<number, StaffRuler>>({})
+  // Its advice shows until the first change.
+  const [evenAdvice, setEvenAdvice] = useState(false)
+  // Its by-hand panel, the page whose size was just changed by hand (offered
+  // to all pages), the pages the automatic buttons couldn't read, how far
+  // they've got, and whether the level lines show.
+  const [evenPanel, setEvenPanel] = useState(false)
+  const [sizeOffer, setSizeOffer] = useState<number | null>(null)
+  const [evenUnread, setEvenUnread] = useState<number[]>([])
+  const [measuring, setMeasuring] = useState<{ done: number; total: number } | null>(null)
+  const [leveling, setLeveling] = useState(false)
+  const evening = evenDraft !== null
   // Either Piece Preparation mode: one page, the edge margin on, the
   // piece's own pages only, no letter keys.
-  const preparing = trimming || noting
+  const preparing = trimming || evening
   // `page` is the file's page number, kept inside the range: opening at
   // page 1 lands on the first shown page, at 'last' on the last.
   const page = Math.min(
@@ -1915,11 +1947,11 @@ function SheetViewer({
     hintTimer.current = window.setTimeout(() => setHint(null), HINT_MS)
   }, [])
   // A short-lived pill over the page (a guarded turn, a failed save).
-  function flash(text: string) {
+  function flash(text: string, ms = HINT_MS) {
     window.clearTimeout(hintTimer.current)
     // A new id each time, so a pill replacing one still showing restarts.
     setHint((current) => ({ text, id: (current?.id ?? 0) + 1 }))
-    hintTimer.current = window.setTimeout(() => setHint(null), HINT_MS)
+    hintTimer.current = window.setTimeout(() => setHint(null), ms)
   }
 
   // The clock's settings follow the user to every piece (user_settings),
@@ -2139,14 +2171,28 @@ function SheetViewer({
   const prepared = Object.keys(trims).length > 0
   const showOriginal = practice.showOriginal ?? true
   const trimView = prepared && !showOriginal && !preparing
-  // Note Size draws a page with smaller notes larger, so every page's
+  // How a page is drawn rotated (Even Out Pages): about its frame's middle
+  // when trimmed, and about its own while evening out.
+  const rotationOf = (p: number): DrawnRotation | null =>
+    evenDraft
+      ? rotationAbout(FULL_PAGE, evenDraft.rotations[p] ?? 0)
+      : trimView
+        ? rotationAbout(trims[p] ?? FULL_PAGE, evenOut.rotations[p] ?? 0)
+        : null
+  // The part of the page its frame covers once rotated.
+  const rotatedFrame = (p: number) =>
+    roomForRotation(trims[p] ?? FULL_PAGE, evenOut.rotations[p] ?? 0, fitAspect)
+  // Even Out Pages draws a page with smaller notes larger, so every page's
   // notes come out one size; the page that grows most sets the extent.
   const shownScales = noteScales(
     noteSizes,
     shownTrims.map((_, i) => range.first + i),
   )
   const scaleOf = (p: number) => shownScales[p - range.first] ?? 1
-  const extent = trimExtent(shownTrims, shownScales)
+  const extent = trimExtent(
+    shownTrims.map((_, i) => rotatedFrame(range.first + i)),
+    shownScales,
+  )
   const slotAspect = trimView ? trimmedAspect(fitAspect, extent) : fitAspect
   const pageGap = trimView ? TRIMMED_GAP : SPREAD_GAP
   const fit = fitPages(
@@ -2208,7 +2254,7 @@ function SheetViewer({
     trimView && cells
       ? placeTrimmedInCell(
           { width: cells.width, height: cells.height },
-          trims[p] ?? FULL_PAGE,
+          rotatedFrame(p),
           extent,
           fitAspect,
           scaleOf(p),
@@ -2411,75 +2457,158 @@ function SheetViewer({
     setTrimDraft(all)
     flash(`This frame on all ${shownCount} pages`)
   }
-  // Adjust Note Size's measurements, saved for everyone on Done.
-  const noteSizesMutation = useMutation({
-    mutationFn: (sizes: NoteSizes) => setPieceNoteSizes(pieceId as number, sizes),
+  // The Even Out Pages mode: its own bar, the page whole and rotated, with a
+  // five-line ruler on it for the size of its notes. Each page has its own
+  // rotation and size. Done saves the settings for everyone, Cancel drops them.
+  const evenDraftRef = useRef(evenDraft)
+  useLayoutEffect(() => {
+    evenDraftRef.current = evenDraft
+  })
+  // Counts the automatic runs, so one still going when the mode closes is
+  // dropped.
+  const measureRun = useRef(0)
+  const levelTimer = useRef(0)
+  function enterEvenOut() {
+    if (pieceId === null || custom || !canEdit || !prepared) return
+    if (annotating) leaveAnnotate()
+    setMenu(null)
+    setEvenDraft(evenOut)
+    setRulers({})
+    setEvenUnread([])
+    setSizeOffer(null)
+    setEvenAdvice(true)
+  }
+  function leaveEvenOut() {
+    measureRun.current++
+    setMeasuring(null)
+    setEvenDraft(null)
+    setEvenPanel(false)
+  }
+  const evenOutMutation = useMutation({
+    mutationFn: (settings: EvenOut) => setPieceEvenOut(pieceId as number, settings),
     onSuccess: (updated) => {
       queryClient.setQueryData(['piece', pieceId], updated)
       queryClient.invalidateQueries({ queryKey: ['pieces'] })
     },
   })
-  // The Note Size mode (design B): its own bar, the page whole with a
-  // five-line ruler on it. All pages starts it: one measurement for the
-  // piece; This page gives the page on screen its own (only once all pages
-  // have one). Done saves, Cancel drops the measurements.
-  function enterNoteSize() {
-    if (pieceId === null || custom || !canEdit || !prepared) return
-    if (annotating) leaveAnnotate()
-    setMenu(null)
-    setNoteDraft({ all: noteSizes.all, pages: { ...noteSizes.pages } })
-    setNoteAdvice(true)
-  }
-  function finishNoteSize() {
-    if (!noteDraft || noteSizesMutation.isPending) return
-    if (noteDraft.all === null) {
-      setNoteDraft(null)
-      flash('Nothing measured')
-      return
-    }
+  function finishEvenOut() {
+    if (!evenDraft || measuring || evenOutMutation.isPending) return
+    const kept = tidyEvenOut(evenDraft)
+    const nothing = kept.sizes.all === null && !Object.keys(kept.rotations).length
     const done = () => {
-      setNoteDraft(null)
+      leaveEvenOut()
+      if (nothing) {
+        flash('Nothing to even out')
+        return
+      }
       if (showOriginal) setPractice({ showOriginal: false })
-      flash('Note size saved')
+      flash('Pages evened out')
     }
-    if (JSON.stringify(noteDraft) === JSON.stringify(noteSizes)) {
+    if (JSON.stringify(kept) === JSON.stringify(evenOut)) {
       done()
       return
     }
-    noteSizesMutation.mutate(noteDraft, {
+    evenOutMutation.mutate(kept, {
       onSuccess: done,
-      onError: () => flash('Couldn’t save the note size'),
+      onError: () => flash("Couldn't save the changes"),
     })
   }
-  const notePage = shown[0]
-  const noteOwn = !!noteDraft && notePage in noteDraft.pages
-  // The ruler on screen takes the page's measurement, where it has one.
-  const shownRuler = noteDraft ? rulerFor(ruler, noteSizeFor(noteDraft, notePage)) : ruler
+  const evenPage = shown[0]
+  // The by-hand button's name, shorter on a phone.
+  const adjustName = tier === 'phone' ? 'Adjust' : 'Adjust page'
+  // The ruler on screen takes the page's size, where it has one.
+  const evenSpace = evenDraft ? noteSizeFor(evenDraft.sizes, evenPage) : null
+  // It starts toward the page's right, clear of the panel.
+  const rulerLeft = Math.max(0.05, 0.92 - RULER_WIDTH / fit.alone)
+  const shownRuler = rulerFor(rulers[evenPage] ?? { ...RULER_START, left: rulerLeft }, evenSpace)
+  function showLevelLines() {
+    setLeveling(true)
+    window.clearTimeout(levelTimer.current)
+    levelTimer.current = window.setTimeout(() => setLeveling(false), 1400)
+  }
+  function rotatePage(deg: number) {
+    if (!evenDraft) return
+    setEvenAdvice(false)
+    setEvenDraft({ ...evenDraft, rotations: withRotation(evenDraft.rotations, evenPage, deg) })
+    showLevelLines()
+  }
   function changeRuler(next: StaffRuler) {
-    if (!noteDraft) return
-    setRuler(next)
-    setNoteAdvice(false)
-    const space = rulerSpace(next)
-    setNoteDraft(
-      noteOwn
-        ? { ...noteDraft, pages: { ...noteDraft.pages, [notePage]: space } }
-        : { ...noteDraft, all: space },
+    if (!evenDraft) return
+    setEvenAdvice(false)
+    setRulers({ ...rulers, [evenPage]: next })
+    // Moved without being stretched, it measures nothing new.
+    if (evenSpace !== null && next.height === shownRuler.height) return
+    setEvenDraft({ ...evenDraft, sizes: withSize(evenDraft.sizes, evenPage, rulerSpace(next)) })
+    setSizeOffer(evenPage)
+  }
+  function giveSizeToAllPages() {
+    if (!evenDraft || evenSpace === null) return
+    setEvenDraft({ ...evenDraft, sizes: sameSize(evenSpace) })
+    setSizeOffer(null)
+    flash(`Same note size on all ${shownCount} pages`)
+  }
+  function resetEvenPage() {
+    if (!evenDraft) return
+    setEvenDraft(resetPage(evenDraft, evenPage))
+    const { [evenPage]: _, ...rest } = rulers
+    void _
+    setRulers(rest)
+    setSizeOffer(null)
+  }
+  // The automatic buttons: each page's tilt and staff size, found from its
+  // thumbnail (lib/pageMeasure.ts), three pages at a time. The ruler lands on
+  // the first staff found.
+  async function autoMeasure(pages: number[]) {
+    if (pieceId === null || !piece || measuring) return
+    const version = thumbVersion(piece.fileHash)
+    const run = ++measureRun.current
+    setEvenAdvice(false)
+    setSizeOffer(null)
+    setMeasuring({ done: 0, total: pages.length })
+    const found: Measured = {}
+    const waiting = [...pages]
+    let done = 0
+    await Promise.all(
+      [1, 2, 3].map(async () => {
+        for (let n = waiting.shift(); n !== undefined; n = waiting.shift()) {
+          try {
+            found[n] = await measurePageImage(getPieceThumbnailUrl(pieceId, n, version))
+          } catch {
+            // It didn't load: left as it was, like a page not measured.
+          }
+          if (measureRun.current !== run) return
+          setMeasuring({ done: ++done, total: pages.length })
+        }
+      }),
     )
-  }
-  function setNoteScope(own: boolean) {
-    if (!noteDraft || own === noteOwn) return
-    if (own) {
-      if (noteDraft.all === null) return
-      setNoteDraft({ ...noteDraft, pages: { ...noteDraft.pages, [notePage]: noteDraft.all } })
-      flash(`Page ${viewerNumber(notePage)} measured on its own`)
-    } else {
-      const pages = { ...noteDraft.pages }
-      delete pages[notePage]
-      setNoteDraft({ ...noteDraft, pages })
-      flash(`Page ${viewerNumber(notePage)} same as all pages`)
+    const now = evenDraftRef.current
+    if (measureRun.current !== run || !now) return
+    setMeasuring(null)
+    const read = Object.keys(found).map(Number)
+    if (!read.length) {
+      flash("Couldn't load the pages")
+      return
     }
+    const next = applyMeasured(now, found, pages.length === shownCount)
+    setEvenDraft(next)
+    setEvenUnread([
+      ...evenUnread.filter((n) => !read.includes(n)),
+      ...read.filter((n) => found[n] === null),
+    ])
+    setRulers({
+      ...rulers,
+      ...Object.fromEntries(
+        read.flatMap((n) => {
+          const m = found[n]
+          return m ? [[n, { left: rulerLeft, top: m.staffTop, height: m.space * 4 }]] : []
+        }),
+      ),
+    })
+    showLevelLines()
+    flash(measuredMessage(next, found, viewerNumber), 4500)
   }
-  const noteOwnCount = ownSizeCount(noteSizes, range.first, range.last)
+
+  const evenDone = noteSizes.all !== null || Object.keys(evenOut.rotations).length > 0
   // Piece Preparation's Reset undoes Trim onward (skipped pages stay), on a
   // second tap, and turns your Show original pages back on. The frames are
   // kept for the Trim mode to start from.
@@ -2624,7 +2753,7 @@ function SheetViewer({
   function pagePoint(event: { clientX: number; clientY: number }): [number, number] | null {
     const box = pageBoxRef.current?.getBoundingClientRect()
     if (!box?.width) return null
-    return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height]
+    return pointOnRotated(box, rotationOf(markPage), event.clientX, event.clientY)
   }
   // A new mark's id: unique on the page, and across devices editing it.
   // getRandomValues, not randomUUID: randomUUID only exists over HTTPS, and
@@ -3028,6 +3157,8 @@ function SheetViewer({
                 ? `calc(${box.bottom * 100}% + ${SELECT_PAD_PX + 8}px)`
                 : `calc(${box.top * 100}% - ${SELECT_PAD_PX + 8}px)`,
               transform: below ? 'translateX(-50%)' : 'translate(-50%, -100%)',
+              // Level, on a page Even Out Pages rotated.
+              rotate: `${-(rotationOf(markPage)?.deg ?? 0)}deg`,
             }}
           >
             <HitButton
@@ -3205,6 +3336,20 @@ function SheetViewer({
     if (!pageBoxRef.current || !box?.width) return boxes
     pageBoxRef.current.querySelectorAll<HTMLElement>('[data-text-mark]').forEach((el) => {
       const r = el.getBoundingClientRect()
+      const rotation = rotationOf(markPage)
+      if (rotation) {
+        // On a rotated page: its middle there, and its own size.
+        const [x, y] = pointOnRotated(box, rotation, r.left + r.width / 2, r.top + r.height / 2)
+        const w = el.offsetWidth / box.width / 2
+        const h = el.offsetHeight / box.height / 2
+        boxes.set(el.dataset.textMark ?? '', {
+          left: x - w,
+          right: x + w,
+          top: y - h,
+          bottom: y + h,
+        })
+        return
+      }
       boxes.set(el.dataset.textMark ?? '', {
         left: (r.left - box.left) / box.width,
         right: (r.right - box.left) / box.width,
@@ -3857,20 +4002,18 @@ function SheetViewer({
               />
               <PrepStep
                 n={3}
-                label="Note size"
-                hint="Even out note sizes between pages."
-                done={prepared && noteSizes.all !== null}
+                label="Even out pages"
+                hint="Straighten pages and match their note sizes."
+                done={prepared && evenDone}
                 trailing={
                   !prepared
                     ? 'After trimming'
-                    : noteSizes.all === null
-                      ? 'Start'
-                      : noteOwnCount
-                        ? `${noteOwnCount} ${noteOwnCount === 1 ? 'page differs' : 'pages differ'}`
-                        : 'Same on all pages'
+                    : evenDone
+                      ? evenOutStatus(evenOutCounts(evenOut, range.first, range.last))
+                      : 'Start'
                 }
-                start={prepared && noteSizes.all === null}
-                onClick={prepared ? enterNoteSize : undefined}
+                start={prepared && !evenDone}
+                onClick={prepared ? enterEvenOut : undefined}
               />
               <PrepStep
                 n={4}
@@ -5634,48 +5777,89 @@ function SheetViewer({
         </div>
       </div>
     )
-  // The Note Size mode's bar: its name, All pages / This page, the page
-  // cyclers, Cancel and Done.
-  const noteName = (
-    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium text-accent">
+  // The Even Out Pages mode's bar (M3): its name, Auto all pages, Adjust page
+  // (which opens the by-hand panel), the page cyclers, Cancel and Done.
+  // The name keeps its icon and words at every width; Auto all pages loses
+  // its own first.
+  const evenWords = tier === 'phone' ? width >= 384 : width >= 820
+  const evenAdjusted = !!evenDraft && isAdjusted(evenDraft, evenPage)
+  const evenAnchorRef = useRef<HTMLDivElement>(null)
+  const evenPanelStyle = useAnchoredPanel(
+    evenAnchorRef,
+    evening && evenPanel && tier !== 'phone',
+    'below-center',
+    { gap: 6, panelWidth: 312 },
+  )
+  const evenName = (
+    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium whitespace-nowrap text-accent">
       <IconRuler2 size={20} />
-      Note size
+      Even out pages
     </span>
   )
-  const noteScope = (
-    <div className="flex items-center">
-      {([false, true] as const).map((own) => (
-        <HitButton
-          key={String(own)}
-          label={own ? 'Measure this page on its own' : 'Same as all pages'}
-          onClick={() => setNoteScope(own)}
-          disabled={own && noteDraft?.all == null}
-          inset
-          faceClassName={`px-3 ${
-            own === noteOwn
-              ? 'bg-paper-raised font-medium text-ink shadow-sm'
-              : `${FACE_HOVER} text-ink-soft`
-          }`}
-        >
-          {own ? 'This page' : 'All pages'}
-        </HitButton>
-      ))}
-    </div>
-  )
-  const noteDone = (
+  const evenTools = (
     <>
       <HitButton
-        label="Cancel note size"
-        onClick={() => setNoteDraft(null)}
+        label="Straighten and measure all pages"
+        onClick={() =>
+          void autoMeasure(Array.from({ length: shownCount }, (_, i) => range.first + i))
+        }
+        disabled={!!measuring}
+        inset={evenWords || !!measuring}
+        faceClassName={
+          evenWords || measuring ? `${FACE_HOVER} ${tier === 'phone' ? 'px-2' : 'px-3'}` : ''
+        }
+      >
+        <IconWand size={20} />
+        {measuring ? (
+          <span className="tabular-nums">
+            {measuring.done}/{measuring.total}
+          </span>
+        ) : (
+          evenWords && (shownCount < 2 ? 'Auto' : tier === 'phone' ? 'Auto all' : 'Auto all pages')
+        )}
+      </HitButton>
+      {/* Opens the by-hand panel: a plain toolbar button, like Trim
+          margins' (style 2 of
+          https://claude.ai/artifact/Kr4pvjfYcdBZFARn3vdwpz), filled while
+          it's open, with a dot when this page has been adjusted. */}
+      <div ref={evenAnchorRef}>
+        <HitButton
+          label={`Adjust page${evenAdjusted ? ' (adjusted)' : ''}`}
+          onClick={() => setEvenPanel(!evenPanel)}
+          inset
+          faceClassName={`${evenPanel ? 'bg-(--sv-hover)' : FACE_HOVER} ${tier === 'phone' ? 'px-2' : 'px-3'}`}
+        >
+          <span className="relative">
+            <IconFilePencil size={20} />
+            {evenAdjusted && (
+              <span
+                className={`absolute -top-1 -right-1 size-2 rounded-full bg-accent ring-2 ${
+                  evenPanel
+                    ? 'ring-accent-soft-hover'
+                    : 'ring-accent-soft group-hover/b:ring-accent-soft-hover'
+                }`}
+              />
+            )}
+          </span>
+          {adjustName}
+        </HitButton>
+      </div>
+    </>
+  )
+  const evenFinish = (
+    <>
+      <HitButton
+        label="Cancel evening out"
+        onClick={leaveEvenOut}
         inset
         faceClassName={`${FACE_HOVER} px-3`}
       >
         Cancel
       </HitButton>
       <HitButton
-        label="Done with note size"
-        onClick={finishNoteSize}
-        disabled={noteSizesMutation.isPending}
+        label="Done evening out"
+        onClick={finishEvenOut}
+        disabled={!!measuring || evenOutMutation.isPending}
         inset
         faceClassName="bg-accent-fill px-3 font-medium text-white group-hover/b:bg-accent-fill/90"
       >
@@ -5684,29 +5868,67 @@ function SheetViewer({
       </HitButton>
     </>
   )
-  const noteBar =
+  const evenBar =
     tier === 'phone' ? (
       <>
         <div className="flex h-14 items-center px-1">
-          {noteName}
+          {evenName}
           <span className="flex-1" />
-          {noteDone}
+          {evenFinish}
         </div>
         <div className="flex h-14 items-center border-t border-accent/30 px-1">
-          <div className="flex min-w-0 flex-1 items-center">{noteScope}</div>
+          <div className="flex min-w-0 flex-1 items-center">{evenTools}</div>
           {cyclers}
         </div>
       </>
     ) : (
-      <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
+      // The cyclers sit in the middle once both sides fit beside them there.
+      <div
+        className={`h-14 items-center px-1 ${width >= 1100 ? 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'flex justify-between'}`}
+      >
         <div className="flex min-w-0 items-center">
-          {noteName}
+          {evenName}
           <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
-          {noteScope}
+          {evenTools}
         </div>
         {cyclers}
-        <div className="flex min-w-0 items-center justify-end">{noteDone}</div>
+        <div className="flex min-w-0 items-center justify-end">{evenFinish}</div>
       </div>
+    )
+  // The by-hand panel: under its button, or along the foot of a phone, so
+  // the page's top and the ruler stay in view.
+  const evenPanelBody = evenDraft && evenPanel && (
+    <EvenOutPanel
+      title={`Page ${viewerNumber(evenPage)}`}
+      rotation={evenDraft.rotations[evenPage] ?? 0}
+      onRotate={rotatePage}
+      staff={evenSpace === null ? null : evenSpace * 4}
+      onStaff={(height) => changeRuler({ ...shownRuler, height })}
+      pageMm={Number(ready[pageUrl(evenPage)]?.dataset.mm) || LETTER_MM}
+      unread={evenUnread.includes(evenPage)}
+      busy={!!measuring}
+      onAuto={() => void autoMeasure([evenPage])}
+      onReset={resetEvenPage}
+      resetDisabled={!rotationOf(evenPage) && !(evenPage in evenDraft.sizes.pages)}
+      onAllPages={sizeOffer === evenPage && shownCount > 1 ? giveSizeToAllPages : undefined}
+      onClose={() => setEvenPanel(false)}
+    />
+  )
+  const evenPanelCard =
+    evenPanelBody &&
+    (tier === 'phone' || evenPanelStyle) &&
+    createPortal(
+      <div
+        style={tier === 'phone' ? undefined : { ...evenPanelStyle, width: 312 }}
+        className={`z-50 border-border bg-paper px-3 pt-3 font-sans text-ink shadow-xl select-none ${
+          tier === 'phone'
+            ? 'fixed inset-x-0 bottom-0 rounded-t-2xl border-t pb-[calc(0.5rem+env(safe-area-inset-bottom))]'
+            : 'relative rounded-xl border pb-2'
+        }`}
+      >
+        {evenPanelBody}
+      </div>,
+      document.body,
     )
 
   let stage: ReactNode
@@ -5753,6 +5975,15 @@ function SheetViewer({
         ? Number(drawing.dataset.cssWidth) / Number(drawing.dataset.cssHeight)
         : pageAspect
       const drags = focused && textTool
+      const rotation = rotationOf(p)
+      const easeRotation = evening && p === shown[0]
+      // Text and the selection rotate as a box; the strokes, within theirs.
+      const rotating: CSSProperties | undefined = rotation
+        ? {
+            rotate: `${rotation.deg}deg`,
+            transformOrigin: `${rotation.x * 100}% ${rotation.y * 100}%`,
+          }
+        : undefined
       return (
         <div
           key={p}
@@ -5773,90 +6004,107 @@ function SheetViewer({
             ghosts={ghostsOn}
             aspect={aspect}
             look={pageLook}
+            rotation={rotation}
+            easeRotation={easeRotation}
             // In Annotate with no tool, a faint mark brings its layer
             // back; with a tool picked, a touch there marks.
           />
-          <TextMarks
-            marks={marks.filter(
-              (m): m is TextMark => m.kind === 'text' && m.id !== textEdit?.original?.id,
-            )}
-            hidden={hiddenLayers}
-            ghosts={ghostsOn}
-            look={pageLook}
-            drag={textDrag}
-            selected={focused ? selectedIds : []}
-            shift={focused ? selectDrag : null}
-            onDragStart={drags ? () => finishText() : undefined}
-            onDragMove={drags ? (id, dx, dy) => setTextDrag({ id, dx, dy }) : undefined}
-            onDragEnd={
-              drags
-                ? (m, dx, dy, moved) => {
-                    setTextDrag(null)
-                    if (moved) moveText(m, dx, dy)
-                    else editText(m)
-                  }
-                : undefined
-            }
-            onDragCancel={drags ? () => setTextDrag(null) : undefined}
+          <div
+            className={`pointer-events-none absolute inset-0 ${easeRotation ? 'transition-[rotate] duration-200 ease-out motion-reduce:transition-none' : ''}`}
+            style={rotating}
           >
-            {/* The Trim mode's frame, on the page it shows. */}
-            {trimming && p === shown[0] && <TrimFrame box={trimBox} onChange={setTrimBox} />}
-            {/* The Note Size mode's ruler, on the page it shows; its
-                magnifier reads the sharp page. */}
-            {noting && p === shown[0] && (
-              <StaffRulerOverlay ruler={shownRuler} onChange={changeRuler} src={pageUrl(p)} />
-            )}
-            {/* The text box: mounted while the Text tool is picked (see
+            <TextMarks
+              marks={marks.filter(
+                (m): m is TextMark => m.kind === 'text' && m.id !== textEdit?.original?.id,
+              )}
+              hidden={hiddenLayers}
+              ghosts={ghostsOn}
+              look={pageLook}
+              drag={textDrag}
+              selected={focused ? selectedIds : []}
+              shift={focused ? selectDrag : null}
+              onDragStart={drags ? () => finishText() : undefined}
+              onDragMove={drags ? (id, dx, dy) => setTextDrag({ id, dx, dy }) : undefined}
+              onDragEnd={
+                drags
+                  ? (m, dx, dy, moved) => {
+                      setTextDrag(null)
+                      if (moved) moveText(m, dx, dy)
+                      else editText(m)
+                    }
+                  : undefined
+              }
+              onDragCancel={drags ? () => setTextDrag(null) : undefined}
+              rotation={rotation}
+            >
+              {/* The Trim mode's frame, on the page it shows. */}
+              {trimming && p === shown[0] && <TrimFrame box={trimBox} onChange={setTrimBox} />}
+              {/* The text box: mounted while the Text tool is picked (see
                   openTextBox), shown while one is open. It sizes itself to
                   what's typed (the grid's ::after copy), up to the page's
                   right edge, where it wraps. */}
-            {focused && annotating && tool === 'text' && (
-              <div
-                ref={textWrapRef}
-                data-value={textEdit?.text ?? ''}
-                onPointerDown={(event) => event.stopPropagation()}
-                onPointerUp={(event) => event.stopPropagation()}
-                className="pointer-events-auto absolute inline-grid w-max font-hand after:invisible after:whitespace-pre-wrap after:content-[attr(data-value)_'_'] after:[grid-area:1/1] after:[overflow-wrap:anywhere]"
-                style={{
-                  ...(textEdit ? textBoxStyle(textEdit) : { left: 0, top: 0 }),
-                  visibility: textEdit ? 'visible' : 'hidden',
-                  lineHeight: TEXT_LINE_HEIGHT,
-                  outline: `1.5px dashed ${textEdit ? layerColor(textEdit.layer, pageLook) : 'transparent'}`,
-                  outlineOffset: '0.25em',
-                  borderRadius: '0.15em',
-                }}
-              >
-                <textarea
-                  ref={textFieldRef}
-                  rows={1}
-                  value={textEdit?.text ?? ''}
-                  onChange={(event) =>
-                    textEdit && setTextEdit({ ...textEdit, text: event.target.value })
-                  }
-                  onKeyDown={(event) => {
-                    // Esc or Shift+Enter (as in the app's edit windows)
-                    // finishes the box, keeping it, like a tap elsewhere;
-                    // plain Enter starts a new line.
-                    if (event.key === 'Escape' || (event.key === 'Enter' && event.shiftKey)) {
-                      event.preventDefault()
-                      finishText()
-                    }
-                  }}
-                  aria-label="Text mark"
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  className="min-w-[0.6em] resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre-wrap outline-none [font:inherit] [grid-area:1/1] [overflow-wrap:anywhere]"
+              {focused && annotating && tool === 'text' && (
+                <div
+                  ref={textWrapRef}
+                  data-value={textEdit?.text ?? ''}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onPointerUp={(event) => event.stopPropagation()}
+                  className="pointer-events-auto absolute inline-grid w-max font-hand after:invisible after:whitespace-pre-wrap after:content-[attr(data-value)_'_'] after:[grid-area:1/1] after:[overflow-wrap:anywhere]"
                   style={{
-                    color: textEdit ? layerColor(textEdit.layer, pageLook) : undefined,
-                    fontStyle: textEdit?.italic ? 'italic' : undefined,
+                    ...(textEdit ? textBoxStyle(textEdit) : { left: 0, top: 0 }),
+                    visibility: textEdit ? 'visible' : 'hidden',
+                    lineHeight: TEXT_LINE_HEIGHT,
+                    outline: `1.5px dashed ${textEdit ? layerColor(textEdit.layer, pageLook) : 'transparent'}`,
+                    outlineOffset: '0.25em',
+                    borderRadius: '0.15em',
                   }}
-                />
-              </div>
-            )}
-          </TextMarks>
-          {focused &&
-            selectBox &&
-            selectionMarks(selectBox, drawing ? Number(drawing.dataset.cssHeight) : 0)}
+                >
+                  <textarea
+                    ref={textFieldRef}
+                    rows={1}
+                    value={textEdit?.text ?? ''}
+                    onChange={(event) =>
+                      textEdit && setTextEdit({ ...textEdit, text: event.target.value })
+                    }
+                    onKeyDown={(event) => {
+                      // Esc or Shift+Enter (as in the app's edit windows)
+                      // finishes the box, keeping it, like a tap elsewhere;
+                      // plain Enter starts a new line.
+                      if (event.key === 'Escape' || (event.key === 'Enter' && event.shiftKey)) {
+                        event.preventDefault()
+                        finishText()
+                      }
+                    }}
+                    aria-label="Text mark"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    className="min-w-[0.6em] resize-none overflow-hidden border-0 bg-transparent p-0 whitespace-pre-wrap outline-none [font:inherit] [grid-area:1/1] [overflow-wrap:anywhere]"
+                    style={{
+                      color: textEdit ? layerColor(textEdit.layer, pageLook) : undefined,
+                      fontStyle: textEdit?.italic ? 'italic' : undefined,
+                    }}
+                  />
+                </div>
+              )}
+            </TextMarks>
+            {focused &&
+              selectBox &&
+              selectionMarks(selectBox, drawing ? Number(drawing.dataset.cssHeight) : 0)}
+          </div>
+          {/* Even Out Pages' level lines and ruler, on the page it shows:
+              always level, the page rotating under them. The magnifier reads
+              the sharp page. */}
+          {evening && p === shown[0] && (
+            <>
+              <LevelLines show={leveling} />
+              <StaffRulerOverlay
+                ruler={shownRuler}
+                onChange={changeRuler}
+                src={pageUrl(p)}
+                rotation={rotation?.deg}
+              />
+            </>
+          )}
         </div>
       )
     }
@@ -5889,6 +6137,11 @@ function SheetViewer({
                 src={url}
                 width={t ? t.page.width : cells.width}
                 height={t ? t.page.height : cells.height}
+                rotated={
+                  t && evenOut.rotations[p]
+                    ? JSON.stringify({ deg: evenOut.rotations[p], frame: trims[p] ?? FULL_PAGE })
+                    : ''
+                }
                 delay={sliding && !shown.includes(p) ? SLIDE_SETTLE_MS : 0}
                 onReady={(drawing) => {
                   setReady((r) => ({ ...r, [url]: drawing }))
@@ -5917,6 +6170,8 @@ function SheetViewer({
                       sharp={zoomed && shown.includes(p)}
                       lift={p === markPage ? lift : 0}
                       mirror={`${pieceId}:${p}`}
+                      rotation={rotationOf(p)?.deg ?? 0}
+                      easeRotation={evening}
                     />,
                   )}
                 </div>
@@ -5968,13 +6223,18 @@ function SheetViewer({
       clearSelection()
       return true
     }
-    // In the Trim and Note Size modes, Esc is Cancel.
+    // Even Out Pages' panel closes first; then, there and in the Trim mode,
+    // Esc is Cancel.
+    if (evenPanel) {
+      setEvenPanel(false)
+      return true
+    }
     if (trimming) {
       cancelTrim()
       return true
     }
-    if (noting) {
-      setNoteDraft(null)
+    if (evening) {
+      if (!evenOutMutation.isPending) leaveEvenOut()
       return true
     }
     // In Annotate (a panel already closed above) Esc leaves it — a tool is
@@ -6258,8 +6518,8 @@ function SheetViewer({
         <div className="relative z-40">
           {trimming ? (
             trimBar
-          ) : noting ? (
-            noteBar
+          ) : evening ? (
+            evenBar
           ) : annotating && !toolsInline ? (
             // Annotate without room for the tools in this row (under 720px,
             // phones included): exit, the page cyclers and Done, the tools
@@ -6507,16 +6767,51 @@ function SheetViewer({
             the edge of your screen.
           </div>
         )}
-        {/* The Note Size mode's advice, until the ruler first moves. */}
-        {noting && noteAdvice && (
-          <div className="pointer-events-none absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
-            Lay the ruler on a staff, then stretch it until its five lines sit on the staff’s lines.
+        {/* Even Out Pages' advice, at the top by the buttons it's about, until
+            the first one's used; a message there takes its place. */}
+        {evening && evenAdvice && !evenPanel && !hint && (
+          <div className="pointer-events-none absolute top-4 left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
+            {/* The wand rather than the button's words, which the narrowest
+                phones leave out. */}
+            <span className="block text-balance">
+              Tap <IconWand size={16} className="mx-0.5 inline align-[-3px]" aria-label="Auto" /> to{' '}
+              {shownCount > 1
+                ? 'straighten every page and match their note sizes.'
+                : 'straighten the page and measure its notes.'}
+            </span>
+            <span className="mt-1 block text-balance text-white/80">
+              To adjust a page by hand, tap{' '}
+              <span className="font-medium text-white">{adjustName}</span>, or stretch the ruler to
+              fit a staff.
+            </span>
+          </div>
+        )}
+        {/* A size just set by hand, offered to every page (in the panel
+            while that's open). */}
+        {evening && !evenPanel && sizeOffer === evenPage && shownCount > 1 && (
+          <div
+            className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-10 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center rounded-full bg-scrim/90 pl-4 text-sm text-white"
+            onPointerDown={(event) => event.stopPropagation()}
+            onPointerUp={(event) => event.stopPropagation()}
+          >
+            Page {viewerNumber(evenPage)} only
+            <button
+              type="button"
+              data-hit
+              onClick={giveSizeToAllPages}
+              className="h-12 cursor-pointer px-4 font-semibold underline underline-offset-2"
+            >
+              Use on all pages
+            </button>
           </div>
         )}
         {hint && (
           <div
             key={hint.id}
-            className={`pointer-events-none absolute ${showBar ? 'top-16' : 'top-4'} left-1/2 z-10 -translate-x-1/2 rounded-full bg-scrim/90 px-4 py-2 text-sm whitespace-nowrap text-white`}
+            className={`pointer-events-none absolute ${
+              // Clear of Even Out Pages' panel, which hangs from the bar.
+              evenPanel && tier !== 'phone' ? 'bottom-4' : showBar ? 'top-16' : 'top-4'
+            } left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-[20px] bg-scrim/90 px-4 py-2 text-center text-sm text-balance text-white`}
           >
             {hint.text}
           </div>
@@ -6527,6 +6822,7 @@ function SheetViewer({
           {zoomedBar}
         </div>
       )}
+      {evenPanelCard}
       {canEdit && piece && pieceId !== null && (
         <ManagePagesModal
           open={managePagesOpen}
@@ -6598,6 +6894,7 @@ function PageDrawing({
   src,
   width,
   height,
+  rotated = '',
   delay = 0,
   onReady,
   onError,
@@ -6605,6 +6902,9 @@ function PageDrawing({
   src: string
   width: number
   height: number
+  // Drawn rotated (Even Out Pages): a RotatedPage as JSON, so it only redraws
+  // when it really changes; empty for a page that isn't.
+  rotated?: string
   // Waits this long before starting (ms): sliding, a page joining the
   // window is drawn after the slide, never during it.
   delay?: number
@@ -6646,17 +6946,23 @@ function PageDrawing({
         const cssWidth = Math.floor(img.width * scale)
         const cssHeight = Math.floor(img.height * scale)
         const canvas = document.createElement('canvas')
-        const context = canvas.getContext('2d')
-        if (!context) throw new Error('no canvas')
-        canvas.width = Math.round(cssWidth * dpr)
-        canvas.height = Math.round(cssHeight * dpr)
-        context.imageSmoothingQuality = 'high'
-        context.drawImage(img, 0, 0, canvas.width, canvas.height)
+        const margin = drawPage(
+          canvas,
+          img,
+          Math.round(cssWidth * dpr),
+          Math.round(cssHeight * dpr),
+          rotated ? (JSON.parse(rotated) as RotatedPage) : null,
+        )
+        canvas.dataset.rotated = rotated
+        canvas.dataset.marginX = String(margin.x / dpr)
+        canvas.dataset.marginY = String(margin.y / dpr)
         canvas.dataset.cssWidth = String(cssWidth)
         canvas.dataset.cssHeight = String(cssHeight)
         canvas.dataset.areaWidth = String(width)
         canvas.dataset.areaHeight = String(height)
         canvas.dataset.aspect = String(img.width / img.height)
+        // Pages are 300ppi, so the paper's height in millimeters.
+        canvas.dataset.mm = String((img.height / 300) * 25.4)
         img.close()
         drawn = canvas
         callbacks.current.onReady(canvas)
@@ -6673,7 +6979,7 @@ function PageDrawing({
         drawn.height = 0
       }
     }
-  }, [src, width, height])
+  }, [src, width, height, rotated])
   return null
 }
 
@@ -6698,6 +7004,8 @@ function ShownPage({
   sharp,
   lift,
   mirror,
+  rotation,
+  easeRotation,
 }: {
   drawing: HTMLCanvasElement
   src: string
@@ -6708,6 +7016,11 @@ function ShownPage({
   // The marks layer's box for this page (its data-marks-for value), kept
   // on exactly the page's size and place.
   mirror: string
+  // How far the page is rotated (Even Out Pages), in degrees. The drawing is
+  // usually drawn that way; what it lacks (while the rotation is being set, or
+  // until a new drawing lands) is made up by rotating it on screen.
+  rotation: number
+  easeRotation: boolean
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLCanvasElement>(null)
@@ -6756,19 +7069,38 @@ function ShownPage({
         box.style.left = `${snap(area.left, area.width, width)}px`
         box.style.top = `${snap(area.top, area.height, height)}px`
       }
+      // A rotated drawing can reach past the page's edges.
+      const canvas = ref.current
+      if (canvas) {
+        const k = width / Number(drawing.dataset.cssWidth)
+        const x = Number(drawing.dataset.marginX) * k
+        const y = Number(drawing.dataset.marginY) * k
+        canvas.style.left = `${-x}px`
+        canvas.style.top = `${-y}px`
+        canvas.style.width = `${width + 2 * x}px`
+        canvas.style.height = `${height + 2 * y}px`
+      }
     }
     place()
     const observer = new ResizeObserver(place)
     observer.observe(parent)
     return () => observer.disconnect()
   }, [drawing, mirror])
+  const drawnRotated = drawing.dataset.rotated
+    ? (JSON.parse(drawing.dataset.rotated) as RotatedPage)
+    : null
+  const about = drawnRotated && rotationAbout(drawnRotated.frame, drawnRotated.deg)
+  const lacks = rotation - (drawnRotated?.deg ?? 0)
   return (
     <div
       ref={wrapRef}
-      className="absolute transition-transform duration-200 ease-out motion-reduce:transition-none"
-      style={{ transform: lift ? `translateY(${-lift}px)` : undefined }}
+      className={`absolute duration-200 ease-out motion-reduce:transition-none ${easeRotation ? 'transition-[transform,rotate]' : 'transition-transform'}`}
+      style={{
+        transform: lift ? `translateY(${-lift}px)` : undefined,
+        rotate: lacks ? `${lacks}deg` : undefined,
+      }}
     >
-      <canvas ref={ref} role="img" aria-label={label} className="block h-full w-full" />
+      <canvas ref={ref} role="img" aria-label={label} className="absolute block" />
       {/* Transparent until it loads, so the drawing shows meanwhile. */}
       {sharp && (
         <img
@@ -6777,6 +7109,15 @@ function ShownPage({
           aria-hidden
           draggable={false}
           className="absolute inset-0 block h-full w-full"
+          style={
+            about && drawnRotated
+              ? {
+                  clipPath: `inset(${drawnRotated.frame.top * 100}% ${(1 - drawnRotated.frame.right) * 100}% ${(1 - drawnRotated.frame.bottom) * 100}% ${drawnRotated.frame.left * 100}%)`,
+                  rotate: `${about.deg}deg`,
+                  transformOrigin: `${about.x * 100}% ${about.y * 100}%`,
+                }
+              : undefined
+          }
         />
       )}
     </div>

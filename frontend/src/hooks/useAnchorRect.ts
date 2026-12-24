@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useState, type CSSProperties, type RefObject } from 'react'
+import { isWebKit } from '../lib/webkit'
 
 export interface AnchorRect {
   top: number
@@ -7,19 +8,6 @@ export interface AnchorRect {
   right: number
   width: number
 }
-
-// WebKit (every iPhone/iPad browser: Safari, Orion, Chrome for iOS, and
-// desktop Safari) draws a position: fixed element relative to the visual
-// viewport, but getBoundingClientRect measures against the layout viewport,
-// leaving out visualViewport.offsetTop/offsetLeft (WebKit bug 257375). Once
-// the on-screen keyboard (or a pinch-zoom) pans the visual viewport, a
-// panel placed straight from the rect drifts off its anchor by that offset,
-// so it's added back there. Blink (Chrome on Android) measures and draws in
-// the same space and must not get it; outside a pan the offset is 0 anyway.
-const isWebKit =
-  typeof navigator !== 'undefined' &&
-  /AppleWebKit/.test(navigator.userAgent) &&
-  !/Chrome\/|Chromium|Android/.test(navigator.userAgent)
 
 // How long the anchor must sit still before the frame loop stops.
 const SETTLE_MS = 500
@@ -65,6 +53,15 @@ export function useAnchorRect(
       const el = ref.current
       if (el) {
         const r = el.getBoundingClientRect()
+        // WebKit (every iPhone/iPad browser: Safari, Orion, Chrome for iOS, and
+        // desktop Safari) draws a position: fixed element relative to the visual
+        // viewport, but getBoundingClientRect measures against the layout viewport,
+        // leaving out visualViewport.offsetTop/offsetLeft (WebKit bug 257375). Once
+        // the on-screen keyboard (or a pinch-zoom) pans the visual viewport, a
+        // panel placed straight from the rect drifts off its anchor by that offset,
+        // so it's added back there (isWebKit). Blink (Chrome on Android) measures and
+        // draws in the same space and must not get it; outside a pan the offset is 0
+        // anyway.
         const vv = isWebKit ? window.visualViewport : null
         const dy = vv?.offsetTop ?? 0
         const dx = vv?.offsetLeft ?? 0

@@ -581,7 +581,10 @@ func (s *Server) handleReplacePieceFile(w http.ResponseWriter, r *http.Request) 
 		if err := repo.SetPageTrimsOff(r.Context(), tx, id, false); err != nil {
 			return err
 		}
-		// And its note sizes measured the old file's staves.
+		// And Even Out Pages measured the old file's staves.
+		if err := repo.SetPageRotations(r.Context(), tx, id, nil); err != nil {
+			return err
+		}
 		if err := repo.SetNoteSizes(r.Context(), tx, id, repo.NoteSizes{}); err != nil {
 			return err
 		}
@@ -817,11 +820,16 @@ func (s *Server) handleSetPieceTrims(w http.ResponseWriter, r *http.Request) {
 	api.WriteData(w, http.StatusOK, resp)
 }
 
-// handleSetPieceNoteSizes saves Adjust Note Size: the space between staff
-// lines for all pages and any page measured on its own, replacing what was
-// there. Library data shared by everyone, so it needs edit, like Trim
-// Margins.
-func (s *Server) handleSetPieceNoteSizes(w http.ResponseWriter, r *http.Request) {
+type setEvenOutRequest struct {
+	Rotations repo.PageRotations `json:"rotations"`
+	Sizes     repo.NoteSizes     `json:"sizes"`
+}
+
+// handleSetPieceEvenOut saves Even Out Pages, both parts at once: how far
+// each crooked page is rotated, and the space between staff lines for all
+// pages and any page measured on its own, replacing what was there. Library
+// data shared by everyone, so it needs edit, like Trim Margins.
+func (s *Server) handleSetPieceEvenOut(w http.ResponseWriter, r *http.Request) {
 	user, ok := s.requirePermission(w, r, models.PermissionEdit)
 	if !ok {
 		return
@@ -831,7 +839,7 @@ func (s *Server) handleSetPieceNoteSizes(w http.ResponseWriter, r *http.Request)
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "invalid piece id")
 		return
 	}
-	var req repo.NoteSizes
+	var req setEvenOutRequest
 	if err := decodeJSON(r, &req); err != nil {
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "invalid request body: "+err.Error())
 		return
@@ -843,15 +851,25 @@ func (s *Server) handleSetPieceNoteSizes(w http.ResponseWriter, r *http.Request)
 		if err != nil {
 			return err
 		}
-		if !req.Valid(p.PageCount) {
+		if !req.Rotations.Valid(p.PageCount) {
 			return api.ValidationErrors{{
-				Field: "noteSizes",
+				Field: "rotations",
+				Message: fmt.Sprintf("each rotation needs a page from 1 to %d and up to %.0f degrees either way, not 0",
+					p.PageCount, repo.PageRotationMax),
+			}}
+		}
+		if !req.Sizes.Valid(p.PageCount) {
+			return api.ValidationErrors{{
+				Field: "sizes",
 				Message: fmt.Sprintf("each measurement needs a space from %.3f to %.4f of the page's height, "+
 					"pages from 1 to %d, and a measurement for all pages before any page's own",
 					repo.NoteSizeMin, repo.NoteSizeMax, p.PageCount),
 			}}
 		}
-		if err := repo.SetNoteSizes(r.Context(), tx, id, req); err != nil {
+		if err := repo.SetPageRotations(r.Context(), tx, id, req.Rotations); err != nil {
+			return err
+		}
+		if err := repo.SetNoteSizes(r.Context(), tx, id, req.Sizes); err != nil {
 			return err
 		}
 		p.UpdatedAt = time.Now().UTC()

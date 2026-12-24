@@ -47,7 +47,7 @@ export function trimmedAspect(pageAspect: number, extent: { width: number; heigh
 
 /** Where a trimmed page goes in its slot (a box of trimmedAspect's shape):
  * every page at the one scale the extent sets (times its own `scale`, from
- * Note Size), its frame centered. `clip` is the frame in the slot's
+ * Even Out Pages), its frame centered. `clip` is the frame in the slot's
  * pixels; `page` the whole page image in the clip's pixels (mostly outside
  * it, so the clip hides the trimmed-away part, marks included). */
 export function placeTrimmed(

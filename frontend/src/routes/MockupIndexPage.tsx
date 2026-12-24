@@ -211,11 +211,13 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/sheet-viewer',
         name: 'Sheet Viewer',
-        note: 'The full-screen practice and performance mode on a piece you pick: toolbar, tap zones and keys, clock, metronome, Info, Practice Notes, Display (more pages on bigger screens, Piece Preparation: skipped pages, trimming, note size), the Practice List and Annotate. Benedictus opens past its cover. The Mockup panel picks the piece, theme and entry point.',
+        note: 'The full-screen practice and performance mode on a piece you pick: toolbar, tap zones and keys, clock, metronome, Info, Practice Notes, Display (more pages on bigger screens, Piece Preparation: skipped pages, trimming, evening out), the Practice List and Annotate. Benedictus opens past its cover. The Mockup panel picks the piece, theme and entry point.',
         testing: [
           "In Chrome's full screen, Esc closes a panel, then arms Exit; F leaves full screen.",
-          'Note size on an iPad (real viewer): ruler handles and the magnifier under a finger.',
-          'Give one page its own smaller size: after Done its notes match the other pages.',
+          'Even out pages on an iPad (real viewer): Auto, the ruler and magnifier under a finger, sharpness after Done.',
+          'Display, step 3, Even out pages (trim first; real viewer too): Auto all pages on a crooked scan, such as Allegro.',
+          'Adjust page opens a panel for fixing a page by hand (at the foot on a phone); a dot marks adjusted pages.',
+          'Annotate a straightened page: marks land where you draw and stay on the music.',
           'Screen stays awake over your home-network address: leave a page open past auto-lock, Low Power Mode too.',
           'Select (S in Annotate): loop around marks or tap one, then drag, recolor, duplicate or delete.',
           'Select on an iPad (real viewer too) with a Pencil and a finger: loops, taps and drags.',

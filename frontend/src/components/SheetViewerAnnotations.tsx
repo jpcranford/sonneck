@@ -8,6 +8,7 @@ import {
   type StrokeMark,
   type TextMark,
 } from '../lib/sheetViewerMarks'
+import { rotatedBack, type DrawnRotation } from '../lib/sheetViewerRotation'
 import { layerColor, textBoxStyle, type PageLook } from '../lib/sheetViewerTools'
 
 // The Sheet Viewer's annotation layer (routes/SheetViewerPage.tsx): the
@@ -33,6 +34,7 @@ export function TextMarks({
   onDragMove,
   onDragEnd,
   onDragCancel,
+  rotation = null,
   children,
 }: {
   marks: TextMark[]
@@ -51,6 +53,9 @@ export function TextMarks({
   onDragMove?: (id: string, dx: number, dy: number) => void
   onDragEnd?: (m: TextMark, dx: number, dy: number, moved: boolean) => void
   onDragCancel?: () => void
+  // How far the page is rotated, for a drag across it (the caller rotates this
+  // container).
+  rotation?: DrawnRotation | null
   children?: ReactNode
 }) {
   const press = useRef<{ x: number; y: number; moved: boolean; dx: number; dy: number } | null>(
@@ -105,14 +110,15 @@ export function TextMarks({
               live
                 ? (event) => {
                     const p = press.current
-                    const page = event.currentTarget.parentElement?.getBoundingClientRect()
-                    if (!p || !page?.width) return
+                    const page = event.currentTarget.parentElement
+                    if (!p || !page?.offsetWidth) return
                     const mx = event.clientX - p.x
                     const my = event.clientY - p.y
                     if (!p.moved && Math.hypot(mx, my) < 8) return
                     p.moved = true
-                    p.dx = mx / page.width
-                    p.dy = my / page.height
+                    const [dx, dy] = rotatedBack(rotation, mx, my)
+                    p.dx = dx / page.offsetWidth
+                    p.dy = dy / page.offsetHeight
                     onDragMove?.(m.id, p.dx, p.dy)
                   }
                 : undefined
@@ -170,6 +176,8 @@ export function PageMarks({
   ghosts,
   aspect,
   look,
+  rotation = null,
+  easeRotation = false,
 }: {
   marks: Mark[]
   live: StrokeMark | null
@@ -185,66 +193,91 @@ export function PageMarks({
   ghosts: boolean
   aspect: number
   look: PageLook
+  // Rotated with the page (Even Out Pages), eased while it's being adjusted.
+  rotation?: DrawnRotation | null
+  easeRotation?: boolean
 }) {
   const w = MARKS_W
   const h = w / aspect
   const shown = ghosts ? marks : marks.filter((m) => !hidden.includes(m.layer))
+  // Rotated in here, not by rotating the drawing's own box: in Chrome that
+  // makes a highlighter mark cover the notes instead of multiplying with
+  // the page. Unclipped, since a rotated mark can pass the page's edge.
+  const rotating =
+    rotation || easeRotation
+      ? {
+          transform: `rotate(${rotation?.deg ?? 0}deg)`,
+          transformBox: 'view-box' as const,
+          transformOrigin: `${(rotation?.x ?? 0.5) * 100}% ${(rotation?.y ?? 0.5) * 100}%`,
+        }
+      : undefined
   return (
     <>
       {/* Strokes only; text marks are real text (TextMarks). */}
       <svg
         viewBox={`0 0 ${w} ${h}`}
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className={`pointer-events-none absolute inset-0 h-full w-full ${rotating ? 'overflow-visible' : ''}`}
         aria-hidden="true"
       >
-        {shown.map((m) => {
-          if (m.kind !== 'stroke') return null
-          const picked = selected.includes(m.id)
-          return (
-            <g
-              key={m.id}
-              transform={picked && shift ? `translate(${shift[0] * w} ${shift[1] * h})` : undefined}
-            >
-              <MarkShape
-                mark={m}
-                ghost={hidden.includes(m.layer)}
-                look={look}
-                aspect={aspect}
-                glow={picked}
-              />
-            </g>
-          )
-        })}
-        {lasso && lasso.length > 1 && (
-          <path
-            d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
-            style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
-            fillOpacity={0.06}
-            strokeWidth={2}
-            strokeDasharray="7 5"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-          />
-        )}
-        {live && (
-          <MarkShape
-            mark={live}
-            ghost={hidden.includes(live.layer)}
-            look={look}
-            aspect={aspect}
-            live
-          />
-        )}
-        {eraserAt && (
-          <circle
-            cx={eraserAt[0] * w}
-            cy={eraserAt[1] * h}
-            r={eraserRadius * w}
-            fill="rgb(122 116 110 / 0.12)"
-            stroke="#7a746e"
-            strokeWidth={1.5}
-          />
-        )}
+        <g
+          style={rotating}
+          className={
+            easeRotation
+              ? 'transition-transform duration-200 ease-out motion-reduce:transition-none'
+              : undefined
+          }
+        >
+          {shown.map((m) => {
+            if (m.kind !== 'stroke') return null
+            const picked = selected.includes(m.id)
+            return (
+              <g
+                key={m.id}
+                transform={
+                  picked && shift ? `translate(${shift[0] * w} ${shift[1] * h})` : undefined
+                }
+              >
+                <MarkShape
+                  mark={m}
+                  ghost={hidden.includes(m.layer)}
+                  look={look}
+                  aspect={aspect}
+                  glow={picked}
+                />
+              </g>
+            )
+          })}
+          {lasso && lasso.length > 1 && (
+            <path
+              d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
+              style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+              fillOpacity={0.06}
+              strokeWidth={2}
+              strokeDasharray="7 5"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
+          {live && (
+            <MarkShape
+              mark={live}
+              ghost={hidden.includes(live.layer)}
+              look={look}
+              aspect={aspect}
+              live
+            />
+          )}
+          {eraserAt && (
+            <circle
+              cx={eraserAt[0] * w}
+              cy={eraserAt[1] * h}
+              r={eraserRadius * w}
+              fill="rgb(122 116 110 / 0.12)"
+              stroke="#7a746e"
+              strokeWidth={1.5}
+            />
+          )}
+        </g>
       </svg>
     </>
   )

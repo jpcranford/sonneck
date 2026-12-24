@@ -247,7 +247,7 @@ func New(db *sql.DB, cfg *config.Config, logger *slog.Logger, frontend fs.FS, sc
 	mux.HandleFunc("PUT /api/pieces/{id}/skipped-pages", s.handleSetPieceSkippedPages)
 	mux.HandleFunc("PUT /api/pieces/{id}/page-trims", s.handleSetPieceTrims)
 	mux.HandleFunc("DELETE /api/pieces/{id}/page-trims", s.handleResetPieceTrims)
-	mux.HandleFunc("PUT /api/pieces/{id}/note-sizes", s.handleSetPieceNoteSizes)
+	mux.HandleFunc("PUT /api/pieces/{id}/even-out", s.handleSetPieceEvenOut)
 	mux.HandleFunc("PATCH /api/pieces/{id}/practice-status", s.handleSetPiecePracticeStatus)
 	mux.HandleFunc("PATCH /api/pieces/{id}/user-notes", s.handleSetPieceUserNotes)
 	mux.HandleFunc("GET /api/pieces/{id}/practiced", s.handleGetPracticed)

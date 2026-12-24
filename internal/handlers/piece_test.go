@@ -1180,7 +1180,7 @@ func TestSetPieceTrims(t *testing.T) {
 	}
 }
 
-func TestSetPieceNoteSizes(t *testing.T) {
+func TestSetPieceEvenOut(t *testing.T) {
 	h := newTestServer(t)
 	dir := t.TempDir()
 	path := dir + "/piece.pdf"
@@ -1189,51 +1189,80 @@ func TestSetPieceNoteSizes(t *testing.T) {
 		All   *float64           `json:"all"`
 		Pages map[string]float64 `json:"pages"`
 	}
-	var piece struct {
-		ID        int64 `json:"id"`
-		NoteSizes sizes `json:"noteSizes"`
+	type evenOut struct {
+		ID            int64              `json:"id"`
+		PageRotations map[string]float64 `json:"pageRotations"`
+		NoteSizes     sizes              `json:"noteSizes"`
 	}
+	var piece evenOut
 	decodeData(t, recordRequest(h, multipartUpload(t, "/api/pieces", "piece.pdf", readAll(t, path))), &piece)
-	if piece.NoteSizes.All != nil || piece.NoteSizes.Pages == nil || len(piece.NoteSizes.Pages) != 0 {
-		t.Fatalf("new piece: %+v, want no measurements and an empty pages map", piece.NoteSizes)
+	if piece.NoteSizes.All != nil || piece.NoteSizes.Pages == nil || len(piece.NoteSizes.Pages) != 0 ||
+		piece.PageRotations == nil || len(piece.PageRotations) != 0 {
+		t.Fatalf("new piece: %+v, want no measurements or rotations, and empty maps", piece)
 	}
-	url := apiPiecesURL(piece.ID) + "/note-sizes"
+	get := func() evenOut {
+		var p evenOut
+		decodeData(t, doJSON(t, h, http.MethodGet, apiPiecesURL(piece.ID), nil), &p)
+		return p
+	}
+	url := apiPiecesURL(piece.ID) + "/even-out"
+	good := map[string]any{
+		"rotations": map[string]float64{"1": 0.34, "3": -3},
+		"sizes":     map[string]any{"all": 0.01, "pages": map[string]float64{"3": 0.008}},
+	}
 
-	rec := doJSON(t, h, http.MethodPut, url, map[string]any{"all": 0.01, "pages": map[string]float64{"3": 0.008}})
-	if rec.Code != http.StatusOK {
+	if rec := doJSON(t, h, http.MethodPut, url, good); rec.Code != http.StatusOK {
 		t.Fatalf("set: status %d, body %s", rec.Code, rec.Body.String())
 	}
-	decodeData(t, doJSON(t, h, http.MethodGet, apiPiecesURL(piece.ID), nil), &piece)
-	if piece.NoteSizes.All == nil || *piece.NoteSizes.All != 0.01 || piece.NoteSizes.Pages["3"] != 0.008 || len(piece.NoteSizes.Pages) != 1 {
-		t.Errorf("after set: %+v, want all 0.01 and page 3 at 0.008", piece.NoteSizes)
+	saved := func(when string) {
+		t.Helper()
+		p := get()
+		if p.NoteSizes.All == nil || *p.NoteSizes.All != 0.01 || p.NoteSizes.Pages["3"] != 0.008 || len(p.NoteSizes.Pages) != 1 {
+			t.Errorf("%s: sizes %+v, want all 0.01 and page 3 at 0.008", when, p.NoteSizes)
+		}
+		if p.PageRotations["1"] != 0.34 || p.PageRotations["3"] != -3 || len(p.PageRotations) != 2 {
+			t.Errorf("%s: rotations %v, want page 1 at 0.34 and page 3 at -3", when, p.PageRotations)
+		}
 	}
+	saved("after set")
 
+	rotations := func(m map[string]float64) map[string]any { return map[string]any{"rotations": m} }
+	only := func(m map[string]any) map[string]any { return map[string]any{"sizes": m} }
 	for name, bad := range map[string]map[string]any{
-		"page without all": {"pages": map[string]float64{"1": 0.01}},
-		"page 0":           {"all": 0.01, "pages": map[string]float64{"0": 0.01}},
-		"past the end":     {"all": 0.01, "pages": map[string]float64{"4": 0.01}},
-		"too small":        {"all": 0.0001},
-		"too large":        {"all": 0.2},
+		"rotation on page 0":        rotations(map[string]float64{"0": 1}),
+		"rotation past the end":     rotations(map[string]float64{"4": 1}),
+		"rotation too far":          rotations(map[string]float64{"1": 3.1}),
+		"rotation of nothing":       rotations(map[string]float64{"1": 0}),
+		"size without all":          only(map[string]any{"pages": map[string]float64{"1": 0.01}}),
+		"size on page 0":            only(map[string]any{"all": 0.01, "pages": map[string]float64{"0": 0.01}}),
+		"size past the end":         only(map[string]any{"all": 0.01, "pages": map[string]float64{"4": 0.01}}),
+		"size too small":            only(map[string]any{"all": 0.0001}),
+		"size too large":            only(map[string]any{"all": 0.2}),
+		"good rotations, bad sizes": {"rotations": map[string]float64{"2": 1}, "sizes": map[string]any{"all": 0.2}},
 	} {
 		if rec := doJSON(t, h, http.MethodPut, url, bad); rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: status %d, want 400", name, rec.Code)
 		}
 	}
+	saved("after refused saves")
 
-	// Nothing clears them.
-	piece.NoteSizes = sizes{}
-	decodeData(t, doJSON(t, h, http.MethodPut, url, map[string]any{}), &piece)
-	if piece.NoteSizes.All != nil || len(piece.NoteSizes.Pages) != 0 {
-		t.Errorf("after an empty save: %+v, want none", piece.NoteSizes)
+	// Nothing clears both.
+	if rec := doJSON(t, h, http.MethodPut, url, map[string]any{}); rec.Code != http.StatusOK {
+		t.Fatalf("empty save: status %d", rec.Code)
+	}
+	if p := get(); p.NoteSizes.All != nil || len(p.NoteSizes.Pages) != 0 || len(p.PageRotations) != 0 {
+		t.Errorf("after an empty save: %+v, want none", p)
 	}
 
+	// Piece Preparation's Reset keeps them, as it keeps the trims.
+	doJSON(t, h, http.MethodPut, url, good)
+	doJSON(t, h, http.MethodDelete, apiPiecesURL(piece.ID)+"/page-trims", nil)
+	saved("after Reset")
+
 	// A new file clears them too.
-	doJSON(t, h, http.MethodPut, url, map[string]any{"all": 0.01})
 	writeFixturePDF(t, dir+"/new.pdf", 3)
-	rec = recordRequest(h, multipartUpload(t, apiPiecesURL(piece.ID)+"/replace-file", "new.pdf", readAll(t, dir+"/new.pdf")))
-	piece.NoteSizes = sizes{}
-	decodeData(t, rec, &piece)
-	if piece.NoteSizes.All != nil {
-		t.Errorf("after replace: %+v, want none", piece.NoteSizes)
+	recordRequest(h, multipartUpload(t, apiPiecesURL(piece.ID)+"/replace-file", "new.pdf", readAll(t, dir+"/new.pdf")))
+	if p := get(); p.NoteSizes.All != nil || len(p.PageRotations) != 0 {
+		t.Errorf("after replace: %+v, want none", p)
 	}
 }

@@ -5,7 +5,8 @@ import (
 	"math"
 )
 
-// NoteSizes is a piece's Adjust Note Size measurements (migration 00045):
+// NoteSizes is how large a piece's notes are printed, which Even Out Pages
+// measures (migration 00045):
 // the space between two staff lines as a share of the page's height, for
 // all pages and for any page measured on its own.
 type NoteSizes struct {

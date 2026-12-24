@@ -7,7 +7,7 @@ import {
   apiUpload,
   apiUploadWithStatus,
 } from './client'
-import type { NoteSizes, PageTrim, Piece, PieceWriteRequest } from './types'
+import type { EvenOut, PageTrim, Piece, PieceWriteRequest } from './types'
 import type { MetronomeSettings } from '../lib/metronome'
 
 /**
@@ -174,9 +174,10 @@ export function setPieceTrims(id: number, trims: PageTrim[]): Promise<Piece> {
   return apiPut<Piece>(`/api/pieces/${id}/page-trims`, { trims })
 }
 
-/** Adjust Note Size: the piece's measurements, replacing what was there. */
-export function setPieceNoteSizes(id: number, sizes: NoteSizes): Promise<Piece> {
-  return apiPut<Piece>(`/api/pieces/${id}/note-sizes`, sizes)
+/** Even Out Pages: the piece's page rotations and note sizes together,
+ * replacing what was there. */
+export function setPieceEvenOut(id: number, settings: EvenOut): Promise<Piece> {
+  return apiPut<Piece>(`/api/pieces/${id}/even-out`, settings)
 }
 
 /** Piece Preparation's Reset: the trims switched off but kept, so Trim

@@ -1,19 +1,8 @@
-// Adjust Note Size (Piece Preparation's third step; design B of
-// https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8): how far apart each
-// page's staff lines are printed, measured with a five-line ruler laid on
-// a staff. Until Slice & Reflow, it only evens out note sizes across pages
-// (a scan whose pages came out at different sizes). No markup, so the
-// viewer and its mockup share it.
-
-/** A piece's measurements, each the space between two staff lines as a
- * share of the page's height: one for all pages, and any page measured on
- * its own. */
-export interface NoteSizes {
-  all: number | null
-  pages: Record<number, number>
-}
-
-export const NO_NOTE_SIZES: NoteSizes = { all: null, pages: {} }
+// The staff ruler (Even Out Pages; design B of
+// https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8): a five-line ruler laid
+// on a staff and stretched to fit, which measures how far apart the page's
+// staff lines are printed. Its math, for
+// components/SheetViewerStaffRuler.tsx.
 
 /** The ruler on the page: its top-left corner and its height (top line to
  * bottom line), as shares of the page. Its width is fixed on screen. */
@@ -64,27 +53,4 @@ export function stretchRuler(ruler: StaffRuler, edge: 'top' | 'bottom', dy: numb
   const bottom = ruler.top + ruler.height
   const height = clampHeight(Math.min(ruler.height - dy, bottom))
   return { ...ruler, top: bottom - height, height }
-}
-
-/** A page's measurement: its own, else the piece's, else none. */
-export function noteSizeFor(sizes: NoteSizes, page: number): number | null {
-  return sizes.pages[page] ?? sizes.all
-}
-
-/** How much larger to draw each page so their notes come out one size:
- * the page with the largest notes at 1, a page with notes half as large at
- * 2. All 1 until the piece has been measured. */
-export function noteScales(sizes: NoteSizes, pages: readonly number[]): number[] {
-  const spaces = pages.map((p) => noteSizeFor(sizes, p))
-  if (spaces.some((s) => s === null || s <= 0)) return pages.map(() => 1)
-  const largest = Math.max(...(spaces as number[]))
-  return (spaces as number[]).map((s) => largest / s)
-}
-
-/** How many of the pages from `first` to `last` have a measurement of
- * their own. */
-export function ownSizeCount(sizes: NoteSizes, first: number, last: number): number {
-  let n = 0
-  for (let p = first; p <= last; p++) if (p in sizes.pages) n++
-  return n
 }
