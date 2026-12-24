@@ -195,6 +195,8 @@ DATA_DIR=./data PORT=8080 go run ./cmd/sonneck
 ```
 `DATA_DIR` is required — the process won't start without it. This creates `./data` on first run and applies all migrations automatically; you don't need to run `goose` by hand for local dev. The server listens on `:8080` by default (`PORT` manually specifies it, since it defaults to middle C on some systems). See the README's [Configuration](./README.md#configuration) table for every other env var.
 
+To try something destructive (deletes, file replacement) without risking your library, point `DATA_DIR` at a new empty folder. Copying your database isn't enough: it stores each file's path as it was when uploaded (`data/library/…`), so a server started from the repo root on the copy still deletes the original files.
+
 **Frontend** (in a separate terminal, from `frontend/`):
 ```sh
 npm install
