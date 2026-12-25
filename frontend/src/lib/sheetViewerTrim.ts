@@ -122,6 +122,19 @@ export function isTrimmed(box: TrimBox | undefined) {
   return !!box && (box.left > 0 || box.top > 0 || box.right < 1 || box.bottom < 1)
 }
 
+/** Whether two frames are the same, to a tenth of a pixel on a large page. */
+export const sameFrame = (a: TrimBox, b: TrimBox) =>
+  (['left', 'top', 'right', 'bottom'] as const).every((k) => Math.abs(a[k] - b[k]) < 1e-4)
+
+/** The least width that takes the Trim mode's bar in one row, with only its
+ * icons; narrower, it's two, as on a phone. */
+export const TRIM_ROW_MIN_WIDTH = 720
+
+/** How far above the screen's foot the offer to use a frame on every page sits,
+ * given how far above it the frame's bottom edge is: at the foot, or just over
+ * that edge's handle (48px to grab) when it would cover it. */
+export const offerFoot = (edge: number) => (edge < 88 ? Math.max(edge, 0) + 28 : 12)
+
 const inside = (p: MarkPoint, b: TrimBox) =>
   p[0] >= b.left && p[0] <= b.right && p[1] >= b.top && p[1] <= b.bottom
 

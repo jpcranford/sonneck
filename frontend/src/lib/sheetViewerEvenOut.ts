@@ -141,7 +141,7 @@ export function evenOutStatus(counts: { rotated: number; resized: number }): str
 }
 
 // "page 6", "pages 1 and 2", or just how many when they'd run on.
-const pageList = (pages: number[]) =>
+export const pageList = (pages: number[]) =>
   pages.length === 1
     ? `page ${pages[0]}`
     : pages.length > 4

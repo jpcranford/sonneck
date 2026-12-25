@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react'
+import { useRef, type CSSProperties, type PointerEvent } from 'react'
 import { dragTrim, type TrimBox, type TrimHandle } from '../lib/sheetViewerTrim'
 
 // The Trim mode's frame on the page: the trimmed-away part dimmed, a white
@@ -24,7 +24,16 @@ const TRIM_CURSORS: Record<TrimHandle, string> = {
   'top-right': 'nesw-resize',
   'bottom-left': 'nesw-resize',
 }
-export function TrimFrame({ box, onChange }: { box: TrimBox; onChange: (box: TrimBox) => void }) {
+export function TrimFrame({
+  box,
+  onChange,
+  onDrop,
+}: {
+  box: TrimBox
+  onChange: (box: TrimBox) => void
+  /** A drag that moved the frame ended. */
+  onDrop?: () => void
+}) {
   const rootRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{
     id: number
@@ -34,7 +43,14 @@ export function TrimFrame({ box, onChange }: { box: TrimBox; onChange: (box: Tri
     start: TrimBox
     width: number
     height: number
+    moved: boolean
   } | null>(null)
+  function endDrag(event: PointerEvent) {
+    event.stopPropagation()
+    const moved = drag.current?.moved
+    drag.current = null
+    if (moved) onDrop?.()
+  }
   const pct = (v: number) => `${v * 100}%`
   const frame = {
     left: pct(box.left),
@@ -110,12 +126,14 @@ export function TrimFrame({ box, onChange }: { box: TrimBox; onChange: (box: Tri
                 start: box,
                 width: r.width,
                 height: r.height,
+                moved: false,
               }
             }}
             onPointerMove={(event) => {
               const d = drag.current
               if (!d || d.id !== event.pointerId) return
               event.stopPropagation()
+              d.moved = true
               onChange(
                 dragTrim(
                   d.start,
@@ -125,14 +143,8 @@ export function TrimFrame({ box, onChange }: { box: TrimBox; onChange: (box: Tri
                 ),
               )
             }}
-            onPointerUp={(event) => {
-              event.stopPropagation()
-              drag.current = null
-            }}
-            onPointerCancel={(event) => {
-              event.stopPropagation()
-              drag.current = null
-            }}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
           >
             {mark(handle)}
           </span>

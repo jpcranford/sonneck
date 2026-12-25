@@ -10,6 +10,7 @@ import {
   placeTrimmedInCell,
   trimExtent,
   trimmedAspect,
+  offerFoot,
 } from './sheetViewerTrim'
 
 const LETTER = 612 / 792
@@ -132,5 +133,14 @@ describe('placeTrimmedInCell', () => {
     const p = placeTrimmedInCell({ width: 600, height: 1400 }, box, extent, LETTER)
     expect(p.clip.width).toBe(600)
     expect(Math.abs(p.clip.top + p.clip.height / 2 - 700)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('offerFoot', () => {
+  it('keeps the offer off the bottom handle, which reaches 24px either side', () => {
+    for (const edge of [0, 24, 60, 87, 88, 200]) {
+      const foot = offerFoot(edge)
+      expect(foot >= edge + 24 || foot + 48 <= edge - 24).toBe(true)
+    }
   })
 })

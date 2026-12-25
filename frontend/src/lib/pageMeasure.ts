@@ -234,8 +234,9 @@ export function commonSize(sizes: readonly number[], within = 0.03) {
   return { size: group[Math.floor(group.length / 2)] ?? 0, count: group.length }
 }
 
-/** Measures a page's image by its address, in the browser. */
-export async function measurePageImage(url: string): Promise<PageMeasure | null> {
+/** A page's image as ink (0 is paper, 255 black), by its address, in the
+ * browser. */
+export async function pageInk(url: string) {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`Couldn't load the page (${response.status})`)
   const image = await createImageBitmap(await response.blob())
@@ -253,5 +254,11 @@ export async function measurePageImage(url: string): Promise<PageMeasure | null>
   const ink = new Uint8Array(width * height)
   for (let i = 0, o = 0; i < ink.length; i++, o += 4)
     ink[i] = 255 - (data[o] * 0.299 + data[o + 1] * 0.587 + data[o + 2] * 0.114)
+  return { ink, width, height }
+}
+
+/** Measures a page's image by its address, in the browser. */
+export async function measurePageImage(url: string): Promise<PageMeasure | null> {
+  const { ink, width, height } = await pageInk(url)
   return measurePage(ink, width, height)
 }

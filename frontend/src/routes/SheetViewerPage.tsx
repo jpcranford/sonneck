@@ -19,6 +19,7 @@ import {
   IconArrowForwardUp,
   IconArrowLeft,
   IconArrowRight,
+  IconArrowsMinimize,
   IconCheck,
   IconChevronDown,
   IconChevronLeft,
@@ -120,6 +121,7 @@ import { RULER_WIDTH, StaffRulerOverlay } from '../components/SheetViewerStaffRu
 import { EvenOutPanel, LevelLines } from '../components/SheetViewerEvenOut'
 import { drawPage, type RotatedPage } from '../lib/drawPage'
 import { measurePageImage } from '../lib/pageMeasure'
+import { autoTrimImage, autoTrimMessage } from '../lib/autoTrim'
 import {
   applyMeasured,
   evenOutCounts,
@@ -145,10 +147,13 @@ import {
 import { RULER_START, rulerFor, rulerSpace, type StaffRuler } from '../lib/sheetViewerStaffRuler'
 import {
   FULL_PAGE,
+  TRIM_ROW_MIN_WIDTH,
   TRIMMED_GAP,
   clipStroke,
   isTrimmed,
+  offerFoot,
   placeTrimmedInCell,
+  sameFrame,
   trimExtent,
   trimmedAspect,
   type TrimBox,
@@ -1889,6 +1894,10 @@ function SheetViewer({
   const trims = piece?.pageTrimsOff ? {} : savedTrims
   const [trimDraft, setTrimDraft] = useState<Record<number, TrimBox> | null>(null)
   const [trimAdvice, setTrimAdvice] = useState(false)
+  // The page whose frame was just set by hand (offered to all pages), and how
+  // far Auto all pages has got.
+  const [trimOffer, setTrimOffer] = useState<number | null>(null)
+  const [autoTrimming, setAutoTrimming] = useState<{ done: number; total: number } | null>(null)
   const trimming = trimDraft !== null
   // Even Out Pages (S1 and M3 of
   // https://claude.ai/artifact/8Y17Ajmff4JToSMJCPzgFc;
@@ -2415,13 +2424,20 @@ function SheetViewer({
     if (annotating) leaveAnnotate()
     setMenu(null)
     setTrimDraft({ ...savedTrims })
+    setTrimOffer(null)
     setTrimAdvice(true)
   }
+  // Counts the automatic runs, so one still going when the mode closes is
+  // dropped.
+  const trimRun = useRef(0)
   function cancelTrim() {
+    trimRun.current++
+    setAutoTrimming(null)
     setTrimDraft(null)
   }
   function finishTrim() {
     if (!trimDraft || trimsMutation.isPending) return
+    trimRun.current++
     const kept = Object.fromEntries(
       Object.entries(trimDraft).filter(([, box]) => isTrimmed(box)),
     ) as Record<number, TrimBox>
@@ -2445,6 +2461,7 @@ function SheetViewer({
   function setTrimBox(box: TrimBox) {
     if (!trimDraft) return
     setTrimAdvice(false)
+    setTrimOffer(null)
     const rest = { ...trimDraft }
     delete rest[trimPage]
     setTrimDraft(isTrimmed(box) ? { ...trimDraft, [trimPage]: box } : rest)
@@ -2454,7 +2471,9 @@ function SheetViewer({
     setTrimBox(trimDraft[trimPage - 1] ?? FULL_PAGE)
     flash(`Same as page ${viewerNumber(trimPage - 1)}`)
   }
-  function trimAllLikeThis() {
+  // The frame just set by hand, given to every page (offered once a drag
+  // ends, as Even Out Pages offers a size).
+  function giveFrameToAllPages() {
     if (!trimDraft) return
     const all = { ...trimDraft }
     for (let n = range.first; n <= range.last; n++) {
@@ -2462,7 +2481,59 @@ function SheetViewer({
       else delete all[n]
     }
     setTrimDraft(all)
+    setTrimOffer(null)
     flash(`This frame on all ${shownCount} pages`)
+  }
+  // Auto trim (this page) and Auto all pages: each page's edges drawn in to
+  // the ink inside its own frame (lib/autoTrim.ts), only ever inward, three
+  // pages at a time. A page whose frame moved while it was read is left alone.
+  const trimDraftRef = useRef(trimDraft)
+  useLayoutEffect(() => {
+    trimDraftRef.current = trimDraft
+  })
+  async function autoTrimPages(pages: number[]) {
+    if (!trimDraft || pieceId === null || !piece || autoTrimming) return
+    const version = thumbVersion(piece.fileHash)
+    const before = trimDraft
+    const run = ++trimRun.current
+    setTrimAdvice(false)
+    setTrimOffer(null)
+    setAutoTrimming({ done: 0, total: pages.length })
+    const found: Record<number, TrimBox | null> = {}
+    const waiting = [...pages]
+    let done = 0
+    await Promise.all(
+      [1, 2, 3].map(async () => {
+        for (let n = waiting.shift(); n !== undefined; n = waiting.shift()) {
+          try {
+            found[n] = await autoTrimImage(
+              getPieceThumbnailUrl(pieceId, n, version),
+              before[n] ?? FULL_PAGE,
+            )
+          } catch {
+            // It didn't load: left as it was.
+          }
+          if (trimRun.current !== run) return
+          setAutoTrimming({ done: ++done, total: pages.length })
+        }
+      }),
+    )
+    if (trimRun.current !== run) return
+    setAutoTrimming(null)
+    if (!Object.keys(found).length) {
+      flash(pages.length > 1 ? "Couldn't load the pages" : "Couldn't load the page")
+      return
+    }
+    const next = { ...trimDraftRef.current }
+    for (const n of Object.keys(found).map(Number)) {
+      const from = before[n] ?? FULL_PAGE
+      const box = found[n]
+      if (!sameFrame(next[n] ?? FULL_PAGE, from)) delete found[n]
+      else if (box && !sameFrame(box, from)) next[n] = box
+    }
+    if (!Object.keys(found).length) return
+    setTrimDraft(next)
+    flash(autoTrimMessage(before, found, viewerNumber), pages.length > 1 ? 4500 : undefined)
   }
   // The Even Out Pages mode: its own bar, the page whole and rotated, with a
   // five-line ruler on it for the size of its notes. Each page has its own
@@ -5204,6 +5275,17 @@ function SheetViewer({
     photo.edgeMargin || trimView || preparing
       ? 'p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]'
       : 'pb-[env(safe-area-inset-bottom)]'
+  // How far above the screen's foot (and its home indicator) the Trim mode's
+  // frame ends: the page is centered in the stage, over the 24px margin.
+  const trimEdge = (() => {
+    if (!trimming || !stageBox) return null
+    const drawing = ready[pageUrl(trimPage)]
+    const aspect = drawing
+      ? Number(drawing.dataset.cssWidth) / Number(drawing.dataset.cssHeight)
+      : pageAspect
+    const height = Math.min(stageBox.h, stageBox.w / aspect)
+    return 24 + stageBox.h - ((stageBox.h - height) / 2 + height * trimBox.bottom)
+  })()
   // Text marks take the pointer (tap to edit, drag to move) with the Text
   // tool picked, once the page's marks are in.
   const textTool = annotating && tool === 'text' && !!loadedPages
@@ -5633,7 +5715,7 @@ function SheetViewer({
   const cyclers = lonePage ? (
     <span aria-hidden="true" />
   ) : (
-    <div className="flex items-center">
+    <div data-cyclers className="flex items-center">
       <HitButton
         label="Previous page"
         onClick={() => turn(-1)}
@@ -5641,7 +5723,10 @@ function SheetViewer({
       >
         <IconChevronLeft size={22} />
       </HitButton>
-      <span className="w-[5.5em] text-center text-sm text-ink-soft tabular-nums">
+      <span
+        data-count
+        className="w-[5.5em] shrink-0 whitespace-nowrap text-center text-sm text-ink-soft tabular-nums"
+      >
         {item
           ? `${shown.length > 1 ? `${viewerNumber(shown[0])}\u2013${viewerNumber(shown[shown.length - 1])}` : viewerNumber(shown[0])} / ${shownCount}`
           : ''}
@@ -5689,52 +5774,76 @@ function SheetViewer({
       {doneWord && 'Done'}
     </HitButton>
   )
-  // The Trim mode's bar (design B), in place of the toolbar: its name and
-  // helpers left of the page cyclers, Reset page, Cancel and Done on the
-  // right. The helpers keep as many of their words as fit, Same as previous
-  // losing its own first, then All pages, then Reset page; the cyclers sit in
-  // the middle, moved over only as far as the words need. On a phone, the name
-  // and Cancel/Done, then the helpers beside the cyclers.
+  // The Trim mode's bar (design B), in place of the toolbar: its name and the
+  // two automatic buttons left of the page cyclers; Same as previous, Reset
+  // page, Cancel and Done on the right. The helpers keep as many of their
+  // words as fit, Same as previous losing its own first, then Auto all pages,
+  // Reset page and Auto trim; the cyclers sit in the middle, moved over only
+  // as far as the words need. On a phone, and wherever even the icons don't
+  // fit in one row, the name and Cancel/Done, then the helpers, in the same
+  // order, beside the cyclers.
+  const trimRows = tier === 'phone' || width < TRIM_ROW_MIN_WIDTH
   const [trimRowRef, trimLabels] = useLabelsThatFit<HTMLDivElement>(
-    3,
+    4,
     `${trimming} ${tier} ${width} ${lonePage}`,
   )
-  const [sameWords, allWords, resetWords] = [trimLabels > 2, trimLabels > 1, trimLabels > 0]
-  const helperFace = (words: boolean) => (words ? `${FACE_HOVER} px-3` : '')
-  const trimSame = (
+  const trimHelper = (
+    words: boolean,
+    label: string,
+    short: string,
+    icon: ReactNode,
+    run: () => void,
+    disabled = false,
+  ) => (
     <HitButton
-      label="Same as previous page"
-      onClick={trimLikePrevious}
-      disabled={trimPage <= range.first}
-      inset={sameWords}
-      faceClassName={helperFace(sameWords)}
+      label={label}
+      onClick={run}
+      disabled={disabled}
+      inset={words}
+      faceClassName={words ? `${FACE_HOVER} px-3` : ''}
     >
-      <IconCopy size={20} />
-      {sameWords && 'Same as previous'}
+      {icon}
+      {words && short}
     </HitButton>
   )
-  const trimAll = (
-    <HitButton
-      label="This frame on all pages"
-      onClick={trimAllLikeThis}
-      inset={allWords}
-      faceClassName={helperFace(allWords)}
-    >
-      <IconStack2 size={20} />
-      {allWords && 'All pages'}
-    </HitButton>
+  const trimSame = trimHelper(
+    trimLabels > 3,
+    'Same as previous page',
+    'Same as previous',
+    <IconCopy size={20} />,
+    trimLikePrevious,
+    trimPage <= range.first,
   )
-  const trimReset = (
-    <HitButton
-      label="Reset this page"
-      onClick={() => setTrimBox(FULL_PAGE)}
-      disabled={!isTrimmed(trimBox)}
-      inset={resetWords}
-      faceClassName={helperFace(resetWords)}
-    >
-      <IconRefresh size={20} />
-      {resetWords && 'Reset page'}
-    </HitButton>
+  const trimAuto = trimHelper(
+    trimLabels > 0,
+    'Auto trim this page',
+    'Auto trim',
+    <IconArrowsMinimize size={20} />,
+    () => void autoTrimPages([trimPage]),
+    !!autoTrimming,
+  )
+  // Even Out Pages' wand, for the same job; nothing to add on a lone page.
+  const trimAll =
+    shownCount > 1 &&
+    trimHelper(
+      trimLabels > 2,
+      'Auto trim all pages',
+      autoTrimming && autoTrimming.total > 1
+        ? `${autoTrimming.done}/${autoTrimming.total}`
+        : trimRows
+          ? 'Auto all'
+          : 'Auto all pages',
+      <IconWand size={20} />,
+      () => void autoTrimPages(Array.from({ length: shownCount }, (_, i) => range.first + i)),
+      !!autoTrimming,
+    )
+  const trimReset = trimHelper(
+    trimLabels > 1,
+    'Reset this page',
+    'Reset page',
+    <IconRefresh size={20} />,
+    () => setTrimBox(FULL_PAGE),
+    !isTrimmed(trimBox),
   )
   const trimName = (
     <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium whitespace-nowrap text-accent">
@@ -5755,7 +5864,7 @@ function SheetViewer({
       <HitButton
         label="Done trimming"
         onClick={finishTrim}
-        disabled={trimsMutation.isPending}
+        disabled={trimsMutation.isPending || !!autoTrimming}
         inset
         faceClassName="bg-accent-fill px-3 font-medium text-white group-hover/b:bg-accent-fill/90"
       >
@@ -5764,42 +5873,48 @@ function SheetViewer({
       </HitButton>
     </>
   )
-  const trimBar =
-    tier === 'phone' ? (
-      <>
-        <div className="flex h-14 items-center px-1">
-          {trimName}
-          <span className="flex-1" />
-          {trimDone}
-        </div>
-        <div ref={trimRowRef} className="flex h-14 items-center border-t border-accent/30 px-1">
-          <div className="flex shrink-0 grow items-center">
-            {trimSame}
-            {trimAll}
-            {trimReset}
-          </div>
-          {cyclers}
-        </div>
-      </>
-    ) : (
+  const trimBar = trimRows ? (
+    <>
+      <div className="flex h-14 items-center px-1">
+        {trimName}
+        <span className="flex-1" />
+        {trimDone}
+      </div>
+      {/* On a narrow phone the page count draws in, to fit beside the
+            helpers. */}
       <div
         ref={trimRowRef}
-        className="grid h-14 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center px-1"
+        className="flex h-14 items-center border-t border-accent/30 px-1 [&_[data-count]]:min-w-fit [&_[data-count]]:shrink [&_[data-cyclers]]:min-w-0"
       >
-        <div className="flex items-center">
-          {trimName}
-          <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
-          {trimSame}
+        <div className="flex shrink-0 grow items-center">
+          {trimAuto}
           {trimAll}
+          {trimSame}
+          {trimReset}
         </div>
         {cyclers}
-        <div className="flex items-center justify-end">
-          {trimReset}
-          <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
-          {trimDone}
-        </div>
       </div>
-    )
+    </>
+  ) : (
+    <div
+      ref={trimRowRef}
+      className="grid h-14 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center px-1"
+    >
+      <div className="flex items-center">
+        {trimName}
+        <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
+        {trimAuto}
+        {trimAll}
+      </div>
+      {cyclers}
+      <div className="flex items-center justify-end">
+        {trimSame}
+        {trimReset}
+        <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
+        {trimDone}
+      </div>
+    </div>
+  )
   // The Even Out Pages mode's bar (M3): its name, Auto all pages, Adjust page
   // (which opens the by-hand panel), the page cyclers, Cancel and Done.
   // The name keeps its icon and words at every width; Auto all pages loses
@@ -6085,7 +6200,13 @@ function SheetViewer({
               rotation={rotation}
             >
               {/* The Trim mode's frame, on the page it shows. */}
-              {trimming && p === shown[0] && <TrimFrame box={trimBox} onChange={setTrimBox} />}
+              {trimming && p === trimPage && (
+                <TrimFrame
+                  box={trimBox}
+                  onChange={setTrimBox}
+                  onDrop={() => setTrimOffer(trimPage)}
+                />
+              )}
               {/* The text box: mounted while the Text tool is picked (see
                   openTextBox), shown while one is open. It sizes itself to
                   what's typed (the grid's ::after copy), up to the page's
@@ -6859,9 +6980,20 @@ function SheetViewer({
         {/* The Trim mode's advice, at the top like Even Out Pages', until the
             first drag; a message there takes its place. */}
         {trimming && trimAdvice && !hint && (
-          <div className="pointer-events-none absolute top-4 left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-balance text-white">
-            Trim it as close as possible, as a small margin will be applied to keep the image off
-            the edge of your screen.
+          <div className="pointer-events-none absolute top-4 left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
+            {/* The icon too, since narrow screens leave out the button's words. */}
+            <span className="block text-balance">
+              <IconArrowsMinimize
+                size={16}
+                className="mr-1 inline align-[-3px]"
+                aria-hidden="true"
+              />
+              <span className="font-medium">Auto trim</span> works inward from the current edges,
+              including any you&apos;ve moved.
+            </span>
+            <span className="mt-1 block text-balance text-white/80">
+              Trim close: a small margin is added on screen.
+            </span>
           </div>
         )}
         {/* Even Out Pages' advice, at the top by the buttons it's about, until
@@ -6881,6 +7013,26 @@ function SheetViewer({
               <span className="font-medium text-white">{adjustName}</span>, or stretch the ruler to
               fit a staff.
             </span>
+          </div>
+        )}
+        {/* A frame just set by hand, offered to every page: at the foot, or
+            over the frame's bottom handle where it would cover it. */}
+        {trimming && trimOffer === trimPage && shownCount > 1 && trimEdge !== null && (
+          <div
+            className="absolute left-1/2 z-10 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center rounded-full bg-scrim/90 pl-4 text-sm text-white"
+            style={{ bottom: `calc(${offerFoot(trimEdge)}px + env(safe-area-inset-bottom))` }}
+            onPointerDown={(event) => event.stopPropagation()}
+            onPointerUp={(event) => event.stopPropagation()}
+          >
+            Page {viewerNumber(trimPage)} only
+            <button
+              type="button"
+              data-hit
+              onClick={giveFrameToAllPages}
+              className="h-12 cursor-pointer px-4 font-semibold underline underline-offset-2"
+            >
+              Use on all pages
+            </button>
           </div>
         )}
         {/* A size just set by hand, offered to every page (in the panel

@@ -214,6 +214,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'The full-screen practice and performance mode on a piece you pick: toolbar, tap zones and keys, clock, metronome, Info, Practice Notes, Display (more pages on bigger screens, Piece Preparation: skipped pages, trimming, evening out), the Practice List and Annotate. Benedictus opens past its cover. The Mockup panel picks the piece, theme and entry point.',
         testing: [
           "In Chrome's full screen, Esc closes a panel, then arms Exit; F leaves full screen.",
+          'Trim margins on an iPad (real viewer): Auto trim, Auto all pages, and offering a dragged frame to every page.',
           'Even out pages on an iPad (real viewer): Auto, the ruler and magnifier under a finger, sharpness after Done.',
           'Display, step 3, Even out pages (trim first; real viewer too): Auto all pages on a crooked scan, such as Allegro.',
           'Adjust page opens a panel for fixing a page by hand (at the foot on a phone); a dot marks adjusted pages.',
