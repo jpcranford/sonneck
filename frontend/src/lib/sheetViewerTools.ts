@@ -28,13 +28,17 @@ export type Tool = (typeof TOOLS)[number]['key']
  * drawing tool's circle, the five tools and Done keep 10px from the centered
  * page cyclers from 888px. Narrower, they take a second row. */
 export const TOOLS_INLINE_MIN_WIDTH = 900
+/** In that one row, Done has its word from this width: the tools, with a
+ * drawing tool's circle, and the labeled Done keep 10px from the centered
+ * page cyclers from 989px. (In two rows it's measured: useLabelsThatFit.) */
+export const TOOLS_DONE_WORD_MIN_WIDTH = 990
 /** In the second row, the tools sit at the right from this width (every
  * iPad in portrait), under Done where the hand already is; at the left on
  * a phone, where the row scrolls. */
 export const TOOLS_ROW_RIGHT_MIN_WIDTH = 720
 /** From this width Layers, Undo and Redo join the tools on the right of
  * Annotate's one-row toolbar: the whole group (with a tool's circle, and
- * Done's label, shown from about 1200px) keeps 10px from the centered page
+ * Done's label) keeps 10px from the centered page
  * cyclers from 1292px. */
 export const TOOLS_ALL_RIGHT_MIN_WIDTH = 1300
 /** Select: a press this near the selection's box drags it; a press that

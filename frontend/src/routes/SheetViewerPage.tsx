@@ -200,6 +200,7 @@ import {
   textBoxStyle,
   TOOL_START,
   TOOLS,
+  TOOLS_DONE_WORD_MIN_WIDTH,
   TOOLS_INLINE_MIN_WIDTH,
   TOOLS_ALL_RIGHT_MIN_WIDTH,
   TOOLS_ROW_RIGHT_MIN_WIDTH,
@@ -4821,17 +4822,6 @@ function SheetViewer({
       {annotateLabel && 'Annotate'}
     </HitButton>
   )
-  const doneButton = (
-    <HitButton
-      label="Done annotating"
-      onClick={leaveAnnotate}
-      inset
-      faceClassName={`bg-accent-fill text-white group-hover/b:bg-accent-fill/90 ${annotateLabel ? 'px-3 font-medium' : ''}`}
-    >
-      <IconCheck size={20} />
-      {annotateLabel && 'Done'}
-    </HitButton>
-  )
   // From 720px (every iPad, portrait included) the tools share the one
   // toolbar row: Layers, Undo and Redo left of the page cyclers, the tools
   // beside Done on the right. Narrower, they take a second row.
@@ -5628,28 +5618,6 @@ function SheetViewer({
     </div>
   )
 
-  // The Annotate top row under 720px: its own, its left and right groups'
-  // and its cyclers' widths, for whether the cyclers can sit in the middle
-  // without touching the name (or Done).
-  const [annotateWidths, setAnnotateWidths] = useState({ row: 0, left: 0, right: 0, cyclers: 0 })
-  const measureAnnotate = (part: keyof typeof annotateWidths) => (el: HTMLDivElement | null) => {
-    if (!el) return
-    const observer = new ResizeObserver(([entry]) => {
-      const w = Math.ceil(entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width)
-      setAnnotateWidths((prev) => (prev[part] === w ? prev : { ...prev, [part]: w }))
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }
-  const annotateRowRef = measureAnnotate('row')
-  const annotateLeftRef = measureAnnotate('left')
-  const annotateRightRef = measureAnnotate('right')
-  const annotateCyclersRef = measureAnnotate('cyclers')
-  // Centered while the cyclers' left edge clears the name's right edge (and their right edge clears Done); the row is padded 4px a side.
-  const annotateHalfSpare = (annotateWidths.row - annotateWidths.cyclers) / 2
-  const annotateCyclersCentered =
-    annotateHalfSpare >= 4 + annotateWidths.left && annotateHalfSpare >= 4 + annotateWidths.right
-
   // A piece of one page, with no neighbor in a queue to move to (or in the
   // Trim mode, which stays on its piece), has nothing for the page cyclers
   // to do: they're left out, an empty placeholder keeping each layout's
@@ -5694,16 +5662,32 @@ function SheetViewer({
 
   // Annotate's name, in the exit button's place and in the style of the Trim
   // and Even Out modes' names: exiting takes leaving Annotate first (Done).
-  // Only the narrowest phones, where it can't fit, leave out its word.
-  const [annotateNameRef, annotateNameLabel] = useLabelsThatFit<HTMLDivElement>(
-    1,
+  // Only the narrowest phones, where it can't fit, leave out its word; Done
+  // gives up its own first.
+  const [annotateTopRef, annotateLabels] = useLabelsThatFit<HTMLDivElement>(
+    2,
     `${annotating} ${width} ${lonePage}`,
   )
   const annotateName = (
     <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium whitespace-nowrap text-accent">
-      <IconPencil size={20} aria-label={annotateNameLabel ? undefined : 'Annotate'} />
-      {annotateNameLabel > 0 && 'Annotate'}
+      <IconPencil size={20} aria-label={annotateLabels ? undefined : 'Annotate'} />
+      {annotateLabels > 0 && 'Annotate'}
     </span>
+  )
+  // Done keeps its word wherever it fits: measured in the two-row toolbar; in
+  // one row, from a set width, so the cyclers don't move as the picked tool
+  // changes how wide the tools are.
+  const doneWord = toolsInline ? lonePage || width >= TOOLS_DONE_WORD_MIN_WIDTH : annotateLabels > 1
+  const doneButton = (
+    <HitButton
+      label="Done annotating"
+      onClick={leaveAnnotate}
+      inset
+      faceClassName={`bg-accent-fill text-white group-hover/b:bg-accent-fill/90 ${doneWord ? 'px-3 font-medium' : ''}`}
+    >
+      <IconCheck size={20} />
+      {doneWord && 'Done'}
+    </HitButton>
   )
   // The Trim mode's bar (design B), in place of the toolbar: its name and
   // helpers left of the page cyclers, Reset page, Cancel and Done on the
@@ -6645,29 +6629,15 @@ function SheetViewer({
           ) : annotating && !toolsInline ? (
             // Annotate without room for the tools in this row (under 720px,
             // phones included): its name, the page cyclers and Done, the tools
-            // in their own row below. The cyclers sit in the middle until
-            // they'd touch the name, then move right, beside a
-            // divider before Done (annotateCyclersCentered).
-            <div ref={annotateNameRef}>
-              <div ref={annotateRowRef} className="relative flex h-14 items-center px-1">
-                <div ref={annotateLeftRef} className="flex items-center">
-                  {annotateName}
-                </div>
-                <div
-                  ref={annotateCyclersRef}
-                  className={
-                    annotateCyclersCentered ? 'absolute left-1/2 -translate-x-1/2' : 'ml-auto'
-                  }
-                >
-                  {cyclers}
-                </div>
-                {!annotateCyclersCentered && (
-                  <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
-                )}
-                <div ref={annotateRightRef} className={annotateCyclersCentered ? 'ml-auto' : ''}>
-                  {doneButton}
-                </div>
-              </div>
+            // in their own row below. The cyclers sit in the middle, moved over
+            // only as far as the words beside them need.
+            <div
+              ref={annotateTopRef}
+              className="grid h-14 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center px-1"
+            >
+              <div className="flex items-center">{annotateName}</div>
+              {cyclers}
+              <div className="flex items-center justify-end">{doneButton}</div>
             </div>
           ) : tier === 'phone' ? (
             <>
