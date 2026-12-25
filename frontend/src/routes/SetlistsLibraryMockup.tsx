@@ -199,7 +199,8 @@ function ProgramSheet({ entry }: { entry: ProgramEntry }) {
   if (entry.kind === 'custom') {
     return (
       <span className="score-page flex h-full w-full flex-col items-center justify-center gap-[6%] bg-white px-[12%] text-center text-[#5c5349]">
-        <span className="aspect-square w-[7%] rotate-45 bg-[#b3a99e]" />
+        {/* Square by its padding: Safari gets aspect-square wrong here (CLAUDE.md). */}
+        <span className="h-0 w-[7%] rotate-45 bg-[#b3a99e] pb-[7%]" />
         <span className="font-display text-[7.5px] leading-tight italic">{entry.name}</span>
       </span>
     )

@@ -36,10 +36,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/shortcut-help',
         name: 'Shortcut Help',
         note: "Hold / or ? for about a second to see a corner card of the page's keyboard shortcuts; let go to hide it. Pick a page and the viewer's permissions: keys they can't use are left off.",
-        testing: [
-          'Option+1–9 opens sidebar items in the real app; a plain digit does nothing.',
-          'On Windows, Alt+1–9 does the same, and the help card says Alt.',
-        ],
       },
       {
         to: '/mockup/mobile-nav-drawer',
@@ -50,10 +46,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/sidebar',
         name: 'Sidebar',
         note: 'The whole sidebar: nav, Upcoming Sets, Binders (pinned first or only pinned, up to 5; its ⋯ holds Reorder Pinned… and the switch) and the account menu. Collapse the rail for the setlist letters and the Binders flyout; narrow the window for the phone drawer.',
-        testing: [
-          'The Binders ⋯ menu opens upward near the foot of a short window.',
-          'Right-click or long-press a setlist or binder (setlist letters too) for its menu.',
-        ],
       },
       {
         to: '/mockup/device-info',
@@ -74,7 +66,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/books-library',
         name: 'Books Library — Sort/Filter',
         note: 'Grid/list match the real BookGridCard/BookListCard, with the Piece Library’s Filter Drawer and Sort, adjusted for Books’ lighter facets. Right-click or long-press a book for its menu: Add to Binder adds the whole book. Interactive against 8 fixture books.',
-        testing: ['Grid covers drawn as books: a spine crease and a sliver of pages, both themes.'],
       },
       {
         to: '/mockup/people-library',
@@ -85,25 +76,16 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/setlists-library',
         name: 'Setlists Library',
         note: "The Setlists page: Active and Archived sections of cards, each topped by its program's pages in running order. Each card's right-click menu works: Archive or Unarchive with a confirmation, Duplicate, Edit Setlist and Delete. New Setlist and Edit Setlist open the real Edit Setlist window.",
-        testing: [
-          'Empty states: switch Library to Only archived, then No setlists.',
-          'The running-order picture: long programs, landscape pages, custom entries, the empty Summer Lawn Concert.',
-        ],
       },
       {
         to: '/mockup/binders-library',
         name: 'Binders Library',
         note: 'Every binder on a plain page like Setlists: Pinned over All binders, each a fan of three of its pages, picked afresh each visit. Try a card’s right-click menu (pinning a sixth asks which to replace), New Binder and its caret (N), and “None yet” for the empty page.',
-        testing: ['Two cards across on a phone; the fan fills each card.'],
       },
       {
         to: '/mockup/add-to-setlist',
         name: 'Add to Setlist',
         note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, Add to Binder with its checkbox picker (a smart binder's match unticks to hide), and Add to or Remove from Practice List.",
-        testing: [
-          'New Setlist… at the foot of the setlist picker, as in Add to Binder.',
-          'The picker opens with every live set the piece is in, undated ones included.',
-        ],
       },
     ],
   },
@@ -132,16 +114,11 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/book-details',
         name: 'Book Details',
         note: 'Book Details: the header card, then the book’s pieces in a grid or list. The cover’s camera badge uploads a cover; right-click it to remove one. Its binder button adds the whole book to a binder, which keeps following it; a binder holding some of its pieces says how many.',
-        testing: ['The cover’s camera badge, in place of the toolbar’s photo button.'],
       },
       {
         to: '/mockup/binder-details',
         name: 'Binder Details',
         note: 'A binder’s page: the details toolbar, the title, a summary led by Smart or Manual binder, then search, Filters, Sort and grid/list. Recital Rep and Sunday Prelude each hold a book: remove one of its pieces, then see Edit Binder (E), which also adds books.',
-        testing: [
-          'Header actions shrink to icons on a phone; the toolbar wraps like the library’s.',
-          'Scrolled down, the toolbar sticks with a name, Pin and Edit row above it.',
-        ],
       },
       {
         to: '/mockup/edit-book-modal',
@@ -172,7 +149,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/edit-entry',
         name: 'Edit Entry',
         note: "The window for one custom setlist entry (name, duration, Count as music, a role while counted as music, notes), opened from its right-click Edit Entry on Setlist Details. Edit Setlist's Program tab edits the same fields in place.",
-        testing: ['Turn Count as music on and off: Role appears and goes.'],
       },
       {
         to: '/mockup/setlist-program-page',
@@ -188,19 +164,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/practice-dashboard',
         name: 'Practice Dashboard',
         note: 'Where the sidebar’s Practice lands: gigs under 4 weeks away, shelves to add from (+, drag, right-click; Show more), the last one a binder you pick from its heading, and the week and Practice List at the right. The Mockup line switches gigs, practice history, Track practice and binders.',
-        testing: ['Customize the week on one device; it shows the same on another.'],
       },
       {
         to: '/mockup/practice-history',
         name: 'Practice History',
         note: "A summary, week rows in columns (newest first on phones; gig days ringed yellow), the picked week's pieces at the right (a popover on phones), and pieces by how recently played. Pick the span at the top right; the Mockup line switches goal, week start and history length.",
-        testing: [
-          'Pick weeks in both goal modes; older weeks use the target set then.',
-          'Phone: the popover points at its week, scrolls with it, closes on a tap away.',
-          'Scroll a long span: the week panel and weekday letters float; the panel never runs off the screen.',
-          'Weekly target: end a custom range mid-week; that week is still judged whole.',
-          'Phone: the newest week leads, and rows are easy to tap.',
-        ],
+        testing: ['Phone: the newest week leads, and rows are easy to tap.'],
       },
       {
         to: '/mockup/pen-playground',
@@ -216,15 +185,9 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
           "In Chrome's full screen, Esc closes a panel, then arms Exit; F leaves full screen.",
           'Trim margins on an iPad (real viewer): Auto trim, Auto all pages, and offering a dragged frame to every page.',
           'Even out pages on an iPad (real viewer): Auto, the ruler and magnifier under a finger, sharpness after Done.',
-          'Display, step 3, Even out pages (trim first; real viewer too): Auto all pages on a crooked scan, such as Allegro.',
-          'Adjust page opens a panel for fixing a page by hand (at the foot on a phone); a dot marks adjusted pages.',
-          'Annotate a straightened page: marks land where you draw and stay on the music.',
           'Screen stays awake over your home-network address: leave a page open past auto-lock, Low Power Mode too.',
-          'Select (S in Annotate): loop around marks or tap one, then drag, recolor, duplicate or delete.',
           'Select on an iPad (real viewer too) with a Pencil and a finger: loops, taps and drags.',
-          'Annotate on an iPad in portrait: two rows, the tools right-aligned under Done.',
-          "The Annotate button, outlined like the app's buttons: light, dark, labeled and icon-only.",
-          'Info opens from the title (tap the piece name); no Info button on the right.',
+          'Highlights on an iPad (real viewer): notes keep their color, Sliding too; drawing stays smooth on a heavily marked page.',
         ],
       },
     ],
@@ -271,9 +234,6 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/user-settings',
         name: 'User Settings',
         note: 'User Settings as cards: Account (name, identity, Change Password), Appearance, Library, Sheet Viewer, Your Tags and Practice Status (create, rename, delete with a merge). Switch the identity to see the Account card change.',
-        testing: [
-          'Move pieces to Learning (Sheet Viewer card): each level, and Track practice off.',
-        ],
       },
       {
         to: '/mockup/admin-settings',
