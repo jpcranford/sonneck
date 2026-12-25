@@ -4719,7 +4719,7 @@ export function SheetViewerMockup() {
 
   // The Annotate top row under 720px: its own, its left and right groups'
   // and its cyclers' widths, for whether the cyclers can sit in the middle
-  // without touching the back arrow (or Done).
+  // without touching the name (or Done).
   const [annotateWidths, setAnnotateWidths] = useState({ row: 0, left: 0, right: 0, cyclers: 0 })
   const measureAnnotate = (part: keyof typeof annotateWidths) => (el: HTMLDivElement | null) => {
     if (!el) return
@@ -4734,7 +4734,7 @@ export function SheetViewerMockup() {
   const annotateLeftRef = measureAnnotate('left')
   const annotateRightRef = measureAnnotate('right')
   const annotateCyclersRef = measureAnnotate('cyclers')
-  // Centered while the cyclers' left edge clears the back arrow's right
+  // Centered while the cyclers' left edge clears the name's right
   // edge (and their right edge clears Done); the row is padded 4px a side.
   const annotateHalfSpare = (annotateWidths.row - annotateWidths.cyclers) / 2
   const annotateCyclersCentered =
@@ -5578,6 +5578,19 @@ export function SheetViewerMockup() {
       {annotateLabel && 'Done'}
     </HitButton>
   )
+  // Annotate's name, in the exit button's place and in the style of the Trim
+  // and Even Out modes' names: exiting takes leaving Annotate first (Done).
+  // Only the narrowest phones, where it can't fit, leave out its word.
+  const [annotateNameRef, annotateNameLabel] = useLabelsThatFit<HTMLDivElement>(
+    1,
+    `${annotating} ${width} ${lonePage}`,
+  )
+  const annotateName = (
+    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium whitespace-nowrap text-accent">
+      <IconPencil size={20} aria-label={annotateNameLabel ? undefined : 'Annotate'} />
+      {annotateNameLabel > 0 && 'Annotate'}
+    </span>
+  )
   // The Trim mode's bar (design B), in place of the toolbar: its name and
   // helpers left of the page cyclers, Reset page, Cancel and Done on the
   // right. The helpers keep as many of their words as fit, Same as previous
@@ -5972,26 +5985,29 @@ export function SheetViewerMockup() {
             evenBar
           ) : annotating && !toolsInline ? (
             // Annotate without room for the tools in this row (under 720px,
-            // phones included): back, the page cyclers and Done, the tools
+            // phones included): its name, the page cyclers and Done, the tools
             // in their own row below. The cyclers sit in the middle until
-            // they'd touch the back arrow, then move right, beside a
+            // they'd touch the name, then move right, beside a
             // divider before Done (annotateCyclersCentered).
-            <div ref={annotateRowRef} className="relative flex h-14 items-center px-1">
-              <div ref={annotateLeftRef} className="flex items-center">
-                {closeButton}
-                {queueButton}
-              </div>
-              <div
-                ref={annotateCyclersRef}
-                className={
-                  annotateCyclersCentered ? 'absolute left-1/2 -translate-x-1/2' : 'ml-auto'
-                }
-              >
-                {cyclers}
-              </div>
-              {!annotateCyclersCentered && <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />}
-              <div ref={annotateRightRef} className={annotateCyclersCentered ? 'ml-auto' : ''}>
-                {doneButton}
+            <div ref={annotateNameRef}>
+              <div ref={annotateRowRef} className="relative flex h-14 items-center px-1">
+                <div ref={annotateLeftRef} className="flex items-center">
+                  {annotateName}
+                </div>
+                <div
+                  ref={annotateCyclersRef}
+                  className={
+                    annotateCyclersCentered ? 'absolute left-1/2 -translate-x-1/2' : 'ml-auto'
+                  }
+                >
+                  {cyclers}
+                </div>
+                {!annotateCyclersCentered && (
+                  <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
+                )}
+                <div ref={annotateRightRef} className={annotateCyclersCentered ? 'ml-auto' : ''}>
+                  {doneButton}
+                </div>
               </div>
             </div>
           ) : tier === 'phone' ? (
@@ -6031,7 +6047,7 @@ export function SheetViewerMockup() {
               }`}
             >
               <div className="flex min-w-0 items-center">
-                {closeButton}
+                {annotating ? annotateName : closeButton}
                 {queueButton}
                 {annotating
                   ? // Inline but not wide enough for all of them on the right:
