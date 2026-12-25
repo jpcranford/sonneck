@@ -6871,10 +6871,10 @@ function SheetViewer({
             </HitButton>
           </div>
         )}
-        {/* The Trim mode's advice, over the foot of the page, until the
-            first drag. */}
-        {trimming && trimAdvice && (
-          <div className="pointer-events-none absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-white">
+        {/* The Trim mode's advice, at the top like Even Out Pages', until the
+            first drag; a message there takes its place. */}
+        {trimming && trimAdvice && !hint && (
+          <div className="pointer-events-none absolute top-4 left-1/2 z-10 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-2xl bg-scrim/90 px-4 py-2 text-center text-sm text-balance text-white">
             Trim it as close as possible, as a small margin will be applied to keep the image off
             the edge of your screen.
           </div>
