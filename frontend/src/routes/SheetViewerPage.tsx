@@ -122,6 +122,7 @@ import { EvenOutPanel, LevelLines } from '../components/SheetViewerEvenOut'
 import { drawPage, type RotatedPage } from '../lib/drawPage'
 import { measurePageImage } from '../lib/pageMeasure'
 import { autoTrimImage, autoTrimMessage } from '../lib/autoTrim'
+import { EVEN_OUT_LABELS, TRIM_LABELS } from '../lib/prepBarLabels'
 import {
   applyMeasured,
   evenOutCounts,
@@ -147,7 +148,7 @@ import {
 import { RULER_START, rulerFor, rulerSpace, type StaffRuler } from '../lib/sheetViewerStaffRuler'
 import {
   FULL_PAGE,
-  TRIM_ROW_MIN_WIDTH,
+  PREP_ROW_MIN_WIDTH,
   TRIMMED_GAP,
   clipStroke,
   isTrimmed,
@@ -2592,8 +2593,6 @@ function SheetViewer({
     })
   }
   const evenPage = shown[0]
-  // The by-hand button's name, shorter on a phone.
-  const adjustName = tier === 'phone' ? 'Adjust' : 'Adjust page'
   // The ruler on screen takes the page's size, where it has one.
   const evenSpace = evenDraft ? noteSizeFor(evenDraft.sizes, evenPage) : null
   // It starts toward the page's right, clear of the panel.
@@ -5776,21 +5775,19 @@ function SheetViewer({
   )
   // The Trim mode's bar (design B), in place of the toolbar: its name and the
   // two automatic buttons left of the page cyclers; Same as previous, Reset
-  // page, Cancel and Done on the right. The helpers keep as many of their
-  // words as fit, Same as previous losing its own first, then Auto all pages,
-  // Reset page and Auto trim; the cyclers sit in the middle, moved over only
-  // as far as the words need. On a phone, and wherever even the icons don't
-  // fit in one row, the name and Cancel/Done, then the helpers, in the same
-  // order, beside the cyclers.
-  const trimRows = tier === 'phone' || width < TRIM_ROW_MIN_WIDTH
-  const [trimRowRef, trimLabels] = useLabelsThatFit<HTMLDivElement>(
-    4,
+  // page, Cancel and Done on the right. The helpers take the fullest names
+  // that fit (TRIM_LABELS); the cyclers sit in the middle, moved over only as
+  // far as the names need. Where even the icons don't fit in one row, the name
+  // and Cancel/Done, then the helpers, in the same order, beside the cyclers.
+  const trimRows = width < PREP_ROW_MIN_WIDTH
+  const [trimRowRef, trimFit] = useLabelsThatFit<HTMLDivElement>(
+    TRIM_LABELS.length - 1,
     `${trimming} ${tier} ${width} ${lonePage}`,
   )
+  const trimNames = TRIM_LABELS[trimFit]
   const trimHelper = (
-    words: boolean,
     label: string,
-    short: string,
+    name: string,
     icon: ReactNode,
     run: () => void,
     disabled = false,
@@ -5799,25 +5796,23 @@ function SheetViewer({
       label={label}
       onClick={run}
       disabled={disabled}
-      inset={words}
-      faceClassName={words ? `${FACE_HOVER} px-3` : ''}
+      inset={!!name}
+      faceClassName={name ? `${FACE_HOVER} px-3` : ''}
     >
       {icon}
-      {words && short}
+      {name}
     </HitButton>
   )
   const trimSame = trimHelper(
-    trimLabels > 3,
     'Same as previous page',
-    'Same as previous',
+    trimNames.same,
     <IconCopy size={20} />,
     trimLikePrevious,
     trimPage <= range.first,
   )
   const trimAuto = trimHelper(
-    trimLabels > 0,
     'Auto trim this page',
-    'Auto trim',
+    trimNames.auto,
     <IconArrowsMinimize size={20} />,
     () => void autoTrimPages([trimPage]),
     !!autoTrimming,
@@ -5826,21 +5821,17 @@ function SheetViewer({
   const trimAll =
     shownCount > 1 &&
     trimHelper(
-      trimLabels > 2,
       'Auto trim all pages',
-      autoTrimming && autoTrimming.total > 1
+      trimNames.all && autoTrimming && autoTrimming.total > 1
         ? `${autoTrimming.done}/${autoTrimming.total}`
-        : trimRows
-          ? 'Auto all'
-          : 'Auto all pages',
+        : trimNames.all,
       <IconWand size={20} />,
       () => void autoTrimPages(Array.from({ length: shownCount }, (_, i) => range.first + i)),
       !!autoTrimming,
     )
   const trimReset = trimHelper(
-    trimLabels > 1,
     'Reset this page',
-    'Reset page',
+    trimNames.reset,
     <IconRefresh size={20} />,
     () => setTrimBox(FULL_PAGE),
     !isTrimmed(trimBox),
@@ -5916,10 +5907,16 @@ function SheetViewer({
     </div>
   )
   // The Even Out Pages mode's bar (M3): its name, Auto all pages, Adjust page
-  // (which opens the by-hand panel), the page cyclers, Cancel and Done.
-  // The name keeps its icon and words at every width; Auto all pages loses
-  // its own first.
-  const evenWords = tier === 'phone' ? width >= 384 : width >= 820
+  // (which opens the by-hand panel), the page cyclers, Cancel and Done, laid
+  // out as the Trim mode's, the buttons taking the fullest names that fit
+  // (EVEN_OUT_LABELS).
+  const evenRows = width < PREP_ROW_MIN_WIDTH
+  const [evenRowRef, evenFit] = useLabelsThatFit<HTMLDivElement>(
+    EVEN_OUT_LABELS.length - 1,
+    `${evening} ${tier} ${width} ${lonePage}`,
+  )
+  const evenNames = EVEN_OUT_LABELS[evenFit]
+  const evenPad = evenNames.tight ? 'px-2' : 'px-3'
   const evenAdjusted = !!evenDraft && isAdjusted(evenDraft, evenPage)
   const evenAnchorRef = useRef<HTMLDivElement>(null)
   const evenPanelStyle = useAnchoredPanel(
@@ -5942,18 +5939,18 @@ function SheetViewer({
           void autoMeasure(Array.from({ length: shownCount }, (_, i) => range.first + i))
         }
         disabled={!!measuring}
-        inset={evenWords || !!measuring}
-        faceClassName={
-          evenWords || measuring ? `${FACE_HOVER} ${tier === 'phone' ? 'px-2' : 'px-3'}` : ''
-        }
+        inset={!!evenNames.auto}
+        faceClassName={evenNames.auto ? `${FACE_HOVER} ${evenPad}` : ''}
       >
-        <IconWand size={20} />
+        {/* Down to its icon, the count takes the icon's place, so the bar
+            stays the same width. */}
+        {(evenNames.auto || !measuring) && <IconWand size={20} />}
         {measuring ? (
           <span className="tabular-nums">
             {measuring.done}/{measuring.total}
           </span>
         ) : (
-          evenWords && (shownCount < 2 ? 'Auto' : tier === 'phone' ? 'Auto all' : 'Auto all pages')
+          evenNames.auto && (shownCount < 2 ? 'Auto' : evenNames.auto)
         )}
       </HitButton>
       {/* Opens the by-hand panel: a plain toolbar button, like Trim
@@ -5965,7 +5962,7 @@ function SheetViewer({
           label={`Adjust page${evenAdjusted ? ' (adjusted)' : ''}`}
           onClick={() => setEvenPanel(!evenPanel)}
           inset
-          faceClassName={`${evenPanel ? 'bg-(--sv-hover)' : FACE_HOVER} ${tier === 'phone' ? 'px-2' : 'px-3'}`}
+          faceClassName={`${evenPanel ? 'bg-(--sv-hover)' : FACE_HOVER} ${evenPad}`}
         >
           <span className="relative">
             <IconFilePencil size={20} />
@@ -5979,7 +5976,7 @@ function SheetViewer({
               />
             )}
           </span>
-          {adjustName}
+          {evenNames.adjust}
         </HitButton>
       </div>
     </>
@@ -6006,33 +6003,35 @@ function SheetViewer({
       </HitButton>
     </>
   )
-  const evenBar =
-    tier === 'phone' ? (
-      <>
-        <div className="flex h-14 items-center px-1">
-          {evenName}
-          <span className="flex-1" />
-          {evenFinish}
-        </div>
-        <div className="flex h-14 items-center border-t border-accent/30 px-1">
-          <div className="flex min-w-0 flex-1 items-center">{evenTools}</div>
-          {cyclers}
-        </div>
-      </>
-    ) : (
-      // The cyclers sit in the middle once both sides fit beside them there.
-      <div
-        className={`h-14 items-center px-1 ${width >= 1100 ? 'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]' : 'flex justify-between'}`}
-      >
-        <div className="flex min-w-0 items-center">
-          {evenName}
-          <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
-          {evenTools}
-        </div>
-        {cyclers}
-        <div className="flex min-w-0 items-center justify-end">{evenFinish}</div>
+  const evenBar = evenRows ? (
+    <>
+      <div className="flex h-14 items-center px-1">
+        {evenName}
+        <span className="flex-1" />
+        {evenFinish}
       </div>
-    )
+      <div
+        ref={evenRowRef}
+        className="flex h-14 items-center border-t border-accent/30 px-1 [&_[data-count]]:min-w-fit [&_[data-count]]:shrink [&_[data-cyclers]]:min-w-0"
+      >
+        <div className="flex shrink-0 grow items-center">{evenTools}</div>
+        {cyclers}
+      </div>
+    </>
+  ) : (
+    <div
+      ref={evenRowRef}
+      className="grid h-14 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center px-1"
+    >
+      <div className="flex items-center">
+        {evenName}
+        <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
+        {evenTools}
+      </div>
+      {cyclers}
+      <div className="flex items-center justify-end">{evenFinish}</div>
+    </div>
+  )
   // The by-hand panel: under its button, or along the foot of a phone, so
   // the page's top and the ruler stay in view.
   const evenPanelBody = evenDraft && evenPanel && (
@@ -7010,8 +7009,8 @@ function SheetViewer({
             </span>
             <span className="mt-1 block text-balance text-white/80">
               To adjust a page by hand, tap{' '}
-              <span className="font-medium text-white">{adjustName}</span>, or stretch the ruler to
-              fit a staff.
+              <span className="font-medium text-white">{evenNames.adjust}</span>, or stretch the
+              ruler to fit a staff.
             </span>
           </div>
         )}

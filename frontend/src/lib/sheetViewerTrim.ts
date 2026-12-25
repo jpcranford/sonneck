@@ -126,9 +126,10 @@ export function isTrimmed(box: TrimBox | undefined) {
 export const sameFrame = (a: TrimBox, b: TrimBox) =>
   (['left', 'top', 'right', 'bottom'] as const).every((k) => Math.abs(a[k] - b[k]) < 1e-4)
 
-/** The least width that takes the Trim mode's bar in one row, with only its
- * icons; narrower, it's two, as on a phone. */
-export const TRIM_ROW_MIN_WIDTH = 720
+/** The least width that takes a Piece Preparation mode's bar (Trim's, Even Out
+ * Pages') in one row, its helpers down to their icons; narrower, it's two, as
+ * on a phone. */
+export const PREP_ROW_MIN_WIDTH = 720
 
 /** How far above the screen's foot the offer to use a frame on every page sits,
  * given how far above it the frame's bottom edge is: at the foot, or just over
