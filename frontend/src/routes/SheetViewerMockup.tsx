@@ -1,5 +1,6 @@
 import {
   Fragment,
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -6647,7 +6648,7 @@ function TextMarks({
             {/* Paragraphs (a blank line) sit 0.5em apart — MarkdownText's
                 0.5rem, at the mark's own size, so the gap scales with the
                 text on every screen, as annotated PDFs draw it. */}
-            <MarkdownText className="font-hand! [&_:is(p,ul,ol)]:mb-[0.5em]">{m.text}</MarkdownText>
+            <MarkText text={m.text} />
           </div>
         )
       })}
@@ -6655,6 +6656,11 @@ function TextMarks({
     </div>
   )
 }
+
+// A text mark's words, remembered like a stroke's outline (MarkShape).
+const MarkText = memo(function MarkText({ text }: { text: string }) {
+  return <MarkdownText className="font-hand! [&_:is(p,ul,ol)]:mb-[0.5em]">{text}</MarkdownText>
+})
 
 // One layer of the page's strokes (strokeLayers) over it, in each color for
 // the page's look. A highlighter layer's drawing blends as a whole with the page
@@ -6776,14 +6782,15 @@ function PageMarks({
   )
 }
 
-// One mark. Its own component, so a finished stroke's outline is worked
-// out once (the compiler keeps it) rather than again on every frame of the
-// stroke being drawn.
+// One mark, remembered (memo) until something about it changes, so a finished
+// stroke's outline is worked out once rather than on every move of the pointer:
+// drawing, erasing and dragging all redraw the page's list of marks. A mark is
+// never edited in place, so the same mark always looks the same.
 const MARKS_W = 1000
 // Ghost marks: warm grey at 12% on every page look (tuned in the ghost
 // playground, https://claude.ai/artifact/Sjh9udhJz2mLTLuZf2CrSS).
 const GHOST_OPACITY = 0.12
-function MarkShape({
+const MarkShape = memo(function MarkShape({
   mark: m,
   ghost,
   look,
@@ -6825,7 +6832,7 @@ function MarkShape({
       style={highlight && !ghost ? { mixBlendMode: highlighterBlend(look) } : undefined}
     />
   )
-}
+})
 
 // On screen it's drawn half again as large as the printed page (picked from
 // a side-by-side, https://claude.ai/artifact/WRq89mAWk6oVYk4N595MGS, option
