@@ -78,6 +78,7 @@ import { PracticeStatusKeyIcon } from '../components/PracticeStatusIcon'
 import { SingleSelect } from '../components/SingleSelect'
 import { Toggle } from '../components/Toggle'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
+import { useLabelsThatFit } from '../hooks/useLabelsThatFit'
 import { useNoPageScroll } from '../hooks/useNoPageScroll'
 import { useKeepScreenAwake } from '../hooks/useKeepScreenAwake'
 import { useNoContextMenu } from '../hooks/useNoContextMenu'
@@ -5579,10 +5580,16 @@ export function SheetViewerMockup() {
   )
   // The Trim mode's bar (design B), in place of the toolbar: its name and
   // helpers left of the page cyclers, Reset page, Cancel and Done on the
-  // right; the helpers lose their words below 1100px. On a phone, the name
+  // right. The helpers keep as many of their words as fit, Same as previous
+  // losing its own first, then All pages, then Reset page; the cyclers sit in
+  // the middle, moved over only as far as the words need. On a phone, the name
   // and Cancel/Done, then the helpers beside the cyclers.
-  const trimWords = width >= 1100
+  const [trimRowRef, trimLabels] = useLabelsThatFit<HTMLDivElement>(
+    3,
+    `${trimming} ${tier} ${width} ${lonePage}`,
+  )
   const trimHelper = (
+    words: boolean,
     label: string,
     short: string,
     icon: ReactNode,
@@ -5593,14 +5600,15 @@ export function SheetViewerMockup() {
       label={label}
       onClick={run}
       disabled={disabled}
-      inset={trimWords}
-      faceClassName={trimWords ? `${FACE_HOVER} px-3` : ''}
+      inset={words}
+      faceClassName={words ? `${FACE_HOVER} px-3` : ''}
     >
       {icon}
-      {trimWords && short}
+      {words && short}
     </HitButton>
   )
   const trimSame = trimHelper(
+    trimLabels > 2,
     'Same as previous page',
     'Same as previous',
     <IconCopy size={20} />,
@@ -5608,12 +5616,14 @@ export function SheetViewerMockup() {
     trimPage <= pageRange.first,
   )
   const trimAll = trimHelper(
+    trimLabels > 1,
     'This frame on all pages',
     'All pages',
     <IconStack2 size={20} />,
     trimAllLikeThis,
   )
   const trimReset = trimHelper(
+    trimLabels > 0,
     'Reset this page',
     'Reset page',
     <IconRefresh size={20} />,
@@ -5621,7 +5631,7 @@ export function SheetViewerMockup() {
     !isTrimmed(trimBox),
   )
   const trimName = (
-    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium text-accent">
+    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium whitespace-nowrap text-accent">
       <IconCrop size={20} />
       Trim margins
     </span>
@@ -5655,8 +5665,8 @@ export function SheetViewerMockup() {
           <span className="flex-1" />
           {trimDone}
         </div>
-        <div className="flex h-14 items-center border-t border-accent/30 px-1">
-          <div className="flex min-w-0 flex-1 items-center">
+        <div ref={trimRowRef} className="flex h-14 items-center border-t border-accent/30 px-1">
+          <div className="flex shrink-0 grow items-center">
             {trimSame}
             {trimAll}
             {trimReset}
@@ -5665,15 +5675,18 @@ export function SheetViewerMockup() {
         </div>
       </>
     ) : (
-      <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
-        <div className="flex min-w-0 items-center">
+      <div
+        ref={trimRowRef}
+        className="grid h-14 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center px-1"
+      >
+        <div className="flex items-center">
           {trimName}
           <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
           {trimSame}
           {trimAll}
         </div>
         {cyclers}
-        <div className="flex min-w-0 items-center justify-end">
+        <div className="flex items-center justify-end">
           {trimReset}
           <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
           {trimDone}

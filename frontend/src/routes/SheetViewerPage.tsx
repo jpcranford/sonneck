@@ -158,6 +158,7 @@ import { PracticeStatusKeyIcon } from '../components/PracticeStatusIcon'
 import { Toggle } from '../components/Toggle'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
+import { useLabelsThatFit } from '../hooks/useLabelsThatFit'
 import { useNoPageScroll } from '../hooks/useNoPageScroll'
 import { useKeepScreenAwake } from '../hooks/useKeepScreenAwake'
 import { useNoContextMenu } from '../hooks/useNoContextMenu'
@@ -5694,31 +5695,37 @@ function SheetViewer({
 
   // The Trim mode's bar (design B), in place of the toolbar: its name and
   // helpers left of the page cyclers, Reset page, Cancel and Done on the
-  // right; the helpers lose their words below 1100px. On a phone, the name
+  // right. The helpers keep as many of their words as fit, Same as previous
+  // losing its own first, then All pages, then Reset page; the cyclers sit in
+  // the middle, moved over only as far as the words need. On a phone, the name
   // and Cancel/Done, then the helpers beside the cyclers.
-  const trimWords = width >= 1100
-  const helperFace = trimWords ? `${FACE_HOVER} px-3` : ''
+  const [trimRowRef, trimLabels] = useLabelsThatFit<HTMLDivElement>(
+    3,
+    `${trimming} ${tier} ${width} ${lonePage}`,
+  )
+  const [sameWords, allWords, resetWords] = [trimLabels > 2, trimLabels > 1, trimLabels > 0]
+  const helperFace = (words: boolean) => (words ? `${FACE_HOVER} px-3` : '')
   const trimSame = (
     <HitButton
       label="Same as previous page"
       onClick={trimLikePrevious}
       disabled={trimPage <= range.first}
-      inset={trimWords}
-      faceClassName={helperFace}
+      inset={sameWords}
+      faceClassName={helperFace(sameWords)}
     >
       <IconCopy size={20} />
-      {trimWords && 'Same as previous'}
+      {sameWords && 'Same as previous'}
     </HitButton>
   )
   const trimAll = (
     <HitButton
       label="This frame on all pages"
       onClick={trimAllLikeThis}
-      inset={trimWords}
-      faceClassName={helperFace}
+      inset={allWords}
+      faceClassName={helperFace(allWords)}
     >
       <IconStack2 size={20} />
-      {trimWords && 'All pages'}
+      {allWords && 'All pages'}
     </HitButton>
   )
   const trimReset = (
@@ -5726,15 +5733,15 @@ function SheetViewer({
       label="Reset this page"
       onClick={() => setTrimBox(FULL_PAGE)}
       disabled={!isTrimmed(trimBox)}
-      inset={trimWords}
-      faceClassName={helperFace}
+      inset={resetWords}
+      faceClassName={helperFace(resetWords)}
     >
       <IconRefresh size={20} />
-      {trimWords && 'Reset page'}
+      {resetWords && 'Reset page'}
     </HitButton>
   )
   const trimName = (
-    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium text-accent">
+    <span className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium whitespace-nowrap text-accent">
       <IconCrop size={20} />
       Trim margins
     </span>
@@ -5769,8 +5776,8 @@ function SheetViewer({
           <span className="flex-1" />
           {trimDone}
         </div>
-        <div className="flex h-14 items-center border-t border-accent/30 px-1">
-          <div className="flex min-w-0 flex-1 items-center">
+        <div ref={trimRowRef} className="flex h-14 items-center border-t border-accent/30 px-1">
+          <div className="flex shrink-0 grow items-center">
             {trimSame}
             {trimAll}
             {trimReset}
@@ -5779,15 +5786,18 @@ function SheetViewer({
         </div>
       </>
     ) : (
-      <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
-        <div className="flex min-w-0 items-center">
+      <div
+        ref={trimRowRef}
+        className="grid h-14 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center px-1"
+      >
+        <div className="flex items-center">
           {trimName}
           <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
           {trimSame}
           {trimAll}
         </div>
         {cyclers}
-        <div className="flex min-w-0 items-center justify-end">
+        <div className="flex items-center justify-end">
           {trimReset}
           <span className="mx-1 h-7 w-px shrink-0 bg-accent/30" />
           {trimDone}
