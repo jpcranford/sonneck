@@ -169,13 +169,11 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         to: '/mockup/practice-history',
         name: 'Practice History',
         note: "A summary, week rows in columns (newest first on phones; gig days ringed yellow), the picked week's pieces at the right (a popover on phones), and pieces by how recently played. Pick the span at the top right; the Mockup line switches goal, week start and history length.",
-        testing: ['Phone: the newest week leads, and rows are easy to tap.'],
       },
       {
         to: '/mockup/pen-playground',
         name: 'Pen Playground',
         note: 'Tune the Sheet Viewer’s pen and highlighter with a stylus: write on blank staves and every stroke redraws as the sliders move. Shows the old pen underneath, the raw stylus points, and the last stroke enlarged.',
-        testing: ['In the real viewer with a stylus: short strokes look as they do here.'],
       },
       {
         to: '/mockup/sheet-viewer',
@@ -183,11 +181,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         note: 'The full-screen practice and performance mode on a piece you pick: toolbar, tap zones and keys, clock, metronome, Info, Practice Notes, Display (more pages on bigger screens, Piece Preparation: skipped pages, trimming, evening out), the Practice List and Annotate. Benedictus opens past its cover. The Mockup panel picks the piece, theme and entry point.',
         testing: [
           "In Chrome's full screen, Esc closes a panel, then arms Exit; F leaves full screen.",
-          'Trim margins on an iPad (real viewer): Auto trim, Auto all pages, and offering a dragged frame to every page.',
-          'Even out pages on an iPad (real viewer): Auto, the ruler and magnifier under a finger, sharpness after Done.',
           'Screen stays awake over your home-network address: leave a page open past auto-lock, Low Power Mode too.',
-          'Select on an iPad (real viewer too) with a Pencil and a finger: loops, taps and drags.',
-          'Highlights on an iPad (real viewer): notes keep their color, Sliding too; drawing stays smooth on a heavily marked page.',
         ],
       },
     ],
