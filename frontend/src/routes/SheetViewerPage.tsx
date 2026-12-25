@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -167,13 +168,17 @@ import {
   applyChange,
   clampMove,
   eraserTouches,
+  highlighterBlend,
   lassoTouches,
   markAt,
   marksBounds,
   offsetMark,
   removedSince,
+  strokeLayer,
+  strokeLayers,
   strokeTouchesPage,
   TEXT_LINE_HEIGHT,
+  type LayerItem,
   type Mark,
   type MarkChange,
   type MarkPoint,
@@ -2639,6 +2644,18 @@ function SheetViewer({
     })
   }
   const pieceMarks = Object.values(loadedPages ?? {}).flat()
+  // Sliding, which layers of strokes (strokeLayers) any page of the piece
+  // draws; none by spread.
+  const slideLayers = useMemo(() => {
+    const used: boolean[] = []
+    if (!sliding) return used
+    const hidden = LAYER_COLORS.map((_, i) => i).filter((i) => practice.hiddenColors & (1 << i))
+    for (const marks of Object.values(loadedPages ?? {}))
+      strokeLayers(marks, fitAspect, { hidden }).forEach((items, i) => {
+        used[i] ||= items.length > 0
+      })
+    return used
+  }, [sliding, loadedPages, practice.hiddenColors, fitAspect])
   const exportHidden = pieceMarks.filter((m) => hiddenLayers.includes(m.layer)).length
   const exportShown = pieceMarks.length - exportHidden
   const exportBlocked = !loadedPages
@@ -5963,17 +5980,42 @@ function SheetViewer({
       </StageMessage>
     )
   } else if (pageVersion) {
-    // One page's marks, laid over it (ShownPage keeps the box on the page,
-    // found by its data-marks-for). The marked page (markPage) also takes
-    // the live stroke, the text box, dragging and the keyboard's lift.
-    const pageMarksBox = (p: number) => {
-      const key = `${pieceId}:${p}`
-      const focused = p === markPage
-      const marks = focused ? pageMarks : (loadedPages?.[p] ?? [])
+    const marksOf = (p: number) => (p === markPage ? pageMarks : (loadedPages?.[p] ?? []))
+    const aspectOf = (p: number) => {
       const drawing = ready[pageUrl(p)]
-      const aspect = drawing
+      return drawing
         ? Number(drawing.dataset.cssWidth) / Number(drawing.dataset.cssHeight)
         : pageAspect
+    }
+    // One page's strokes in their layers (strokeLayers), and the layer the
+    // live one goes in.
+    const layersOf = (p: number) =>
+      strokeLayers(marksOf(p), aspectOf(p), {
+        hidden: hiddenLayers,
+        ghosts: ghostsOn,
+        selected: p === markPage ? selectedIds : [],
+        shift: p === markPage ? selectDrag : null,
+      })
+    const liveAt = live
+      ? strokeLayer(layersOf(markPage), live, aspectOf(markPage), hiddenLayers)
+      : -1
+    // Where a page's marks go in its cell: on the page exactly (ShownPage
+    // sets these), and lifted with it.
+    const marksPlace = (p: number): CSSProperties => ({
+      left: `var(--marks-${p}-left)`,
+      top: `var(--marks-${p}-top)`,
+      width: `var(--marks-${p}-width)`,
+      height: `var(--marks-${p}-height)`,
+      transform: p === markPage && lift ? `translateY(${-lift}px)` : undefined,
+    })
+    // One page's marks, laid over it: its top layer of strokes, then its
+    // text. The marked page (markPage) also takes the text box, dragging and
+    // the keyboard's lift.
+    const pageMarksBox = (p: number, items: LayerItem[], withLive: boolean) => {
+      const key = `${pieceId}:${p}`
+      const focused = p === markPage
+      const marks = marksOf(p)
+      const drawing = ready[pageUrl(p)]
       const drags = focused && textTool
       const rotation = rotationOf(p)
       const easeRotation = evening && p === shown[0]
@@ -5990,19 +6032,18 @@ function SheetViewer({
           ref={focused ? pageBoxRef : undefined}
           data-marks-for={key}
           className="absolute transition-transform duration-200 ease-out motion-reduce:transition-none"
-          style={{ transform: focused && lift ? `translateY(${-lift}px)` : undefined }}
+          style={marksPlace(p)}
         >
           <PageMarks
-            marks={marks}
-            live={focused ? live : null}
+            items={items}
+            live={focused && withLive ? live : null}
             eraserAt={focused ? eraserAt : null}
             eraserRadius={eraserRadius}
             selected={focused ? selectedIds : []}
             shift={focused ? selectDrag : null}
             lasso={focused ? lasso : null}
             hidden={hiddenLayers}
-            ghosts={ghostsOn}
-            aspect={aspect}
+            aspect={aspectOf(p)}
             look={pageLook}
             rotation={rotation}
             easeRotation={easeRotation}
@@ -6108,22 +6149,81 @@ function SheetViewer({
         </div>
       )
     }
-    if (cells)
-      marksLayer = (
+    if (cells) {
+      const marked = onScreen
+        .filter(([p]) => ready[pageUrl(p)] && !failed[pageUrl(p)])
+        .map(([p, slot]) => ({ p, slot, layers: layersOf(p) }))
+      // Every layer is a strip of its own, moving with the page's, and a
+      // highlighter layer's strip carries its blending: that has to be on an
+      // element beside the page, with nothing moved or faded around it
+      // (strokeLayers). Sliding, the strips are the whole piece's, so a jump
+      // to a page with highlights never adds one mid-slide.
+      // The top one is always plain, so it's above a live highlight.
+      const top = Math.max(
+        slideLayers.length - 1,
+        ...marked.map(({ layers }) => layers.length - 1),
+        liveAt + (liveAt % 2 === 1 ? 1 : 0),
+        0,
+      )
+      const strip = (
+        key: string,
+        blend: boolean,
+        child: (m: (typeof marked)[number]) => ReactNode,
+      ) => (
         <div
+          key={key}
           data-slide-strip
           className={`absolute inset-0 ${sliding ? SLIDE_CLASS : ''}`}
-          style={{ transform: stripShift }}
+          style={{
+            transform: stripShift,
+            mixBlendMode: blend ? highlighterBlend(pageLook) : undefined,
+          }}
         >
-          {onScreen.map(([p, slot]) =>
-            ready[pageUrl(p)] && !failed[pageUrl(p)] ? (
-              <div key={p} className="absolute" style={cellAt(slot)}>
-                {inTrim(p, pageMarksBox(p))}
+          {marked.map((m) => {
+            const drawn = child(m)
+            return drawn ? (
+              <div key={m.p} className="absolute" style={cellAt(m.slot)}>
+                {inTrim(m.p, drawn)}
               </div>
-            ) : null,
-          )}
+            ) : null
+          })}
         </div>
       )
+      marksLayer = (
+        <>
+          {Array.from({ length: top }, (_, i) => i)
+            .filter(
+              (i) =>
+                i === liveAt || slideLayers[i] || marked.some(({ layers }) => layers[i]?.length),
+            )
+            .map((i) =>
+              strip(`strokes-${i}`, i % 2 === 1, ({ p, layers }) =>
+                layers[i]?.length || (p === markPage && i === liveAt) ? (
+                  <div
+                    className="pointer-events-none absolute transition-transform duration-200 ease-out motion-reduce:transition-none"
+                    style={marksPlace(p)}
+                  >
+                    <PageMarks
+                      items={layers[i] ?? []}
+                      live={p === markPage && i === liveAt ? live : null}
+                      selected={p === markPage ? selectedIds : []}
+                      shift={p === markPage ? selectDrag : null}
+                      hidden={hiddenLayers}
+                      aspect={aspectOf(p)}
+                      look={pageLook}
+                      rotation={rotationOf(p)}
+                      easeRotation={evening && p === shown[0]}
+                    />
+                  </div>
+                ) : null,
+              ),
+            )}
+          {strip('top', false, ({ p, layers }) =>
+            pageMarksBox(p, layers[top] ?? [], liveAt === top),
+          )}
+        </>
+      )
+    }
     stage = (
       <div ref={measureStage} className="relative h-full w-full">
         {cells &&
@@ -6169,7 +6269,7 @@ function SheetViewer({
                       label={`Page ${p} of ${piece?.title ?? ''}`}
                       sharp={zoomed && shown.includes(p)}
                       lift={p === markPage ? lift : 0}
-                      mirror={`${pieceId}:${p}`}
+                      page={p}
                       rotation={rotationOf(p)?.deg ?? 0}
                       easeRotation={evening}
                     />,
@@ -6723,7 +6823,9 @@ function SheetViewer({
             pointer; everything else reaches the stage underneath. */}
         {marksLayer && (
           <div className={`pointer-events-none absolute inset-0 ${stageInset}`}>
-            <div className="relative h-full w-full">{marksLayer}</div>
+            <div data-marks-root className="relative h-full w-full">
+              {marksLayer}
+            </div>
           </div>
         )}
         {/* The notes bar: your notes' first line over the top of the page;
@@ -7003,7 +7105,7 @@ function ShownPage({
   label,
   sharp,
   lift,
-  mirror,
+  page,
   rotation,
   easeRotation,
 }: {
@@ -7013,9 +7115,9 @@ function ShownPage({
   sharp: boolean
   // How far the page lifts to keep an open text box above the keyboard.
   lift: number
-  // The marks layer's box for this page (its data-marks-for value), kept
-  // on exactly the page's size and place.
-  mirror: string
+  // Its page number: the marks laid over it (marksPlace) are kept on exactly
+  // its size and place, through variables on the marks' root.
+  page: number
   // How far the page is rotated (Even Out Pages), in degrees. The drawing is
   // usually drawn that way; what it lacks (while the rotation is being set, or
   // until a new drawing lands) is made up by rotating it on screen.
@@ -7061,13 +7163,16 @@ function ShownPage({
       // score area may start between pixels too).
       const snap = (start: number, room: number, size: number) =>
         Math.round((start + (room - size) / 2) * dpr) / dpr - start
-      const marks = document.querySelector<HTMLElement>(`[data-marks-for="${mirror}"]`)
-      for (const box of [wrap, marks]) {
-        if (!box) continue
-        box.style.width = `${width}px`
-        box.style.height = `${height}px`
-        box.style.left = `${snap(area.left, area.width, width)}px`
-        box.style.top = `${snap(area.top, area.height, height)}px`
+      const marks = document.querySelector<HTMLElement>('[data-marks-root]')
+      const box = {
+        width: `${width}px`,
+        height: `${height}px`,
+        left: `${snap(area.left, area.width, width)}px`,
+        top: `${snap(area.top, area.height, height)}px`,
+      }
+      for (const [side, value] of Object.entries(box)) {
+        wrap.style.setProperty(side, value)
+        marks?.style.setProperty(`--marks-${page}-${side}`, value)
       }
       // A rotated drawing can reach past the page's edges.
       const canvas = ref.current
@@ -7085,7 +7190,7 @@ function ShownPage({
     const observer = new ResizeObserver(place)
     observer.observe(parent)
     return () => observer.disconnect()
-  }, [drawing, mirror])
+  }, [drawing, page])
   const drawnRotated = drawing.dataset.rotated
     ? (JSON.parse(drawing.dataset.rotated) as RotatedPage)
     : null

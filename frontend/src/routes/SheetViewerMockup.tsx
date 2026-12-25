@@ -142,14 +142,18 @@ import {
   applyChange,
   clampMove,
   eraserTouches,
+  highlighterBlend,
   lassoTouches,
   markAt,
   marksBounds,
   offsetMark,
   removedSince,
+  strokeLayer,
+  strokeLayers,
   strokePath,
   strokeTouchesPage,
   TEXT_LINE_HEIGHT,
+  type LayerItem,
   type Mark,
   type MarkChange,
   type MarkPoint,
@@ -4944,6 +4948,15 @@ export function SheetViewerMockup() {
     const key = `${activeId}:${n}`
     const focused = n === markPage
     const marks = focused ? pageMarks : marksFor(key)
+    // Its strokes in their layers (strokeLayers), and the live one's.
+    const layers = strokeLayers(marks, pageAspect, {
+      hidden: hiddenLayers,
+      ghosts: ghostsOn,
+      selected: focused ? selectedIds : [],
+      shift: focused ? selectDrag : null,
+    })
+    const liveAt = focused && live ? strokeLayer(layers, live, pageAspect, hiddenLayers) : -1
+    const topLayer = Math.max(layers.length - 1, liveAt + (liveAt % 2 === 1 ? 1 : 0))
     // Trimmed, the slot holds the frame, centered, at the piece's one
     // scale; the whole page (and its marks) sits behind it in register, so
     // the clip hides what's trimmed away. Marks still measure the page.
@@ -5046,23 +5059,28 @@ export function SheetViewerMockup() {
           }}
           className={`block h-full w-full ${rotatingClass}`}
         />
-        <PageMarks
-          marks={marks}
-          live={focused ? live : null}
-          eraserAt={focused ? eraserAt : null}
-          eraserRadius={eraserRadius}
-          selected={focused ? selectedIds : []}
-          shift={focused ? selectDrag : null}
-          lasso={focused ? lasso : null}
-          hidden={hiddenLayers}
-          ghosts={ghostsOn}
-          aspect={pageAspect}
-          look={pageLook}
-          rotation={rotation}
-          easeRotation={easeRotation}
-          // In Annotate with no tool, a faint mark brings its layer
-          // back (I); with a tool picked, a touch there marks.
-        />
+        {Array.from({ length: topLayer + 1 }, (_, i) => {
+          const items = layers[i] ?? []
+          const top = i === topLayer
+          return items.length || top || i === liveAt ? (
+            <PageMarks
+              key={top ? 'top' : i}
+              items={items}
+              blend={i % 2 === 1}
+              live={i === liveAt ? live : null}
+              eraserAt={focused && top ? eraserAt : null}
+              eraserRadius={eraserRadius}
+              selected={focused ? selectedIds : []}
+              shift={focused ? selectDrag : null}
+              lasso={focused && top ? lasso : null}
+              hidden={hiddenLayers}
+              aspect={pageAspect}
+              look={pageLook}
+              rotation={rotation}
+              easeRotation={easeRotation}
+            />
+          ) : null
+        })}
         <div className={`pointer-events-none absolute inset-0 ${rotatingClass}`} style={rotating}>
           <TextMarks
             marks={marks.filter(
@@ -6638,50 +6656,50 @@ function TextMarks({
   )
 }
 
-// The page's marks over it, in each layer's color for the page's look. A
-// hidden layer's marks stay as a faint gray ghost (H2) in Play and
-// Annotate, so hiding never reads as "nothing here" (the Layers menu shows
-// them again). The stroke being drawn, and the eraser's reach while it's down,
-// draw on top.
+// One layer of the page's strokes (strokeLayers) over it, in each color for
+// the page's look. A highlighter layer's drawing blends as a whole with the page
+// beside it. A hidden color's marks stay as a faint gray ghost
+// (H2) in Play and Annotate, so hiding never reads as "nothing here" (the
+// Layers menu shows them again). The eraser's reach while it's down and
+// Select's loop draw on top, in the last layer.
 function PageMarks({
-  marks,
-  live,
-  eraserAt,
-  eraserRadius,
-  selected,
-  shift,
-  lasso,
+  items,
+  blend = false,
+  live = null,
+  eraserAt = null,
+  eraserRadius = 0,
+  selected = [],
+  shift = null,
+  lasso = null,
   hidden,
-  ghosts,
   aspect,
   look,
-  rotation,
-  easeRotation,
+  rotation = null,
+  easeRotation = false,
 }: {
-  marks: Mark[]
-  live: StrokeMark | null
-  eraserAt: [number, number] | null
-  eraserRadius: number
-  // Select: the selected marks (glowing, and moved by `shift` mid-drag, as
-  // shares of the page) and the loop being drawn.
-  selected: string[]
-  shift: [number, number] | null
-  lasso: [number, number][] | null
+  items: LayerItem[]
+  // A highlighter layer.
+  blend?: boolean
+  // The stroke being drawn, over the items.
+  live?: StrokeMark | null
+  eraserAt?: [number, number] | null
+  eraserRadius?: number
+  // Select: the selected marks (moved by `shift` mid-drag, as shares of the
+  // page) and the loop being drawn.
+  selected?: string[]
+  shift?: [number, number] | null
+  lasso?: [number, number][] | null
   hidden: number[]
-  // Hidden colors' marks as faint ghosts; off (User Settings), not at all.
-  ghosts: boolean
   aspect: number
   look: PageLook
   // Rotated with the page (Even Out Pages), eased while it's being adjusted.
-  rotation: DrawnRotation | null
-  easeRotation: boolean
+  rotation?: DrawnRotation | null
+  easeRotation?: boolean
 }) {
   const w = MARKS_W
   const h = w / aspect
-  const shown = ghosts ? marks : marks.filter((m) => !hidden.includes(m.layer))
-  // Rotated in here, not by rotating the drawing's own box: in Chrome that
-  // makes a highlighter mark cover the notes instead of multiplying with
-  // the page. Unclipped, since a rotated mark can pass the page's edge.
+  // Rotated inside the drawing. Unclipped, since a rotated mark can pass the
+  // page's edge.
   const rotating =
     rotation || easeRotation
       ? {
@@ -6691,74 +6709,70 @@ function PageMarks({
         }
       : undefined
   return (
-    <>
-      {/* Strokes only; text marks are real text (TextMarks). */}
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        className={`pointer-events-none absolute inset-0 h-full w-full ${rotating ? 'overflow-visible' : ''}`}
-        aria-hidden="true"
+    <svg
+      viewBox={`0 0 ${w} ${h}`}
+      className={`pointer-events-none absolute inset-0 h-full w-full ${rotating ? 'overflow-visible' : ''}`}
+      style={{ mixBlendMode: blend ? highlighterBlend(look) : undefined }}
+      aria-hidden="true"
+    >
+      <g
+        style={rotating}
+        className={
+          easeRotation
+            ? 'transition-transform duration-200 ease-out motion-reduce:transition-none'
+            : undefined
+        }
       >
-        <g
-          style={rotating}
-          className={
-            easeRotation
-              ? 'transition-transform duration-200 ease-out motion-reduce:transition-none'
-              : undefined
-          }
-        >
-          {shown.map((m) => {
-            if (m.kind !== 'stroke') return null
-            const picked = selected.includes(m.id)
-            return (
-              <g
-                key={m.id}
-                transform={
-                  picked && shift ? `translate(${shift[0] * w} ${shift[1] * h})` : undefined
-                }
-              >
-                <MarkShape
-                  mark={m}
-                  ghost={hidden.includes(m.layer)}
-                  look={look}
-                  aspect={aspect}
-                  glow={picked}
-                />
-              </g>
-            )
-          })}
-          {lasso && lasso.length > 1 && (
-            <path
-              d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
-              style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
-              fillOpacity={0.06}
-              strokeWidth={2}
-              strokeDasharray="7 5"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-          {live && (
+        {items.map(({ mark, part }) => (
+          <g
+            key={`${mark.id}-${part}`}
+            transform={
+              shift && selected.includes(mark.id)
+                ? `translate(${shift[0] * w} ${shift[1] * h})`
+                : undefined
+            }
+          >
             <MarkShape
-              mark={live}
-              ghost={hidden.includes(live.layer)}
+              mark={mark}
+              part={part}
+              ghost={hidden.includes(mark.layer)}
               look={look}
               aspect={aspect}
-              live
             />
-          )}
-          {eraserAt && (
-            <circle
-              cx={eraserAt[0] * w}
-              cy={eraserAt[1] * h}
-              r={eraserRadius * w}
-              fill="rgb(122 116 110 / 0.12)"
-              stroke="#7a746e"
-              strokeWidth={1.5}
-            />
-          )}
-        </g>
-      </svg>
-    </>
+          </g>
+        ))}
+        {lasso && lasso.length > 1 && (
+          <path
+            d={`M${lasso.map(([x, y]) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`).join(' L')}`}
+            style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+            fillOpacity={0.06}
+            strokeWidth={2}
+            strokeDasharray="7 5"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
+        {live && (
+          <MarkShape
+            mark={live}
+            ghost={hidden.includes(live.layer)}
+            look={look}
+            aspect={aspect}
+            live
+          />
+        )}
+        {eraserAt && (
+          <circle
+            cx={eraserAt[0] * w}
+            cy={eraserAt[1] * h}
+            r={eraserRadius * w}
+            fill="rgb(122 116 110 / 0.12)"
+            stroke="#7a746e"
+            strokeWidth={1.5}
+          />
+        )}
+      </g>
+    </svg>
   )
 }
 
@@ -6775,45 +6789,41 @@ function MarkShape({
   look,
   aspect,
   live = false,
-  glow = false,
+  part = 'stroke',
 }: {
-  mark: Mark
+  mark: StrokeMark
   ghost: boolean
   look: PageLook
   aspect: number
   live?: boolean
   // Selected (Select's look 2): a soft accent glow under it.
-  glow?: boolean
+  part?: LayerItem['part']
 }) {
   const w = MARKS_W
   const color = ghost ? '#7a746e' : layerColor(m.layer, look)
-  if (m.kind === 'text') return null
   const highlight = m.tool === 'highlighter'
   const d = strokePath(m, w, aspect, !live)
-  return (
-    <>
-      {glow && (
-        <path
-          d={d}
-          style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
-          opacity={0.35}
-          strokeWidth={10}
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      )}
+  if (part === 'glow')
+    return (
       <path
         d={d}
-        fill={color}
-        opacity={ghost ? GHOST_OPACITY : highlight ? (look === 'dark' ? 0.55 : 0.42) : 1}
-        // Highlighter: multiplied on light pages, screened on dark ones.
-        style={
-          highlight && !ghost
-            ? { mixBlendMode: look === 'dark' ? 'screen' : 'multiply' }
-            : undefined
-        }
+        style={{ fill: 'var(--color-accent)', stroke: 'var(--color-accent)' }}
+        opacity={0.35}
+        strokeWidth={10}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
       />
-    </>
+    )
+  return (
+    <path
+      d={d}
+      fill={color}
+      opacity={ghost ? GHOST_OPACITY : highlight ? (look === 'dark' ? 0.55 : 0.42) : 1}
+      // Highlighter: multiplied on light pages, screened on dark ones, here
+      // with the other highlights in its layer; the layer then blends with
+      // the page (strokeLayers).
+      style={highlight && !ghost ? { mixBlendMode: highlighterBlend(look) } : undefined}
+    />
   )
 }
 

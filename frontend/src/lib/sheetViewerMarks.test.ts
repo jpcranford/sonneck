@@ -10,6 +10,8 @@ import {
   MOUSE_PRESSURE_SWING,
   eraserTouches,
   removedSince,
+  strokeLayer,
+  strokeLayers,
   strokePath,
   strokeTouchesPage,
   type Mark,
@@ -311,5 +313,116 @@ describe('offsetMark and clampMove', () => {
     const box = { left: -0.05, right: 0.2, top: 0.4, bottom: 0.5 }
     const [dx] = clampMove(box, -0.1, 0)
     expect(dx).toBe(0)
+  })
+})
+
+describe('strokeLayers', () => {
+  const across = (id: string, y: number, tool: StrokeMark['tool'], layer = 0): StrokeMark => ({
+    ...stroke(
+      id,
+      [
+        [0.2, y],
+        [0.6, y],
+      ],
+      2,
+    ),
+    tool,
+    layer,
+  })
+  const ids = (marks: Mark[], options?: Parameters<typeof strokeLayers>[2]) =>
+    strokeLayers(marks, ASPECT, options).map((items) =>
+      items.map((i) => (i.part === 'glow' ? `glow ${i.mark.id}` : i.mark.id)),
+    )
+
+  it('is one plain layer without highlighter marks, text left out', () => {
+    expect(ids([across('a', 0.2, 'pen'), text, across('b', 0.2, 'pen')])).toEqual([['a', 'b']])
+    expect(ids([])).toEqual([[]])
+  })
+  it('puts highlights in one layer of their own, with a plain one last', () => {
+    expect(
+      ids([
+        across('h1', 0.2, 'highlighter'),
+        across('p1', 0.5, 'pen'),
+        across('h2', 0.21, 'highlighter'),
+        across('p2', 0.8, 'pen'),
+      ]),
+    ).toEqual([['p1', 'p2'], ['h1', 'h2'], []])
+  })
+  it('keeps the saved order where marks touch', () => {
+    expect(
+      ids([
+        across('under', 0.2, 'pen'),
+        across('h1', 0.2, 'highlighter'),
+        across('over', 0.2, 'pen'),
+        across('h2', 0.2, 'highlighter'),
+      ]),
+    ).toEqual([['under'], ['h1'], ['over'], ['h2'], []])
+  })
+  it('draws a hidden color’s highlight as a plain ghost', () => {
+    const marks = [across('h', 0.2, 'highlighter', 3), across('p', 0.2, 'pen')]
+    expect(ids(marks, { hidden: [3] })).toEqual([['h', 'p']])
+    expect(ids(marks, { hidden: [3], ghosts: false })).toEqual([['p']])
+  })
+  it('glows a selected mark under itself, wherever it’s dragged', () => {
+    const marks = [across('h1', 0.2, 'highlighter'), across('h2', 0.7, 'highlighter')]
+    expect(ids(marks, { selected: ['h2'] })).toEqual([['glow h2'], ['h1', 'h2'], []])
+    expect(ids(marks, { selected: ['h2'], shift: [0, -0.5] })).toEqual([
+      [],
+      ['h1'],
+      ['glow h2'],
+      ['h2'],
+      [],
+    ])
+  })
+  it('gives the same layers back for the same marks', () => {
+    const marks = [across('h', 0.2, 'highlighter'), across('p', 0.2, 'pen')]
+    expect(strokeLayers(marks, ASPECT, { hidden: [2] })).toBe(
+      strokeLayers(marks, ASPECT, { hidden: [2] }),
+    )
+    expect(strokeLayers(marks, ASPECT, { hidden: [0] })).not.toBe(
+      strokeLayers(marks, ASPECT, { hidden: [2] }),
+    )
+  })
+  it('puts a stroke being drawn where it stays once finished', () => {
+    const page = [
+      across('p1', 0.2, 'pen'),
+      across('h1', 0.2, 'highlighter'),
+      across('p2', 0.2, 'pen'),
+      across('h2', 0.6, 'highlighter'),
+    ]
+    for (const saved of [[], page.slice(0, 1), page.slice(0, 2), page])
+      for (const tool of ['pen', 'highlighter'] as const)
+        for (const y of [0.2, 0.6, 0.9]) {
+          const live = across('live', y, tool)
+          const finished = strokeLayers([...saved, live], ASPECT)
+          expect(strokeLayer(strokeLayers(saved, ASPECT), live, ASPECT)).toBe(
+            finished.findIndex((items) => items.some((i) => i.mark.id === 'live')),
+          )
+        }
+  })
+  it('always gives touching marks layers that rise in saved order', () => {
+    let seed = 7
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const marks = Array.from({ length: 80 }, (_, i) => ({
+      ...stroke(`m${i}`, [
+        [random(), random()],
+        [random(), random()],
+      ]),
+      tool: random() < 0.5 ? ('pen' as const) : ('highlighter' as const),
+    }))
+    const layers = strokeLayers(marks, ASPECT)
+    const at = new Map(
+      layers.flatMap((items, l) => items.map(({ mark }, i) => [mark.id, l * 1000 + i])),
+    )
+    expect(at.size).toBe(80)
+    const box = (m: StrokeMark) => marksBounds([m], ASPECT)!
+    marks.forEach((b, j) => {
+      expect(Math.floor(at.get(b.id)! / 1000) % 2).toBe(b.tool === 'highlighter' ? 1 : 0)
+      for (const a of marks.slice(0, j)) {
+        const [p, q] = [box(a), box(b)]
+        if (p.left <= q.right && q.left <= p.right && p.top <= q.bottom && q.top <= p.bottom)
+          expect(at.get(a.id)!).toBeLessThan(at.get(b.id)!)
+      }
+    })
   })
 })

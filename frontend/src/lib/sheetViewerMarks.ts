@@ -431,3 +431,118 @@ export function clampMove(box: PageBox, dx: number, dy: number): [number, number
     clamp(dy, Math.min(0, -box.top), Math.max(0, 1 - box.bottom)),
   ]
 }
+
+// ── Highlighter layers ─────────────────────────────────────────────────────
+// A highlighter mark multiplies with the page (screens on a dark one), so the
+// notes under it keep their color. That only works from an element beside the
+// page: Firefox cuts a stroke's blending off at its <svg>, and Chrome at any
+// moved element around it (the Sliding strip). So a page's strokes are drawn
+// in layers, plain and highlighter in turn, and each highlighter layer blends
+// as a whole. (Blending overlapping highlights together first, then with the
+// page, gives the same color as one at a time.)
+
+/** A stroke, or the glow under it while it's selected. `reach` is known on a
+ * page with highlighter marks, where the layers depend on it. */
+export type LayerItem = { mark: StrokeMark; part: 'glow' | 'stroke'; reach: PageBox | null }
+
+/** The blend mode of a highlighter layer, and of each highlight in it. */
+export const highlighterBlend = (look: 'light' | 'dim' | 'dark') =>
+  look === 'dark' ? ('screen' as const) : ('multiply' as const)
+
+type LayerOptions = {
+  // Hidden colors draw as plain ghosts, or not at all.
+  hidden?: number[]
+  ghosts?: boolean
+  // Selected marks glow, and move by `shift` (shares of the page) mid-drag.
+  selected?: string[]
+  shift?: [number, number] | null
+}
+
+const blends = (mark: StrokeMark, hidden: number[]) =>
+  mark.tool === 'highlighter' && !hidden.includes(mark.layer)
+
+// The lowest layer of its kind above everything in `layers` it may touch.
+function layerAbove(layers: LayerItem[][], reach: PageBox, blended: boolean) {
+  let at = layers.length - 1
+  while (at > 0 && !layers[at].some((item) => item.reach && boxesTouch(item.reach, reach))) at--
+  return at % 2 === (blended ? 1 : 0) ? at : at + 1
+}
+
+/** A page's strokes in the layers that draw them, bottom to top: even layers
+ * plain, odd ones highlighter, the last always plain (it holds what's drawn
+ * on top). Each stroke sits as low as it can while staying above every
+ * earlier one it may touch, so the marks keep their saved order wherever it
+ * shows. A page with no highlighter marks is one plain layer. The same marks
+ * and options give the same layers back, so the saved marks aren't sorted
+ * again on every move of a stroke being drawn (strokeLayer places that one). */
+export function strokeLayers(
+  marks: Mark[],
+  aspect: number,
+  { hidden = [], ghosts = true, selected = [], shift = null }: LayerOptions = {},
+): LayerItem[][] {
+  const key = JSON.stringify([aspect, hidden, ghosts, selected, shift])
+  const kept = keptLayers.get(marks)
+  if (kept?.key === key) return kept.layers
+  const strokes = marks.filter(
+    (m): m is StrokeMark => m.kind === 'stroke' && (ghosts || !hidden.includes(m.layer)),
+  )
+  const layered = strokes.some((m) => blends(m, hidden))
+  const layers: LayerItem[][] = [[]]
+  for (const mark of strokes) {
+    const picked = selected.includes(mark.id)
+    const reach = layered ? strokeReach(mark, aspect, picked ? shift : null) : null
+    const add = (part: LayerItem['part'], blended: boolean) => {
+      const at = reach ? layerAbove(layers, reach, blended) : 0
+      while (layers.length <= at) layers.push([])
+      layers[at].push({ mark, part, reach })
+    }
+    if (picked) add('glow', false)
+    add('stroke', blends(mark, hidden))
+  }
+  if (layers.length % 2 === 0) layers.push([])
+  keptLayers.set(marks, { key, layers })
+  return layers
+}
+const keptLayers = new WeakMap<Mark[], { key: string; layers: LayerItem[][] }>()
+
+/** The layer a stroke being drawn goes in, over the page's own: where it
+ * stays once it's finished. It can be one or two above the last. */
+export const strokeLayer = (
+  layers: LayerItem[][],
+  mark: StrokeMark,
+  aspect: number,
+  hidden: number[] = [],
+) => layerAbove(layers, strokeReach(mark, aspect, null), blends(mark, hidden))
+
+const boxesTouch = (a: PageBox, b: PageBox) =>
+  a.left <= b.right && b.left <= a.right && a.top <= b.bottom && b.top <= a.bottom
+
+// As far as a stroke or its glow can reach: its points, with room for its
+// widest line and the glow around it. Kept per mark (a mark never changes; an
+// edit makes a new one).
+const REACH_SLACK = 0.02
+const reaches = new WeakMap<StrokeMark, { aspect: number; box: PageBox }>()
+function strokeReach(mark: StrokeMark, aspect: number, shift: [number, number] | null): PageBox {
+  let kept = reaches.get(mark)
+  if (kept?.aspect !== aspect) {
+    const room = mark.size / 100 + REACH_SLACK
+    const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+    for (const [x, y] of mark.points) {
+      box.left = Math.min(box.left, x - room)
+      box.right = Math.max(box.right, x + room)
+      box.top = Math.min(box.top, y - room * aspect)
+      box.bottom = Math.max(box.bottom, y + room * aspect)
+    }
+    kept = { aspect, box }
+    reaches.set(mark, kept)
+  }
+  const { box } = kept
+  if (!shift) return box
+  const [dx, dy] = shift
+  return {
+    left: box.left + dx,
+    right: box.right + dx,
+    top: box.top + dy,
+    bottom: box.bottom + dy,
+  }
+}
