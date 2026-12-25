@@ -243,6 +243,22 @@ describe('pieceRecency', () => {
     ])
   })
 
+  it('lists the most practiced first in each group, then the latest played', () => {
+    const g = from({
+      1: [0],
+      2: [5, 6, 20],
+      3: [3, 4],
+      4: [1, 2],
+      5: [8, 9],
+      6: [20, 21, 22, 23],
+      7: [30, 31],
+      8: [80, 81, 82],
+    })
+    expect(g.thisWeek.map((p) => p.pieceId)).toEqual([2, 4, 3, 1])
+    expect(g.recent.map((p) => p.pieceId)).toEqual([6, 5])
+    expect(g.cold.map((p) => p.pieceId)).toEqual([8, 7])
+  })
+
   it('past this week, lists only pieces practiced on 2 or more days', () => {
     const g = from({ 1: [6], 2: [7], 3: [7, 8], 4: [28], 5: [28, 29] })
     expect(g.thisWeek.map((p) => p.pieceId)).toEqual([1])
