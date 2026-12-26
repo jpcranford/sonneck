@@ -50,6 +50,7 @@ import {
   type MockBook,
   type SavedQuery,
 } from './mockBinders'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // Binder Details, frame A of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR:
 // a library view (the Piece Library mockup's own toolbar, chips, cards and
@@ -84,7 +85,7 @@ function SavedChips({ q }: { q: SavedQuery }) {
 function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) {
   const q = binder.smart
   const Icon = q ? SmartBinderIcon : BinderIcon
-  const countText = `${count} ${count === 1 ? 'piece' : 'pieces'}`
+  const countText = counted(count, 'piece')
   return (
     // Layout E of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR: no card.
     // Like Setlist Details, the title sits on the page itself, with the
@@ -672,16 +673,16 @@ export function EditBinderWindow({
             {isNew ? (
               <>
                 Will hold <span className="font-semibold text-ink">{holds}</span>{' '}
-                {holds === 1 ? 'piece' : 'pieces'}
+                {nounFor(holds, 'piece')}
               </>
             ) : holds === holdsNow ? (
               <>
                 Holds <span className="font-semibold text-ink">{holds}</span>{' '}
-                {holds === 1 ? 'piece' : 'pieces'}
+                {nounFor(holds, 'piece')}
               </>
             ) : (
               <>
-                Holds {holdsNow} {holdsNow === 1 ? 'piece' : 'pieces'} now,{' '}
+                Holds {counted(holdsNow, 'piece')} now,{' '}
                 <span className="font-semibold text-ink">{holds}</span> after saving
               </>
             )}
@@ -787,9 +788,7 @@ export function EditBinderWindow({
         {smart ? (
           <>
             <section className="flex flex-col gap-2">
-              <h3 className={sectionTitle}>
-                Saved Search • {matching.length} {matching.length === 1 ? 'piece' : 'pieces'}
-              </h3>
+              <h3 className={sectionTitle}>Saved Search • {counted(matching.length, 'piece')}</h3>
               {/* Suggestion C: the search and filters as the library's own
                   chips, each removable, and Edit search and filters…, which in
                   the app opens the Filter Drawer with the search at its top;
@@ -1106,7 +1105,7 @@ export function BinderDetailsMockup() {
               {binder.name}
             </span>
             <span className="shrink-0 text-sm text-ink-soft">
-              • {universe.length} {universe.length === 1 ? 'piece' : 'pieces'}
+              • {counted(universe.length, 'piece')}
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-2">
               <button

@@ -39,6 +39,7 @@ import { savedSearchChips } from '../lib/savedSearchChips'
 import { pieceFilterApiParams } from '../lib/pieceFilterState'
 import { CONTENT_MAX_W } from '../lib/layout'
 import { hasPermission, useAuth } from '../lib/AuthContext'
+import { counted } from '../lib/localeFormat'
 
 // Binder Details (/binders/:id), from the Binder Details mockup
 // (/mockup/binder-details): the details pages' toolbar, then layout E — the
@@ -257,7 +258,7 @@ export function BinderPage() {
               {binder.name}
             </span>
             <span className="shrink-0 text-sm text-ink-soft">
-              • {binder.pieceCount} {binder.pieceCount === 1 ? 'piece' : 'pieces'}
+              • {counted(binder.pieceCount, 'piece')}
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-2">
               <button
@@ -384,7 +385,7 @@ function BinderTitle({ binder }: { binder: Binder }) {
   })
   const chips = savedSearchChips(filters, facets)
   const chip = 'rounded-full border px-3 py-1 text-xs font-medium'
-  const count = `${binder.pieceCount} ${binder.pieceCount === 1 ? 'piece' : 'pieces'}`
+  const count = counted(binder.pieceCount, 'piece')
   return (
     <div className="flex flex-col gap-1.5 pt-1 pb-2">
       <h1 className="min-w-0 font-display text-3xl font-medium break-words text-ink">

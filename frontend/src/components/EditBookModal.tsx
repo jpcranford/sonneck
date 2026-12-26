@@ -25,6 +25,7 @@ import { Toggle } from './Toggle'
 import { isMultilineField } from '../lib/multilineField'
 import { refreshAfterSave } from '../lib/refreshAfterSave'
 import { MarkdownHint } from './MarkdownHint'
+import { counted } from '../lib/localeFormat'
 
 // The real Book Properties Edit Menu (design doc §16). Every layout/
 // behavior decision here mirrors the locked mockup (EditBookModalMockup.tsx,
@@ -437,7 +438,7 @@ export function EditBookModal({ book, open, onClose }: EditBookModalProps) {
             <p
               className={`text-right text-xs text-ink-soft transition-opacity ${saving ? 'opacity-0' : 'opacity-100'}`}
             >
-              Saving will update {book.pieceCount} {book.pieceCount === 1 ? 'piece' : 'pieces'}
+              Saving will update {counted(book.pieceCount, 'piece')}
             </p>
           )}
           <div className="flex justify-end gap-2">

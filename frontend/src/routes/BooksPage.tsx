@@ -208,9 +208,7 @@ export function BooksPage() {
       >
         {showFilterRow && (
           <div className="flex flex-wrap items-center gap-1.5">
-            {matchCount !== undefined && (
-              <MatchCount count={matchCount} singular="book" plural="books" />
-            )}
+            {matchCount !== undefined && <MatchCount count={matchCount} noun="book" />}
             {pillEntries.map((entry) => {
               const excluded = entry.state === 'exclude'
               // Your tags are your own data, green like the Piece

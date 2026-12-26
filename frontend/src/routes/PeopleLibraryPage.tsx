@@ -24,11 +24,12 @@ import { useViewPreference } from '../lib/useViewPreference'
 import { showAlert } from '../lib/dialogs'
 import { FILTERS_KEY } from '../lib/shortcuts'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
-import { bioExcerpt, personRoleLabel, pluralCount } from '../lib/personCredits'
+import { bioExcerpt, personRoleLabel } from '../lib/personCredits'
 import { MarkdownText } from '../components/MarkdownText'
 import { EmptyState } from '../components/EmptyState'
 import { noMatchMessage } from '../lib/emptyMessages'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
+import { counted } from '../lib/localeFormat'
 
 // The real People Library (/people) — composer/arranger overhaul, Stage B.
 // Real build of PeopleLibrarySample.tsx (/mockup/people-library, kept as a
@@ -54,7 +55,7 @@ function formatLifespan(person: Person): string | null {
 }
 
 function piecesLabel(person: Person): string {
-  return `${person.pieceCount} ${person.pieceCount === 1 ? 'piece' : 'pieces'}`
+  return counted(person.pieceCount, 'piece')
 }
 
 // Oval — aspect-[3/4] + rounded-[50%] (a true percentage border-radius,
@@ -121,7 +122,7 @@ function PersonListRow({ person }: { person: Person }) {
     getEra(person),
     personRoleLabel(person.composerCount, person.arrangerCount),
     piecesLabel(person),
-    person.bookCount > 0 ? pluralCount(person.bookCount, 'book') : null,
+    person.bookCount > 0 ? counted(person.bookCount, 'book') : null,
   ].filter((c): c is string => !!c)
   return (
     <PersonContextMenu person={person} hideTriggerButton>
@@ -757,7 +758,7 @@ export function PeopleLibraryPage() {
         {showFilterRow && (
           <div className="flex flex-wrap items-center gap-1.5">
             {!isLoading && (
-              <MatchCount count={filtered.length} singular="person" plural="people">
+              <MatchCount count={filtered.length} noun="person">
                 {!filters.showAll && hiddenCount > 0 && ` • ${hiddenCount} hidden`}
               </MatchCount>
             )}
@@ -798,7 +799,7 @@ export function PeopleLibraryPage() {
 
         {!isLoading && !showFilterRow && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">
-            {filtered.length} {filtered.length === 1 ? 'person' : 'people'}
+            {counted(filtered.length, 'person')}
             {!filters.showAll && hiddenCount > 0 && ` • ${hiddenCount} hidden (see Filters)`}
           </p>
         )}

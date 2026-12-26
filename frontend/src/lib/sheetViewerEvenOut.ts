@@ -1,6 +1,7 @@
 import type { EvenOut, NoteSizes } from '../api/types'
 import type { PageMeasure } from './pageMeasure'
 import { commonSize } from './pageMeasure'
+import { counted } from './localeFormat'
 
 // Even Out Pages (Piece Preparation's third step; S1 and M3 of
 // https://claude.ai/artifact/8Y17Ajmff4JToSMJCPzgFc): each page rotated level
@@ -145,7 +146,7 @@ export const pageList = (pages: number[]) =>
   pages.length === 1
     ? `page ${pages[0]}`
     : pages.length > 4
-      ? `${pages.length} pages`
+      ? counted(pages.length, 'page')
       : `pages ${pages.slice(0, -1).join(', ')} and ${pages[pages.length - 1]}`
 
 /** What Auto all pages did, for its message. `number` names a page as the

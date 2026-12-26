@@ -1,6 +1,7 @@
 import { pageInk } from './pageMeasure'
 import { pageList } from './sheetViewerEvenOut'
 import { FULL_PAGE, sameFrame, TRIM_MIN, type TrimBox } from './sheetViewerTrim'
+import { plural } from './localeFormat'
 
 // Trim margins' Auto trim: draws a page's frame in to the ink inside it,
 // from the page's 100ppi thumbnail (pageInk, lib/pageMeasure.ts). It only ever
@@ -265,7 +266,7 @@ export function autoTrimMessage(
   if (blank.length) {
     const list = pageList(blank.map(number))
     said.push(
-      `${list[0].toUpperCase()}${list.slice(1)} ${blank.length === 1 ? 'looks' : 'look'} blank`,
+      `${list[0].toUpperCase()}${list.slice(1)} ${plural(blank.length, { one: 'looks', other: 'look' })} blank`,
     )
   }
   return said.join(' • ')

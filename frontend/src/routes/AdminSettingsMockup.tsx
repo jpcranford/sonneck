@@ -24,6 +24,7 @@ import { SingleSelect } from '../components/SingleSelect'
 import { Toggle } from '../components/Toggle'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { confirmAction } from '../lib/dialogs'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // Admin Settings — Option B ("single scrolling page, pill-style jump-nav")
 // for the overall structure (one continuous page, no tab state), with each
@@ -997,7 +998,8 @@ export function AdminSettingsMockup() {
                         onClick={() => setShowAllAddresses(true)}
                         className="cursor-pointer text-xs text-accent underline underline-offset-2 hover:text-accent/80"
                       >
-                        +{NATIVE_LAN_ADDRESSES.length - 1} more address
+                        +{NATIVE_LAN_ADDRESSES.length - 1} more{' '}
+                        {nounFor(NATIVE_LAN_ADDRESSES.length - 1, 'address')}
                       </button>
                     )}
                   </div>
@@ -1253,9 +1255,7 @@ export function AdminSettingsMockup() {
                           isAdmin ? 'bg-accent-fill text-white' : 'bg-paper-sunken text-ink-soft'
                         }`}
                       >
-                        {isAdmin
-                          ? 'Admin'
-                          : `${user.perms.length} permission${user.perms.length === 1 ? '' : 's'}`}
+                        {isAdmin ? 'Admin' : counted(user.perms.length, 'permission')}
                       </span>
                       <IconChevronDown
                         size={16}

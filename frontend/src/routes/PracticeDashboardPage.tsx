@@ -54,7 +54,7 @@ import { useToday } from '../hooks/useToday'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { daysUntil, formatDateOnly } from '../lib/dateOnly'
-import { localeWeekStart } from '../lib/localeFormat'
+import { counted, localeWeekStart, nounFor } from '../lib/localeFormat'
 import { confirmAction, showAlert } from '../lib/dialogs'
 import { personCreditPart } from '../lib/joinNames'
 import { CONTENT_MAX_W } from '../lib/layout'
@@ -384,7 +384,7 @@ function WeekBox({
           </div>
           <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
             <span className="whitespace-nowrap text-ink-soft tabular-nums">
-              {done} of {target} {target === 1 ? 'day' : 'days'}
+              {done} of {counted(target, 'day')}
             </span>
             <span className="whitespace-nowrap text-ink-faint">
               {done >= target ? 'Target met' : `${target - done} to go by ${lastDay}`}
@@ -429,7 +429,7 @@ function GigCard({
   const days = daysUntil(setlist.gigDate, today)
   const missing = (pieceIds ?? []).filter((id) => !onList.has(id))
   const addLabel = missing.length
-    ? `Add ${missing.length} missing ${missing.length === 1 ? 'piece' : 'pieces'} to the Practice List`
+    ? `Add ${missing.length} missing ${nounFor(missing.length, 'piece')} to the Practice List`
     : 'All of this set’s pieces are on the Practice List'
   return (
     <div className="relative flex items-center gap-[19px] rounded-lg border border-gig-border bg-gig p-4 hover:border-gig-hover">
@@ -442,7 +442,7 @@ function GigCard({
               {days}
             </div>
             <div className="mt-1 text-[0.68rem] font-semibold tracking-wider text-gig-ink uppercase">
-              {days === 1 ? 'day' : 'days'}
+              {nounFor(days, 'day')}
             </div>
           </>
         )}
@@ -1601,7 +1601,7 @@ function PracticeDashboard() {
       {list.length > 0 && (
         <div className="mt-2 flex items-center justify-between border-t border-border px-1 pt-2 text-xs text-ink-soft">
           <span>
-            {list.length} {list.length === 1 ? 'piece' : 'pieces'}
+            {counted(list.length, 'piece')}
             {tracking && ` • ${practicedCount} practiced today`}
           </span>
           <span className="flex items-center gap-2">

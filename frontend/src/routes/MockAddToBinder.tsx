@@ -6,6 +6,7 @@ import { useShortcutBlocker } from '../lib/shortcuts'
 import { BinderIcon, SmartBinderIcon } from './MockBinderIcons'
 import { EditBinderWindow } from './BinderDetailsMockup'
 import { binderPieces, type BinderStanding, type MockBinder, type MockBook } from './mockBinders'
+import { plural } from '../lib/localeFormat'
 
 // Add to Binder (first binders artifact, §8): like Add to Setlist, but every
 // row is a checkbox, since a piece can be in any number of binders and
@@ -330,7 +331,10 @@ export function AddBookToBinderPicker({
                 <span className="truncate">{b.name}</span>
                 {some > 0 && (
                   <span className="text-xs text-ink-soft">
-                    {some === 1 ? '1 of its pieces is in' : `${some} of its pieces are in`}
+                    {plural(some, {
+                      one: '1 of its pieces is in',
+                      other: `${some} of its pieces are in`,
+                    })}
                   </span>
                 )}
               </span>

@@ -22,6 +22,7 @@ import { useShortcuts } from '../lib/shortcuts'
 import { useToday } from '../hooks/useToday'
 import { duplicateSetlist, toggleSetlistArchived } from '../lib/setlistActions'
 import { setlistMenuItems } from '../lib/collectionMenus'
+import { counted } from '../lib/localeFormat'
 
 // The real Setlists Library page (§13, decision 12) — built against
 // SetlistsLibraryMockup.tsx (the approved Phase 12 mockup: one unified
@@ -149,9 +150,8 @@ function SetlistCard({
           )}
         </span>
         <span className="mt-2 text-xs tracking-wide text-ink-soft uppercase">
-          {setlist.entryCount} {setlist.entryCount === 1 ? 'entry' : 'entries'}{' '}
-          <span aria-hidden="true">•</span> {setlist.totalPages}{' '}
-          {setlist.totalPages === 1 ? 'page' : 'pages'}
+          {counted(setlist.entryCount, 'entry')} <span aria-hidden="true">•</span>{' '}
+          {counted(setlist.totalPages, 'page')}
           {setlist.totalDurationSeconds != null && (
             <>
               {' '}

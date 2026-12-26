@@ -23,6 +23,7 @@ import { useShortcuts } from '../lib/shortcuts'
 import { usePageTitle } from '../lib/usePageTitle'
 import { confirmDeleteBinder, toggleBinderPin } from '../lib/binderActions'
 import { binderMenuItems } from '../lib/collectionMenus'
+import { counted } from '../lib/localeFormat'
 
 // The Binders library (/binders), ported from /mockup/binders-library: a
 // plain page like the Setlists library's (frame A of
@@ -126,7 +127,7 @@ function BinderGridCard({
   menuItems: ContextMenuItem[]
 }) {
   const Icon = binder.savedQuery !== null ? SmartBinderIcon : BinderIcon
-  const count = `${binder.pieceCount} ${binder.pieceCount === 1 ? 'piece' : 'pieces'}`
+  const count = counted(binder.pieceCount, 'piece')
   return (
     <ContextMenu hideTriggerButton items={menuItems}>
       <ClickableCard

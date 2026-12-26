@@ -14,6 +14,7 @@ import { personCreditPart } from '../lib/joinNames'
 import type { Piece } from '../lib/pieceSplitLogic'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { TOTAL_WIZARD_STEPS } from './BookUploadWizard'
+import { counted } from '../lib/localeFormat'
 
 // Book Upload Wizard, Screen 6 of 6: "Ready to import" (design doc §5's
 // "Confirm" step). Real build of UploadBookConfirmMockup.tsx
@@ -203,7 +204,7 @@ export function BookUploadConfirmStep({
       {skippedPages.length > 0 && (
         <div className="flex items-center gap-2 text-xs text-ink-soft">
           <IconEyeOff size={14} className="shrink-0" />
-          {skippedPages.length} page{skippedPages.length === 1 ? '' : 's'} skipped (p.{' '}
+          {counted(skippedPages.length, 'page')} skipped (p.{' '}
           {formatPageList(skippedPages.map((p) => p + pageOffset))}) — won't be included in any
           piece
         </div>

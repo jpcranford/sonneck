@@ -11,6 +11,7 @@ import {
   type FilterState,
 } from './mockLibraryFilters'
 import { PIECES, type MockPiece } from './mockLibraryPieces'
+import { counted } from '../lib/localeFormat'
 
 // A smart binder's saved search: a search and filters. Its sort isn't part of
 // it: every binder keeps the sort last used on its page.
@@ -69,7 +70,7 @@ export const MOCK_BOOKS: MockBook[] = [
 /** "9 pieces": how many pieces a book has. */
 export function bookPiecesText(book: MockBook): string {
   const n = book.pieceCount ?? book.pieceIds.length
-  return `${n} ${n === 1 ? 'piece' : 'pieces'}`
+  return counted(n, 'piece')
 }
 
 export const bookByKey = (key: string) => MOCK_BOOKS.find((b) => b.key === key)!
@@ -228,7 +229,7 @@ export function summaryText(q: SavedQuery): string {
 export { addedText } from '../lib/binderPieceState'
 
 export function piecesText(n: number): string {
-  return `${n} ${n === 1 ? 'piece' : 'pieces'}`
+  return counted(n, 'piece')
 }
 
 // The sidebar's Binders section: at most 5, either your pins (in your order)

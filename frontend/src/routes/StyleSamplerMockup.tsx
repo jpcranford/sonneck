@@ -45,6 +45,7 @@ import {
   type TypeStyle,
   type Usage,
 } from '../lib/styleSampler'
+import { counted } from '../lib/localeFormat'
 
 // A reference of the app's visual style as it stands, for prototyping
 // against (dark mode first). Unlike every other mockup it is never
@@ -229,7 +230,7 @@ function UsageLine({ usage, showKinds = true }: { usage: Usage; showKinds?: bool
           {' — '}
         </>
       )}
-      {usage.files.size} {usage.files.size === 1 ? 'file' : 'files'}: {shown.join(', ')}
+      {counted(usage.files.size, 'file')}: {shown.join(', ')}
       {more > 0 && ` +${more} more`}
     </p>
   )

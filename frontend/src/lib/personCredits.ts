@@ -13,5 +13,3 @@ export function personRoleLabel(composerCount: number, arrangerCount: number): s
 export function bioExcerpt(bio: string): string {
   return bio.replace(/\s*\n+\s*/g, ' ').trim()
 }
-
-export const pluralCount = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`

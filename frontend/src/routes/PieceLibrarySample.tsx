@@ -62,6 +62,7 @@ import {
   type FilterState,
 } from './mockLibraryFilters'
 import { inPageRange } from '../lib/pageRange'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Piece Library sort/filter (Option B, "Filter Drawer",
@@ -965,8 +966,8 @@ export function MockLibraryView({
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 text-xs font-medium tabular-nums text-ink-soft">
             {ofTotal
-              ? `${pieces.length.toLocaleString()} of ${universe.length.toLocaleString()} ${universe.length === 1 ? 'piece' : 'pieces'}`
-              : `${pieces.length.toLocaleString()} ${pieces.length === 1 ? 'piece' : 'pieces'}`}
+              ? `${pieces.length.toLocaleString()} of ${universe.length.toLocaleString()} ${nounFor(universe.length, 'piece')}`
+              : `${pieces.length.toLocaleString()} ${nounFor(pieces.length, 'piece')}`}
           </span>
           {pillEntries.map((entry) => {
             const excluded = entry.state === 'exclude'
@@ -1063,7 +1064,7 @@ export function MockLibraryView({
 
         {showCountLine && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">
-            {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'}
+            {counted(pieces.length, 'piece')}
           </p>
         )}
 

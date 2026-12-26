@@ -8,6 +8,7 @@ import {
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { afterMinDuration } from '../lib/minDuration'
+import { counted } from '../lib/localeFormat'
 
 // Auth Change flow — a boot-time gate, the exact same architectural shape
 // FirstLaunchFlow.tsx already uses to gate the app before first-launch
@@ -575,8 +576,7 @@ export function AuthChangeFlowMockup() {
             <p className="mt-2 text-sm text-ink-soft">
               {scenario.toLabel} supports only one account.{' '}
               <strong className="text-ink">{keptAdmin.name}</strong> will become that account, and
-              the following {usersToDelete.length} account
-              {usersToDelete.length === 1 ? '' : 's'} will be permanently deleted:
+              the following {counted(usersToDelete.length, 'account')} will be permanently deleted:
             </p>
             <ul className="mt-4 flex flex-col gap-2">
               {usersToDelete.map((user) => (

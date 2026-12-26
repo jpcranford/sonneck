@@ -33,6 +33,7 @@ import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { isMultilineField } from '../lib/multilineField'
 import { refreshAfterSave } from '../lib/refreshAfterSave'
 import { MarkdownHint } from './MarkdownHint'
+import { counted } from '../lib/localeFormat'
 
 // The real Edit Person modal (approved mockup: EditPersonModalMockup.tsx,
 // /mockup/edit-person-modal, left intact as a standing reference).
@@ -404,8 +405,7 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
               <p
                 className={`text-right text-xs text-ink-soft transition-opacity ${saving ? 'opacity-0' : 'opacity-100'}`}
               >
-                Saving will update {person.pieceCount}{' '}
-                {person.pieceCount === 1 ? 'piece' : 'pieces'}
+                Saving will update {counted(person.pieceCount, 'piece')}
               </p>
             )}
             <div className="flex justify-end gap-2">

@@ -42,6 +42,7 @@ import {
 } from '../lib/pieceFilterState'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // Edit Binder, and New Binder when `binder` is null (port of the Binder
 // Details mockup's EditBinderWindow, /mockup/binder-details): the name; for a
@@ -315,7 +316,7 @@ export function EditBinderModal({
           {book && (
             <span className={gone ? 'text-ink-muted' : 'text-ink-soft'}>
               {' '}
-              — {book.pieceCount} {book.pieceCount === 1 ? 'piece' : 'pieces'}
+              — {counted(book.pieceCount, 'piece')}
             </span>
           )}
         </span>
@@ -433,16 +434,16 @@ export function EditBinderModal({
             {isNew ? (
               <>
                 Will hold <span className="font-semibold text-ink">{holds}</span>{' '}
-                {holds === 1 ? 'piece' : 'pieces'}
+                {nounFor(holds, 'piece')}
               </>
             ) : holds === holdsNow ? (
               <>
                 Holds <span className="font-semibold text-ink">{holds}</span>{' '}
-                {holds === 1 ? 'piece' : 'pieces'}
+                {nounFor(holds, 'piece')}
               </>
             ) : (
               <>
-                Holds {holdsNow} {holdsNow === 1 ? 'piece' : 'pieces'} now,{' '}
+                Holds {counted(holdsNow, 'piece')} now,{' '}
                 <span className="font-semibold text-ink">{holds}</span> after saving
               </>
             )}
@@ -548,9 +549,7 @@ export function EditBinderModal({
         {smart ? (
           <>
             <section className="flex flex-col gap-2">
-              <h3 className={sectionTitle}>
-                Saved Search • {matched.length} {matched.length === 1 ? 'piece' : 'pieces'}
-              </h3>
+              <h3 className={sectionTitle}>Saved Search • {counted(matched.length, 'piece')}</h3>
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {search.trim() && (
@@ -881,7 +880,7 @@ function AddPieceField({
                     {r.book.title}
                     <span className="text-ink-soft">
                       {' '}
-                      — book • {r.book.pieceCount} {r.book.pieceCount === 1 ? 'piece' : 'pieces'}
+                      — book • {counted(r.book.pieceCount, 'piece')}
                     </span>
                   </span>
                 </>

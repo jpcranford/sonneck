@@ -1,4 +1,5 @@
 import { daysUntil } from './dateOnly'
+import { counted } from './localeFormat'
 
 // Setlist gig dates render as a relative "in N weeks" label rather than an
 // absolute date (Setlists design pass, decision 10) — the sidebar uses the
@@ -22,11 +23,9 @@ export function formatRelativeWeeks(
   if (dayDiff > 1 && dayDiff <= 7) return `in ${dayDiff} days`
   if (dayDiff < -1 && dayDiff > -7) return `${-dayDiff} days ago`
 
-  const unit = abbreviated ? 'wk' : 'week'
+  const unit = abbreviated ? 'weekShort' : 'week'
   if (dayDiff > 0) {
-    const weeks = Math.round(dayDiff / 7)
-    return `in ${weeks} ${unit}${weeks === 1 ? '' : 's'}`
+    return `in ${counted(Math.round(dayDiff / 7), unit)}`
   }
-  const weeksAgo = Math.round(-dayDiff / 7)
-  return `${weeksAgo} ${unit}${weeksAgo === 1 ? '' : 's'} ago`
+  return `${counted(Math.round(-dayDiff / 7), unit)} ago`
 }

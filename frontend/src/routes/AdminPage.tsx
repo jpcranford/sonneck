@@ -55,6 +55,7 @@ import {
   type UpdateLibrarySettingsRequest,
 } from '../api/admin'
 import { confirmAction } from '../lib/dialogs'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // Admin Settings — matches /mockup/admin-settings' Option B jump-nav +
 // bordered section cards, wired to the real endpoints: Users/Security/
@@ -405,9 +406,7 @@ function UsersSection() {
                       isAdmin ? 'bg-accent-fill text-white' : 'bg-paper-sunken text-ink-soft'
                     }`}
                   >
-                    {isAdmin
-                      ? 'Admin'
-                      : `${user.permissions.length} permission${user.permissions.length === 1 ? '' : 's'}`}
+                    {isAdmin ? 'Admin' : counted(user.permissions.length, 'permission')}
                   </span>
                   <IconChevronDown
                     size={16}
@@ -1014,7 +1013,8 @@ function ShareOnNetworkSection() {
                   onClick={() => setShowAllAddresses(true)}
                   className="cursor-pointer text-xs text-accent underline underline-offset-2 hover:text-accent/80"
                 >
-                  +{settings.localIPs.length - 1} more address
+                  +{settings.localIPs.length - 1} more{' '}
+                  {nounFor(settings.localIPs.length - 1, 'address')}
                 </button>
               )}
             </div>

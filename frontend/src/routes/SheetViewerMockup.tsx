@@ -200,6 +200,7 @@ import {
   type MetronomeSettings,
   type Subdivision,
 } from '../lib/metronome'
+import { counted } from '../lib/localeFormat'
 
 /** Keeps the picked tool's circle in view in a tools row that scrolls
  * sideways (narrow screens). Scrolls that row only, never the page:
@@ -975,9 +976,7 @@ function MetronomeBody({
           >
             <IconMinus size={20} />
           </HitButton>
-          <span className="w-[7ch] text-center">
-            {n} {n === 1 ? 'beat' : 'beats'}
-          </span>
+          <span className="w-[7ch] text-center">{counted(n, 'beat')}</span>
           <HitButton
             label="More beats"
             disabled={n >= METRONOME_MAX_BEATS}
@@ -3645,7 +3644,7 @@ export function SheetViewerMockup() {
   const linkSummary =
     [
       photo.firstAlone && !firstLinked ? 'page 1 alone' : '',
-      shownLinks.length ? `${shownLinks.length} ${shownLinks.length === 1 ? 'link' : 'links'}` : '',
+      shownLinks.length ? counted(shownLinks.length, 'link') : '',
     ]
       .filter(Boolean)
       .join(', ') || 'None'
@@ -5289,7 +5288,7 @@ export function SheetViewerMockup() {
             <div key={c.name} aria-label={c.name} className="flex h-12 items-center pl-2.5">
               <span className="flex size-6 items-center justify-center">{colorDot(i, hidden)}</span>
               <span className="flex-1 pl-3 text-sm text-ink-muted tabular-nums">
-                {n} {n === 1 ? 'mark' : 'marks'}
+                {counted(n, 'mark')}
               </span>
               <HitButton
                 label={hidden ? `Show ${c.name}` : `Hide ${c.name}`}

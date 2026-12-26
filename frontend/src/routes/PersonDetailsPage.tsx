@@ -48,6 +48,7 @@ import { EmptyState } from '../components/EmptyState'
 import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { counted } from '../lib/localeFormat'
 
 // The real Person Details page (/people/:id) — composer/arranger overhaul,
 // Stage B. Real build of PersonDetailsSample.tsx (/mockup/person-details,
@@ -76,7 +77,7 @@ function workTitle(piece: Piece): string {
   return piece.workOpusNumber.value ? `${piece.title} (${piece.workOpusNumber.value})` : piece.title
 }
 function pagesLabel(piece: Piece): string {
-  return `${piece.pageCount} ${piece.pageCount === 1 ? 'page' : 'pages'}`
+  return counted(piece.pageCount, 'page')
 }
 // The work's own full composer/arranger credit (not just this person's
 // role), fused with page count and its source book — mirrors
@@ -362,7 +363,7 @@ function SplitPeopleModal({
       ? null
       : names.length === 1
         ? `This will rename "${person.name}" to "${names[0]}" — every piece and book credit stays exactly where it is.`
-        : `This will replace "${person.name}"'s ${workCount} credits with ${joinNames(names)}, in that order.`
+        : `This will replace "${person.name}"'s ${counted(workCount, 'credit')} with ${joinNames(names)}, in that order.`
 
   return (
     <Modal
@@ -693,8 +694,7 @@ export function PersonDetailsPage() {
                 {bookCredits && bookCredits.length > 0 && (
                   <div className="mt-3.5">
                     <dt className="mb-1.5 text-xs tracking-wide text-ink-soft uppercase">
-                      Also credited directly on {bookCredits.length}{' '}
-                      {bookCredits.length === 1 ? 'book' : 'books'}
+                      Also credited directly on {counted(bookCredits.length, 'book')}
                     </dt>
                     <dd className="flex flex-wrap gap-2">
                       {bookCredits.map((book, index) => (
@@ -737,9 +737,7 @@ export function PersonDetailsPage() {
           <div className="bg-paper">
             <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-4">
               <h2 className="font-display text-base font-bold text-ink-soft">
-                {works
-                  ? `${works.length} ${works.length === 1 ? 'piece' : 'pieces'} in your library`
-                  : '…'}
+                {works ? `${counted(works.length, 'piece')} in your library` : '…'}
               </h2>
               <ViewModeToggle value={workViewMode} onChange={setWorkViewMode} />
             </div>

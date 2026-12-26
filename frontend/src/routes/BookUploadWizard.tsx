@@ -21,6 +21,7 @@ import { BookUploadSplitStep } from './BookUploadSplitStep'
 import { BookUploadTitlesStep } from './BookUploadTitlesStep'
 import { BookUploadConfirmStep, type NamedPiece } from './BookUploadConfirmStep'
 import { confirmAction, showAlert } from '../lib/dialogs'
+import { counted, nounFor, plural } from '../lib/localeFormat'
 
 // Book Upload Wizard (design doc §5) — the real, wired-up container that
 // replaces UploadPage.tsx's old "coming soon" placeholder for
@@ -47,7 +48,7 @@ const EMPTY_ASSIGNMENTS: PageAssignments = {
 // titles, then "and N more pieces" where N is the remainder.
 function formatImportedTitlesSentence(titles: string[]): string {
   const quoted = titles.map((t) => `"${t}"`)
-  const verb = quoted.length === 1 ? 'is' : 'are'
+  const verb = plural(quoted.length, { one: 'is', other: 'are' })
   if (quoted.length <= 3) {
     const list =
       quoted.length === 1
@@ -58,7 +59,7 @@ function formatImportedTitlesSentence(titles: string[]): string {
     return `${list} ${verb} now in your library.`
   }
   const remainder = quoted.length - 2
-  return `${quoted[0]}, ${quoted[1]}, and ${remainder} more piece${remainder === 1 ? '' : 's'} are now in your library.`
+  return `${quoted[0]}, ${quoted[1]}, and ${remainder} more ${nounFor(remainder, 'piece')} are now in your library.`
 }
 
 // Reuses UploadPage.tsx's own "done" convention (IconCheck,
@@ -80,7 +81,7 @@ function ImportSuccessScreen({
       <div className="flex w-full max-w-md flex-col items-center gap-3 text-center">
         <IconCheck size={48} className="text-ink-soft" />
         <h1 className="font-display text-2xl font-medium text-ink">
-          {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'} imported
+          {counted(pieces.length, 'piece')} imported
         </h1>
         <p className="text-sm text-ink-soft">
           {formatImportedTitlesSentence(pieces.map((p) => p.title))}

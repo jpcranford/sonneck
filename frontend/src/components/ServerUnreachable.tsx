@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconCloudOff, IconLoader2, IconRefresh } from '@tabler/icons-react'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
 import { afterMinDuration } from '../lib/minDuration'
+import { counted } from '../lib/localeFormat'
 
 // Seconds to wait before each automatic try. After the last one fails the
 // screen stops trying on its own and waits for Try again (or a pull).
@@ -68,7 +69,7 @@ export function ServerUnreachable({ onRetry }: { onRetry: () => Promise<unknown>
   let message: string
   if (gaveUp) message = "The server didn't answer. Check that it's running, then try again."
   else if (trying) message = 'Trying again…'
-  else message = `Trying again in ${secondsLeft} ${secondsLeft === 1 ? 'second' : 'seconds'}…`
+  else message = `Trying again in ${counted(secondsLeft, 'second')}…`
 
   return (
     <div

@@ -69,6 +69,7 @@ import { estimateTotal } from '../lib/setlistEstimate'
 import { useToday } from '../hooks/useToday'
 import { confirmRemoveCustomEntry, confirmRemovePieceEntry } from '../lib/confirmRemoveEntry'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // The real Setlist Details page (§13) — built against SetlistDetailsMockup.tsx
 // (the approved Phase 6 mockup, incl. its own Round 1-10 polish and the
@@ -99,7 +100,7 @@ function formatDuration(seconds: number): string {
 // matching the approved mockup — this Program list spells "page"/"pages"
 // out in full.
 function formatPages(pages: number): string {
-  return pages === 1 ? '1 page' : `${pages} pages`
+  return counted(pages, 'page')
 }
 
 // The date line under the title, with its day of the week ("Sunday,
@@ -680,12 +681,12 @@ export function SetlistPage() {
                         <IconPlaylistAdd size={16} />
                       )}
                       {justAdded !== null
-                        ? `Added ${justAdded} ${justAdded === 1 ? 'piece' : 'pieces'}`
+                        ? `Added ${counted(justAdded, 'piece')}`
                         : piecesToAdd.length === 0
                           ? 'All pieces are on your Practice List'
                           : piecesToAdd.length === setPieceIds.length
                             ? 'Add all pieces to Practice List'
-                            : `Add ${piecesToAdd.length} more ${piecesToAdd.length === 1 ? 'piece' : 'pieces'} to Practice List`}
+                            : `Add ${piecesToAdd.length} more ${nounFor(piecesToAdd.length, 'piece')} to Practice List`}
                     </button>
                   </div>
                 )}
@@ -1009,9 +1010,8 @@ export function SetlistPage() {
 
               {setlist.entries.length > 0 && (
                 <div className="pt-3 text-center text-xs tracking-wide text-ink-soft uppercase">
-                  {setlist.entryCount} {setlist.entryCount === 1 ? 'entry' : 'entries'}{' '}
-                  <span aria-hidden="true">•</span> {setlist.totalPages}{' '}
-                  {setlist.totalPages === 1 ? 'page' : 'pages'}
+                  {counted(setlist.entryCount, 'entry')} <span aria-hidden="true">•</span>{' '}
+                  {counted(setlist.totalPages, 'page')}
                   {setlist.entries.length > 0 && (
                     <>
                       {' '}

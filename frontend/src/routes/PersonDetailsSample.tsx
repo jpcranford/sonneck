@@ -36,6 +36,7 @@ import type { Tag } from '../api/types'
 import { confirmAction } from '../lib/dialogs'
 import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { counted } from '../lib/localeFormat'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP for the Person Details page — one real page with two
@@ -345,7 +346,7 @@ function workTitle(work: MockWork): string {
 }
 
 function pagesLabel(work: MockWork): string {
-  return `${work.pageCount} ${work.pageCount === 1 ? 'page' : 'pages'}`
+  return counted(work.pageCount, 'page')
 }
 
 // List view's meta line — replaced the earlier bare "book title only"
@@ -1246,8 +1247,7 @@ export function PersonDetailsSample() {
             {MOCK_BOOK_CREDITS.length > 0 && (
               <div className="mt-3.5">
                 <dt className="mb-1.5 text-xs tracking-wide text-ink-soft uppercase">
-                  Also credited directly on {MOCK_BOOK_CREDITS.length}{' '}
-                  {MOCK_BOOK_CREDITS.length === 1 ? 'book' : 'books'}
+                  Also credited directly on {counted(MOCK_BOOK_CREDITS.length, 'book')}
                 </dt>
                 <dd className="flex flex-wrap gap-2">
                   {MOCK_BOOK_CREDITS.map((credit, index) => (
@@ -1283,7 +1283,7 @@ export function PersonDetailsSample() {
       <div className="bg-paper">
         <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-4">
           <h2 className="font-display text-base font-bold text-ink-soft">
-            {MOCK_WORKS.length} {MOCK_WORKS.length === 1 ? 'piece' : 'pieces'} in your library
+            {counted(MOCK_WORKS.length, 'piece')} in your library
           </h2>
           {/* Grid/list switch, design D — copy of components/ViewModeToggle.tsx. */}
           <div className="flex h-[38px] shrink-0 items-center gap-0.5 rounded-md border border-border bg-paper-raised p-[3px]">

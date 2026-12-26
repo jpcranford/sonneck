@@ -264,6 +264,7 @@ import {
   type Subdivision,
 } from '../lib/metronome'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
+import { counted } from '../lib/localeFormat'
 
 /** Keeps the picked tool's circle in view in a tools row that scrolls
  * sideways (narrow screens). Scrolls that row only, never the page:
@@ -822,9 +823,7 @@ function MetronomeBody({
           >
             <IconMinus size={20} />
           </HitButton>
-          <span className="w-[7ch] text-center">
-            {n} {n === 1 ? 'beat' : 'beats'}
-          </span>
+          <span className="w-[7ch] text-center">{counted(n, 'beat')}</span>
           <HitButton
             label="More beats"
             disabled={n >= METRONOME_MAX_BEATS}
@@ -4011,7 +4010,7 @@ function SheetViewer({
   const linkSummary =
     [
       practice.firstAlone && !firstLinked ? 'page 1 alone' : '',
-      shownLinks.length ? `${shownLinks.length} ${shownLinks.length === 1 ? 'link' : 'links'}` : '',
+      shownLinks.length ? counted(shownLinks.length, 'link') : '',
     ]
       .filter(Boolean)
       .join(', ') || 'None'
@@ -4958,7 +4957,7 @@ function SheetViewer({
                 <ColorDot layer={i} hidden={hidden} look={pageLook} />
               </span>
               <span className="flex-1 pl-3 text-sm text-ink-muted tabular-nums">
-                {n} {n === 1 ? 'mark' : 'marks'}
+                {counted(n, 'mark')}
               </span>
               <HitButton
                 label={hidden ? `Show ${c.name}` : `Hide ${c.name}`}
@@ -5450,7 +5449,7 @@ function SheetViewer({
       ? 'Setlist, in its order for this session'
       : showMarks
         ? `${practicedCount} of ${session.items.length} practiced today`
-        : `${session.items.length} ${session.items.length === 1 ? 'piece' : 'pieces'}`
+        : counted(session.items.length, 'piece')
   const queueBody =
     session.items.length === 0 ? (
       <p className="px-5 pt-3 pb-5 text-sm text-ink-muted italic">

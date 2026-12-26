@@ -10,6 +10,7 @@ import { ContextMenu, type ContextMenuHandle } from './ContextMenu'
 import { EditBookModal } from './EditBookModal'
 import { AddBookToBinderPicker } from './AddBookToBinderPicker'
 import { confirmAction, showAlert } from '../lib/dialogs'
+import { plural } from '../lib/localeFormat'
 
 interface BookContextMenuProps {
   book: Book
@@ -56,7 +57,10 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
 
     function confirmMessage(): string {
       if (book.pieceCount === 0) return "This can't be undone."
-      const pieces = book.pieceCount === 1 ? 'the 1 piece' : `all ${book.pieceCount} pieces`
+      const pieces = plural(book.pieceCount, {
+        one: 'the 1 piece',
+        other: `all ${book.pieceCount} pieces`,
+      })
       return `This also permanently deletes ${pieces} in this book. This can't be undone.`
     }
 

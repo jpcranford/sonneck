@@ -13,6 +13,7 @@
 // visit.
 
 import { daysUntil } from './dateOnly'
+import { counted } from './localeFormat'
 
 export type PracticeHeadingKind = 'choose' | 'week' | 'gig' | 'resume'
 
@@ -74,10 +75,10 @@ export function practiceHeading(input: PracticeHeadingInput): PracticeHeading {
     let help: string
     if (weekMode === 'daily') {
       help = today_
-        ? `You’ve practiced ${dayCount(done)} of the last 7, today included.`
-        : `You’ve practiced ${dayCount(done)} of the last 7. Practice today to keep it going.`
+        ? `You’ve practiced ${counted(done, 'day')} of the last 7, today included.`
+        : `You’ve practiced ${counted(done, 'day')} of the last 7. Practice today to keep it going.`
     } else if (done >= weekTarget) {
-      help = `You’ve practiced ${dayCount(done)} this week, meeting your target of ${weekTarget}.`
+      help = `You’ve practiced ${counted(done, 'day')} this week, meeting your target of ${weekTarget}.`
     } else {
       const lastDay = weekdayName(weekDays[6])
       help = today_
@@ -110,10 +111,6 @@ function gigHeading(gig: { name: string; gigDate: string }, today: string): Prac
     title: 'Get ready for your next gig',
     help: `${gig.name} is ${whenGig(daysUntil(gig.gigDate, today))}. Add its pieces to your Practice List, or press Practice on its card to run through the setlist.`,
   }
-}
-
-function dayCount(n: number): string {
-  return n === 1 ? '1 day' : `${n} days`
 }
 
 function whenGig(days: number): string {

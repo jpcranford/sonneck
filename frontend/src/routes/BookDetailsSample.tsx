@@ -34,6 +34,7 @@ import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { BinderCheckIcon, BinderPlusIcon } from './MockBinderIcons'
 import { AddBookToBinderPicker } from './MockAddToBinder'
 import { BINDERS, bindersInOrder, bookByKey, usePinnedBinders } from './mockBinders'
+import { counted } from '../lib/localeFormat'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Book Details page, kept as a standing design reference
@@ -289,7 +290,7 @@ function pageRangeLabel(piece: SamplePiece): string {
 }
 
 function pagesLabel(piece: SamplePiece): string {
-  return `${piece.pageCount} ${piece.pageCount === 1 ? 'page' : 'pages'}`
+  return counted(piece.pageCount, 'page')
 }
 
 // Arranger rides on the composer segment itself (", arr. Arranger"), same
@@ -1081,7 +1082,7 @@ export function BookDetailsSample() {
         <div className="mt-6 bg-paper">
           <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-4">
             <h2 className="font-display text-base font-bold text-ink-soft">
-              {pieces.length} {pieces.length === 1 ? 'piece' : 'pieces'} in this book
+              {counted(pieces.length, 'piece')} in this book
             </h2>
             {/* Grid/list switch, design D — copy of components/ViewModeToggle.tsx. */}
             <div className="flex h-[38px] shrink-0 items-center gap-0.5 rounded-md border border-border bg-paper-raised p-[3px]">

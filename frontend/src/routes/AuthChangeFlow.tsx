@@ -11,6 +11,7 @@ import type { AuthMethod } from '../api/config'
 import { getAuthChangeCandidates, completeAuthChange } from '../api/authChange'
 import { ApiError } from '../api/client'
 import { afterMinDuration } from '../lib/minDuration'
+import { counted } from '../lib/localeFormat'
 
 // Auth Change flow — matches AuthChangeFlowMockup.tsx (see that file's
 // own header comment for the full design rationale). A boot-time gate,
@@ -442,8 +443,8 @@ export function AuthChangeFlow({
             <p className="mt-2 text-sm text-ink-soft">
               {toLabel} supports only one account.{' '}
               <strong className="text-ink">{keptAdmin.displayName}</strong> will become that
-              account, and the following {usersToDelete.length} account
-              {usersToDelete.length === 1 ? '' : 's'} will be permanently deleted:
+              account, and the following {counted(usersToDelete.length, 'account')} will be
+              permanently deleted:
             </p>
             <ul className="mt-4 flex flex-col gap-2">
               {usersToDelete.map((user) => (

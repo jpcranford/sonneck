@@ -11,6 +11,7 @@ import { formatDateOnly } from '../lib/dateOnly'
 import { CONTENT_MAX_W } from '../lib/layout'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { estimateTotal, type DurationEstimate } from '../lib/setlistEstimate'
+import { counted } from '../lib/localeFormat'
 
 // Reference sample for every generated page in the Setlists "Download Set
 // PDF" export (design doc §13) — the four locked directions, chosen from a
@@ -215,8 +216,7 @@ function formatTotal({ seconds, estimated }: DurationEstimate): string {
   const minutes = Math.max(1, Math.round(seconds / 60))
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
-  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-  return `${estimated ? 'estimated' : 'approximately'} ${[h ? unit(h, 'hour') : '', m ? unit(m, 'minute') : ''].filter(Boolean).join(' ')}`
+  return `${estimated ? 'estimated' : 'approximately'} ${[h ? counted(h, 'hour') : '', m ? counted(m, 'minute') : ''].filter(Boolean).join(' ')}`
 }
 
 interface TocRow {

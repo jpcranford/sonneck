@@ -2,6 +2,7 @@ import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } fro
 import { IconX } from '@tabler/icons-react'
 import { Modal } from '../components/Modal'
 import { shownRange } from '../lib/sheetViewerSpreads'
+import { plural } from '../lib/localeFormat'
 
 // Manage Pages (design B of https://claude.ai/artifact/38ezJE9QQLEA5PtzWXEgjQ):
 // every page, wrapping onto rows, in a green frame around the ones the Sheet Viewer
@@ -178,7 +179,7 @@ export function ManagePagesWindow({
               <>
                 Sheet Viewer shows{' '}
                 <span className="font-medium text-ink">
-                  {n === 1 ? 'its one page' : `all ${n} pages`}
+                  {plural(n, { one: 'its one page', other: `all ${n} pages` })}
                 </span>
               </>
             )}

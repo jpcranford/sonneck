@@ -1,3 +1,5 @@
+import { counted } from './localeFormat'
+
 // The piece libraries' Pages filter (design A of
 // https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP, on a 1 to "12+" scale):
 // a range of shown pages — the pages the Sheet Viewer shows, skipped ones
@@ -29,7 +31,7 @@ export function pageStopText(n: number): string {
  * "4 pages", "3–8 pages", "5+ pages". */
 export function pageRangeText(r: PageRange): string {
   if (r.max >= PAGES_TOP) return `${r.min}+ pages`
-  if (r.min === r.max) return r.min === 1 ? '1 page' : `${r.min} pages`
+  if (r.min === r.max) return counted(r.min, 'page')
   return `${r.min}–${r.max} pages`
 }
 

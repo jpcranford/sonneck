@@ -8,11 +8,50 @@
  * required and used for any category a language has but the forms lack. */
 export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }
 
-/** The form of `forms` that `n` takes. `locale` is the language the forms
- * are written in (English until the app is translated). */
+/** The form of `forms` that `n` takes, for a phrase that changes as a whole
+ * ("the 1 piece" / "all 3 pieces"); a counted word goes through counted or
+ * nounFor below. `locale` is the language the forms are written in
+ * (English until the app is translated). */
 export function plural(n: number, forms: PluralForms, locale = 'en'): string {
   const category = new Intl.PluralRules(locale).select(n)
   return forms[category] ?? forms.other
+}
+
+/** The words the app counts, each written out once in every form, so a
+ * translation changes this list and nothing at the places that count. */
+export const NOUNS = {
+  account: { one: 'account', other: 'accounts' },
+  address: { one: 'address', other: 'addresses' },
+  beat: { one: 'beat', other: 'beats' },
+  book: { one: 'book', other: 'books' },
+  credit: { one: 'credit', other: 'credits' },
+  day: { one: 'day', other: 'days' },
+  entry: { one: 'entry', other: 'entries' },
+  file: { one: 'file', other: 'files' },
+  hour: { one: 'hour', other: 'hours' },
+  link: { one: 'link', other: 'links' },
+  mark: { one: 'mark', other: 'marks' },
+  match: { one: 'match', other: 'matches' },
+  minute: { one: 'minute', other: 'minutes' },
+  page: { one: 'page', other: 'pages' },
+  permission: { one: 'permission', other: 'permissions' },
+  person: { one: 'person', other: 'people' },
+  piece: { one: 'piece', other: 'pieces' },
+  second: { one: 'second', other: 'seconds' },
+  week: { one: 'week', other: 'weeks' },
+  weekShort: { one: 'wk', other: 'wks' },
+} satisfies Record<string, PluralForms>
+export type Noun = keyof typeof NOUNS
+
+/** A counted word on its own, for a number styled or placed apart from it:
+ * nounFor(3, 'piece') is "pieces". */
+export function nounFor(n: number, noun: Noun): string {
+  return plural(n, NOUNS[noun])
+}
+
+/** A number and its word: counted(1, 'piece') is "1 piece". */
+export function counted(n: number, noun: Noun): string {
+  return `${n} ${nounFor(n, noun)}`
 }
 
 /** "today", "yesterday", "9 days ago", then weeks from 14 days, then months

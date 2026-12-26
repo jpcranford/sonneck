@@ -44,6 +44,7 @@ import { isMultilineField } from '../lib/multilineField'
 import { MarkdownHint } from './MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
 import { shownRange } from '../lib/sheetViewerSpreads'
+import { counted } from '../lib/localeFormat'
 
 // Real port of EditSetlistMockup.tsx's own exported EditSetlistModal
 // (Setlists design pass, Phase 10 mockup approved, decision 23's full
@@ -1333,7 +1334,7 @@ export function EditSetlistModal({
                           </div>
                           <p className="mt-2 mb-1 text-[0.65rem] font-medium tracking-wide text-ink-soft uppercase">
                             {pieceQuery.trim()
-                              ? `${pieceResults.length} ${pieceResults.length === 1 ? 'match' : 'matches'}`
+                              ? counted(pieceResults.length, 'match')
                               : 'Recently added'}
                           </p>
                           <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">

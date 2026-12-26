@@ -3,6 +3,7 @@ import { IconX } from '@tabler/icons-react'
 import { Modal } from './Modal'
 import { showAlert } from '../lib/dialogs'
 import { shownRange } from '../lib/sheetViewerSpreads'
+import { plural } from '../lib/localeFormat'
 
 // Manage Pages (design B of https://claude.ai/artifact/38ezJE9QQLEA5PtzWXEgjQ,
 // copied on /mockup/piece-details and /mockup/sheet-viewer):
@@ -182,7 +183,7 @@ export function ManagePagesModal({
               <>
                 Sheet Viewer shows{' '}
                 <span className="font-medium text-ink">
-                  {n === 1 ? 'its one page' : `all ${n} pages`}
+                  {plural(n, { one: 'its one page', other: `all ${n} pages` })}
                 </span>
               </>
             )}

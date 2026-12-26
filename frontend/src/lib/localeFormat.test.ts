@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDateRange, plural, relativeDays } from './localeFormat'
+import { counted, formatDateRange, NOUNS, nounFor, plural, relativeDays } from './localeFormat'
 
 // Intl separates range parts with thin or narrow spaces; compare on plain ones.
 const plain = (s: string) => s.replace(/[\u2009\u202f]/g, ' ')
@@ -15,6 +15,22 @@ describe('plural', () => {
     expect(plural(1, forms, 'pl')).toBe('dzień')
     expect(plural(3, forms, 'pl')).toBe('dni')
     expect(plural(3, { other: 'x' }, 'pl')).toBe('x')
+  })
+})
+
+describe('counted words', () => {
+  it('put the number with the form it takes', () => {
+    expect(counted(1, 'piece')).toBe('1 piece')
+    expect(counted(0, 'piece')).toBe('0 pieces')
+    expect(counted(2, 'entry')).toBe('2 entries')
+    expect(counted(1, 'weekShort')).toBe('1 wk')
+  })
+  it('come alone too', () => {
+    expect(nounFor(1, 'person')).toBe('person')
+    expect(nounFor(3, 'person')).toBe('people')
+  })
+  it('each have two different forms', () => {
+    for (const [name, forms] of Object.entries(NOUNS)) expect(forms.one, name).not.toBe(forms.other)
   })
 })
 

@@ -28,6 +28,7 @@ import { useMockupTitle } from '../lib/useMockupTitle'
 import { isMultilineField } from '../lib/multilineField'
 import { MarkdownHint } from '../components/MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
+import { counted } from '../lib/localeFormat'
 
 // Setlists design pass, Phase 10 — decision 23 skipped Phase 9's own
 // comparison Artifact outright (scope had narrowed too far to warrant one —
@@ -1486,7 +1487,7 @@ export function EditSetlistModal({
                     </div>
                     <p className="mt-2 mb-1 text-[0.65rem] font-medium tracking-wide text-ink-soft uppercase">
                       {pieceQuery.trim()
-                        ? `${pieceResults.length} ${pieceResults.length === 1 ? 'match' : 'matches'}`
+                        ? counted(pieceResults.length, 'match')
                         : 'Recently edited'}
                     </p>
                     <div className="flex max-h-56 flex-col gap-0.5 overflow-y-auto">

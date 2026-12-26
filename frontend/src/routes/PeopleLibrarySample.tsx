@@ -32,11 +32,12 @@ import { confirmAction } from '../lib/dialogs'
 import { PageToolbarPortal } from '../components/PageToolbarSlot'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { MarkdownText } from '../components/MarkdownText'
-import { bioExcerpt, personRoleLabel, pluralCount } from '../lib/personCredits'
+import { bioExcerpt, personRoleLabel } from '../lib/personCredits'
 import { EmptyState } from '../components/EmptyState'
 import { noMatchMessage } from '../lib/emptyMessages'
 import { useShortcutBlocker, useShortcuts, FILTERS_KEY } from '../lib/shortcuts'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
+import { counted } from '../lib/localeFormat'
 import { MatchCount } from '../components/MatchCount'
 
 // ---------------------------------------------------------------------
@@ -268,7 +269,7 @@ function formatLifespan(person: MockPerson): string | null {
 }
 
 function piecesLabel(person: MockPerson): string {
-  return `${person.pieceCount} ${person.pieceCount === 1 ? 'piece' : 'pieces'}`
+  return counted(person.pieceCount, 'piece')
 }
 
 // Hand-authored bust silhouette (no AI-generated art — CLAUDE.md > No AI-
@@ -395,7 +396,7 @@ function PersonListRow({ person, onDelete }: { person: MockPerson; onDelete: () 
     getEra(person),
     personRoleLabel(person.composerCount ?? person.pieceCount, person.arrangerCount ?? 0),
     piecesLabel(person),
-    person.bookCount ? pluralCount(person.bookCount, 'book') : null,
+    person.bookCount ? counted(person.bookCount, 'book') : null,
   ].filter((c): c is string => !!c)
   return (
     <PersonContextMenu person={person} onDelete={onDelete}>
@@ -1280,7 +1281,7 @@ export function PeopleLibrarySample() {
                 how many match (moved up from the line above the list). */}
             {(pillEntries.length > 0 || query.trim() !== '') && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <MatchCount count={sortedPeople.length} singular="person" plural="people">
+                <MatchCount count={sortedPeople.length} noun="person">
                   {!filters.showAll && hiddenCount > 0 && ` • ${hiddenCount} hidden`}
                 </MatchCount>
                 {pillEntries.map((entry) => {
@@ -1329,7 +1330,7 @@ export function PeopleLibrarySample() {
       <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
         {pillEntries.length === 0 && !query.trim() && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">
-            {sortedPeople.length} {sortedPeople.length === 1 ? 'person' : 'people'}
+            {counted(sortedPeople.length, 'person')}
             {/* Bullet, not an interpunct — CLAUDE.md's own standing dot-
               separator convention, caught via a broader grep while fixing
               the same drift on PersonDetailsSample.tsx. */}

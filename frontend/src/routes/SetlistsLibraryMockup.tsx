@@ -18,6 +18,7 @@ import { formatDateOnly, todayDateOnly } from '../lib/dateOnly'
 import { confirmAction } from '../lib/dialogs'
 import { useShortcuts } from '../lib/shortcuts'
 import { setlistMenuItems } from '../lib/collectionMenus'
+import { counted } from '../lib/localeFormat'
 import { EmptyState } from '../components/EmptyState'
 
 // Setlists design pass, Phase 12 — the setlists browse page (§13), built
@@ -350,9 +351,8 @@ function SetlistCard({
           )}
         </span>
         <span className="mt-2 text-xs tracking-wide text-ink-soft uppercase">
-          {setlist.entryCount} {setlist.entryCount === 1 ? 'entry' : 'entries'}{' '}
-          <span aria-hidden="true">•</span> {setlist.totalPages}{' '}
-          {setlist.totalPages === 1 ? 'page' : 'pages'}
+          {counted(setlist.entryCount, 'entry')} <span aria-hidden="true">•</span>{' '}
+          {counted(setlist.totalPages, 'page')}
           {setlist.totalDurationSeconds != null && (
             <>
               {' '}

@@ -10,6 +10,7 @@ import {
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { confirmAction } from '../lib/dialogs'
+import { counted, nounFor, plural } from '../lib/localeFormat'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Book Upload Wizard, Screen 6 of 6: "Ready to import"
@@ -100,7 +101,7 @@ function formatPageList(pages: number[]): string {
 // then "and N more pieces" where N is the remainder, not the total.
 function formatImportedTitlesSentence(titles: string[]): string {
   const quoted = titles.map((t) => `"${t}"`)
-  const verb = quoted.length === 1 ? 'is' : 'are'
+  const verb = plural(quoted.length, { one: 'is', other: 'are' })
   if (quoted.length <= 3) {
     const list =
       quoted.length === 1
@@ -111,7 +112,7 @@ function formatImportedTitlesSentence(titles: string[]): string {
     return `${list} ${verb} now in your library.`
   }
   const remainder = quoted.length - 2
-  return `${quoted[0]}, ${quoted[1]}, and ${remainder} more piece${remainder === 1 ? '' : 's'} are now in your library.`
+  return `${quoted[0]}, ${quoted[1]}, and ${remainder} more ${nounFor(remainder, 'piece')} are now in your library.`
 }
 
 // Same illustrative-SVG spirit as Screens 4/5's page thumbnails — full
@@ -247,7 +248,7 @@ export function UploadBookConfirmMockup() {
           {SKIPPED_PAGES.length > 0 && (
             <div className="flex items-center gap-2 text-xs text-ink-soft">
               <IconEyeOff size={14} className="shrink-0" />
-              {SKIPPED_PAGES.length} page{SKIPPED_PAGES.length === 1 ? '' : 's'} skipped (p.{' '}
+              {counted(SKIPPED_PAGES.length, 'page')} skipped (p.{' '}
               {formatPageList(SKIPPED_PAGES.map((p) => p + PAGE_OFFSET))}) — won't be included in
               any piece
             </div>

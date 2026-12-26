@@ -34,6 +34,7 @@ import { EmptyState } from '../components/EmptyState'
 import { noMatchMessage } from '../lib/emptyMessages'
 import { useShortcutBlocker, useShortcuts, FILTERS_KEY } from '../lib/shortcuts'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
+import { counted } from '../lib/localeFormat'
 import { MatchCount } from '../components/MatchCount'
 
 // ---------------------------------------------------------------------
@@ -1228,7 +1229,7 @@ export function BooksLibrarySample() {
                 how many match (moved up from the line above the list). */}
             {(pillEntries.length > 0 || query.trim() !== '') && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <MatchCount count={sortedBooks.length} singular="book" plural="books"></MatchCount>
+                <MatchCount count={sortedBooks.length} noun="book"></MatchCount>
                 {pillEntries.map((entry) => {
                   const excluded = entry.state === 'exclude'
                   const tone = entry.field === 'userTags' ? 'own' : 'catalog'
@@ -1276,7 +1277,7 @@ export function BooksLibrarySample() {
       <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
         {pillEntries.length === 0 && !query.trim() && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">
-            {sortedBooks.length} {sortedBooks.length === 1 ? 'book' : 'books'}
+            {counted(sortedBooks.length, 'book')}
           </p>
         )}
 

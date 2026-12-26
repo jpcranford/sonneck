@@ -58,6 +58,7 @@ import {
   type MockBinder as MockBinderFixture,
 } from './mockBinders'
 import { libraryByStatusKeys, PRACTICING_KEYS } from '../lib/practiceStatusLink'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // The Practice Dashboard: where the sidebar's "Practice" lands (real:
 // routes/PracticeDashboardPage.tsx). Layout A3 of https://claude.ai/artifact/AadkReodCUoqEqNqS8Acjn
@@ -696,7 +697,7 @@ function WeekBox({
           </div>
           <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
             <span className="whitespace-nowrap text-ink-soft tabular-nums">
-              {done} of {target} {target === 1 ? 'day' : 'days'}
+              {done} of {counted(target, 'day')}
             </span>
             <span className="whitespace-nowrap text-ink-faint">
               {done >= target ? 'Target met' : `${target - done} to go by ${lastDay}`}
@@ -762,7 +763,7 @@ function GigCard({
               {days}
             </div>
             <div className="mt-1 text-[0.68rem] font-semibold tracking-wider text-gig-ink uppercase">
-              {days === 1 ? 'day' : 'days'}
+              {nounFor(days, 'day')}
             </div>
           </>
         )}
@@ -797,12 +798,12 @@ function GigCard({
               }}
               aria-label={
                 missing.length
-                  ? `Add ${missing.length} missing ${missing.length === 1 ? 'piece' : 'pieces'} to the Practice List`
+                  ? `Add ${missing.length} missing ${nounFor(missing.length, 'piece')} to the Practice List`
                   : 'All of this set’s pieces are on the Practice List'
               }
               title={
                 missing.length
-                  ? `Add ${missing.length} missing ${missing.length === 1 ? 'piece' : 'pieces'} to the Practice List`
+                  ? `Add ${missing.length} missing ${nounFor(missing.length, 'piece')} to the Practice List`
                   : 'All of this set’s pieces are on the Practice List'
               }
               className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 px-2 rounded-md border border-gig-border bg-paper-raised text-sm leading-none font-medium text-accent tabular-nums hover:border-gig-hover disabled:cursor-default disabled:text-ink-faint disabled:hover:border-gig-border"
@@ -1928,7 +1929,7 @@ export function PracticeDashboardMockup() {
       {list.length > 0 && (
         <div className="mt-2 flex items-center justify-between border-t border-border px-1 pt-2 text-xs text-ink-soft">
           <span>
-            {list.length} {list.length === 1 ? 'piece' : 'pieces'}
+            {counted(list.length, 'piece')}
             {trackPractice && ` • ${practicedCount} practiced today`}
           </span>
           <span className="flex items-center gap-2">

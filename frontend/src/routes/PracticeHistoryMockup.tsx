@@ -25,7 +25,7 @@ import { useStuck } from '../hooks/useStuck'
 import { CONTENT_MAX_W } from '../lib/layout'
 import { formatDateOnly, todayDateOnly } from '../lib/dateOnly'
 import { useMockupTitle } from '../lib/useMockupTitle'
-import { formatDateRange, plural, relativeDays } from '../lib/localeFormat'
+import { counted, formatDateRange, nounFor, plural, relativeDays } from '../lib/localeFormat'
 import {
   addDays,
   dailySummary,
@@ -551,7 +551,7 @@ function Summary({
           return [
             [`${s.practicedDays} of ${s.totalDays}`, 'days practiced'],
             ...streaks(dayStreaks(log, today), 'day'),
-            [String(s.pieces), plural(s.pieces, { one: 'piece', other: 'pieces' })],
+            [String(s.pieces), nounFor(s.pieces, 'piece')],
           ]
         })()
       : (() => {
@@ -564,7 +564,7 @@ function Summary({
               String(s.practicedDays),
               plural(s.practicedDays, { one: 'day practiced', other: 'days practiced' }),
             ],
-            [String(s.pieces), plural(s.pieces, { one: 'piece', other: 'pieces' })],
+            [String(s.pieces), nounFor(s.pieces, 'piece')],
           ]
         })()
   return (
@@ -681,7 +681,7 @@ function WeekRow({
       <span className="text-center text-sm leading-none font-bold text-accent">
         {check && (
           <span
-            title={`Met the target of ${check.target} ${plural(check.target, { one: 'day', other: 'days' })} (${check.days} ${plural(check.days, { one: 'day', other: 'days' })})`}
+            title={`Met the target of ${counted(check.target, 'day')} (${counted(check.days, 'day')})`}
           >
             ✓
           </span>
@@ -717,7 +717,7 @@ function DayDot({
     ? ''
     : practiced
       ? pieces > 0
-        ? `${pieces} ${plural(pieces, { one: 'piece', other: 'pieces' })}`
+        ? counted(pieces, 'piece')
         : 'practiced'
       : today
         ? 'today'
@@ -810,16 +810,16 @@ function WeekPanel({
   const off = days.filter((d) => !practiced(d) && !gigOn.has(d) && d !== today)
   const result =
     goal === 'daily' ? (
-      `${w.days} ${plural(w.days, { one: 'day', other: 'days' })} practiced`
+      `${counted(w.days, 'day')} practiced`
     ) : w.met ? (
       <>
         <span className="font-semibold text-accent">Target met</span>: {w.days} of {w.target}{' '}
-        {plural(w.target, { one: 'day', other: 'days' })}
+        {nounFor(w.target, 'day')}
       </>
     ) : w.current ? (
-      `${w.days} of ${w.target} ${plural(w.target, { one: 'day', other: 'days' })} so far`
+      `${w.days} of ${counted(w.target, 'day')} so far`
     ) : (
-      `${w.days} of ${w.target} ${plural(w.target, { one: 'day', other: 'days' })}, target missed`
+      `${w.days} of ${counted(w.target, 'day')}, target missed`
     )
 
   return (
@@ -986,8 +986,7 @@ function Pieces({ today, log, gigs }: { today: string; log: PracticeLog; gigs: H
                             {piece.title}
                           </span>
                           <span className="truncate text-xs text-ink-soft">
-                            {relativeDays(p.ago)} • {p.days}{' '}
-                            {plural(p.days, { one: 'day', other: 'days' })}
+                            {relativeDays(p.ago)} • {p.days} {nounFor(p.days, 'day')}
                           </span>
                           {gig && (
                             <span className="text-xs text-gig-ink">

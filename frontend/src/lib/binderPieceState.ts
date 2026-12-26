@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { BinderPieceState, BinderStanding } from '../api/binders'
+import { counted } from './localeFormat'
 
 // A piece's place in a binder (Add to Binder's checkboxes, Remove from
 // <binder> and its Undo): what a tick or untick writes, and what to
@@ -22,8 +23,8 @@ export function toggledPieceState(s: BinderStanding): BinderPieceState {
  * added", "3 individually added", "2 books individually added"); null for
  * nothing. Shared with the mockups. */
 export function addedText(books: number, pieces: number): string | null {
-  const b = `${books} ${books === 1 ? 'book' : 'books'}`
-  const p = `${pieces} ${pieces === 1 ? 'piece' : 'pieces'}`
+  const b = counted(books, 'book')
+  const p = counted(pieces, 'piece')
   if (books === 0) return pieces === 0 ? null : `${pieces} individually added`
   return `${pieces === 0 ? b : `${b} and ${p}`} individually added`
 }

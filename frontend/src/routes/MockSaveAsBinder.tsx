@@ -3,6 +3,7 @@ import { IconX } from '@tabler/icons-react'
 import { Modal } from '../components/Modal'
 import { filterChipClass } from '../lib/filterChips'
 import { filterChipEntries, mockFilterTone, type FilterState } from './mockLibraryFilters'
+import { counted } from '../lib/localeFormat'
 
 // "Save as binder" (option C of the first binders artifact): a link at the
 // end of a piece library's filter-chip row, shown whenever a search or a
@@ -92,7 +93,7 @@ export function SaveAsBinderWindow({
         </div>
         <section className="flex flex-col gap-2">
           <h3 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
-            Saved Search • {count} {count === 1 ? 'piece' : 'pieces'}
+            Saved Search • {counted(count, 'piece')}
           </h3>
           <div className="flex flex-wrap gap-1.5">
             {search.trim() && (

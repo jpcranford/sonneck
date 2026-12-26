@@ -56,6 +56,7 @@ import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { counted, plural } from '../lib/localeFormat'
 
 // Book Details page — no design-doc spec (new ground, same as the Books
 // library view before it). Built from the "Book Details — Consolidated
@@ -86,7 +87,7 @@ function pageRangeLabel(piece: Piece): string {
 }
 
 function pagesLabel(piece: Piece): string {
-  return `${piece.pageCount} ${piece.pageCount === 1 ? 'page' : 'pages'}`
+  return counted(piece.pageCount, 'page')
 }
 
 // piece.composer is already an EffectiveTagRefs (composer/arranger
@@ -483,7 +484,10 @@ export function BookDetailsPage() {
 
   function confirmDeleteMessage(): string {
     if (!book || book.pieceCount === 0) return "This can't be undone."
-    const pieceWord = book.pieceCount === 1 ? 'the 1 piece' : `all ${book.pieceCount} pieces`
+    const pieceWord = plural(book.pieceCount, {
+      one: 'the 1 piece',
+      other: `all ${book.pieceCount} pieces`,
+    })
     return `This also permanently deletes ${pieceWord} in this book. This can't be undone.`
   }
 
@@ -1008,9 +1012,7 @@ export function BookDetailsPage() {
           <div className="mt-6 bg-paper">
             <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-4">
               <h2 className="font-display text-base font-bold text-ink-soft">
-                {pieces
-                  ? `${pieces.length} ${pieces.length === 1 ? 'piece' : 'pieces'} in this book`
-                  : '…'}
+                {pieces ? `${counted(pieces.length, 'piece')} in this book` : '…'}
               </h2>
               <ViewModeToggle value={viewMode} onChange={setViewMode} />
             </div>

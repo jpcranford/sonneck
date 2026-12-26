@@ -26,6 +26,7 @@ import { BinderIcon, SmartBinderIcon } from './BinderIcons'
 import { CheckboxMark } from './Checkbox'
 import { EditBinderModal } from './EditBinderModal'
 import { MODAL_TRANSITION_MS } from './Modal'
+import { plural } from '../lib/localeFormat'
 
 // Add to Binder on a book (3A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD;
 // ported from the mockups' AddBookToBinderPicker): Book Details' toolbar and
@@ -208,9 +209,10 @@ export function AddBookToBinderPicker({
                 <span className="truncate">{b.name}</span>
                 {!st.added && st.piecesIn > 0 && (
                   <span className="text-xs text-ink-soft">
-                    {st.piecesIn === 1
-                      ? '1 of its pieces is in'
-                      : `${st.piecesIn} of its pieces are in`}
+                    {plural(st.piecesIn, {
+                      one: '1 of its pieces is in',
+                      other: `${st.piecesIn} of its pieces are in`,
+                    })}
                   </span>
                 )}
               </span>

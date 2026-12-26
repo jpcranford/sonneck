@@ -6,6 +6,7 @@ import { createBinder, type Binder, type BinderSortDir, type BinderSortField } f
 import { ApiError } from '../api/client'
 import { filterChipClass, type FilterChipTone } from '../lib/filterChips'
 import { refreshAfterBinderChange } from '../lib/binderPieceState'
+import { counted } from '../lib/localeFormat'
 
 // Save as Binder (ported from /mockup/piece-library's MockSaveAsBinder;
 // option C of the first binders artifact): opened from the end of the
@@ -129,7 +130,7 @@ export function SaveAsBinderModal({
         <section className="flex flex-col gap-2">
           <h3 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
             Saved search
-            {count !== undefined && ` • ${count} ${count === 1 ? 'piece' : 'pieces'}`}
+            {count !== undefined && ` • ${counted(count, 'piece')}`}
           </h3>
           <div className="flex flex-wrap gap-1.5">
             {search.trim() && (

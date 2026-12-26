@@ -46,6 +46,7 @@ import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { estimateTotal } from '../lib/setlistEstimate'
 import { confirmRemoveCustomEntry, confirmRemovePieceEntry } from '../lib/confirmRemoveEntry'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { counted, nounFor } from '../lib/localeFormat'
 
 // Setlists design pass, Phase 6 — the real Setlist Details page (§13),
 // built against the approved Phase 2 layout (Option B, "Stats dashboard")
@@ -243,7 +244,7 @@ function formatDuration(seconds: number): string {
 // direct instruction — this Program list spells "page"/"pages" out in full
 // rather than abbreviating.
 function formatPages(pages: number): string {
-  return pages === 1 ? '1 page' : `${pages} pages`
+  return counted(pages, 'page')
 }
 
 // The date line under the title and the copied program's date, with its
@@ -855,12 +856,12 @@ export function SetlistDetailsMockup() {
                   <IconPlaylistAdd size={16} />
                 )}
                 {justAdded !== null
-                  ? `Added ${justAdded} ${justAdded === 1 ? 'piece' : 'pieces'}`
+                  ? `Added ${counted(justAdded, 'piece')}`
                   : piecesToAdd === 0
                     ? 'All pieces are on your Practice List'
                     : piecesOnList === 0
                       ? 'Add all pieces to Practice List'
-                      : `Add ${piecesToAdd} more ${piecesToAdd === 1 ? 'piece' : 'pieces'} to Practice List`}
+                      : `Add ${piecesToAdd} more ${nounFor(piecesToAdd, 'piece')} to Practice List`}
               </button>
             </div>
           )}
@@ -1173,8 +1174,8 @@ export function SetlistDetailsMockup() {
             without a duration count as a typical length (see duration);
             the total is marked "~" when any was assumed. */}
           <div className="pt-3 text-center text-xs tracking-wide text-ink-soft uppercase">
-            {entries.length} {entries.length === 1 ? 'entry' : 'entries'}{' '}
-            <span aria-hidden="true">•</span> {totalPages} {totalPages === 1 ? 'page' : 'pages'}
+            {counted(entries.length, 'entry')} <span aria-hidden="true">•</span>{' '}
+            {counted(totalPages, 'page')}
             {entries.length > 0 && (
               <>
                 {' '}

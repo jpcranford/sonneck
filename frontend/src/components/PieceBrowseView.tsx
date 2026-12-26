@@ -35,6 +35,7 @@ import { useViewPreference } from '../lib/useViewPreference'
 import { EmptyState } from './EmptyState'
 import { noMatchMessage, type EmptyMessage } from '../lib/emptyMessages'
 import { filterChipClass, filterChipRemoveClass, pieceFilterTone } from '../lib/filterChips'
+import { nounFor } from '../lib/localeFormat'
 
 // Matches the backend's own default (internal/handlers/search.go) — passed
 // explicitly here rather than relying on that default, since this is also
@@ -494,10 +495,10 @@ export function PieceBrowseView({
             (ofTotal !== undefined ? (
               <span className="mr-1 text-xs font-medium tabular-nums text-ink-soft">
                 {matchCount.toLocaleString()} of {ofTotal.toLocaleString()}{' '}
-                {ofTotal === 1 ? 'piece' : 'pieces'}
+                {nounFor(ofTotal, 'piece')}
               </span>
             ) : (
-              <MatchCount count={matchCount} singular="piece" plural="pieces" />
+              <MatchCount count={matchCount} noun="piece" />
             ))}
           {pillEntries.map((entry) => {
             const excluded = entry.state === 'exclude'

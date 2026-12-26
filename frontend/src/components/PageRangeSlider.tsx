@@ -6,6 +6,7 @@ import {
   parsePageStop,
   type PageRange,
 } from '../lib/pageRange'
+import { nounFor } from '../lib/localeFormat'
 
 // The piece libraries' Pages filter (design A of
 // https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP): two knobs on one track
@@ -119,7 +120,7 @@ export function PageRangeSlider({
         <p className="mt-2 text-xs text-ink-soft tabular-nums">
           {value.min <= 1 && value.max >= PAGES_TOP ? 'Any length' : pageRangeText(value)} •{' '}
           <span className="font-semibold text-ink">{count.toLocaleString()}</span>{' '}
-          {count === 1 ? 'piece' : 'pieces'}
+          {nounFor(count, 'piece')}
         </p>
       )}
     </div>
