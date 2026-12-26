@@ -1928,8 +1928,8 @@ function PracticeDashboard() {
               aria-label="Close the Practice List"
               tabIndex={drawerShown ? 0 : -1}
               onClick={() => setDrawerOpen(false)}
-              className={`absolute inset-0 cursor-default bg-scrim/40 transition-opacity duration-200 ${
-                drawerShown || drag ? 'opacity-100' : 'opacity-0'
+              className={`absolute inset-0 cursor-default bg-scrim/40 transition-[opacity,visibility] duration-200 ${
+                drawerShown || drag ? 'opacity-100' : 'invisible opacity-0'
               }`}
             />
             <div
@@ -1953,8 +1953,8 @@ function PracticeDashboard() {
                     }
                   : { bottom: -OVERSHOOT }
               }
-              className={`absolute inset-x-0 flex max-h-[calc(85%+120px)] flex-col rounded-t-2xl bg-paper-raised shadow-[0_-8px_24px_rgba(28,24,21,0.18)] transition-[translate] duration-200 ease-out ${
-                drawerShown ? 'translate-y-0' : 'translate-y-full'
+              className={`absolute inset-x-0 flex max-h-[calc(85%+120px)] flex-col rounded-t-2xl bg-paper-raised shadow-[0_-8px_24px_rgba(28,24,21,0.18)] transition-[translate,visibility] duration-200 ease-out ${
+                drawerShown ? 'translate-y-0' : `translate-y-full ${drag ? '' : 'invisible'}`
               }`}
             >
               <button
