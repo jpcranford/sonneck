@@ -137,7 +137,13 @@ func (s *Server) handleDeleteSheetType(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var deleted []repo.Tag
 	err := s.withTx(r.Context(), func(tx *sql.Tx) error {
+		var err error
+		deleted, err = repo.TagsByIDs(r.Context(), tx, "sheet_types", []int64{id})
+		if err != nil {
+			return err
+		}
 		affected, err := repo.PieceIDsUsingSheetType(r.Context(), tx, id)
 		if err != nil {
 			return err
@@ -156,6 +162,7 @@ func (s *Server) handleDeleteSheetType(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
+	s.logLookupDeleted("sheet type deleted", "sheetTypeId", deleted, req.MergeIntoID)
 	api.WriteData(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 
@@ -226,7 +233,13 @@ func (s *Server) handleDeleteInstrument(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	var deleted []repo.Tag
 	err := s.withTx(r.Context(), func(tx *sql.Tx) error {
+		var err error
+		deleted, err = repo.TagsByIDs(r.Context(), tx, "instruments", []int64{id})
+		if err != nil {
+			return err
+		}
 		affected, err := repo.PieceIDsUsingInstrument(r.Context(), tx, id)
 		if err != nil {
 			return err
@@ -245,6 +258,7 @@ func (s *Server) handleDeleteInstrument(w http.ResponseWriter, r *http.Request) 
 		s.writeError(w, err)
 		return
 	}
+	s.logLookupDeleted("instrument deleted", "instrumentId", deleted, req.MergeIntoID)
 	api.WriteData(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 
@@ -360,10 +374,12 @@ func (s *Server) handleDeleteUserTag(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var owned []repo.Tag
 	err := s.withTx(r.Context(), func(tx *sql.Tx) error {
+		var err error
 		// Ownership is checked here, not trusted from the client — the same
 		// scoping favorite/userNotes already get by resolved user.
-		owned, err := repo.UserTagsByIDsForUser(r.Context(), tx, user.ID, []int64{id})
+		owned, err = repo.UserTagsByIDsForUser(r.Context(), tx, user.ID, []int64{id})
 		if err != nil {
 			return err
 		}
@@ -397,6 +413,7 @@ func (s *Server) handleDeleteUserTag(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
+	s.logLookupDeleted("tag deleted", "tagId", owned, req.MergeIntoID, "userId", user.ID)
 	api.WriteData(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 
@@ -473,12 +490,18 @@ func (s *Server) handleDeletePracticeStatus(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	var deleted []repo.Tag
 	err := s.withTx(r.Context(), func(tx *sql.Tx) error {
 		owned, err := repo.ListPracticeStatuses(r.Context(), tx, user.ID)
 		if err != nil {
 			return err
 		}
-		if !containsStatusID(owned, id) {
+		for _, status := range owned {
+			if status.ID == id {
+				deleted = []repo.Tag{{ID: status.ID, Name: status.Name}}
+			}
+		}
+		if len(deleted) == 0 {
 			return repo.ErrNotFound
 		}
 		if req.MergeIntoID != nil && !containsStatusID(owned, *req.MergeIntoID) {
@@ -490,7 +513,22 @@ func (s *Server) handleDeletePracticeStatus(w http.ResponseWriter, r *http.Reque
 		s.writeError(w, err)
 		return
 	}
+	s.logLookupDeleted("practice status deleted", "practiceStatusId", deleted, req.MergeIntoID, "userId", user.ID)
 	api.WriteData(w, http.StatusOK, map[string]bool{"deleted": true})
+}
+
+// logLookupDeleted logs a sheet type, instrument, tag or practice status
+// that was deleted, and the one it was merged into, if any. deleted is
+// what the id named beforehand: empty when there was no such row, which
+// logs nothing.
+func (s *Server) logLookupDeleted(msg, idKey string, deleted []repo.Tag, mergedIntoID *int64, extra ...any) {
+	for _, d := range deleted {
+		args := append([]any{idKey, d.ID, "name", d.Name}, extra...)
+		if mergedIntoID != nil {
+			args = append(args, "mergedIntoId", *mergedIntoID)
+		}
+		s.Logger.Info(msg, args...)
+	}
 }
 
 func containsStatusID(statuses []repo.PracticeStatus, id int64) bool {

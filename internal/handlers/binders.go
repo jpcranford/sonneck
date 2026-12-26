@@ -674,6 +674,7 @@ func (s *Server) handleDeleteBinder(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
+	s.Logger.Info("binder deleted", "binderId", b.ID, "name", b.Name, "userId", user.ID)
 	api.WriteData(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 

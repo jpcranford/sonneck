@@ -116,7 +116,8 @@ func (s *Server) handleSetUserPermissions(w http.ResponseWriter, r *http.Request
 // itself. Guarded the same way
 // handleSetUserPermissions is: never leaves the install with no admin.
 func (s *Server) handleDeleteAdminUser(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.requirePermission(w, r, models.PermissionAdmin); !ok {
+	admin, ok := s.requirePermission(w, r, models.PermissionAdmin)
+	if !ok {
 		return
 	}
 	id, ok := pathID(r, "id")
@@ -125,8 +126,10 @@ func (s *Server) handleDeleteAdminUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var target *models.User
 	err := s.withTx(r.Context(), func(tx *sql.Tx) error {
-		target, err := repo.GetUserByID(r.Context(), tx, id)
+		var err error
+		target, err = repo.GetUserByID(r.Context(), tx, id)
 		if err != nil {
 			return err
 		}
@@ -145,6 +148,7 @@ func (s *Server) handleDeleteAdminUser(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, err)
 		return
 	}
+	s.Logger.Info("account deleted", "userId", id, "displayName", target.DisplayName, "deletedByUserId", admin.ID)
 	api.WriteData(w, http.StatusOK, map[string]any{"deleted": true, "id": id})
 }
 

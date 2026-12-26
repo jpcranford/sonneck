@@ -300,8 +300,10 @@ func (s *Server) handleDeletePerson(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var p *models.Person
 	err := s.withTx(r.Context(), func(tx *sql.Tx) error {
-		p, err := repo.GetPersonByID(r.Context(), tx, id)
+		var err error
+		p, err = repo.GetPersonByID(r.Context(), tx, id)
 		if err != nil {
 			return err
 		}
@@ -320,14 +322,13 @@ func (s *Server) handleDeletePerson(w http.ResponseWriter, r *http.Request) {
 				return err
 			}
 		}
-
-		s.Logger.Info("person deleted", "personId", id, "name", p.Name)
 		return nil
 	})
 	if err != nil {
 		s.writeError(w, err)
 		return
 	}
+	s.Logger.Info("person deleted", "personId", id, "name", p.Name)
 
 	api.WriteData(w, http.StatusOK, map[string]string{"status": "deleted"})
 }

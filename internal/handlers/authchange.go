@@ -96,6 +96,7 @@ func (s *Server) handleAuthChangeComplete(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	var keep *models.User
 	err = s.withTx(r.Context(), func(tx *sql.Tx) error {
 		if target != "oidc" && len(users) > 1 {
 			// Multi-account downgrade — a survivor must be chosen, and it
@@ -106,7 +107,6 @@ func (s *Server) handleAuthChangeComplete(w http.ResponseWriter, r *http.Request
 			if req.KeepUserID == nil {
 				return api.ValidationErrors{{Field: "keepUserId", Message: "required when more than one account exists"}}
 			}
-			var keep *models.User
 			for _, u := range users {
 				if u.ID == *req.KeepUserID {
 					keep = u
@@ -164,6 +164,15 @@ func (s *Server) handleAuthChangeComplete(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		s.writeError(w, err)
 		return
+	}
+	if keep != nil {
+		// Down to one account: every other one went, with all its data.
+		for _, u := range users {
+			if u.ID != keep.ID {
+				s.Logger.Info("account deleted", "userId", u.ID, "displayName", u.DisplayName,
+					"reason", "sign-in method changed", "authMethod", target, "keptDisplayName", keep.DisplayName)
+			}
+		}
 	}
 
 	api.WriteData(w, http.StatusOK, map[string]bool{"ok": true})

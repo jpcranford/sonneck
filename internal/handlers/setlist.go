@@ -180,10 +180,16 @@ func (s *Server) handleDeleteSetlist(w http.ResponseWriter, r *http.Request) {
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "invalid id")
 		return
 	}
+	setlist, err := repo.GetSetlist(r.Context(), s.DB, user.ID, id)
+	if err != nil {
+		s.writeError(w, err)
+		return
+	}
 	if err := repo.DeleteSetlist(r.Context(), s.DB, user.ID, id); err != nil {
 		s.writeError(w, err)
 		return
 	}
+	s.Logger.Info("setlist deleted", "setlistId", id, "name", setlist.Name, "userId", user.ID)
 	api.WriteData(w, http.StatusOK, map[string]bool{"deleted": true})
 }
 
