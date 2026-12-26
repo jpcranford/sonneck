@@ -263,6 +263,7 @@ import {
   type MetronomeSettings,
   type Subdivision,
 } from '../lib/metronome'
+import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 
 /** Keeps the picked tool's circle in view in a tools row that scrolls
  * sideways (narrow screens). Scrolls that row only, never the page:
@@ -4161,6 +4162,7 @@ function SheetViewer({
             <span key={n} className="flex items-center">
               <span className="relative block h-[61px] w-[46px] overflow-hidden rounded-[3px] bg-white ring-1 ring-border">
                 <img
+                  ref={cancelImageOnUnmount}
                   src={getPieceThumbnailUrl(pieceId, n, thumbVersion(piece?.fileHash))}
                   alt=""
                   draggable={false}
@@ -7083,6 +7085,7 @@ function SheetViewer({
           onSave={(start, end) => skippedPagesMutation.mutateAsync({ start, end })}
           renderPage={(n) => (
             <img
+              ref={cancelImageOnUnmount}
               src={getPieceThumbnailUrl(pieceId, n, thumbVersion(piece.fileHash))}
               alt=""
               draggable={false}

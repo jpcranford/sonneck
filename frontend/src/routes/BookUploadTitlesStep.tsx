@@ -40,6 +40,7 @@ import {
 import { normalizeForSearch } from '../lib/normalizeForSearch'
 import type { Piece } from '../lib/pieceSplitLogic'
 import { nameCase, titleCase } from '../lib/textCase'
+import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { TOTAL_WIZARD_STEPS } from './BookUploadWizard'
 
 // Book Upload Wizard, Screen 5 of 6: "Name each piece" (design doc §5's
@@ -339,6 +340,7 @@ function HoverPagePreview({
         style={{ border: `1.5px solid ${piece.color}` }}
       >
         <img
+          ref={cancelImageOnUnmount}
           src={getBookPageThumbnailUrl(bookId, piece.start)}
           alt=""
           loading="lazy"
@@ -591,6 +593,7 @@ const MobilePieceRow = memo(function MobilePieceRow({
           style={{ border: `1.5px solid ${piece.color}` }}
         >
           <img
+            ref={cancelImageOnUnmount}
             src={getBookPageThumbnailUrl(bookId, piece.start)}
             alt=""
             loading="lazy"

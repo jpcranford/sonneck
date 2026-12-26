@@ -12,6 +12,7 @@ import { ApiError } from '../api/client'
 import type { Piece as ApiPiece, Tag } from '../api/types'
 import { personCreditPart } from '../lib/joinNames'
 import type { Piece } from '../lib/pieceSplitLogic'
+import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { TOTAL_WIZARD_STEPS } from './BookUploadWizard'
 
 // Book Upload Wizard, Screen 6 of 6: "Ready to import" (design doc §5's
@@ -223,6 +224,7 @@ export function BookUploadConfirmStep({
                 had it. */}
             <div className="border-b border-border">
               <img
+                ref={cancelImageOnUnmount}
                 src={getBookPageThumbnailUrl(bookId, piece.start)}
                 alt=""
                 loading="lazy"

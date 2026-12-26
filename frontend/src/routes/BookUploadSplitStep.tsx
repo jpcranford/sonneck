@@ -32,6 +32,7 @@ import {
   type CycleState,
   type PageAssignments,
 } from '../lib/pieceSplitLogic'
+import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { TOTAL_WIZARD_STEPS } from './BookUploadWizard'
 
 // Book Upload Wizard, Screen 4 of 6: "Mark where each piece begins"
@@ -621,6 +622,7 @@ export function BookUploadSplitStep({
                       style={{ aspectRatio: pageAspectRatio ?? FALLBACK_PAGE_ASPECT_RATIO }}
                     >
                       <img
+                        ref={cancelImageOnUnmount}
                         src={getBookPageThumbnailUrl(bookId, page)}
                         alt=""
                         loading="lazy"
@@ -642,6 +644,7 @@ export function BookUploadSplitStep({
                     }}
                   >
                     <img
+                      ref={cancelImageOnUnmount}
                       src={getBookPageThumbnailUrl(bookId, page)}
                       alt=""
                       loading="lazy"

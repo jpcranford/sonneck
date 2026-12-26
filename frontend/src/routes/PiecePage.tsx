@@ -104,6 +104,7 @@ import { confirmAction, showAlert } from '../lib/dialogs'
 import { EDIT_PIECE_KEYS, useShortcuts } from '../lib/shortcuts'
 import { usePageVersion, useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 
 // Mirrors UploadPage's own cap (backend's MaxUploadBytes) — same reasoning
 // as there: reject an oversized file instantly rather than after a slow
@@ -1181,6 +1182,7 @@ export function PiecePage() {
                       onSave={(start, end) => skippedPagesMutation.mutateAsync({ start, end })}
                       renderPage={(n) => (
                         <img
+                          ref={cancelImageOnUnmount}
                           src={getPieceThumbnailUrl(piece.id, n, thumbVersion(piece.fileHash))}
                           alt=""
                           draggable={false}

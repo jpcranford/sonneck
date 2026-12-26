@@ -41,6 +41,7 @@ import {
   type PieceFilterState,
 } from '../lib/pieceFilterState'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
+import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 
 // Edit Binder, and New Binder when `binder` is null (port of the Binder
 // Details mockup's EditBinderWindow, /mockup/binder-details): the name; for a
@@ -924,6 +925,7 @@ function BookMiniCover({ book }: { book: BinderBookSummary | undefined }) {
     )
   return (
     <img
+      ref={cancelImageOnUnmount}
       src={getBookCoverUrl(book.id, version(book.coverHash))}
       alt=""
       aria-hidden="true"

@@ -6,6 +6,9 @@
  * them all and the next page's own data waits seconds behind it. The
  * server keeps drawing a dropped thumbnail and caches it anyway.
  *
+ * Safari ignores this: WebKit finishes an image's download whatever is done
+ * to the element, so there the next page still waits.
+ *
  * Checked a moment later, and only if the image is really off the page:
  * React's StrictMode (in development) runs this cleanup once on a
  * still-mounted image, and React doesn't set `src` again afterward. */
