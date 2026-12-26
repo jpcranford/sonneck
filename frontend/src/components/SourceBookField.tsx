@@ -141,7 +141,7 @@ export function SourceBookField({
                 </button>
               ))
             ) : (
-              <p className="px-3 py-2 text-sm text-ink-soft/60 italic">No matching books</p>
+              <p className="px-3 py-2 text-sm text-ink-muted italic">No matching books</p>
             )}
           </div>
         )}

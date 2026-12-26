@@ -251,7 +251,7 @@ function WorkGrid({ pieces, personId }: { pieces: Piece[]; personId: number }) {
                   </span>
                 )}
               </p>
-              <p className="text-[0.65rem] text-ink-soft/80">
+              <p className="text-[0.65rem] text-ink-muted">
                 {yearWrittenLabel(piece)}
                 {roleFor(piece, personId) === 'Arranger' && ' • as Arranger'}
               </p>

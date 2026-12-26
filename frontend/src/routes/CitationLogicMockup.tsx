@@ -120,7 +120,7 @@ function LeafCard({ id, pattern, example, source }: Leaf) {
       <p className="rounded-md bg-paper-sunken p-2 font-mono text-[0.8em] leading-snug text-ink">
         {example}
       </p>
-      <p className="break-all text-[0.7rem] text-ink-soft/70">{source}</p>
+      <p className="break-all text-[0.7rem] text-ink-muted">{source}</p>
     </div>
   )
 }
@@ -154,7 +154,7 @@ function LeafTable({ leaves }: { leaves: Leaf[] }) {
               <td className="px-3 py-2 font-mono text-[0.8em] leading-snug text-ink">
                 {leaf.example}
               </td>
-              <td className="px-3 py-2 break-all text-[0.7rem] text-ink-soft/70">{leaf.source}</td>
+              <td className="px-3 py-2 break-all text-[0.7rem] text-ink-muted">{leaf.source}</td>
             </tr>
           ))}
         </tbody>
@@ -213,7 +213,7 @@ function ArrangerExampleCard({ id, label, old, current, note, source }: Arranger
         <span className="font-mono font-semibold text-accent">{id}</span> — {label}
       </p>
       <div className="flex flex-col gap-1">
-        <p className="text-[0.65rem] font-medium tracking-wide text-ink-soft/70 uppercase">
+        <p className="text-[0.65rem] font-medium tracking-wide text-ink-muted uppercase">
           Previous format (separate arranger sentence)
         </p>
         <p className="rounded-md bg-paper-sunken p-2 font-mono text-[0.8em] leading-snug text-ink-soft line-through decoration-ink-soft/40">
@@ -221,15 +221,13 @@ function ArrangerExampleCard({ id, label, old, current, note, source }: Arranger
         </p>
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-[0.65rem] font-medium tracking-wide text-ink-soft/70 uppercase">
-          Current
-        </p>
+        <p className="text-[0.65rem] font-medium tracking-wide text-ink-muted uppercase">Current</p>
         <p className="rounded-md bg-paper-sunken p-2 font-mono text-[0.8em] leading-snug text-ink">
           {current}
         </p>
       </div>
       <p className="text-[0.7rem] text-ink-soft">{note}</p>
-      <p className="break-all text-[0.7rem] text-ink-soft/70">{source}</p>
+      <p className="break-all text-[0.7rem] text-ink-muted">{source}</p>
     </div>
   )
 }

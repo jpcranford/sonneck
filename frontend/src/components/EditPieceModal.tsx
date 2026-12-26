@@ -270,9 +270,7 @@ function formValuesToWriteRequest(data: FormValues, piece: Piece): PieceWriteReq
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <h3 className="text-xs font-medium tracking-wide text-ink-soft/70 uppercase">{children}</h3>
-  )
+  return <h3 className="text-xs font-medium tracking-wide text-ink-muted uppercase">{children}</h3>
 }
 
 // Measures an element's real layout height via ResizeObserver's own entry
@@ -1024,7 +1022,7 @@ export function EditPieceModal({
             <div className="flex flex-col gap-3 min-[525px]:flex-row">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <label htmlFor="f-title" className="text-sm text-ink-soft">
-                  Title <span className="text-ink-soft/60 italic">(Required)</span>
+                  Title <span className="text-ink-faint italic">(Required)</span>
                 </label>
                 <input
                   id="f-title"
@@ -1044,7 +1042,7 @@ export function EditPieceModal({
                       ? piece.yearWritten.value
                       : undefined
                   }
-                  className={`rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('yearWritten') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                  className={`rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('yearWritten') ? 'ring-2 ring-accent-on-dark' : ''}`}
                   {...register('yearWritten', { maxLength: 255 })}
                 />
                 {!watch('yearWritten') && piece.yearWritten.inherited && (
@@ -1155,7 +1153,7 @@ export function EditPieceModal({
                         ? piece.imslpNumber.value
                         : undefined
                     }
-                    className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 pr-9 font-mono text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                    className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 pr-9 font-mono text-ink placeholder:italic"
                     {...register('imslpNumber', { maxLength: 255 })}
                   />
                   <ImslpAutofillButton
@@ -1197,7 +1195,7 @@ export function EditPieceModal({
                       ? piece.publisher.value
                       : undefined
                   }
-                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
                   {...register('publisher', { maxLength: 255 })}
                 />
               </div>
@@ -1219,7 +1217,7 @@ export function EditPieceModal({
                       ? piece.publisherId.value
                       : undefined
                   }
-                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
                   {...register('publisherId', { maxLength: 255 })}
                 />
               </div>
@@ -1562,7 +1560,7 @@ export function EditPieceModal({
             <button
               type="button"
               onClick={() => setBookDetailsOpen((o) => !o)}
-              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
             >
               <IconChevronRight
                 size={12}
@@ -1626,7 +1624,7 @@ export function EditPieceModal({
             <button
               type="button"
               onClick={() => setCopyrightOpen((o) => !o)}
-              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
             >
               <IconChevronRight
                 size={12}
@@ -1673,7 +1671,7 @@ export function EditPieceModal({
                           ? String(piece.copyrightYear.value)
                           : undefined
                       }
-                      className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                      className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                       {...register('copyrightYear')}
                     />
                     {!watch('copyrightYear') &&
@@ -1699,7 +1697,7 @@ export function EditPieceModal({
                           ? piece.copyrightHolder.value
                           : undefined
                       }
-                      className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                      className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                       {...register('copyrightHolder', { maxLength: 255 })}
                     />
                     {!watch('copyrightHolder') && piece.copyrightHolder.inherited && (
@@ -1770,7 +1768,7 @@ export function EditPieceModal({
                         ? piece.copyrightSlug.value
                         : 'Optional — e.g. license terms, renewal notes'
                     }
-                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                     {...register('copyrightSlug')}
                   />
                   {!watch('copyrightSlug') && piece.copyrightSlug.inherited && (

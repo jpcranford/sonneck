@@ -487,7 +487,7 @@ export function EditPersonModalMockup() {
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <div className="flex min-w-0 flex-col gap-1">
               <label htmlFor="f-name" className="text-sm text-ink-soft">
-                Name <span className="text-ink-soft/60 italic">(Required)</span>
+                Name <span className="text-ink-faint italic">(Required)</span>
               </label>
               {/* relative + pr-12 reserves room for the button — wider than
                   EditPieceModal.tsx's own single-icon IMSLP field, since

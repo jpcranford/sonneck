@@ -307,7 +307,7 @@ export function EditBookModalMockup() {
               collapses to stacked single fields below ~525px. */}
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="f-book-title" className="text-sm text-ink-soft">
-              Book title <span className="text-ink-soft/60 italic">(Required)</span>
+              Book title <span className="text-ink-faint italic">(Required)</span>
             </label>
             <input
               id="f-book-title"
@@ -510,14 +510,14 @@ export function EditBookModalMockup() {
           <div className="border-t border-border pt-4">
             {/* Text styling matches EditPieceModal.tsx's own Copyright
                 trigger — the SectionHeading typography (text-xs font-medium
-                tracking-wide uppercase text-ink-soft/70) this form has no
+                tracking-wide uppercase text-ink-muted) this form has no
                 other section title to compare against directly, but the
                 Piece Edit menu's Copyright section is the same feature and
                 should read identically. */}
             <button
               type="button"
               onClick={() => setCopyrightOpen((o) => !o)}
-              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
             >
               <IconChevronRight
                 size={12}
@@ -607,7 +607,7 @@ export function EditBookModalMockup() {
                   <input
                     id="f-copyright-slug"
                     placeholder="Optional — e.g. license terms, renewal notes"
-                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                     {...register('copyrightSlug', { maxLength: 255 })}
                   />
                 </div>

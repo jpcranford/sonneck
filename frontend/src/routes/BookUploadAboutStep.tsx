@@ -532,7 +532,7 @@ export function BookUploadAboutStep({
               again later. */}
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="f-book-title" className="text-sm text-ink-soft">
-              Book Title <span className="text-ink-soft/60 italic">(Required)</span>
+              Book Title <span className="text-ink-faint italic">(Required)</span>
             </label>
             <input
               id="f-book-title"
@@ -594,7 +594,7 @@ export function BookUploadAboutStep({
               <input
                 id="f-year"
                 placeholder="e.g. 1848"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('yearPublished') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('yearPublished') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('yearPublished', { maxLength: 255 })}
               />
             </div>
@@ -605,7 +605,7 @@ export function BookUploadAboutStep({
               <input
                 id="f-opus"
                 placeholder="e.g. Op. 68"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('workOpusNumber') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('workOpusNumber') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('workOpusNumber', { maxLength: 255 })}
               />
             </div>
@@ -619,7 +619,7 @@ export function BookUploadAboutStep({
               <input
                 id="f-publisher"
                 placeholder="e.g. G. Schirmer"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('publisher', { maxLength: 255 })}
               />
             </div>
@@ -630,7 +630,7 @@ export function BookUploadAboutStep({
               <input
                 id="f-publisher-id"
                 placeholder="e.g. HL50252950"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('publisherId', { maxLength: 255 })}
               />
             </div>
@@ -649,7 +649,7 @@ export function BookUploadAboutStep({
               <input
                 id="f-isbn"
                 placeholder="e.g. 978-0-13-235088-4"
-                className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 font-mono text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 font-mono text-ink placeholder:italic"
                 {...register('isbn', { maxLength: 255 })}
               />
             </div>
@@ -716,7 +716,7 @@ export function BookUploadAboutStep({
                 name="instruments"
                 control={control}
                 render={({ field }) => (
-                  <div className="[&_input::placeholder]:text-ink-soft/40 [&_input::placeholder]:italic">
+                  <div className="[&_input::placeholder]:italic">
                     <TagComboBox
                       label="Instruments"
                       pillStyle="paper"
@@ -739,7 +739,7 @@ export function BookUploadAboutStep({
                   id="f-description"
                   rows={4}
                   placeholder="Optional notes about this book…"
-                  className="min-h-[96px] resize-none px-3 pt-2 pb-1 text-ink placeholder:text-ink-soft/40 placeholder:italic flex-1 bg-transparent outline-none focus-visible:outline-none"
+                  className="min-h-[96px] resize-none px-3 pt-2 pb-1 text-ink placeholder:italic flex-1 bg-transparent outline-none focus-visible:outline-none"
                   {...register('description')}
                 />
               </MarkdownHint>
@@ -753,7 +753,7 @@ export function BookUploadAboutStep({
             <button
               type="button"
               onClick={() => setCopyrightOpen((o) => !o)}
-              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
             >
               <IconChevronRight
                 size={12}
@@ -837,7 +837,7 @@ export function BookUploadAboutStep({
                   <input
                     id="f-copyright-slug"
                     placeholder="Optional — e.g. license terms, renewal notes"
-                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                     {...register('copyrightSlug')}
                   />
                 </div>

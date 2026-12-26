@@ -160,7 +160,7 @@ export function NewBookModal({ open, onClose }: NewBookModalProps) {
       <form id="new-book-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="nb-title" className="text-sm text-ink-soft">
-            Title <span className="italic text-ink-soft/60">(Required)</span>
+            Title <span className="italic text-ink-faint">(Required)</span>
           </label>
           <input
             id="nb-title"

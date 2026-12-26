@@ -365,7 +365,7 @@ function EditableUserList({
           className="mt-3 flex w-full items-center justify-center gap-2"
           title={`Adding a new ${noun} is coming soon`}
         >
-          <IconCircleDashedPlus size={22} className="text-ink-soft/40" />
+          <IconCircleDashedPlus size={22} className="text-ink-fainter" />
           <span className="rounded-full bg-ink-soft px-1.5 py-px text-[0.6rem] tracking-wide text-paper uppercase">
             Soon
           </span>

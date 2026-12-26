@@ -330,7 +330,7 @@ function CollapsibleSection({
       <button
         type="button"
         onClick={onToggle}
-        className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+        className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
       >
         <IconChevronRight size={12} className={`transition-transform ${open ? 'rotate-90' : ''}`} />
         {label}
@@ -552,7 +552,7 @@ export function UploadPieceAboutMockup() {
           <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
             <div className="flex flex-col gap-1">
               <label htmlFor="f-title" className="text-sm text-ink-soft">
-                Title <span className="text-ink-soft/60 italic">(Required)</span>
+                Title <span className="text-ink-faint italic">(Required)</span>
               </label>
               <input
                 id="f-title"
@@ -621,7 +621,7 @@ export function UploadPieceAboutMockup() {
                 <input
                   id="f-year"
                   placeholder="e.g. 1905"
-                  className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('yearWritten') ? RING : ''}`}
+                  className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('yearWritten') ? RING : ''}`}
                   {...register('yearWritten', { maxLength: 255 })}
                 />
               </div>
@@ -665,7 +665,7 @@ export function UploadPieceAboutMockup() {
                   <input
                     id="f-opus"
                     placeholder="e.g. Op. 68"
-                    className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('workOpusNumber') ? RING : ''}`}
+                    className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('workOpusNumber') ? RING : ''}`}
                     {...register('workOpusNumber', { maxLength: 255 })}
                   />
                 </div>
@@ -695,7 +695,7 @@ export function UploadPieceAboutMockup() {
                   <input
                     id="f-publisher"
                     placeholder="e.g. G. Schirmer"
-                    className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisher') ? RING : ''}`}
+                    className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisher') ? RING : ''}`}
                     {...register('publisher', { maxLength: 255 })}
                   />
                 </div>
@@ -706,7 +706,7 @@ export function UploadPieceAboutMockup() {
                   <input
                     id="f-publisher-id"
                     placeholder="e.g. HL50252950"
-                    className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisherId') ? RING : ''}`}
+                    className={`w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisherId') ? RING : ''}`}
                     {...register('publisherId', { maxLength: 255 })}
                   />
                 </div>
@@ -752,7 +752,7 @@ export function UploadPieceAboutMockup() {
                     id="f-description"
                     rows={2}
                     placeholder="Optional notes about this piece…"
-                    className="resize-none px-3 pt-2 pb-1 text-ink placeholder:text-ink-soft/40 placeholder:italic bg-transparent outline-none focus-visible:outline-none"
+                    className="resize-none px-3 pt-2 pb-1 text-ink placeholder:italic bg-transparent outline-none focus-visible:outline-none"
                     {...register('description')}
                   />
                 </MarkdownHint>
@@ -776,9 +776,9 @@ export function UploadPieceAboutMockup() {
               <p className="text-sm text-ink-soft">
                 Is this piece from a book already in your library?
               </p>
-              <div className="flex items-center gap-2 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink-soft/60">
+              <div className="flex items-center gap-2 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink-faint">
                 <IconSearch size={16} />
-                <span className="text-sm italic">Search books…</span>
+                <span className="text-sm text-ink-placeholder italic">Search books…</span>
               </div>
             </CollapsibleSection>
 
@@ -858,7 +858,7 @@ export function UploadPieceAboutMockup() {
                 <input
                   id="m-copyright-slug"
                   placeholder="Optional — e.g. license terms, renewal notes"
-                  className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                  className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                   {...register('copyrightSlug')}
                 />
               </div>

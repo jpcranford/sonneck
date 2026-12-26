@@ -172,8 +172,8 @@ function InheritedNote({ compact, source = 'book' }: { compact?: boolean; source
       showPointerCursor={false}
       triggerClassName={
         compact
-          ? 'text-[0.65rem] text-ink-soft/75'
-          : 'rounded-full border border-border px-1.5 py-px text-[0.65rem] font-medium text-ink-soft/75'
+          ? 'text-[0.65rem] text-ink-muted'
+          : 'rounded-full border border-border px-1.5 py-px text-[0.65rem] font-medium text-ink-muted'
       }
     >
       {compact ? '• inherited' : 'inherited'}
@@ -193,7 +193,7 @@ function EffectiveValue({
   inherited: boolean
   source?: string
 }) {
-  if (!value) return <span className="text-ink-soft/50">—</span>
+  if (!value) return <span className="text-ink-fainter">—</span>
   // A Fragment, not an inline-flex wrapper span — a real bug found
   // against the composer row specifically (a long list of names):
   // `inline-flex` makes this an atomic inline-level box from the
@@ -1368,7 +1368,7 @@ export function PiecePage() {
                       {piece.arranger.inherited && <InheritedNote />}
                     </span>
                   ) : (
-                    <span className="text-ink-soft/50">—</span>
+                    <span className="text-ink-fainter">—</span>
                   )}
                 </p>
               )
@@ -1796,7 +1796,7 @@ export function PiecePage() {
                       )
                       if (parts.length === 0) {
                         return (
-                          <span className="text-ink-soft/60 italic">
+                          <span className="text-ink-faint italic">
                             No composer or publisher on file
                           </span>
                         )
@@ -1810,7 +1810,7 @@ export function PiecePage() {
                     })()}
                   </p>
                   {bookIdentifierLabel(book) && (
-                    <span className="shrink-0 font-mono text-xs whitespace-nowrap text-ink-soft/75 tabular-nums">
+                    <span className="shrink-0 font-mono text-xs whitespace-nowrap text-ink-muted tabular-nums">
                       {bookIdentifierLabel(book)}
                     </span>
                   )}
@@ -1914,14 +1914,14 @@ export function PiecePage() {
                 plain text with no structure to style. */}
             {citationData && (
               <div className="flex flex-col gap-1 border-t border-border pt-4">
-                <span className="text-[0.65rem] tracking-wide text-ink-soft/40 uppercase">
+                <span className="text-[0.65rem] tracking-wide text-ink-fainter uppercase">
                   Citation
                 </span>
                 <button
                   ref={citationButtonRef}
                   type="button"
                   onClick={handleCopyCitation}
-                  className="w-fit cursor-pointer text-left font-display text-sm text-ink-soft/75 italic hover:text-ink-soft"
+                  className="w-fit cursor-pointer text-left font-display text-sm text-ink-muted italic hover:text-ink-soft"
                 >
                   {citationData.citation}
                 </button>

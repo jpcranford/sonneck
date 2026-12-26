@@ -1093,7 +1093,7 @@ export function EditSetlistModal({
           >
             <div className="flex flex-col gap-1">
               <label htmlFor="f-setlist-name" className="text-sm text-ink-soft">
-                Name <span className="text-ink-soft/60 italic">(Required)</span>
+                Name <span className="text-ink-faint italic">(Required)</span>
               </label>
               <input
                 id="f-setlist-name"
@@ -1177,7 +1177,7 @@ export function EditSetlistModal({
                       >
                         <span
                           aria-hidden="true"
-                          className="drag-handle -my-1.5 -ml-2 flex shrink-0 touch-none items-center self-stretch py-1.5 pr-1 pl-2 text-ink-soft/50"
+                          className="drag-handle -my-1.5 -ml-2 flex shrink-0 touch-none items-center self-stretch py-1.5 pr-1 pl-2 text-ink-fainter"
                         >
                           <IconGripVertical size={14} />
                         </span>
@@ -1306,7 +1306,7 @@ export function EditSetlistModal({
                           <div className="relative">
                             <IconSearch
                               size={13}
-                              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-soft/60"
+                              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-faint"
                             />
                             <input
                               ref={pieceSearchInputRef}
@@ -1320,7 +1320,7 @@ export function EditSetlistModal({
                               onKeyDown={onPieceSearchKeyDown}
                               placeholder="Search pieces…"
                               aria-label="Search pieces"
-                              className="w-full rounded-md border border-border bg-paper py-1.5 pr-8 pl-7 text-sm text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none"
+                              className="w-full rounded-md border border-border bg-paper py-1.5 pr-8 pl-7 text-sm text-ink focus:border-accent focus:outline-none"
                             />
                             <button
                               type="button"
@@ -1434,7 +1434,7 @@ export function EditSetlistModal({
             }}
             className="flex items-start gap-1.5 rounded-md border border-accent bg-paper-raised px-2 py-1.5 shadow-xl"
           >
-            <span className="mr-1 shrink-0 self-center text-ink-soft/50">
+            <span className="mr-1 shrink-0 self-center text-ink-fainter">
               <IconGripVertical size={14} />
             </span>
             <span className="mt-0.5 shrink-0 text-ink-soft">

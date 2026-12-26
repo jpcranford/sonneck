@@ -436,7 +436,7 @@ function UsersSection() {
                     return (
                       <div key={perm} className="flex items-center gap-1">
                         <label
-                          className={`flex items-center gap-1.5 text-sm ${locked ? 'cursor-not-allowed text-ink-soft/50' : 'cursor-pointer text-ink'}`}
+                          className={`flex items-center gap-1.5 text-sm ${locked ? 'cursor-not-allowed text-ink-fainter' : 'cursor-pointer text-ink'}`}
                         >
                           <Checkbox
                             checked={user.permissions.includes(perm)}

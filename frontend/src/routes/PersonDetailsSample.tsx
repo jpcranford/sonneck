@@ -611,7 +611,7 @@ function WorkGrid({
                   </span>
                 )}
               </p>
-              <p className="text-[0.65rem] text-ink-soft/80">
+              <p className="text-[0.65rem] text-ink-muted">
                 {yearWrittenLabel(work.yearWritten)}
                 {/* Bullet separator, not an interpunct — CLAUDE.md's own
                     standing dot-separator convention, which keeps drifting
@@ -914,7 +914,7 @@ function UploadPortraitModal({
                       </span>
                     </span>
                     {!result.relevant && (
-                      <span className="shrink-0 text-[0.65rem] text-ink-soft/70 italic">
+                      <span className="shrink-0 text-[0.65rem] text-ink-muted italic">
                         not this one
                       </span>
                     )}
@@ -931,7 +931,7 @@ function UploadPortraitModal({
           <p className="text-sm text-ink-soft">
             Drag to reposition, use the slider to zoom — the frame below is exactly what will be
             saved.
-            <span className="ml-1 text-ink-soft/70 italic">({chosenLabel})</span>
+            <span className="ml-1 text-ink-muted italic">({chosenLabel})</span>
           </p>
           <div
             className="mx-auto aspect-[3/4] w-40 cursor-grab overflow-hidden rounded-[50%] border border-border bg-paper-sunken active:cursor-grabbing"

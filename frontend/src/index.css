@@ -500,6 +500,8 @@
   --color-ink-faint: #9a948d;
   /* Things you can't click: the no-file cover icon, the unavailable Open PDF button, list-card chevrons, a disabled autofill. Also the footer's S mark, kept quiet near the border color. */
   --color-ink-fainter: #aaa49e;
+  /* Placeholder text in a field, an inherited value shown in place of a typed one, and a dropdown with nothing picked: lighter than every faded ink, so it never reads as typed. */
+  --color-ink-placeholder: #bebab6;
   /* The page background, every window's background (so its fields stand out), and the fill of neutral pills. */
   --color-paper: #f8f6f3;
   /* Anything sitting on the page or in a window: cards, menus, fields, secondary buttons. */
@@ -671,6 +673,7 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
   --color-ink-muted: #a09688;
   --color-ink-faint: #8a8175;
   --color-ink-fainter: #7b7368;
+  --color-ink-placeholder: #71695f;
   --color-paper: #1b1714;
   --color-paper-raised: #2c2621;
   --color-paper-sunken: #130f0d;
@@ -810,6 +813,12 @@ body {
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  /* Every field's placeholder, in place of Tailwind's own default (half of
+     the typed text's color): never set one per field. */
+  ::placeholder {
+    color: var(--color-ink-placeholder);
   }
 
   /* Standard typographic convention for emphasis nested inside an

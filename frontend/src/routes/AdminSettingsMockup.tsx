@@ -1295,7 +1295,7 @@ export function AdminSettingsMockup() {
                             <label
                               className={`flex items-center gap-1.5 text-sm ${
                                 locked
-                                  ? 'cursor-not-allowed text-ink-soft/50'
+                                  ? 'cursor-not-allowed text-ink-fainter'
                                   : 'cursor-pointer text-ink'
                               }`}
                             >

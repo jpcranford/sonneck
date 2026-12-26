@@ -155,7 +155,7 @@ export function SingleSelect({
             size === 'sm' ? 'px-2.5 py-1.5 text-sm' : 'px-3 py-2'
           }`}
         >
-          <span className={value ? '' : 'text-ink-soft/50'}>
+          <span className={value ? '' : 'text-ink-placeholder'}>
             {selected?.label ?? placeholder ?? '—'}
           </span>
           {/* Solid pre-blend, not opacity — overlapping icon strokes would re-blend unevenly under real translucency. */}

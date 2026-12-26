@@ -112,7 +112,7 @@ export function AddToBinderPicker({
       <div className="relative px-3">
         <IconSearch
           size={13}
-          className="pointer-events-none absolute top-1/2 left-5.5 -translate-y-1/2 text-ink-soft/60"
+          className="pointer-events-none absolute top-1/2 left-5.5 -translate-y-1/2 text-ink-faint"
         />
         <input
           type="text"
@@ -125,12 +125,12 @@ export function AddToBinderPicker({
           onKeyDown={onKeyDown}
           placeholder="Find a binder"
           aria-label="Find a binder"
-          className="w-full rounded-md border border-border bg-paper py-1.5 pr-2.5 pl-7 text-sm text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none"
+          className="w-full rounded-md border border-border bg-paper py-1.5 pr-2.5 pl-7 text-sm text-ink focus:border-accent focus:outline-none"
         />
       </div>
       <div className="mt-2 max-h-64 overflow-y-auto border-t border-border pt-1">
         {shown.length === 0 && (
-          <p className="px-3 py-1.5 text-xs text-ink-soft/60 italic">
+          <p className="px-3 py-1.5 text-xs text-ink-faint italic">
             {binders.length === 0 ? 'No binders yet' : 'No matches'}
           </p>
         )}
@@ -290,7 +290,7 @@ export function AddBookToBinderPicker({
       <div className="relative px-3">
         <IconSearch
           size={13}
-          className="pointer-events-none absolute top-1/2 left-5.5 -translate-y-1/2 text-ink-soft/60"
+          className="pointer-events-none absolute top-1/2 left-5.5 -translate-y-1/2 text-ink-faint"
         />
         <input
           type="text"
@@ -303,12 +303,12 @@ export function AddBookToBinderPicker({
           onKeyDown={onKeyDown}
           placeholder="Find a binder"
           aria-label="Find a binder"
-          className="w-full rounded-md border border-border bg-paper py-1.5 pr-2.5 pl-7 text-sm text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none"
+          className="w-full rounded-md border border-border bg-paper py-1.5 pr-2.5 pl-7 text-sm text-ink focus:border-accent focus:outline-none"
         />
       </div>
       <div className="mt-2 max-h-64 overflow-y-auto border-t border-border pt-1">
         {shown.length === 0 && (
-          <p className="px-3 py-1.5 text-xs text-ink-soft/60 italic">
+          <p className="px-3 py-1.5 text-xs text-ink-faint italic">
             {binders.length === 0 ? 'No binders yet' : 'No matches'}
           </p>
         )}

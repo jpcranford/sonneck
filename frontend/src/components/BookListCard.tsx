@@ -34,7 +34,7 @@ export function BookListCard({ book }: BookListCardProps) {
           <p className="truncate font-display text-base font-medium text-ink">{book.bookTitle}</p>
           <p className="truncate text-sm text-ink-soft">
             {meta || (
-              <span className="text-ink-soft/60 italic">No composer or publisher on file</span>
+              <span className="text-ink-faint italic">No composer or publisher on file</span>
             )}
           </p>
         </div>

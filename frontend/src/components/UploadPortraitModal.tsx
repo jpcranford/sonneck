@@ -408,7 +408,7 @@ export function UploadPortraitModal({
           <p className="text-sm text-ink-soft">
             Drag to reposition, use the slider to zoom — the frame below is exactly what will be
             saved.
-            {chosenLabel && <span className="ml-1 text-ink-soft/70 italic">({chosenLabel})</span>}
+            {chosenLabel && <span className="ml-1 text-ink-muted italic">({chosenLabel})</span>}
           </p>
           <div
             ref={frameRef}

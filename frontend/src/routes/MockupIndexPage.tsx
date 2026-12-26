@@ -286,7 +286,7 @@ export function MockupIndexPage() {
                         </ul>
                       </div>
                     )}
-                    <p className="text-xs text-ink-soft/60">{m.to}</p>
+                    <p className="text-xs text-ink-faint">{m.to}</p>
                   </Link>
                 </li>
               ))}

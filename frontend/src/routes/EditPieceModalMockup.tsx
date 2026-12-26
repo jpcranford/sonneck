@@ -299,9 +299,7 @@ const SIBLING_PIECES: FormValues[] = [
 const DEFAULT_SIBLING_INDEX = 1
 
 function SectionHeading({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="text-xs font-medium tracking-wide text-ink-soft/70 uppercase">{children}</h3>
-  )
+  return <h3 className="text-xs font-medium tracking-wide text-ink-muted uppercase">{children}</h3>
 }
 
 // Stand-in for a real page image (this mockup has no piece.id to build a
@@ -873,7 +871,7 @@ function SingleSelect({
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           className="flex w-full cursor-pointer items-center justify-between rounded-md border border-border bg-paper-raised px-3 py-2 text-left text-ink focus:outline focus:outline-2 focus:outline-accent focus:outline-offset-2"
         >
-          <span className={value ? '' : 'text-ink-soft/50'}>
+          <span className={value ? '' : 'text-ink-placeholder'}>
             {selected?.label ?? placeholder ?? '—'}
           </span>
           {/* Solid pre-blend, not opacity — overlapping icon strokes would re-blend unevenly under real translucency. */}
@@ -1025,7 +1023,7 @@ function SourceBookField({
                 </button>
               ))
             ) : (
-              <p className="px-3 py-2 text-sm text-ink-soft/60 italic">No matching books</p>
+              <p className="px-3 py-2 text-sm text-ink-muted italic">No matching books</p>
             )}
           </div>
         )}
@@ -1571,7 +1569,7 @@ export function EditPieceModalMockup() {
             <div className="flex flex-col gap-3 min-[525px]:flex-row">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <label htmlFor="f-title" className="text-sm text-ink-soft">
-                  Title <span className="text-ink-soft/60 italic">(Required)</span>
+                  Title <span className="text-ink-faint italic">(Required)</span>
                 </label>
                 <input
                   id="f-title"
@@ -1587,7 +1585,7 @@ export function EditPieceModalMockup() {
                 <input
                   id="f-year"
                   placeholder={!watch('yearWritten') ? mockBook.yearWritten : undefined}
-                  className={`rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('yearWritten') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                  className={`rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('yearWritten') ? 'ring-2 ring-accent-on-dark' : ''}`}
                   {...register('yearWritten', { maxLength: 255 })}
                 />
                 {!watch('yearWritten') && (
@@ -1615,7 +1613,7 @@ export function EditPieceModalMockup() {
                 <input
                   id="f-composer"
                   placeholder={!composer ? mockBook.composer : undefined}
-                  className={`rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('composer') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                  className={`rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('composer') ? 'ring-2 ring-accent-on-dark' : ''}`}
                   {...register('composer', { maxLength: 255 })}
                 />
                 {errors.composer && (
@@ -1679,7 +1677,7 @@ export function EditPieceModalMockup() {
                   <input
                     id="f-imslp"
                     placeholder={!watch('imslpNumber') ? mockBook.imslpNumber : undefined}
-                    className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 pr-9 font-mono text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                    className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 pr-9 font-mono text-ink placeholder:italic"
                     {...register('imslpNumber', { maxLength: 255 })}
                   />
                   <ImslpAutofillButton
@@ -1710,7 +1708,7 @@ export function EditPieceModalMockup() {
                 <input
                   id="f-publisher"
                   placeholder={!watch('publisher') ? mockBook.publisher : undefined}
-                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
                   {...register('publisher', { maxLength: 255 })}
                 />
               </div>
@@ -1728,7 +1726,7 @@ export function EditPieceModalMockup() {
                 <input
                   id="f-publisher-id"
                   placeholder={!watch('publisherId') ? mockBook.publisherId : undefined}
-                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                  className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
                   {...register('publisherId', { maxLength: 255 })}
                 />
               </div>
@@ -2048,7 +2046,7 @@ export function EditPieceModalMockup() {
             <button
               type="button"
               onClick={() => setBookDetailsOpen((o) => !o)}
-              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
             >
               <IconChevronRight
                 size={12}
@@ -2111,7 +2109,7 @@ export function EditPieceModalMockup() {
             <button
               type="button"
               onClick={() => setCopyrightOpen((o) => !o)}
-              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
             >
               <IconChevronRight
                 size={12}
@@ -2152,7 +2150,7 @@ export function EditPieceModalMockup() {
                       id="f-copyright-year"
                       type="number"
                       placeholder={!watch('copyrightYear') ? mockBook.copyrightYear : undefined}
-                      className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                      className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                       {...register('copyrightYear')}
                     />
                     {!watch('copyrightYear') && (
@@ -2170,7 +2168,7 @@ export function EditPieceModalMockup() {
                       id="f-copyright-holder"
                       type="text"
                       placeholder={!watch('copyrightHolder') ? mockBook.copyrightHolder : undefined}
-                      className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                      className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                       {...register('copyrightHolder')}
                     />
                     {!watch('copyrightHolder') && (
@@ -2245,7 +2243,7 @@ export function EditPieceModalMockup() {
                     id="f-copyright-slug"
                     type="text"
                     placeholder="Optional — e.g. license terms, renewal notes"
-                    className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                    className="w-full rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                     {...register('copyrightSlug')}
                   />
                 </div>

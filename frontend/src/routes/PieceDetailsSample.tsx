@@ -561,8 +561,8 @@ function InheritedNote({ compact }: { compact?: boolean }) {
       showPointerCursor={false}
       triggerClassName={
         compact
-          ? 'text-[0.65rem] text-ink-soft/75'
-          : 'rounded-full border border-border px-1.5 py-px text-[0.65rem] font-medium text-ink-soft/75'
+          ? 'text-[0.65rem] text-ink-muted'
+          : 'rounded-full border border-border px-1.5 py-px text-[0.65rem] font-medium text-ink-muted'
       }
     >
       {compact ? '• inherited' : 'inherited'}
@@ -571,7 +571,7 @@ function InheritedNote({ compact }: { compact?: boolean }) {
 }
 
 function EffectiveValue({ value, inherited }: { value: ReactNode; inherited: boolean }) {
-  if (!value) return <span className="text-ink-soft/50">—</span>
+  if (!value) return <span className="text-ink-fainter">—</span>
   return (
     <span className="inline-flex items-center gap-1.5">
       {value}
@@ -1182,7 +1182,7 @@ export function PieceDetailsSample() {
                       setOpenMenu(null)
                     }}
                     disabled={page === thumbnailPage}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover disabled:text-ink-soft/50 disabled:hover:bg-transparent"
+                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-paper-hover disabled:text-ink-fainter disabled:hover:bg-transparent"
                   >
                     <IconImageInPicture size={16} />
                     Use page as thumbnail
@@ -1340,7 +1340,7 @@ export function PieceDetailsSample() {
                 {piece.arranger.inherited && <InheritedNote />}
               </span>
             ) : (
-              <span className="text-ink-soft/50">—</span>
+              <span className="text-ink-fainter">—</span>
             )}
           </p>
 
@@ -1676,13 +1676,11 @@ export function PieceDetailsSample() {
                   ]
                     .filter(Boolean)
                     .join(' • ') || (
-                    <span className="text-ink-soft/60 italic">
-                      No composer or publisher on file
-                    </span>
+                    <span className="text-ink-faint italic">No composer or publisher on file</span>
                   )}
                 </p>
                 {bookIdentifierLabel(book) && (
-                  <span className="shrink-0 font-mono text-xs whitespace-nowrap text-ink-soft/75 tabular-nums">
+                  <span className="shrink-0 font-mono text-xs whitespace-nowrap text-ink-muted tabular-nums">
                     {bookIdentifierLabel(book)}
                   </span>
                 )}
@@ -1766,14 +1764,14 @@ export function PieceDetailsSample() {
           </div>
 
           <div className="flex flex-col gap-1 border-t border-border pt-4">
-            <span className="text-[0.65rem] tracking-wide text-ink-soft/40 uppercase">
+            <span className="text-[0.65rem] tracking-wide text-ink-fainter uppercase">
               Citation
             </span>
             <button
               ref={citationButtonRef}
               type="button"
               onClick={handleCopyCitation}
-              className="w-fit cursor-pointer text-left font-display text-sm text-ink-soft/75 italic hover:text-ink-soft"
+              className="w-fit cursor-pointer text-left font-display text-sm text-ink-muted italic hover:text-ink-soft"
             >
               {sampleCitationFor(copyrightPreview)}
             </button>

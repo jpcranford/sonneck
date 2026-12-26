@@ -193,7 +193,7 @@ export function EditEntryModal({
       >
         <div className="flex flex-col gap-1">
           <label htmlFor="f-entry-name" className="text-sm text-ink-soft">
-            Name <span className="text-ink-soft/60 italic">(Required)</span>
+            Name <span className="text-ink-faint italic">(Required)</span>
           </label>
           <input
             ref={nameInputRef}

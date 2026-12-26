@@ -176,7 +176,7 @@ function PieceGrid({ pieces }: { pieces: Piece[] }) {
                   </span>
                 )}
               </p>
-              <p className="text-[0.65rem] text-ink-soft/80">{pageRangeLabel(piece)}</p>
+              <p className="text-[0.65rem] text-ink-muted">{pageRangeLabel(piece)}</p>
             </div>
           </ClickableCard>
         </PieceContextMenu>

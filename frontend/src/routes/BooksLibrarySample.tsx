@@ -401,9 +401,7 @@ function BookCatalogRow({ book }: { book: MockBook }) {
       <div className="min-w-0 flex-1">
         <p className="truncate font-display text-base font-medium text-ink">{book.bookTitle}</p>
         <p className="truncate text-sm text-ink-soft">
-          {meta || (
-            <span className="text-ink-soft/60 italic">No composer or publisher on file</span>
-          )}
+          {meta || <span className="text-ink-faint italic">No composer or publisher on file</span>}
         </p>
       </div>
       <div className="flex w-14 shrink-0 flex-col items-center justify-center border-l border-border pl-4">
@@ -952,7 +950,7 @@ function NewBookModal({
       <form id="new-book-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="nb-title" className="text-sm text-ink-soft">
-            Title <span className="italic text-ink-soft/60">(Required)</span>
+            Title <span className="italic text-ink-faint">(Required)</span>
           </label>
           <input
             id="nb-title"

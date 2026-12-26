@@ -262,7 +262,7 @@ export const ContextMenu = forwardRef<ContextMenuHandle, ContextMenuProps>(funct
                     }}
                     className={`flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-sm ${
                       item.disabled
-                        ? 'cursor-not-allowed text-ink-soft/50'
+                        ? 'cursor-not-allowed text-ink-fainter'
                         : `hover:bg-paper-hover ${item.destructive ? 'text-danger' : 'text-ink'}`
                     }`}
                   >

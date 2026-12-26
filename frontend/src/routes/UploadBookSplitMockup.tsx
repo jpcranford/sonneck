@@ -1064,7 +1064,7 @@ export function UploadBookSplitMockup() {
                   }}
                   className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm ${
                     isCurrent
-                      ? 'cursor-default text-ink-soft/60'
+                      ? 'cursor-default text-ink-faint'
                       : 'cursor-pointer text-ink hover:bg-paper-hover'
                   }`}
                 >

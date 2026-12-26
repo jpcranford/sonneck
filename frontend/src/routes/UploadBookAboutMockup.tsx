@@ -687,7 +687,7 @@ export function UploadBookAboutMockup() {
               editing it again later. */}
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="f-book-title" className="text-sm text-ink-soft">
-              Book Title <span className="text-ink-soft/60 italic">(Required)</span>
+              Book Title <span className="text-ink-faint italic">(Required)</span>
             </label>
             <input
               id="f-book-title"
@@ -749,7 +749,7 @@ export function UploadBookAboutMockup() {
               <input
                 id="f-year"
                 placeholder="e.g. 1848"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('yearWritten') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('yearWritten') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('yearWritten', { maxLength: 255 })}
               />
             </div>
@@ -760,7 +760,7 @@ export function UploadBookAboutMockup() {
               <input
                 id="f-opus"
                 placeholder="e.g. Op. 68"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('workOpusNumber') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('workOpusNumber') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('workOpusNumber', { maxLength: 255 })}
               />
             </div>
@@ -774,7 +774,7 @@ export function UploadBookAboutMockup() {
               <input
                 id="f-publisher"
                 placeholder="e.g. G. Schirmer"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisher') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('publisher', { maxLength: 255 })}
               />
             </div>
@@ -785,7 +785,7 @@ export function UploadBookAboutMockup() {
               <input
                 id="f-publisher-id"
                 placeholder="e.g. HL50252950"
-                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:text-ink-soft/40 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
+                className={`w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink transition-shadow duration-700 placeholder:italic ${imslpFilledFields.has('publisherId') ? 'ring-2 ring-accent-on-dark' : ''}`}
                 {...register('publisherId', { maxLength: 255 })}
               />
             </div>
@@ -805,7 +805,7 @@ export function UploadBookAboutMockup() {
               <input
                 id="f-isbn"
                 placeholder="e.g. 978-0-13-235088-4"
-                className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 font-mono text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 font-mono text-ink placeholder:italic"
                 {...register('isbn', { maxLength: 255 })}
               />
             </div>
@@ -873,9 +873,8 @@ export function UploadBookAboutMockup() {
                   // the app — not changing its global default for one
                   // page's request). Scoped here instead via an arbitrary
                   // variant targeting just this instance's input, matching
-                  // every other placeholder on this page (italic,
-                  // ink-soft/40).
-                  <div className="[&_input::placeholder]:text-ink-soft/40 [&_input::placeholder]:italic">
+                  // every other placeholder on this page (italic).
+                  <div className="[&_input::placeholder]:italic">
                     <TagComboBox
                       label="Instruments"
                       pillStyle="paper"
@@ -903,7 +902,7 @@ export function UploadBookAboutMockup() {
                   // textarea's actual height, so a manual resize handle
                   // would either get fought back to the flex-derived height
                   // or fight the layout around it.
-                  className="min-h-[96px] resize-none px-3 pt-2 pb-1 text-ink placeholder:text-ink-soft/40 placeholder:italic flex-1 bg-transparent outline-none focus-visible:outline-none"
+                  className="min-h-[96px] resize-none px-3 pt-2 pb-1 text-ink placeholder:italic flex-1 bg-transparent outline-none focus-visible:outline-none"
                   {...register('description')}
                 />
               </MarkdownHint>
@@ -917,7 +916,7 @@ export function UploadBookAboutMockup() {
             <button
               type="button"
               onClick={() => setCopyrightOpen((o) => !o)}
-              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-soft/70 uppercase hover:text-ink"
+              className="flex cursor-pointer items-center gap-1 text-xs font-medium tracking-wide text-ink-muted uppercase hover:text-ink"
             >
               <IconChevronRight
                 size={12}
@@ -1000,7 +999,7 @@ export function UploadBookAboutMockup() {
                   <input
                     id="f-copyright-slug"
                     placeholder="Optional — e.g. license terms, renewal notes"
-                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:text-ink-soft/40 placeholder:italic"
+                    className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 text-ink placeholder:italic"
                     {...register('copyrightSlug')}
                   />
                 </div>

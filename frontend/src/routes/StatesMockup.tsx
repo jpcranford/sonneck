@@ -216,7 +216,7 @@ function EmptyStates() {
           </div>
         </div>
         <div className="mt-2 border-t border-border pt-1">
-          <p className="px-3 py-3 text-center text-sm text-ink-soft/60 italic">No upcoming sets</p>
+          <p className="px-3 py-3 text-center text-sm text-ink-faint italic">No upcoming sets</p>
         </div>
       </Specimen>
       <Specimen where="Edit Setlist — piece search with no matches" surface="card">

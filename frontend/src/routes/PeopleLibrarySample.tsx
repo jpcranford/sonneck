@@ -980,7 +980,7 @@ function NewPersonModal({
       <form id="new-person-form" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <label htmlFor="np-name" className="text-sm text-ink-soft">
-            Name <span className="text-ink-soft/60 italic">(Required)</span>
+            Name <span className="text-ink-faint italic">(Required)</span>
           </label>
           <input
             id="np-name"

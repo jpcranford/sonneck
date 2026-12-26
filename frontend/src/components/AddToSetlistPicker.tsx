@@ -86,7 +86,7 @@ function SetlistToggleRow({
     >
       <CheckboxMark checked={checked} />
       <span className="min-w-0 flex-1 truncate">{name}</span>
-      {date && <span className="shrink-0 text-xs text-ink-soft/60">{date}</span>}
+      {date && <span className="shrink-0 text-xs text-ink-faint">{date}</span>}
     </button>
   )
 }
@@ -295,7 +295,7 @@ export function AddToSetlistPicker({
         <div className="relative">
           <IconSearch
             size={13}
-            className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-soft/60"
+            className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-faint"
           />
           <input
             type="text"
@@ -313,14 +313,14 @@ export function AddToSetlistPicker({
             onKeyDown={onInputKeyDown}
             placeholder="Search setlists…"
             aria-label="Search setlists"
-            className="w-full rounded-md border border-border bg-paper py-1.5 pr-2.5 pl-7 text-sm text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none"
+            className="w-full rounded-md border border-border bg-paper py-1.5 pr-2.5 pl-7 text-sm text-ink focus:border-accent focus:outline-none"
           />
         </div>
 
         {searchOpen && (
           <div className="absolute top-full right-0 left-0 z-30 mt-1 max-h-48 overflow-y-auto rounded-md border border-border bg-paper-raised py-1 shadow-lg">
             {searchResults.length === 0 && query.trim() !== '' && (
-              <p className="px-3 py-1.5 text-xs text-ink-soft/60 italic">No matches</p>
+              <p className="px-3 py-1.5 text-xs text-ink-faint italic">No matches</p>
             )}
             {searchResults.map((setlist, i) => (
               <SetlistToggleRow
@@ -350,7 +350,7 @@ export function AddToSetlistPicker({
 
       <div className="mt-2 border-t border-border pt-1">
         {frozenIds === null ? null : quickList.length === 0 ? (
-          <p className="px-3 py-3 text-center text-sm text-ink-soft/60 italic">No upcoming sets</p>
+          <p className="px-3 py-3 text-center text-sm text-ink-faint italic">No upcoming sets</p>
         ) : (
           quickList.map((setlist) => (
             <SetlistToggleRow
