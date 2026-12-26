@@ -140,8 +140,13 @@ jobs:
       # Windows-specific for exactly this reason.
       - name: Set build version
         id: version
+        env:
+          # Through env:, never ${{ }} in the script body: a crafted tag
+          # name could otherwise run as shell code (see "Attach to the
+          # GitHub Release" below).
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          TAG="${{ github.event.release.tag_name }}"
+          TAG="$RELEASE_TAG"
           if [ -z "$TAG" ]; then
             VERSION="0.0.1"
           else
@@ -363,8 +368,13 @@ jobs:
       - name: Set build version
         id: version
         shell: pwsh
+        env:
+          # Through env:, never ${{ }} in the script body: a crafted tag
+          # name could otherwise run as shell code (see "Attach to the
+          # GitHub Release" below).
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          $Tag = "${{ github.event.release.tag_name }}"
+          $Tag = $env:RELEASE_TAG
           $Version = if ([string]::IsNullOrEmpty($Tag)) { "0.0.1" } else { $Tag }
           Write-Host "Building version $Version"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "version=$Version"
