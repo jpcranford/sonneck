@@ -22,6 +22,7 @@ import {
   IconDeviceDesktop,
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { ContextMenu } from '../components/ContextMenu'
 import { BindersSection } from './MockSidebarBinders'
 import { EditSetlistModal } from './EditSetlistMockup'
@@ -214,20 +215,14 @@ function UserMenuButton({
   // ContextMenu.tsx. Also closes whenever the identity or collapsed state
   // changes out from under it, so switching the preview controls above
   // never leaves a stale-content popup open.
+  useEscapeToClose(open, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     function onPointerDown(event: MouseEvent) {
       if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) setOpen(false)
     }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
-    }
     document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
+    return () => document.removeEventListener('mousedown', onPointerDown)
   }, [open])
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: closes when props change from outside (identity, collapse), the same legitimate sync Modal.tsx's open effect documents.
@@ -405,20 +400,14 @@ function SetlistsMenu({ onNew }: { onNew: () => void }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
+  useEscapeToClose(open, () => setOpen(false))
   useEffect(() => {
     if (!open) return
     function onPointerDown(event: MouseEvent) {
       if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false)
     }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setOpen(false)
-    }
     document.addEventListener('mousedown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
+    return () => document.removeEventListener('mousedown', onPointerDown)
   }, [open])
 
   return (

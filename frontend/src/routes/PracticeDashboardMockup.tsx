@@ -35,6 +35,7 @@ import { PracticeStatusIcon } from '../components/PracticeStatusIcon'
 import { AppFooter } from '../components/AppFooter'
 import { Radio } from '../components/Radio'
 import { useDismiss } from '../hooks/useDismiss'
+import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { useFitToScreen } from '../hooks/useFitToScreen'
 import { useContentWidth } from '../hooks/useContentWidth'
 import { PracticeStatusStrip } from './AddToSetlistMockup'
@@ -1333,12 +1334,8 @@ export function PracticeDashboardMockup() {
   const drawerShown = drawerOpen && !isWide
   // The page under the open drawer stays put, so the bar it rises from does.
   useLockAppScroll(drawerShown, barRef)
-  useEffect(() => {
-    if (!drawerShown) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false)
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [drawerShown])
+  // Also what tells full screen's Esc and the page shortcuts it's open.
+  useEscapeToClose(drawerShown, () => setDrawerOpen(false))
   useMockupTitle('Practice Dashboard')
   const navigate = useNavigate()
   const [pieces, setPieces] = useState(PIECES)
@@ -1550,16 +1547,7 @@ export function PracticeDashboardMockup() {
     finishTip(DRAWER_TIP)
     setTipOpen(false)
   }
-  useEffect(() => {
-    if (!tipShown) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      finishTip(DRAWER_TIP)
-      setTipOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [tipShown])
+  useEscapeToClose(tipShown, closeTip)
 
   function addedNudge(from?: DOMRect) {
     if (isWide) return

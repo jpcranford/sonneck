@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PieceContextMenu } from '../components/PieceContextMenu'
 import { SingleSelect } from '../components/SingleSelect'
 import { useContentWidth } from '../hooks/useContentWidth'
+import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import { useFitToScreen } from '../hooks/useFitToScreen'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { useStuck } from '../hooks/useStuck'
@@ -261,6 +262,7 @@ function History({
 
   // The popover closes on a tap anywhere but itself or a week row (a row
   // picks its week and keeps it open), or on Escape.
+  useEscapeToClose(popOpen, () => setPopAnchor(null))
   useEffect(() => {
     if (!popOpen) return
     const down = (e: PointerEvent) => {
@@ -268,13 +270,8 @@ function History({
       if (t instanceof Element && t.closest('[data-week-row], [data-week-popover]')) return
       setPopAnchor(null)
     }
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setPopAnchor(null)
     document.addEventListener('pointerdown', down)
-    document.addEventListener('keydown', key)
-    return () => {
-      document.removeEventListener('pointerdown', down)
-      document.removeEventListener('keydown', key)
-    }
+    return () => document.removeEventListener('pointerdown', down)
   }, [popOpen])
 
   const long = (iso: string) => formatDateOnly(iso, { month: 'long', day: 'numeric' })

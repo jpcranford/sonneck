@@ -15,6 +15,7 @@ import {
   IconX,
 } from '@tabler/icons-react'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { useEscapeToClose } from '../hooks/useEscapeToClose'
 import {
   computeLaneSegments,
   laneDiagonalMaskStyle,
@@ -377,18 +378,12 @@ export function UploadBookSplitMockup() {
 
   // Dismiss-on-outside-click / Escape, same convention as the shared
   // ContextMenu component.
+  useEscapeToClose(contextMenu !== null, () => setContextMenu(null))
   useEffect(() => {
     if (!contextMenu) return
     const close = () => setContextMenu(null)
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
-    }
     document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', onKeyDown)
-    }
+    return () => document.removeEventListener('mousedown', close)
   }, [contextMenu])
 
   // Clamp the menu back on-screen if its anchor point sits near a
