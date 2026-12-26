@@ -6,6 +6,7 @@ import { IconCheck, IconDots, IconPinnedFilled } from '@tabler/icons-react'
 import { bindersInSidebarOrder, listBinders, MAX_PINNED_BINDERS, type Binder } from '../api/binders'
 import { getUserSettings, updateUserSettings, type BinderSidebarMode } from '../api/userSettings'
 import { hasPermission, useAuth } from '../lib/AuthContext'
+import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { useShortcutBlocker } from '../lib/shortcuts'
 import { confirmDeleteBinder, toggleBinderPin } from '../lib/binderActions'
 import { BinderIcon, SmartBinderIcon } from './BinderIcons'
@@ -87,22 +88,11 @@ function BindersMenu({
   onNavigate?: () => void
 }) {
   const [open, setOpen] = useState(false)
-  const [pos, setPos] = useState<{ right: number; top?: number; bottom?: number } | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   useOutsideClose(open, [btnRef, menuRef], () => setOpen(false))
-  function toggle() {
-    if (open) return setOpen(false)
-    const r = btnRef.current!.getBoundingClientRect()
-    const right = window.innerWidth - r.right
-    // Below the ⋯ when the menu (about 230px) fits under it, else above.
-    setPos(
-      window.innerHeight - r.bottom > 240
-        ? { right, top: r.bottom + 4 }
-        : { right, bottom: window.innerHeight - r.top + 4 },
-    )
-    setOpen(true)
-  }
+  // Under the ⋯, or above it when there's no room below.
+  const menuStyle = useAnchoredPanel(btnRef, open, 'below-right', { flipHeight: 230 })
   const item = (label: string, run: () => void) => (
     <button
       type="button"
@@ -121,7 +111,7 @@ function BindersMenu({
       <button
         ref={btnRef}
         type="button"
-        onClick={toggle}
+        onClick={() => setOpen((o) => !o)}
         aria-label="More binder options"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -129,14 +119,13 @@ function BindersMenu({
       >
         <IconDots size={14} />
       </button>
-      {open &&
-        pos &&
+      {menuStyle &&
         // Portaled and fixed: the sidebar's scroll area would clip it.
         createPortal(
           <div
             ref={menuRef}
             role="menu"
-            style={pos}
+            style={menuStyle}
             className="fixed z-[60] w-max max-w-[13rem] overflow-hidden rounded-md border border-sidebar-border bg-sidebar-panel py-1 shadow-lg"
           >
             {onNew && item('New binder…', onNew)}
@@ -189,16 +178,15 @@ function BindersMenu({
 // Portaled and fixed-positioned, since the rail's scroll area would clip it.
 function RailBinders({ shown, total }: { shown: Binder[]; total: number }) {
   const [open, setOpen] = useState(false)
-  const [rect, setRect] = useState<DOMRect | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const flyRef = useRef<HTMLDivElement>(null)
   const closeTimer = useRef<number | undefined>(undefined)
   // The flyout is portaled, so it sits outside the button's wrapper.
   useOutsideClose(open, [wrapRef, flyRef], () => setOpen(false))
+  const flyStyle = useAnchoredPanel(btnRef, open, 'right', { gap: 8, flipHeight: 240 })
   function show() {
     window.clearTimeout(closeTimer.current)
-    if (btnRef.current) setRect(btnRef.current.getBoundingClientRect())
     setOpen(true)
   }
   function hideSoon() {
@@ -223,15 +211,14 @@ function RailBinders({ shown, total }: { shown: Binder[]; total: number }) {
       >
         <BinderIcon size={22} />
       </button>
-      {open &&
-        rect &&
+      {flyStyle &&
         createPortal(
           <div
             role="menu"
             onPointerEnter={() => window.clearTimeout(closeTimer.current)}
             onPointerLeave={(event) => event.pointerType === 'mouse' && hideSoon()}
             ref={flyRef}
-            style={{ left: rect.right + 8, top: Math.max(8, rect.top - 8) }}
+            style={flyStyle}
             className="fixed z-[60] w-60 rounded-lg border border-sidebar-border bg-sidebar-panel py-1.5 shadow-lg"
           >
             <p className="px-3 pt-0.5 pb-1 text-xs tracking-wide text-sidebar-text-dim uppercase">

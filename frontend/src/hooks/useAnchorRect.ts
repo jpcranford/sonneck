@@ -120,12 +120,17 @@ const supportsAnchorPositioning =
   typeof CSS !== 'undefined' && CSS.supports?.('anchor-name: --a') === true
 
 /** Where the panel sits against its anchor: under it at the same width,
- * under it and centered on it, under it with right edges aligned, or above
- * it with left edges aligned. */
-export type AnchorPlacement = 'below' | 'below-center' | 'below-right' | 'above'
+ * under it and centered on it, under it with right edges aligned, above it
+ * with left edges aligned, or beside it on the right (a flyout), starting
+ * BESIDE_OVERHANG above the anchor's top. */
+export type AnchorPlacement = 'below' | 'below-center' | 'below-right' | 'above' | 'right'
 
 /** Space kept between an edge-aware panel and the screen's sides, in px. */
 const EDGE_MARGIN = 8
+
+/** How far a 'right' panel reaches past its anchor's top (past its bottom
+ * when flipped), in px, so its first row sits about level with the anchor. */
+const BESIDE_OVERHANG = 8
 
 /**
  * Style for a floating panel portaled to <body> that must stay attached to
@@ -143,7 +148,9 @@ const EDGE_MARGIN = 8
  * Give `flipHeight` (about how tall the panel gets) to let a 'below-…' panel
  * open above its anchor instead when there's no room for it below but there
  * is above — a menu opened near the bottom of the window. Native anchor
- * positioning flips by the panel's real height (position-try-fallbacks).
+ * positioning flips by the panel's real height (position-try-fallbacks). A
+ * 'right' panel flips by growing upward from its anchor's foot instead of
+ * downward from its top; it ignores `panelWidth`.
  */
 export function useAnchoredPanel(
   ref: RefObject<HTMLElement | null>,
@@ -186,6 +193,16 @@ export function useAnchoredPanel(
         width: 'anchor-size(width)',
       }
     }
+    if (placement === 'right') {
+      // Not clamped to the screen's top: Chrome works a clamp out from where
+      // the anchor was before its own list scrolled, then moves the panel by
+      // the scroll, which put it in the wrong place.
+      return {
+        ...base,
+        top: `calc(anchor(top) - ${BESIDE_OVERHANG}px)`,
+        left: `calc(anchor(right) + ${gap}px)`,
+      }
+    }
     // The horizontal inset, clamped so the panel's far edge stays on screen.
     const width = panelWidth ? `min(${panelWidth}px, 100vw - ${2 * m}px)` : undefined
     const clamp = (edge: string) =>
@@ -211,8 +228,18 @@ export function useAnchoredPanel(
   }
 
   if (!rect) return null
-  // No room below but room above: open upward instead.
   const vh = window.innerHeight
+  if (placement === 'right') {
+    const top = rect.top - BESIDE_OVERHANG
+    const foot = rect.bottom + BESIDE_OVERHANG
+    const growUp = flipHeight !== undefined && top + flipHeight > vh && foot - flipHeight >= 0
+    return {
+      position: 'fixed',
+      ...(growUp ? { bottom: vh - foot } : { top }),
+      left: rect.right + gap,
+    }
+  }
+  // No room below but room above: open upward instead.
   const flip =
     flipHeight !== undefined &&
     placement !== 'above' &&
