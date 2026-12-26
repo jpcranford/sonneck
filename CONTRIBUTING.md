@@ -42,9 +42,9 @@ Open a GitHub issue. The **Bug report** and **Feature request** forms (`.github/
 
 ## Making a change
 
-1. Fork/branch, make your change.
-2. Run the relevant tests and linters (see below). `.github/workflows/docker-publish.yml` validates that the Docker image still builds on every push to `main`, but it doesn't run `go test`/`npm test`/lint for you — a green local run of those before opening a PR is still the real safety net.
-3. Open a pull request with a clear description of *why*, not just *what* — the diff already shows what changed; the description is where the reasoning goes; that's genuinely more useful to a future reader than a restatement of the diff.
+1. Fork, branch off `dev` (where day-to-day work lands; `main` only moves when `dev` is brought into it for a release), and make your change.
+2. Run the relevant tests and linters (see below). `.github/workflows/docker-publish.yml` validates that the Docker image still builds on every push to `dev` or `main`, but it doesn't run `go test`/`npm test`/lint for you — a green local run of those before opening a PR is still the real safety net.
+3. Open a pull request against `dev` (GitHub suggests `main`, so change the base) with a clear description of *why*, not just *what* — the diff already shows what changed; the description is where the reasoning goes; that's genuinely more useful to a future reader than a restatement of the diff.
 4. If your change touches a documented convention or a deliberate deviation described in `CLAUDE.md`, update that file in the same PR rather than leaving it stale.
 
 Commit messages: a clear, present-tense summary line is enough. No required format beyond that. One thing *not* to include: a `Co-Authored-By: <AI tool>` trailer or a "Generated with ..." badge, even if you used one to help write the change — see above for why.
@@ -227,7 +227,7 @@ The Unraid template lives in `unraid/` (`templates/sonneck.xml`, `ca_profile.xml
 
 To test `docker-compose.yml` itself against a local build rather than the published image, temporarily point its `image:` at `sonneck:local` (don't commit that change though obvs).
 
-**CI** (`.github/workflows/docker-publish.yml`): every push to `main` runs a validation build (build only, no push — this is what the README's Build-status badge reflects day to day). `:dev` rebuilds nightly from whichever commit on `main` most recently passed that validation build (not just whatever HEAD happens to be), and a release cut from that same commit moves it right away. Publishing a version-tagged image to GHCR otherwise only happens when a GitHub Release is published — a pre-release unconditionally moves `:beta`, and a real release moves both `:latest` and `:beta` together (so `:beta` always tracks the newer of the two) but only if that release is genuinely what GitHub currently considers the latest one (checked via the API, not just "most recently published") — see `CLAUDE.md` > Docker/build for the full mechanics if you're changing the workflow itself.
+**CI** (`.github/workflows/docker-publish.yml`): every push to `dev` or `main` runs a validation build (build only, no push; the README's Build-status badge shows `main`'s). `:dev` rebuilds nightly from whichever commit on `dev` most recently passed that validation build (not just whatever HEAD happens to be), and a release that contains that commit moves it right away. The nightly runs from `main`'s copy of the workflow, so a change to it does nothing until it's on `main`. Publishing a version-tagged image to GHCR otherwise only happens when a GitHub Release is published — a pre-release unconditionally moves `:beta`, and a real release moves both `:latest` and `:beta` together (so `:beta` always tracks the newer of the two) but only if that release is genuinely what GitHub currently considers the latest one (checked via the API, not just "most recently published") — see `CLAUDE.md` > Docker/build for the full mechanics if you're changing the workflow itself.
 
 ## Database migrations
 

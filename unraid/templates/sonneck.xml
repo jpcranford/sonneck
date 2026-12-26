@@ -9,7 +9,7 @@
   </Branch>
   <Branch>
     <Tag>dev</Tag>
-    <TagDescription>dev: a nightly build of the newest tested commit on main; not stable, may break, a lot of changes per update</TagDescription>
+    <TagDescription>dev: a nightly build of the newest tested commit on the dev branch; not stable, may break, a lot of changes per update</TagDescription>
   </Branch>
   <Registry>https://github.com/jpcranford/sonneck/pkgs/container/sonneck</Registry>
   <Network>bridge</Network>

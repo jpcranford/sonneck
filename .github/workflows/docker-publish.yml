@@ -2,19 +2,19 @@
 #
 # Four triggers:
 #
-#   1. push to main       -> validation build only, no push. This is what
-#                             keeps the README's "Build status" badge
-#                             meaningful day to day, separate from actual
-#                             releases.
-#   2. nightly (schedule) -> :dev, rebuilt from the latest commit on main
+#   1. push to dev or main -> validation build only, no push. Day-to-day
+#                             work lands on dev; main moves when dev is
+#                             brought into it. (The README's "Build status"
+#                             badge shows main.)
+#   2. nightly (schedule) -> :dev, rebuilt from the latest commit on dev
 #                             whose OWN push-triggered validation build (#1
 #                             above) actually succeeded — not just whatever
 #                             HEAD happens to be, which could be a commit
 #                             whose validation run hasn't finished yet, or
 #                             failed. Resolved via `gh run list` against
-#                             this exact workflow file (push/main/success,
+#                             this exact workflow file (push/dev/success,
 #                             newest first) in the "Resolve latest validated
-#                             commit on main" step below, then checked out
+#                             commit on dev" step below, then checked out
 #                             by that specific SHA rather than the
 #                             schedule event's own (undefined-until-resolved)
 #                             ref. Builds linux/amd64 and linux/arm64
@@ -23,7 +23,10 @@
 #                             multi-arch manifest, and points the floating
 #                             :dev tag at it directly — a nightly build has
 #                             no release version to also tag alongside it,
-#                             unlike #3 below.
+#                             unlike #3 below. GitHub runs a schedule only
+#                             from the default branch's copy of this file, so
+#                             a change to the nightly takes effect once it's
+#                             on main, not on dev.
 #   3. a release is published — action is either "released" (a real
 #      release, or a pre-release converted to one) or "prereleased" (a new
 #      pre-release). Both build linux/amd64 and linux/arm64 natively and
@@ -57,12 +60,12 @@
 #                             latest-style check; every pre-release is, by
 #                             definition, newer than the last one).
 #      - either action       -> also points :dev at it, but only if the
-#                             release's commit is the latest commit on main
-#                             whose push validation (#1) succeeded — the
-#                             nightly's own rule (#2), so :dev never moves
-#                             backwards to a release cut from an older
-#                             commit, and doesn't wait a day for the
-#                             nightly when the release is main's newest.
+#                             release contains the latest commit on dev
+#                             whose push validation (#1) succeeded (the one
+#                             the nightly, #2, would build), so :dev never
+#                             moves backwards to a release without work it
+#                             already has, and doesn't wait a day for the
+#                             nightly when the release has all of dev.
 #   4. manual (workflow_dispatch)
 #                          -> no build at all. Just re-checks
 #                             releases/latest and re-points :latest at
@@ -75,7 +78,7 @@ name: Docker Publish
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   release:
     types: [released, prereleased]
   schedule:
@@ -92,9 +95,9 @@ env:
 permissions:
   contents: read
   packages: write
-  # actions: read is for the two steps that ask which commit on main last
+  # actions: read is for the two steps that ask which commit on dev last
   # passed validation (gh run list needs it to query this workflow's own
-  # past runs): the nightly's "Resolve latest validated commit on main" and
+  # past runs): the nightly's "Resolve latest validated commit on dev" and
   # the release's ":dev" step — every other job either doesn't need it or
   # already overrides permissions locally (attach-assets).
   actions: read
@@ -115,25 +118,25 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       # schedule-only — resolves which commit "nightly" actually means.
-      # The schedule event itself has no ref tied to a specific validated
-      # commit (it'd otherwise just check out main's current HEAD, which
-      # might not have a successful validation run at all yet), so this
-      # asks the GitHub API for this exact workflow's own most recent
-      # successful push/main run and uses ITS commit instead.
-      - name: Resolve latest validated commit on main
+      # The schedule event itself points at main, the default branch, not at
+      # dev, so this asks the GitHub API for this exact workflow's own most
+      # recent successful push/dev run and uses ITS commit instead (never
+      # just dev's HEAD, which might not have a successful validation run
+      # at all yet).
+      - name: Resolve latest validated commit on dev
         if: github.event_name == 'schedule'
         id: resolve
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sha=$(gh run list --repo "${{ github.repository }}" --workflow docker-publish.yml \
-            --branch main --event push --status success --limit 1 \
+            --branch dev --event push --status success --limit 1 \
             --json headSha --jq '.[0].headSha // empty')
           if [ -z "$sha" ]; then
-            echo "::error::No successful push-to-main validation run found — refusing to build an unvalidated commit."
+            echo "::error::No successful push-to-dev validation run found — refusing to build an unvalidated commit."
             exit 1
           fi
-          echo "Latest validated commit on main: $sha"
+          echo "Latest validated commit on dev: $sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Checkout
@@ -316,34 +319,43 @@ jobs:
             -t "${{ env.IMAGE }}:beta" \
             "${{ env.IMAGE }}:$RELEASE_TAG"
 
-      # Either action — so :dev doesn't sit a day behind a release cut from
-      # main's newest commit until the next nightly catches up. Only when
-      # the release's commit IS the latest commit on main whose own push
-      # validation run succeeded (the nightly's own rule): a release cut
-      # from an older commit or another branch must not move :dev
-      # backwards, and one published before its commit's validation run
-      # finished is left for the nightly.
-      - name: Point :dev at this release, if it's main's latest validated commit
+      # Either action — so :dev doesn't sit a day behind a release that has
+      # all of dev until the next nightly catches up. Only when the release
+      # contains the latest commit on dev whose own push validation run
+      # succeeded (the one the nightly would build): the same commit after a
+      # fast-forward, or an ancestor of it after a merge commit. A release
+      # cut from older work, or a fix made on main while dev moved on, must
+      # not take :dev backwards and is left for the nightly.
+      - name: Point :dev at this release, if it has all of dev's validated work
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_SHA: ${{ github.sha }}
         run: |
           validated=$(gh run list --repo "${{ github.repository }}" --workflow docker-publish.yml \
-            --branch main --event push --status success --limit 1 \
+            --branch dev --event push --status success --limit 1 \
             --json headSha --jq '.[0].headSha // empty')
-          if [ "$validated" = "$RELEASE_SHA" ]; then
-            echo "$RELEASE_TAG is main's latest validated commit ($RELEASE_SHA) — tagging :dev"
-            docker buildx imagetools create \
-              -t "${{ env.IMAGE }}:dev" \
-              "${{ env.IMAGE }}:$RELEASE_TAG"
-          else
-            echo "$RELEASE_TAG is $RELEASE_SHA, main's latest validated commit is ${validated:-none} — leaving :dev for the nightly"
+          # GitHub's compare, read from dev's commit to the release's:
+          # "identical" or "ahead" means the release contains it.
+          relation=none
+          if [ -n "$validated" ]; then
+            relation=$(gh api "repos/${{ github.repository }}/compare/$validated...$RELEASE_SHA" --jq .status)
           fi
+          case "$relation" in
+            identical|ahead)
+              echo "$RELEASE_TAG ($RELEASE_SHA) contains dev's latest validated commit ($validated) — tagging :dev"
+              docker buildx imagetools create \
+                -t "${{ env.IMAGE }}:dev" \
+                "${{ env.IMAGE }}:$RELEASE_TAG"
+              ;;
+            *)
+              echo "$RELEASE_TAG ($RELEASE_SHA) doesn't contain dev's latest validated commit (${validated:-none}; $relation) — leaving :dev for the nightly"
+              ;;
+          esac
 
   # schedule only — takes the two digests build produced (from the latest
-  # commit on main that build's own "Resolve latest validated commit on
-  # main" step confirmed had a successful push-triggered validation run)
+  # commit on dev that build's own "Resolve latest validated commit on
+  # dev" step confirmed had a successful push-triggered validation run)
   # and points :dev straight at the merged manifest. No release-version tag
   # to create alongside it the way merge's release path does — a nightly
   # build isn't a pinnable release, :dev IS the pointer to it, and

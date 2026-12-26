@@ -1,6 +1,6 @@
 services:
   sonneck:
-    image: ghcr.io/jpcranford/sonneck:latest # :beta for pre-releases, :dev for a nightly build off main (neither is stable)
+    image: ghcr.io/jpcranford/sonneck:latest # :beta for pre-releases, :dev for a nightly build off the dev branch (neither is stable)
     restart: unless-stopped
     ports:
       - "8080:8080"
