@@ -455,7 +455,7 @@ function RoleBadge({ role }: { role: 'Composer' | 'Arranger' }) {
     // override here the badge silently inherited that serif instead of
     // the app's default sans.
     <span className="shrink-0 rounded-full bg-badge px-2 py-0.5 font-sans text-[0.65rem] font-medium text-ink-soft">
-      as Arranger
+      as arranger
     </span>
   )
 }
@@ -617,7 +617,7 @@ function WorkGrid({
                 {/* Bullet separator, not an interpunct — CLAUDE.md's own
                     standing dot-separator convention, which keeps drifting
                     into freshly-built screens; caught here directly. */}
-                {work.role === 'Arranger' && ' • as Arranger'}
+                {work.role === 'Arranger' && ' • as arranger'}
               </p>
             </div>
           </div>
@@ -1111,7 +1111,7 @@ export function PersonDetailsSample() {
 
   function handleEditPerson() {
     setLastAction(
-      'Mock action: this opens the Edit Person modal — see EditPersonModalMockup.tsx / the real EditPersonModal.tsx.',
+      'Mock action: this opens the Edit person modal — see EditPersonModalMockup.tsx / the real EditPersonModal.tsx.',
     )
   }
 
@@ -1126,7 +1126,7 @@ export function PersonDetailsSample() {
         run: () => setWorkViewMode(workViewMode === 'grid' ? 'list' : 'grid'),
       },
     ],
-    { title: 'Person Details', reference: { title: 'In Edit Person', rows: EDIT_WINDOW_KEYS } },
+    { title: 'Person Details', reference: { title: 'In Edit person', rows: EDIT_WINDOW_KEYS } },
   )
 
   return (
@@ -1148,8 +1148,8 @@ export function PersonDetailsSample() {
           <button
             type="button"
             onClick={handleDelete}
-            aria-label="Delete Person"
-            title="Delete Person"
+            aria-label="Delete person"
+            title="Delete person"
             className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger ${PHONE_SQUARE_BUTTON}`}
           >
             <span data-hit aria-hidden="true" className="hit-area" />
@@ -1163,11 +1163,11 @@ export function PersonDetailsSample() {
           >
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconArrowsSplit2 size={16} />
-            <span className="max-[420px]:hidden">Split People</span>
+            <span className="max-[420px]:hidden">Split people</span>
           </button>
           <button
             type="button"
-            title="Opens the Edit Person modal (stub in this mockup)"
+            title="Opens the Edit person modal (stub in this mockup)"
             onClick={handleEditPerson}
             className={`relative flex cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink hover:border-accent max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
           >
@@ -1182,9 +1182,9 @@ export function PersonDetailsSample() {
         <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           Design mockup — <span className="font-medium text-ink">Person Details</span>.
           Change/remove portrait (right-click the avatar, or its camera badge), Upload Portrait's
-          device/Wikipedia + drag-to-pan/zoom adjust step, Split People's ordered replacement
+          device/Wikipedia + drag-to-pan/zoom adjust step, Split people's ordered replacement
           picker, the works grid/list toggle, and right-click/long-press on a work (favorite toggle
-          is real; Edit/Delete Piece are stubs) are all genuinely interactive against one fixture
+          is real; Edit/Delete piece are stubs) are all genuinely interactive against one fixture
           person. Edit Person is a stub in this mockup, but its "E" keyboard shortcut (matching the
           real page) still fires the same stub message.
         </div>
@@ -1263,7 +1263,7 @@ export function PersonDetailsSample() {
                       </span>
                       <span className="min-w-0 leading-5">
                         <span className="font-medium">{credit.title}</span>{' '}
-                        <span className="text-ink-soft">as {credit.role}</span>
+                        <span className="text-ink-soft">as {credit.role.toLowerCase()}</span>
                       </span>
                     </span>
                   ))}

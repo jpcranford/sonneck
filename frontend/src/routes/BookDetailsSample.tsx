@@ -705,7 +705,7 @@ export function BookDetailsSample() {
         run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid'),
       },
     ],
-    { title: 'Book Details', reference: { title: 'In Edit Book', rows: EDIT_WINDOW_KEYS } },
+    { title: 'Book Details', reference: { title: 'In Edit book', rows: EDIT_WINDOW_KEYS } },
   )
 
   // Custom cover upload, combining trigger "D" (header toolbar button)
@@ -795,7 +795,7 @@ export function BookDetailsSample() {
     <div className="flex flex-1 flex-col gap-6 p-6 md:px-8">
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Design mockup — <span className="font-medium text-ink">Book Details page</span>. Not wired
-        to real data; Open Book PDF, Edit Book, and Delete Book stay inert here on purpose — this
+        to real data; Open book PDF, Edit Book, and Delete book stay inert here on purpose — this
         fixture's data doesn't correspond to any real record, so wiring these to a real API call
         could edit or delete whatever real book happens to share its id. Custom cover upload{' '}
         <em>is</em> genuinely interactive though (same for the right-click/long-press cover menu) —
@@ -853,8 +853,8 @@ export function BookDetailsSample() {
               included). */}
           <button
             type="button"
-            aria-label="Delete Book"
-            title="Delete Book — not wired in this mockup"
+            aria-label="Delete book"
+            title="Delete book — not wired in this mockup"
             className={`relative flex w-[38px] cursor-not-allowed items-center justify-center rounded-md border border-border bg-paper-raised text-danger ${PHONE_SQUARE_BUTTON}`}
           >
             <span data-hit aria-hidden="true" className="hit-area" />
@@ -871,8 +871,8 @@ export function BookDetailsSample() {
           <button
             type="button"
             onClick={(event) => event.preventDefault()}
-            aria-label="Open Book PDF"
-            title="Open Book PDF — no real file in this mockup"
+            aria-label="Open book PDF"
+            title="Open book PDF — no real file in this mockup"
             className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
           >
             <span data-hit aria-hidden="true" className="hit-area" />
@@ -886,8 +886,8 @@ export function BookDetailsSample() {
             <button
               type="button"
               onClick={() => setAddToBinderOpen((o) => !o)}
-              aria-label={bookIn.length > 0 ? 'In a binder. Add to Binder' : 'Add to Binder'}
-              title={bookIn.length > 0 ? 'In a binder • Add to Binder' : 'Add to Binder'}
+              aria-label={bookIn.length > 0 ? 'In a binder. Add to binder' : 'Add to binder'}
+              title={bookIn.length > 0 ? 'In a binder • Add to binder' : 'Add to binder'}
               className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${bookIn.length > 0 ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
             >
               <span data-hit aria-hidden="true" className="hit-area" />
@@ -923,7 +923,7 @@ export function BookDetailsSample() {
           <button
             type="button"
             aria-label="Edit book"
-            title="Edit Book — not wired in this mockup"
+            title="Edit book — not wired in this mockup"
             className={`relative flex cursor-not-allowed items-center justify-center gap-2 rounded-md border border-border bg-paper-raised px-4 py-2 font-display font-medium text-sm whitespace-nowrap text-ink max-[360px]:w-11 max-[360px]:px-0 ${PHONE_BUTTON}`}
           >
             <span data-hit aria-hidden="true" className="hit-area" />

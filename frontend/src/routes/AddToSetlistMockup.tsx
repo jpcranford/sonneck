@@ -361,7 +361,7 @@ export function AddToSetlistPicker({
       className="absolute top-full left-1/2 z-20 mt-1 w-64 -translate-x-1/2 overflow-hidden rounded-md border border-border bg-paper-raised py-2 text-left shadow-lg"
     >
       <div className="mb-2 flex items-center justify-between px-3">
-        <span className="text-xs font-medium text-ink-soft">Add to Setlist</span>
+        <span className="text-xs font-medium text-ink-soft">Add to setlist</span>
         <button
           type="button"
           onClick={onClose}
@@ -671,7 +671,7 @@ function FixtureListCard({
 }
 
 export function AddToSetlistMockup() {
-  useMockupTitle('Add to Setlist')
+  useMockupTitle('Add to setlist')
   const [memberships, setMemberships] = useState<Record<number, string[]>>(
     Object.fromEntries(FIXTURE_PIECES.map((p) => [p.id, p.setlistIds])),
   )
@@ -717,10 +717,10 @@ export function AddToSetlistMockup() {
     <div className="mx-auto flex max-w-3xl flex-col gap-8 px-6 py-10">
       <div>
         <h1 className="font-display text-2xl font-medium text-ink">
-          Add to Setlist — Library cards
+          Add to setlist — Library cards
         </h1>
         <p className="mt-2 text-sm text-ink-soft">
-          Reference sample — the Library grid/list cards' new right-click "Add to Setlist" item
+          Reference sample — the Library grid/list cards' new right-click "Add to setlist" item
           (icon <IconCalendarPlus size={14} className="inline align-[-2px]" />, shared across every
           add-to-setlist entry point) and the "already in a setlist" indicator next to the favorite
           heart. Right-click either card below, or long-press on touch.
@@ -732,7 +732,7 @@ export function AddToSetlistMockup() {
           menu serves the Library grid and list, Book Details and Person Details.
         </p>
         <p className="mt-2 text-sm text-ink-soft">
-          <b className="font-medium text-ink">Add to Binder</b> opens a checkbox list of your
+          <b className="font-medium text-ink">Add to binder</b> opens a checkbox list of your
           binders. Clair de lune is in Recital Rep and Wedding Ceremony, and Next to Learn’s search
           finds it: untick that one to hide it there. New Binder… makes a manual binder holding the
           piece.

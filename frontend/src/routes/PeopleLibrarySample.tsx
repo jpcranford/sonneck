@@ -744,9 +744,9 @@ function PersonFilterDrawer({
 
 const PERSON_SORT_FIELDS = [
   'Name',
-  'Piece Count',
-  'Birth Year',
-  'Death Year',
+  'Piece count',
+  'Birth year',
+  'Death year',
   'Date added',
 ] as const
 type PersonSortField = (typeof PERSON_SORT_FIELDS)[number]
@@ -754,9 +754,9 @@ type SortDirection = 'asc' | 'desc'
 
 const PERSON_DIRECTION_LABEL: Record<PersonSortField, Record<SortDirection, string>> = {
   Name: { asc: 'A to Z', desc: 'Z to A' },
-  'Piece Count': { asc: 'Fewest first', desc: 'Most first' },
-  'Birth Year': { asc: 'Earliest first', desc: 'Latest first' },
-  'Death Year': { asc: 'Earliest first', desc: 'Latest first' },
+  'Piece count': { asc: 'Fewest first', desc: 'Most first' },
+  'Birth year': { asc: 'Earliest first', desc: 'Latest first' },
+  'Death year': { asc: 'Earliest first', desc: 'Latest first' },
   'Date added': { asc: 'Oldest first', desc: 'Newest first' },
 }
 
@@ -892,10 +892,10 @@ function sortPeople(
   const dir = direction === 'asc' ? 1 : -1
   if (field === 'Name')
     sorted.sort((a, b) => nameSortKey(a.name).localeCompare(nameSortKey(b.name)) * dir)
-  else if (field === 'Piece Count') sorted.sort((a, b) => (a.pieceCount - b.pieceCount) * dir)
-  else if (field === 'Birth Year')
+  else if (field === 'Piece count') sorted.sort((a, b) => (a.pieceCount - b.pieceCount) * dir)
+  else if (field === 'Birth year')
     sorted.sort((a, b) => compareNullableYearLast(a.birthYear, b.birthYear, dir))
-  else if (field === 'Death Year')
+  else if (field === 'Death year')
     sorted.sort((a, b) => compareNullableYearLast(a.deathYear, b.deathYear, dir))
   else sorted.sort((a, b) => (a.id - b.id) * dir)
   return sorted

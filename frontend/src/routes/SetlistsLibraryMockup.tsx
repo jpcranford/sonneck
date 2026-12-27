@@ -257,7 +257,7 @@ function RunningOrder({ entries }: { entries: ProgramEntry[] }) {
         ))}
         <span className="absolute inset-0 z-10 flex items-center justify-center">
           <span className="max-w-[80%] rounded-md bg-paper px-1.5 py-0.5 text-center text-xs text-ink-muted italic">
-            Add pieces in Edit Setlist
+            Add pieces in Edit setlist
           </span>
         </span>
       </>

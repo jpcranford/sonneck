@@ -581,7 +581,7 @@ export function UserSettingsMockup() {
         <SettingsCard title="Library">
           <SettingsRow
             label='Hide "Books" in sidebar'
-            help="Books stay editable and browsable from the Source Book link on a piece's own Details page even when hidden here."
+            help="Books stay editable and browsable from the Source book link on a piece's own details page even when hidden here."
             control={
               <Toggle
                 checked={hideBooksInSidebar}

@@ -645,7 +645,7 @@ export function UserSettingsPage() {
         <SettingsCard title="Library">
           <SettingsRow
             label='Hide "Books" in sidebar'
-            help="Books stay editable and browsable from the Source Book link on a piece's own Details page even when hidden here."
+            help="Books stay editable and browsable from the Source book link on a piece's own details page even when hidden here."
             control={
               // Inverse polarity, deliberately: the stored field is
               // showBooksInSidebar (default true — books shown), but this

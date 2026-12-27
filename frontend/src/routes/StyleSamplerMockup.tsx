@@ -533,7 +533,7 @@ function ExampleWindowSection() {
           <div className="absolute right-6 bottom-6 w-52 rounded-lg border border-border bg-paper-raised py-1 shadow-lg">
             {[
               [IconPencil, 'Edit piece…', ''],
-              [IconCalendar, 'Add to Setlist', 'bg-accent-soft'],
+              [IconCalendar, 'Add to setlist', 'bg-accent-soft'],
             ].map(([Icon, label, cls]) => {
               const I = Icon as typeof IconMusic
               return (
@@ -549,7 +549,7 @@ function ExampleWindowSection() {
             <div className="my-1 border-t border-border" />
             <span className="flex items-center gap-2 px-3 py-1.5 text-sm text-danger">
               <IconTrash size={15} />
-              Delete Piece
+              Delete piece
             </span>
           </div>
         </div>
@@ -631,7 +631,7 @@ function TypeSection({ files }: { files: SourceFile[] | null }) {
 // disappears with its style.
 const TYPE_NOTES: Record<string, string> = {
   'display|text-sm|500|false|false':
-    'Smaller labelled buttons (modal footer buttons are the larger 16px default): detail-page toolbars (Edit Piece/Book/Person, Download PDF and Download Set PDF, Play and Play Set, Split People, Edit Program), the Setlists Library’s New Setlist, and Edit Piece’s Calculate. Also list-view piece titles on Book and Person Details, the upload’s Ready-to-import cards, and the sidebar’s Upcoming Sets rows.',
+    'Smaller labelled buttons (modal footer buttons are the larger 16px default): detail-page toolbars (Edit Piece/Book/Person, Download PDF and Download Set PDF, Play and Play Set, Split people, Edit Program), the Setlists Library’s New Setlist, and Edit Piece’s Calculate. Also list-view piece titles on Book and Person Details, the upload’s Ready-to-import cards, and the sidebar’s Upcoming Sets rows.',
   'display|text-sm|400|true|false': 'The citation line on Piece Details (click to copy).',
 }
 

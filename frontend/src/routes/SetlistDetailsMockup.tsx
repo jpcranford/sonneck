@@ -591,7 +591,7 @@ export function SetlistDetailsMockup() {
       { key: 'c', label: 'Copy program as plain text', run: () => copyProgramFromKey('text') },
       { key: 'm', label: 'Copy program as Markdown', run: () => copyProgramFromKey('markdown') },
     ],
-    { title: 'Setlist Details', reference: { title: 'In Edit Setlist', rows: EDIT_WINDOW_KEYS } },
+    { title: 'Setlist Details', reference: { title: 'In Edit setlist', rows: EDIT_WINDOW_KEYS } },
   )
 
   function confirmArchiveToggle() {
@@ -654,8 +654,8 @@ export function SetlistDetailsMockup() {
           <button
             type="button"
             onClick={handleDelete}
-            aria-label="Delete Setlist"
-            title="Delete Setlist"
+            aria-label="Delete setlist"
+            title="Delete setlist"
             className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger ${PHONE_SQUARE_BUTTON}`}
           >
             <span data-hit aria-hidden="true" className="hit-area" />
@@ -663,13 +663,13 @@ export function SetlistDetailsMockup() {
           </button>
           <HeaderIconButton
             icon={<IconArchive size={16} />}
-            label={archived ? 'Unarchive Setlist' : 'Archive Setlist'}
+            label={archived ? 'Unarchive setlist' : 'Archive setlist'}
             onClick={() => setArchiveModalOpen(true)}
           />
           <span aria-hidden="true" className="h-6 w-px self-center bg-border" />
           <HeaderIconButton
             icon={<IconCopy size={16} />}
-            label="Duplicate Setlist"
+            label="Duplicate setlist"
             onClick={openDuplicateModal}
           />
           {/* The "E" shortcut opens the same window, on its Setlist

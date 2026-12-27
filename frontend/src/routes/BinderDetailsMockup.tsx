@@ -788,7 +788,7 @@ export function EditBinderWindow({
         {smart ? (
           <>
             <section className="flex flex-col gap-2">
-              <h3 className={sectionTitle}>Saved Search • {counted(matching.length, 'piece')}</h3>
+              <h3 className={sectionTitle}>Saved search • {counted(matching.length, 'piece')}</h3>
               {/* Suggestion C: the search and filters as the library's own
                   chips, each removable, and Edit search and filters…, which in
                   the app opens the Filter Drawer with the search at its top;
@@ -1003,8 +1003,8 @@ export function BinderDetailsMockup() {
             <button
               type="button"
               onClick={deleteBinder}
-              aria-label="Delete Binder"
-              title="Delete Binder"
+              aria-label="Delete binder"
+              title="Delete binder"
               className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger ${PHONE_SQUARE_BUTTON}`}
             >
               <span data-hit aria-hidden="true" className="hit-area" />

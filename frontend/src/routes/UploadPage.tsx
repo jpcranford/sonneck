@@ -162,9 +162,9 @@ export function UploadPage() {
   )
   // Generic "Upload" on the landing fork (before Piece/Book is even
   // chosen), then specific once it is — every piece-flow stage after that
-  // choice (select/uploading/details/success) reads "Upload Piece", the
-  // book placeholder reads "Upload Book".
-  usePageTitle(stage === 'landing' ? 'Upload' : stage === 'book' ? 'Upload Book' : 'Upload Piece')
+  // choice (select/uploading/details/success) reads "Upload piece", the
+  // book placeholder reads "Upload book".
+  usePageTitle(stage === 'landing' ? 'Upload' : stage === 'book' ? 'Upload book' : 'Upload piece')
   const [fileError, setFileError] = useState<string | null>(null)
   // Landing tiles double as dropzones: a PDF dropped on one chooses that
   // path and starts its upload in the same step.
@@ -906,7 +906,7 @@ export function UploadPage() {
                         htmlFor="imslpNumber"
                         className="text-sm whitespace-nowrap text-ink-soft"
                       >
-                        IMSLP No.
+                        IMSLP no.
                       </label>
                       {isDetectedImslpNumber(imslpNumber, detectedImslp) && (
                         <span className="flex items-center gap-1 text-xs text-accent">
@@ -963,7 +963,7 @@ export function UploadPage() {
                       <div className="flex flex-col gap-3 min-[525px]:flex-row">
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                           <label htmlFor="workOpusNumber" className="text-sm text-ink-soft">
-                            Work/Opus Number
+                            Work/opus number
                           </label>
                           <input
                             id="workOpusNumber"

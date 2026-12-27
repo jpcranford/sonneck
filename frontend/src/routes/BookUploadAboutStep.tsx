@@ -532,7 +532,7 @@ export function BookUploadAboutStep({
               again later. */}
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="f-book-title" className="text-sm text-ink-soft">
-              Book Title <span className="text-ink-faint italic">(Required)</span>
+              Book title <span className="text-ink-faint italic">(Required)</span>
             </label>
             <input
               id="f-book-title"
@@ -600,7 +600,7 @@ export function BookUploadAboutStep({
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label htmlFor="f-opus" className="text-sm text-ink-soft">
-                Work/Opus Number
+                Work/opus number
               </label>
               <input
                 id="f-opus"
@@ -644,7 +644,7 @@ export function BookUploadAboutStep({
           <div className="flex flex-col gap-3 min-[525px]:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label htmlFor="f-isbn" className="text-sm text-ink-soft">
-                ISBN Number
+                ISBN number
               </label>
               <input
                 id="f-isbn"
@@ -656,7 +656,7 @@ export function BookUploadAboutStep({
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="f-imslp" className="text-sm text-ink-soft">
-                  IMSLP No.
+                  IMSLP no.
                 </label>
                 {isDetectedImslpNumber(watch('imslpNumber'), detectedImslp) && (
                   <span className="flex items-center gap-1 text-xs text-accent">

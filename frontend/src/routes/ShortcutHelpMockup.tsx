@@ -57,7 +57,7 @@ const PAGES = {
       { keys: ['C'], label: 'Copy citation' },
     ],
     window: {
-      title: 'In Edit Piece',
+      title: 'In Edit piece',
       needs: 'edit',
       keys: [
         { keys: ['Enter'], label: 'Save' },
@@ -74,7 +74,7 @@ const PAGES = {
       { keys: ['O'], label: "Open the book's PDF", needs: 'download' },
       { keys: ['V'], label: 'Toggle grid / list view' },
     ],
-    window: { title: 'In Edit Book', needs: 'edit', keys: SAVE_CLOSE },
+    window: { title: 'In Edit book', needs: 'edit', keys: SAVE_CLOSE },
   },
   person: {
     title: 'Person Details',
@@ -83,7 +83,7 @@ const PAGES = {
       // Person Details opens its works list in list view.
       { keys: ['V'], label: 'Switch to grid view' },
     ],
-    window: { title: 'In Edit Person', needs: 'edit', keys: SAVE_CLOSE },
+    window: { title: 'In Edit person', needs: 'edit', keys: SAVE_CLOSE },
   },
   setlist: {
     title: 'Setlist Details',
@@ -94,7 +94,7 @@ const PAGES = {
       { keys: ['C'], label: 'Copy program as plain text' },
       { keys: ['M'], label: 'Copy program as Markdown' },
     ],
-    window: { title: 'In Edit Setlist', keys: SAVE_CLOSE },
+    window: { title: 'In Edit setlist', keys: SAVE_CLOSE },
   },
   library: { title: 'Library', keys: LIBRARY_KEYS },
   books: {

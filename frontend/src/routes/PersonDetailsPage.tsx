@@ -200,7 +200,7 @@ function RoleBadge({ role }: { role: 'Composer' | 'Arranger' }) {
   if (role !== 'Arranger') return null
   return (
     <span className="shrink-0 rounded-full bg-badge px-2 py-0.5 font-sans text-[0.65rem] font-medium text-ink-soft">
-      as Arranger
+      as arranger
     </span>
   )
 }
@@ -254,7 +254,7 @@ function WorkGrid({ pieces, personId }: { pieces: Piece[]; personId: number }) {
               </p>
               <p className="text-[0.65rem] text-ink-muted">
                 {yearWrittenLabel(piece)}
-                {roleFor(piece, personId) === 'Arranger' && ' • as Arranger'}
+                {roleFor(piece, personId) === 'Arranger' && ' • as arranger'}
               </p>
             </div>
           </ClickableCard>
@@ -491,7 +491,7 @@ export function PersonDetailsPage() {
       : [],
     {
       title: 'Person Details',
-      reference: canEdit ? { title: 'In Edit Person', rows: EDIT_WINDOW_KEYS } : undefined,
+      reference: canEdit ? { title: 'In Edit person', rows: EDIT_WINDOW_KEYS } : undefined,
     },
   )
 
@@ -592,8 +592,8 @@ export function PersonDetailsPage() {
                   type="button"
                   onClick={handleDelete}
                   disabled={deleteMutation.isPending}
-                  aria-label="Delete Person"
-                  title="Delete Person"
+                  aria-label="Delete person"
+                  title="Delete person"
                   className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger disabled:opacity-50 ${PHONE_SQUARE_BUTTON}`}
                 >
                   <HitArea />
@@ -611,7 +611,7 @@ export function PersonDetailsPage() {
                 >
                   <HitArea />
                   <IconArrowsSplit2 size={16} />
-                  <span className="max-[420px]:hidden">Split People</span>
+                  <span className="max-[420px]:hidden">Split people</span>
                 </button>
                 <button
                   type="button"
@@ -721,8 +721,8 @@ export function PersonDetailsPage() {
                             <span className="text-ink-soft">
                               as{' '}
                               {book.composer.some((p) => p.id === personId)
-                                ? 'Composer'
-                                : 'Arranger'}
+                                ? 'composer'
+                                : 'arranger'}
                             </span>
                           </span>
                         </Link>

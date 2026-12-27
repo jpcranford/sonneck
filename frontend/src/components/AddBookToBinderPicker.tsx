@@ -157,7 +157,7 @@ export function AddBookToBinderPicker({
       className="z-20 w-72 overflow-hidden rounded-md border border-border bg-paper-raised py-2 text-left shadow-lg"
     >
       <div className="mb-2 flex items-center justify-between px-3">
-        <span className="text-xs font-medium text-ink-soft">Add book to Binder</span>
+        <span className="text-xs font-medium text-ink-soft">Add book to binder</span>
         <button
           type="button"
           onClick={onClose}

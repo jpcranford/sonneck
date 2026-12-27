@@ -510,7 +510,7 @@
   --color-paper-sunken: #f1eee8;
   /* A soft step off a raised surface: hover and selected fills (menu rows, search results, sort and filter buttons) and the small icon circles on cards. The same grey as paper-sunken here; the dark theme lifts it lighter instead of sinking it. */
   --color-paper-hover: #f1eee8;
-  /* A quiet badge on a row that highlights in paper-hover (Person Details' "as Arranger"): a step darker than both the page and the highlight, in both themes. */
+  /* A quiet badge on a row that highlights in paper-hover (Person Details' "as arranger"): a step darker than both the page and the highlight, in both themes. */
   --color-badge: #e4e0d8;
   /* Hairlines: card, field and button outlines, dividers, the off switch track. */
   --color-border: #e4e0d8;

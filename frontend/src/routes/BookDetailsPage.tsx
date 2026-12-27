@@ -551,7 +551,7 @@ export function BookDetailsPage() {
       : [],
     {
       title: 'Book Details',
-      reference: canEdit ? { title: 'In Edit Book', rows: EDIT_WINDOW_KEYS } : undefined,
+      reference: canEdit ? { title: 'In Edit book', rows: EDIT_WINDOW_KEYS } : undefined,
     },
   )
 
@@ -682,8 +682,8 @@ export function BookDetailsPage() {
                   type="button"
                   onClick={handleDelete}
                   disabled={deleteMutation.isPending}
-                  aria-label="Delete Book"
-                  title="Delete Book"
+                  aria-label="Delete book"
+                  title="Delete book"
                   className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger disabled:opacity-50 ${PHONE_SQUARE_BUTTON}`}
                 >
                   <HitArea />
@@ -702,8 +702,8 @@ export function BookDetailsPage() {
                 href={getBookFileUrl(book.id)}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Open Book PDF"
-                title="Open Book PDF"
+                aria-label="Open book PDF"
+                title="Open book PDF"
                 className={`relative flex w-[38px] items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent ${PHONE_SQUARE_BUTTON}`}
               >
                 <HitArea />
@@ -739,8 +739,8 @@ export function BookDetailsPage() {
                   ref={addToBinderButtonRef}
                   type="button"
                   onClick={() => setAddToBinderOpen((o) => !o)}
-                  aria-label={bookInABinder ? 'In a binder. Add to Binder' : 'Add to Binder'}
-                  title={bookInABinder ? 'In a binder • Add to Binder' : 'Add to Binder'}
+                  aria-label={bookInABinder ? 'In a binder. Add to binder' : 'Add to binder'}
+                  title={bookInABinder ? 'In a binder • Add to binder' : 'Add to binder'}
                   className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${bookInABinder ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
                 >
                   <HitArea />

@@ -549,7 +549,7 @@ export function EditBinderModal({
         {smart ? (
           <>
             <section className="flex flex-col gap-2">
-              <h3 className={sectionTitle}>Saved Search • {counted(matched.length, 'piece')}</h3>
+              <h3 className={sectionTitle}>Saved search • {counted(matched.length, 'piece')}</h3>
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {search.trim() && (

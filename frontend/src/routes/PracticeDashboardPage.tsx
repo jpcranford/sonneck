@@ -1247,7 +1247,7 @@ function PracticeDashboard() {
     ? [
         {
           key: 'practicing',
-          title: 'Currently Practicing',
+          title: 'Currently practicing',
           seeAll:
             dashboard.totals.practicing > dashboard.practicing.length
               ? libraryByStatusKeys(PRACTICING_KEYS)
@@ -1259,7 +1259,7 @@ function PracticeDashboard() {
         },
         {
           key: 'played',
-          title: 'Other Recently Played',
+          title: 'Other recently played',
           cards: cardsFor(
             dashboard.recentlyPlayed.map((r) => r.piece),
             (_, i) => dayLabel(dashboard.recentlyPlayed[i].lastPracticed, today),
@@ -1268,7 +1268,7 @@ function PracticeDashboard() {
         },
         {
           key: 'added',
-          title: 'Recently Added',
+          title: 'Recently added',
           cards: cardsFor(
             dashboard.recentlyAdded,
             (p) => {

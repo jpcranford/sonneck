@@ -196,8 +196,8 @@ export function BinderPage() {
           <button
             type="button"
             onClick={() => void handleDelete()}
-            aria-label="Delete Binder"
-            title="Delete Binder"
+            aria-label="Delete binder"
+            title="Delete binder"
             className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger ${PHONE_SQUARE_BUTTON}`}
           >
             <HitArea />

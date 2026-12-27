@@ -1445,7 +1445,7 @@ export function PracticeDashboardMockup() {
     const all: ShelfDef[] = [
       {
         key: 'practicing',
-        title: 'Currently Practicing',
+        title: 'Currently practicing',
         pieces: order('practicing', practicing),
         detail: (p) => p.composer,
         showStatus: (p) => p.status === 'Stalled',
@@ -1453,7 +1453,7 @@ export function PracticeDashboardMockup() {
       },
       {
         key: 'played',
-        title: 'Other Recently Played',
+        title: 'Other recently played',
         pieces: order(
           'played',
           pieces
@@ -1466,7 +1466,7 @@ export function PracticeDashboardMockup() {
       },
       {
         key: 'added',
-        title: 'Recently Added',
+        title: 'Recently added',
         pieces: order(
           'added',
           [...pieces].sort((a, b) => a.addedDaysAgo - b.addedDaysAgo).slice(0, 10),

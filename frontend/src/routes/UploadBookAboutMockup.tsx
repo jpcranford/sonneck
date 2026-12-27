@@ -687,7 +687,7 @@ export function UploadBookAboutMockup() {
               editing it again later. */}
           <div className="flex min-w-0 flex-col gap-1">
             <label htmlFor="f-book-title" className="text-sm text-ink-soft">
-              Book Title <span className="text-ink-faint italic">(Required)</span>
+              Book title <span className="text-ink-faint italic">(Required)</span>
             </label>
             <input
               id="f-book-title"
@@ -755,7 +755,7 @@ export function UploadBookAboutMockup() {
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label htmlFor="f-opus" className="text-sm text-ink-soft">
-                Work/Opus Number
+                Work/opus number
               </label>
               <input
                 id="f-opus"
@@ -800,7 +800,7 @@ export function UploadBookAboutMockup() {
           <div className="flex flex-col gap-3 min-[525px]:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <label htmlFor="f-isbn" className="text-sm text-ink-soft">
-                ISBN Number
+                ISBN number
               </label>
               <input
                 id="f-isbn"
@@ -812,7 +812,7 @@ export function UploadBookAboutMockup() {
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="f-imslp" className="text-sm text-ink-soft">
-                  IMSLP No.
+                  IMSLP no.
                 </label>
                 {isDetectedImslpNumber(
                   watch('imslpNumber'),

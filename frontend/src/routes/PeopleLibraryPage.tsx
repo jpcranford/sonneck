@@ -452,9 +452,9 @@ type PersonSortField = 'name' | 'pieceCount' | 'birthYear' | 'deathYear' | 'date
 
 const SORT_FIELDS: SortFieldOption<PersonSortField>[] = [
   { value: 'name', label: 'Name' },
-  { value: 'pieceCount', label: 'Piece Count' },
-  { value: 'birthYear', label: 'Birth Year' },
-  { value: 'deathYear', label: 'Death Year' },
+  { value: 'pieceCount', label: 'Piece count' },
+  { value: 'birthYear', label: 'Birth year' },
+  { value: 'deathYear', label: 'Death year' },
   { value: 'dateAdded', label: 'Date added' },
 ]
 const DIRECTION_LABEL: Record<PersonSortField, Record<SortDirection, string>> = {

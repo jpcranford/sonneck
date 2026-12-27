@@ -132,7 +132,7 @@ function EmptyStates() {
           detail="Pieces you mark Want to Learn will appear here."
         />
       </Specimen>
-      <Specimen where="Currently Practicing — none yet">
+      <Specimen where="Currently practicing — none yet">
         <EmptyState
           title="Nothing in progress"
           detail="Pieces you mark Learning or Stalled will appear here."
@@ -205,7 +205,7 @@ function EmptyStates() {
         <p className="px-2 text-xs tracking-wide text-sidebar-text-dim uppercase">Upcoming sets</p>
         <p className="mt-1 px-2 py-1.5 text-sm text-sidebar-text-dim/60 italic">No upcoming sets</p>
       </Specimen>
-      <Specimen where="Add to Setlist picker — no setlists" surface="card">
+      <Specimen where="Add to setlist picker — no setlists" surface="card">
         <div className="relative">
           <IconSearch
             size={14}

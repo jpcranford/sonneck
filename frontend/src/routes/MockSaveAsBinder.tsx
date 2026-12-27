@@ -93,7 +93,7 @@ export function SaveAsBinderWindow({
         </div>
         <section className="flex flex-col gap-2">
           <h3 className="text-xs font-semibold tracking-wide text-ink-soft uppercase">
-            Saved Search • {counted(count, 'piece')}
+            Saved search • {counted(count, 'piece')}
           </h3>
           <div className="flex flex-wrap gap-1.5">
             {search.trim() && (

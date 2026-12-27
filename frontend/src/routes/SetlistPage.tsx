@@ -531,7 +531,7 @@ export function SetlistPage() {
           },
         ]
       : [],
-    { title: 'Setlist Details', reference: { title: 'In Edit Setlist', rows: EDIT_WINDOW_KEYS } },
+    { title: 'Setlist Details', reference: { title: 'In Edit setlist', rows: EDIT_WINDOW_KEYS } },
   )
 
   return (
@@ -556,8 +556,8 @@ export function SetlistPage() {
               type="button"
               onClick={handleDelete}
               disabled={deleteMutation.isPending}
-              aria-label="Delete Setlist"
-              title="Delete Setlist"
+              aria-label="Delete setlist"
+              title="Delete setlist"
               className={`relative flex w-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger disabled:opacity-50 ${PHONE_SQUARE_BUTTON}`}
             >
               <HitArea />
@@ -565,14 +565,14 @@ export function SetlistPage() {
             </button>
             <HeaderIconButton
               icon={<IconArchive size={16} />}
-              label={setlist.archived ? 'Unarchive Setlist' : 'Archive Setlist'}
+              label={setlist.archived ? 'Unarchive setlist' : 'Archive setlist'}
               onClick={() => setArchiveModalOpen(true)}
             />
             <span aria-hidden="true" className="h-6 w-px self-center bg-border" />
             {canCreate && (
               <HeaderIconButton
                 icon={<IconCopy size={16} />}
-                label="Duplicate Setlist"
+                label="Duplicate setlist"
                 onClick={openDuplicateModal}
               />
             )}

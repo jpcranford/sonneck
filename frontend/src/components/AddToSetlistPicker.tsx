@@ -280,7 +280,7 @@ export function AddToSetlistPicker({
       className="z-20 w-64 overflow-hidden rounded-md border border-border bg-paper-raised py-2 text-left shadow-lg"
     >
       <div className="mb-2 flex items-center justify-between px-3">
-        <span className="text-xs font-medium text-ink-soft">Add to Setlist</span>
+        <span className="text-xs font-medium text-ink-soft">Add to setlist</span>
         <button
           type="button"
           onClick={onClose}

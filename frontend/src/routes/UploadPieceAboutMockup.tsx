@@ -628,7 +628,7 @@ export function UploadPieceAboutMockup() {
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex flex-wrap items-center justify-between gap-x-2">
                   <label htmlFor="f-imslp" className="text-sm whitespace-nowrap text-ink-soft">
-                    IMSLP No.
+                    IMSLP no.
                   </label>
                   {isDetectedImslpNumber(imslpNumber, imslpNumberFromFilename(MOCK_FILENAME)) && (
                     <span className="flex items-center gap-1 text-xs text-accent">
@@ -660,7 +660,7 @@ export function UploadPieceAboutMockup() {
               <div className="flex flex-col gap-3 min-[525px]:flex-row">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <label htmlFor="f-opus" className="text-sm text-ink-soft">
-                    Work/Opus Number
+                    Work/opus number
                   </label>
                   <input
                     id="f-opus"

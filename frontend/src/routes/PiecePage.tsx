@@ -565,7 +565,7 @@ export function PiecePage() {
       : [],
     {
       title: 'Piece Details',
-      reference: canEdit ? { title: 'In Edit Piece', rows: EDIT_PIECE_KEYS } : undefined,
+      reference: canEdit ? { title: 'In Edit piece', rows: EDIT_PIECE_KEYS } : undefined,
     },
   )
 
@@ -738,8 +738,8 @@ export function PiecePage() {
                   type="button"
                   onClick={handleDelete}
                   disabled={deleteMutation.isPending}
-                  aria-label="Delete Piece"
-                  title="Delete Piece"
+                  aria-label="Delete piece"
+                  title="Delete piece"
                   className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-danger hover:border-danger disabled:opacity-50 ${PHONE_SQUARE_BUTTON}`}
                 >
                   <HitArea />
@@ -757,8 +757,8 @@ export function PiecePage() {
               type="button"
               onClick={() => randomPieceMutation.mutate()}
               disabled={randomPieceMutation.isPending}
-              aria-label="Random Piece"
-              title="Random Piece"
+              aria-label="Random piece"
+              title="Random piece"
               className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised text-ink hover:border-accent disabled:opacity-50 ${PHONE_SQUARE_BUTTON}`}
             >
               <HitArea />
@@ -788,8 +788,8 @@ export function PiecePage() {
                   ref={addToBinderButtonRef}
                   type="button"
                   onClick={() => setAddToBinderOpen((o) => !o)}
-                  aria-label={inABinder ? 'In a binder. Add to Binder' : 'Add to Binder'}
-                  title={inABinder ? 'In a binder • Add to Binder' : 'Add to Binder'}
+                  aria-label={inABinder ? 'In a binder. Add to binder' : 'Add to binder'}
+                  title={inABinder ? 'In a binder • Add to binder' : 'Add to binder'}
                   className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${inABinder ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
                 >
                   <HitArea />
@@ -823,9 +823,9 @@ export function PiecePage() {
                   type="button"
                   onClick={() => setAddToSetlistOpen((o) => !o)}
                   aria-label={
-                    inUpcomingSet ? 'In an upcoming set. Add to Setlist' : 'Add to Setlist'
+                    inUpcomingSet ? 'In an upcoming set. Add to setlist' : 'Add to setlist'
                   }
-                  title={inUpcomingSet ? 'In an upcoming set • Add to Setlist' : 'Add to Setlist'}
+                  title={inUpcomingSet ? 'In an upcoming set • Add to setlist' : 'Add to setlist'}
                   className={`relative flex size-[38px] cursor-pointer items-center justify-center rounded-md border border-border bg-paper-raised hover:border-accent ${inUpcomingSet ? 'text-accent' : 'text-ink'} ${PHONE_SQUARE_BUTTON}`}
                 >
                   <HitArea />
