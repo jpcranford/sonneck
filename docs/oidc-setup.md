@@ -11,17 +11,17 @@ Setup is by env var only; picking it on the first-launch setup screen just shows
 
 ## Environment variables
 
-| Variable | Default | Notes |
-|---|---|---|
-| `AUTH_METHOD` | (unset) | Set to `oidc` to enable this mode. |
-| `OIDC_ISSUER_URL` | (unset) | Your identity provider's base URL — Sonneck fetches `{issuer}/.well-known/openid-configuration` from it at startup. Required. |
-| `OIDC_CLIENT_ID` | (unset) | This app's client ID, as registered with your identity provider. Required. |
-| `OIDC_CLIENT_SECRET` | (unset) | This app's client secret. Required. |
-| `OIDC_REDIRECT_URI` | (unset) | The full, externally-reachable callback URL (e.g. `https://sonneck.example.com/api/auth/oidc/callback`) — must match what's registered with your identity provider exactly. Required. |
-| `EXTERNAL_PROVIDER` | `your identity provider` | Display name shown on the "Sign in with…" button. |
-| `OIDC_ALLOW_REGISTRATION` | `true` | Whether a person signing in for the first time automatically gets an account (with `OIDC_DEFAULT_PERMISSIONS` below), or is rejected until an admin pre-provisions them via `link-oidc-account`. |
-| `OIDC_DEFAULT_PERMISSIONS` | `read` | Comma-separated permissions (`read`, `download`, `practice`, `edit`, `upload`, `create`, `delete`, `admin`) granted to a newly auto-provisioned account. |
-| `TRUST_PROXY_HTTPS` | `false` | Set to `true` only if a reverse proxy (nginx, Caddy, Tailscale Funnel, etc.) sits in front of Sonneck, genuinely terminates HTTPS, and forwards to it locally — this marks the session/sign-in cookies `Secure` so they're never sent back over plain HTTP. Leave it `false` for a plain-HTTP LAN deployment with nothing in front of it; setting it without a real HTTPS-terminating proxy would make login silently stop working, since browsers refuse to send a `Secure` cookie over a non-HTTPS connection. |
+| Variable | Required | Default | Notes |
+|---|:---:|---|---|
+| `AUTH_METHOD` | Yes | (unset) | Set to `oidc` to enable this mode. |
+| `OIDC_ISSUER_URL` | Yes | (unset) | Your identity provider's base URL — Sonneck fetches `{issuer}/.well-known/openid-configuration` from it at startup. |
+| `OIDC_CLIENT_ID` | Yes | (unset) | This app's client ID, as registered with your identity provider. |
+| `OIDC_CLIENT_SECRET` | Yes | (unset) | This app's client secret. |
+| `OIDC_REDIRECT_URI` | Yes | (unset) | The full, externally-reachable callback URL (e.g. `https://sonneck.example.com/api/auth/oidc/callback`) — must match what's registered with your identity provider exactly. |
+| `EXTERNAL_PROVIDER` | No | `your identity provider` | Display name shown on the "Sign in with…" button. |
+| `OIDC_ALLOW_REGISTRATION` | No | `true` | Whether a person signing in for the first time automatically gets an account (with `OIDC_DEFAULT_PERMISSIONS` below), or is rejected until an admin pre-provisions them via `link-oidc-account`. |
+| `OIDC_DEFAULT_PERMISSIONS` | No | `read` | Comma-separated permissions (`read`, `download`, `practice`, `edit`, `upload`, `create`, `delete`, `admin`) granted to a newly auto-provisioned account. |
+| `TRUST_PROXY_HTTPS` | No | `false` | Set to `true` only if a reverse proxy (nginx, Caddy, Tailscale Funnel, etc.) sits in front of Sonneck, genuinely terminates HTTPS, and forwards to it locally — this marks the session/sign-in cookies `Secure` so they're never sent back over plain HTTP. Leave it `false` for a plain-HTTP LAN deployment with nothing in front of it; setting it without a real HTTPS-terminating proxy would make login silently stop working, since browsers refuse to send a `Secure` cookie over a non-HTTPS connection. |
 
 If Sonneck can't reach your identity provider's discovery document at startup with these values, the server fails to start with a clear error rather than starting in a broken state.
 
