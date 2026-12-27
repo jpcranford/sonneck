@@ -85,7 +85,7 @@ Sonneck is a single Go binary that serves a React frontend and talks to a single
 | Database | SQLite (`modernc.org/sqlite`, pure Go, no CGO) | File-based, trivial to back up, fits a single-instance deployment |
 | Schema migrations | [`goose`](https://github.com/pressly/goose) | Every schema change is a checked-in migration file — see [Database migrations](#database-migrations) |
 | Search | SQLite FTS5 | Built into SQLite itself — no separate search engine or index-file lifecycle to manage |
-| PDF rendering | `poppler-utils` (`pdftoppm`/`pdftocairo`/`pdfimages`/`pdfseparate`/`pdfunite`, shelled out from Go) | Small, well-documented, ubiquitous CLI tools |
+| PDF rendering | `poppler-utils` (`pdftoppm`/`pdftocairo`/`pdfinfo`/`pdfimages`/`pdfseparate`/`pdfunite`, shelled out from Go) | Small, well-documented, ubiquitous CLI tools |
 | Frontend language | TypeScript | Self-documents the API surface; types mirror the backend's response contract |
 | Frontend framework | React + Vite | Modern build tooling |
 | Frontend data fetching | TanStack Query | One consistent caching/loading/error pattern instead of ad-hoc `useEffect`/`useState` per component |
@@ -93,7 +93,7 @@ Sonneck is a single Go binary that serves a React frontend and talks to a single
 | Frontend routing | React Router | Wizard steps are real routes, so back/forward/refresh behave sanely |
 | Deployment | Single Docker image | The Go binary embeds the built frontend via `//go:embed` — no CORS, no reverse proxy, frontend and backend can't drift apart |
 
-**Request flow:** the frontend calls relative paths like `/api/pieces` (same-origin, no base URL config, no CORS — a direct consequence of the single-image setup). Every handler lives under `internal/handlers/`, reads/writes through `internal/repo/` (the only layer that touches SQL), and responds with one of exactly two JSON shapes:
+**Request flow:** the frontend calls relative paths like `/api/pieces` (same-origin, no base URL config, no CORS — a direct consequence of the single-image setup). Every handler lives under `internal/handlers/`, reads/writes through `internal/repo/` (searches build their own queries, see [below](#file-structure)), and responds with one of exactly two JSON shapes:
 
 ```json
 // success
@@ -113,60 +113,71 @@ For the full original design rationale (why SQLite over Postgres, why FTS5 over 
 
 ```
 sonneck/
-├── cmd/sonneck/main.go        # Entry point — server bootstrap + CLI subcommands
-├── docker/sonneck.sh          # The image's `sonneck` command: makes the library folder PUID:PGID's, then runs the binary as that user
+├── cmd/sonneck/main.go   # Entry point — server bootstrap + CLI subcommands
+├── cmd/sonneck-desktop/  # The macOS/Windows desktop app (Wails): the same server in a native window, plus its installers' files under build/
+├── docker/sonneck.sh     # The image's `sonneck` command: makes the library folder PUID:PGID's, then runs the binary as that user
 ├── internal/
-│   ├── annotpdf/              # Download PDF + Annotations: Sheet Viewer marks written into a piece's PDF as real annotations (pdfcpu)
-│   ├── api/                   # {data}/{error} response envelope, shared field validation
-│   ├── auth/                   # Session tokens, password hashing (multi-user support)
-│   ├── backup/                # Scheduled VACUUM INTO snapshot job
-│   ├── config/                # Env var parsing — validated at startup, fails fast
-│   ├── copyright/              # Public domain badge's region-rule term calculation (region table embedded from regions.json)
+│   ├── annotpdf/         # Download PDF + Annotations: Sheet Viewer marks written into a piece's PDF as real annotations (pdfcpu)
+│   ├── api/              # {data}/{error} response envelope, shared field validation
+│   ├── applog/           # The rolling log in DATA_DIR/logs, one file a day
+│   ├── auth/             # Session tokens, password hashing (multi-user support)
+│   ├── backup/           # Scheduled VACUUM INTO snapshot job
+│   ├── config/           # Env var parsing — validated at startup, fails fast
+│   ├── copyright/        # Public domain badge's region-rule term calculation (region table embedded from regions.json)
 │   ├── db/
-│   │   └── migrations/        # goose migration files, one per schema change
-│   ├── export/                # CSV export (admin CLI command)
-│   ├── fuzzy/                  # Typo-tolerant search — Damerau-Levenshtein distance as a registered SQLite scalar function
-│   ├── githubrelease/           # GitHub releases/compare API client backing Admin Settings' version check
-│   ├── handlers/               # HTTP handlers — one file per resource area
-│   ├── imslp/                  # Live IMSLP lookup (composer/opus/year/publisher by IMSLP number) — see its own package doc comment
-│   ├── libraryconfig/           # DATA_DIR/config.yml load/save for Admin Settings' Library Settings card
-│   ├── models/                # Core domain structs (Piece, Book, Person, lookups)
-│   ├── oidcauth/                # OIDC discovery/token exchange (multi-user support)
-│   ├── pdf/                    # Page splitting, thumbnails and the Sheet Viewer's full-size pages via poppler-utils
-│   ├── peoplemigrate/           # One-shot backfill splitting legacy composer/arranger strings into Person rows (admin CLI command, also runs automatically on startup)
-│   ├── repo/                   # All SQL lives here — the only layer that touches the DB
-│   ├── richtext/               # The Markdown + :shortcode: subset Sonneck's generated PDFs draw (shared by setlistpdf and annotpdf)
-│   ├── storage/                # File storage on disk (originals, extracted pieces)
-│   ├── testutil/               # Shared test fixtures (e.g. minimal valid PDFs)
-│   ├── webui/                  # Embeds the built frontend (//go:embed) for the single-binary/Docker deployment — see the Docker section below
-│   ├── wikipedia/               # Live Wikipedia search + Wikidata birth/death-year enrichment for Person autofill
-│   ├── wizard/                 # Book-import wizard's page-range validation logic
-│   └── yearparse/               # Leading-year extraction for sort=yearWritten/yearPublished, as a registered SQLite scalar function
+│   │   └── migrations/   # goose migration files, one per schema change
+│   ├── export/           # CSV export (admin CLI command)
+│   ├── fuzzy/            # Typo-tolerant search — Damerau-Levenshtein distance as a registered SQLite scalar function
+│   ├── githubrelease/    # GitHub releases/compare API client backing Admin Settings' version check
+│   ├── handlers/         # HTTP handlers — one file per resource area
+│   ├── imslp/            # Live IMSLP lookup (composer/opus/year/publisher by IMSLP number) — see its own package doc comment
+│   ├── librarycheck/     # Finds library files the database points to that aren't on disk (at startup, and the check-library command)
+│   ├── libraryconfig/    # DATA_DIR/config.yml load/save for Admin Settings' Library Settings card
+│   ├── models/           # Core domain structs (Piece, Book, Person, lookups)
+│   ├── nativeconfig/     # What a desktop install remembers between launches: its library folder, and whether it's shared on the network
+│   ├── netinfo/          # Which address the server binds to, and the LAN address a desktop install shows
+│   ├── numwords/         # Spelled-out numbers to digits and back, so search treats "Old Hundredth" and "Old 100th" as the same
+│   ├── oidcauth/         # OIDC discovery/token exchange (multi-user support)
+│   ├── pdf/              # Page splitting, thumbnails and the Sheet Viewer's full-size pages via poppler-utils
+│   ├── peoplemigrate/    # One-shot backfill splitting legacy composer/arranger strings into Person rows (admin CLI command, also runs automatically on startup)
+│   ├── repo/             # The data access layer: every write and most reads (see below for the two exceptions)
+│   ├── richtext/         # The Markdown + :shortcode: subset Sonneck's generated PDFs draw (shared by setlistpdf and annotpdf)
+│   ├── searchfold/       # Folds accents, case, quotes and "&" for the People and Books searches
+│   ├── setlistduration/  # A setlist's running time — the one Go copy of the rule
+│   ├── setlistpdf/       # Download Set PDF: cover, table of contents, stand-in pages and colophon, merged with each piece's own pages
+│   ├── storage/          # File storage on disk (originals, extracted pieces)
+│   ├── testutil/         # Shared test fixtures (e.g. minimal valid PDFs)
+│   ├── webui/            # Embeds the built frontend (//go:embed) for the single-binary/Docker deployment — see the Docker section below
+│   ├── wikipedia/        # Live Wikipedia search + Wikidata birth/death-year enrichment for Person autofill
+│   ├── wizard/           # Book-import wizard's page-range validation logic
+│   └── yearparse/        # Leading-year extraction for sort=yearWritten/yearPublished, as a registered SQLite scalar function
 ├── frontend/
+│   ├── scripts/          # check-hit-areas.mjs (touch targets) and the music symbol font and image tools
 │   └── src/
-│       ├── api/                # Typed fetch wrappers, one per backend resource
-│       ├── assets/              # Self-hosted fonts, brand SVGs, diagrams
-│       ├── components/         # Shared UI components
-│       ├── hooks/               # Shared React hooks
-│       ├── lib/                 # Pure helper logic (formatting, split-page math, etc.)
-│       └── routes/              # One file per page (including /mockup/* design references), wired up in App.tsx
-├── data/                       # Local dev library (DB, files, cache) — gitignored
-├── design-review/              # Local screenshot/comparison scratch space — gitignored; the only one (never a frontend/design-review/)
-├── .github/workflows/          # docker-publish.yml — see the Docker section below
-├── Dockerfile                  # 3-stage: build frontend → embed it into the Go binary → slim runtime
-├── docker-compose.yml          # What the README's Docker install path actually downloads and runs
-├── unraid/                     # Unraid Community Apps template (templates/sonneck.xml) and ca_profile.xml
-├── sonneck-design.md           # Original design doc — the plan as first written
-├── CLAUDE.md                   # Running conventions log — the plan as it actually evolved
-├── README.md                   # User-facing docs (install, config, deployment)
-└── CONTRIBUTING.md             # You are here
+│       ├── api/          # Typed fetch wrappers, one per backend resource
+│       ├── assets/       # Self-hosted fonts, brand SVGs, diagrams
+│       ├── components/   # Shared UI components
+│       ├── hooks/        # Shared React hooks
+│       ├── lib/          # Pure helper logic (formatting, split-page math, etc.)
+│       └── routes/       # One file per page (including /mockup/* design references), wired up in App.tsx
+├── docs/                 # User docs the README links to: OIDC setup, music symbol shortcodes
+├── data/                 # Local dev library (DB, files, cache) — gitignored
+├── design-review/        # Local screenshot/comparison scratch space — gitignored; the only one (never a frontend/design-review/)
+├── .github/workflows/    # docker-publish.yml (the image, see the Docker section below) and native-build.yml (the desktop apps)
+├── Dockerfile            # 3-stage: build frontend → embed it into the Go binary → slim runtime
+├── docker-compose.yml    # What the README's Docker install path actually downloads and runs
+├── unraid/               # Unraid Community Apps template (templates/sonneck.xml) and ca_profile.xml
+├── sonneck-design.md     # Original design doc — the plan as first written
+├── CLAUDE.md             # Running conventions log — the plan as it actually evolved
+├── README.md             # User-facing docs (install, config, deployment)
+└── CONTRIBUTING.md       # You are here
 ```
 
 A few things worth knowing about that aren't obvious from the tree alone:
 
 - **`frontend/src/routes/*Sample.tsx` and `*Mockup.tsx` files, reachable at `/mockup/*`.** These are permanent, hand-maintained design reference pages, not dead code or a design tool integration.
   - When a feature gets designed, build an interactive mockup with test data first, review, and *then* port to the real page. The mockup route stays afterward as a living reference for that page's intended look, deliberately unlinked from the main nav. If you're changing a page's visual design, it's worth checking whether a matching mockup exists and should be updated too. I've kept the mockup's test data deliberately full so that we can easily judge visual clutter.
-  - The exception is `/mockup/style-sampler`, a reference of the current colors, type and controls that reads `index.css` and the app's own source live, so it never needs editing; the comment above each `--color-*` token in `index.css` is that color's description there, so keep one when you add or change a color.
+  - The exception is `/mockup/style-sampler`, a reference of the current colors, type and controls that reads `index.css` and the app's own source live, so it almost never needs editing: only its example window and its list of shared components are kept by hand, so add a new shared control to that list. The comment above each `--color-*` token in `index.css` is that color's description there, so keep one when you add or change a color.
   - Colors always come from the tokens in `index.css` (`bg-paper`, `text-ink`, `bg-accent-fill`…), never a hex value or a Tailwind palette color, because the dark theme is those same tokens redefined in the `:root[data-theme='dark']` block right below them: a new token needs a dark value there too, solid green and red fills use the `-fill` tokens, an overlay that must stay dark in both themes uses `bg-scrim`, and a hover or selected fill on a menu row, list row or small button uses `bg-paper-hover`, not `bg-paper-sunken` (on a green `accent-soft` surface, `bg-accent-soft-hover`). In the sidebar, hovers use `bg-sidebar-hover` (the dark rail) or `bg-sidebar-menu-hover` (its menus), never a `white/5`-style tint. A disabled solid-green button fades with `disabled:opacity-50`. Shadows are the plain `shadow-sm`…`shadow-2xl` utilities, which get their color per theme from the `--shadow-tint-*` variables in `index.css`; don't add a shadow color or an arbitrary shadow. Faded grey text and icons use `ink-muted`, `ink-faint` or `ink-fainter`, never an opacity like `text-ink-soft/60`; a field's placeholder color is set once for the whole app in `index.css`, so don't give a field its own.
   - Checkboxes, radios, switches, sliders and dropdowns are `components/Checkbox.tsx`, `Radio.tsx`, `Toggle.tsx`, `Slider.tsx` and `SingleSelect.tsx`, never a bare input, a bare `<select>` or a hand-built switch. Dropdown and menu rows hover with `bg-paper-hover` and mark the chosen row with a green check.
   - Confirmations and error messages go through `confirmAction()`/`showAlert()` (`lib/dialogs.ts`), never `window.confirm()`/`alert()`, which the Mac desktop app can't show.
