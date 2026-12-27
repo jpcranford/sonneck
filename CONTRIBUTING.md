@@ -185,7 +185,9 @@ A few things worth knowing about that aren't obvious from the tree alone:
 - **`sonneck-design.md` vs. `CLAUDE.md`.** The design doc is the original planning artifact — architecture, data model, the reasoning behind the initial stack choices. It's intentionally left as-written, not edited to match reality.
   - `CLAUDE.md` is the living document: cross-cutting conventions, and every deliberate deviation from the design doc as the project actually got built, with the reasoning for each. Think of it as a sort of a living intention-and-decision document whose primary goal is to prevent AI drift.
   - If the two disagree, `CLAUDE.md` wins — seriously, I'm debating removing the original doc once we get most features it outlines in place, as at this point only the major, foundational parts it outlines don't have exceptions to its rules.
-- **`internal/repo/` is the only place SQL happens.** Handlers call into repo functions; they don't build queries themselves. If you're adding a new query, it belongs there.
+- **SQL lives in `internal/repo/`, with two exceptions.** Everything that writes to the database goes there, and so does a new plain lookup; handlers call into repo functions.
+  - **Searches stay beside the code that reads their filters** (`internal/handlers/` `search.go`, `facets.go`, `book.go`, `people.go`, `binders.go`, `practicedashboard.go`): the query is built up from the request, so splitting the two would only scatter it. These only ever read. A few plain lookups are in those files too; new ones go in `internal/repo/`.
+  - **Backups, the CSV export and the maintenance commands** (`internal/backup`, `export`, `librarycheck`, `peoplemigrate`) keep their own queries.
 
 ## Local development setup
 
