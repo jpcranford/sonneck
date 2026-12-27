@@ -831,7 +831,7 @@ export function SetlistPage() {
               {setlist.entries.length > 0 && (
                 <div className="min-w-0 break-words">
                   <dt className="mb-0.5 text-[0.7rem] tracking-wide text-ink-soft uppercase">
-                    {duration.estimated ? 'Est. Duration' : 'Approx. Duration'}
+                    {duration.estimated ? 'Est. duration' : 'Approx. duration'}
                   </dt>
                   <dd className="text-[0.88rem] text-ink">{formatDuration(duration.seconds)}</dd>
                 </div>

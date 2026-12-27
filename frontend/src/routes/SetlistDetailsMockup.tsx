@@ -961,7 +961,7 @@ export function SetlistDetailsMockup() {
           "Description" span: an unlabeled description at max-w-[60ch]
           text-[0.88rem] text-ink-soft, then a flex-wrap dt/dd row of
           all-caps label/value fields, same exact classes. Values here are
-          the same Entries/Approx. Duration/Total pages the Program list's
+          the same Entries/Approx. duration/Total pages the Program list's
           own sum row (decision 20) already carries — this doesn't touch
           that row, both now show the same totals. Chosen from a live
           2-option switcher (Current vs. this), since deleted. */}
@@ -977,7 +977,7 @@ export function SetlistDetailsMockup() {
           {entries.length > 0 && (
             <div className="min-w-0 break-words">
               <dt className="mb-0.5 text-[0.7rem] tracking-wide text-ink-soft uppercase">
-                {duration.estimated ? 'Est. Duration' : 'Approx. Duration'}
+                {duration.estimated ? 'Est. duration' : 'Approx. duration'}
               </dt>
               <dd className="text-[0.88rem] text-ink">{formatDuration(duration.seconds)}</dd>
             </div>
