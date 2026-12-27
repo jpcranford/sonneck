@@ -846,7 +846,7 @@ export function SetlistDetailsMockup() {
                     setPiecesOnList(setPieceCount)
                   }, 1000)
                 }}
-                className={`flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-paper-hover disabled:opacity-50 ${
+                className={`flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-paper-hover disabled:text-ink-fainter ${
                   justAdded !== null ? 'text-accent' : 'text-ink'
                 }`}
               >

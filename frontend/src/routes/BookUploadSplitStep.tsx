@@ -803,7 +803,7 @@ export function BookUploadSplitStep({
             type="button"
             onClick={clearSelection}
             aria-label="Cancel selection"
-            className="flex size-7 items-center justify-center rounded-full text-white/60 hover:text-white"
+            className="flex size-7 items-center justify-center rounded-full text-white opacity-60 hover:opacity-100"
           >
             <IconX size={14} />
           </button>

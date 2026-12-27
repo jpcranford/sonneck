@@ -241,7 +241,7 @@ export function UserMenuButton({
               role="menuitem"
               className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[0.85rem] text-sidebar-text hover:bg-sidebar-menu-hover"
             >
-              <IconSettings size={16} className="opacity-85" />
+              <IconSettings size={16} />
               User Settings
             </Link>
             {isAdmin && (
@@ -254,7 +254,7 @@ export function UserMenuButton({
                 role="menuitem"
                 className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[0.85rem] text-sidebar-text hover:bg-sidebar-menu-hover"
               >
-                <IconShieldLock size={16} className="opacity-85" />
+                <IconShieldLock size={16} />
                 Admin Settings
               </Link>
             )}
@@ -270,7 +270,7 @@ export function UserMenuButton({
                   role="menuitem"
                   className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[0.85rem] text-[#e2a29a] hover:bg-[rgba(226,162,154,0.12)] disabled:opacity-60"
                 >
-                  <IconLogout size={16} className="opacity-85" />
+                  <IconLogout size={16} />
                   {logoutMutation.isPending ? 'Logging out…' : 'Log out'}
                 </button>
               </div>

@@ -673,7 +673,7 @@ export function SetlistPage() {
                       onClick={() => {
                         if (justAdded === null) addAllMutation.mutate()
                       }}
-                      className={`flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-paper-hover disabled:opacity-50 ${
+                      className={`flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-paper-hover disabled:text-ink-fainter ${
                         justAdded !== null ? 'text-accent' : 'text-ink'
                       }`}
                     >
@@ -750,12 +750,9 @@ export function SetlistPage() {
                           aria-disabled="true"
                           className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm"
                         >
-                          <IconDownload
-                            size={16}
-                            className="mt-0.5 shrink-0 text-ink-soft opacity-50"
-                          />
+                          <IconDownload size={16} className="mt-0.5 shrink-0 text-ink-fainter" />
                           <span>
-                            <span className="block text-ink opacity-50">
+                            <span className="block text-ink-fainter">
                               Download set PDF + annotations
                             </span>
                             <span className="block text-xs text-ink-muted italic">
