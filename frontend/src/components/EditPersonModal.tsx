@@ -30,6 +30,7 @@ import { PersonAvatar } from './PersonAvatar'
 import { UploadPortraitModal } from './UploadPortraitModal'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { isMultilineField } from '../lib/multilineField'
+import { personAutofill, type PersonFill } from '../lib/personAutofill'
 import { refreshAfterSave } from '../lib/refreshAfterSave'
 import { MarkdownHint } from './MarkdownHint'
 import { counted } from '../lib/localeFormat'
@@ -180,6 +181,8 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
   // the local SQLite backend, faster than a browser paint, so without this
   // the stripe animation below would never actually be seen.
   const saveStartedAtRef = useRef(0)
+  // What picking a Wikipedia result last put in each field (lib/personAutofill.ts).
+  const lastFillRef = useRef<PersonFill>({})
   const {
     register,
     handleSubmit,
@@ -193,6 +196,7 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
   useEffect(() => {
     if (open) {
       reset(personToFormValues(person))
+      lastFillRef.current = {}
       // Guards a narrow but real edge case, same as EditBookModal.tsx's
       // own identical effect: closing the modal while a save is genuinely
       // in flight leaves saveState at 'saving', and this component stays
@@ -283,21 +287,15 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
   }
 
   function pickResult(result: WikipediaSearchResult) {
-    const current = getValues()
-    const filled = new Set<string>()
-    // Only fields currently blank — same "save typing, never silently
-    // overwrite something already entered" rule the real IMSLP autofill
-    // follows. Picking a noise result (no birthYear/deathYear on record)
-    // simply fills nothing — a normal outcome, not an error.
-    if (!current.birthYear && result.birthYear) {
-      setValue('birthYear', String(result.birthYear))
-      filled.add('birthYear')
+    // Blank fields, and any still holding what the last pick filled in, so a
+    // wrong first pick can be corrected; never one that was typed in.
+    const fill = personAutofill(getValues(), lastFillRef.current, result)
+    lastFillRef.current = { ...lastFillRef.current, ...fill }
+    for (const field of ['bio', 'birthYear', 'deathYear'] as const) {
+      const value = fill[field]
+      if (value !== undefined) setValue(field, value)
     }
-    if (!current.deathYear && result.deathYear) {
-      setValue('deathYear', String(result.deathYear))
-      filled.add('deathYear')
-    }
-    setWikiFilledFields(filled)
+    setWikiFilledFields(new Set(Object.keys(fill)))
     setWikiState('idle')
     window.setTimeout(() => setWikiFilledFields(new Set()), HIGHLIGHT_MS)
   }
@@ -498,7 +496,11 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
                 <label htmlFor="f-bio" className="text-sm text-ink-soft">
                   Biography
                 </label>
-                <MarkdownHint>
+                <MarkdownHint
+                  className={`transition-shadow duration-700 ${
+                    wikiFilledFields.has('bio') ? 'ring-2 ring-accent-on-dark' : ''
+                  }`}
+                >
                   <textarea
                     id="f-bio"
                     rows={5}

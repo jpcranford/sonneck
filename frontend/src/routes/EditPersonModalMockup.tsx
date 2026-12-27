@@ -15,6 +15,7 @@ import { Modal } from '../components/Modal'
 import { PALETTE } from '../lib/pieceSplitLogic'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { isMultilineField } from '../lib/multilineField'
+import { personAutofill, type PersonFill } from '../lib/personAutofill'
 import { MarkdownHint } from '../components/MarkdownHint'
 import { useResultsPanel } from '../hooks/useResultsPanel'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
@@ -71,13 +72,13 @@ const MOCK_PERSON_NAME = 'Frédéric Chopin'
 const MOCK_WORK_COUNT = 7
 const MOCK_BOOK_CREDIT_COUNT = 2
 
-// deathYear starts blank on purpose, unlike every other field — the whole
-// point of this mockup is to demonstrate the autofill actually filling a
-// blank field (and leaving birthYear, already typed, untouched), not just
-// existing decoratively next to the button.
+// bio and deathYear start blank on purpose — the whole point of this mockup
+// is to demonstrate the autofill actually filling a blank field (and leaving
+// birthYear, already typed, untouched), not just existing decoratively next
+// to the button.
 const defaultValues: FormValues = {
   name: MOCK_PERSON_NAME,
-  bio: 'Polish composer and virtuoso pianist of the Romantic era, known almost exclusively for solo piano works.',
+  bio: '',
   birthYear: '1810',
   deathYear: '',
 }
@@ -93,7 +94,7 @@ interface WikiSearchResult {
 // call. Same noise-inclusion fixture as PersonDetailsSample.tsx's own
 // Upload Portrait flow: the real composer alongside two irrelevant
 // articles that also match "Chopin," each with no birth/death year of
-// its own, so picking one deliberately fills nothing. Any name not in
+// its own; picking the right one afterward corrects what it filled in. Any name not in
 // this table returns an empty result list — handled gracefully (a "No
 // results" row, not an error), same posture the real IMSLP lookup has
 // for an unrecognized number.
@@ -105,7 +106,7 @@ const MOCK_WIKI_SEARCH: Record<string, WikiSearchResult[]> = {
       // exsentences=2, and demonstrates the results panel's line-clamp-2
       // treatment wrapping to a real second line.
       description:
-        'Polish composer and virtuoso pianist (1810–1849). Widely regarded as one of the greatest composers for the piano, celebrated for his mazurkas, nocturnes, and études.',
+        'Frédéric François Chopin (born Fryderyk Franciszek Chopin; 1 March 1810 – 17 October 1849) was a Polish composer and virtuoso pianist. He is celebrated for his mazurkas, nocturnes, and études.',
       birthYear: '1810',
       deathYear: '1849',
     },
@@ -233,6 +234,8 @@ export function EditPersonModalMockup() {
   const [wikiState, setWikiState] = useState<'idle' | 'searching' | 'open'>('idle')
   const [wikiResults, setWikiResults] = useState<WikiSearchResult[]>([])
   const [wikiFilledFields, setWikiFilledFields] = useState<Set<string>>(new Set())
+  // What picking a result last put in each field (lib/personAutofill.ts).
+  const lastFillRef = useRef<PersonFill>({})
   const [lastAction, setLastAction] = useState<string | null>(null)
   const {
     register,
@@ -270,21 +273,15 @@ export function EditPersonModalMockup() {
   }
 
   function pickResult(result: WikiSearchResult) {
-    const current = getValues()
-    const filled = new Set<string>()
-    // Only fields currently blank — same "save typing, never silently
-    // overwrite something already entered" rule the real IMSLP autofill
-    // follows. Picking a noise result (no birthYear/deathYear on record)
-    // simply fills nothing — a normal outcome, not an error.
-    if (!current.birthYear && result.birthYear) {
-      setValue('birthYear', result.birthYear)
-      filled.add('birthYear')
+    // Blank fields, and any still holding what the last pick filled in, so a
+    // wrong first pick can be corrected; never one that was typed in.
+    const fill = personAutofill(getValues(), lastFillRef.current, result)
+    lastFillRef.current = { ...lastFillRef.current, ...fill }
+    for (const field of ['bio', 'birthYear', 'deathYear'] as const) {
+      const value = fill[field]
+      if (value !== undefined) setValue(field, value)
     }
-    if (!current.deathYear && result.deathYear) {
-      setValue('deathYear', result.deathYear)
-      filled.add('deathYear')
-    }
-    setWikiFilledFields(filled)
+    setWikiFilledFields(new Set(Object.keys(fill)))
     setWikiState('idle')
     setTimeout(() => setWikiFilledFields(new Set()), HIGHLIGHT_MS)
   }
@@ -486,7 +483,11 @@ export function EditPersonModalMockup() {
               <label htmlFor="f-bio" className="text-sm text-ink-soft">
                 Biography
               </label>
-              <MarkdownHint>
+              <MarkdownHint
+                className={`transition-shadow duration-700 ${
+                  wikiFilledFields.has('bio') ? 'ring-2 ring-accent-on-dark' : ''
+                }`}
+              >
                 <textarea
                   id="f-bio"
                   rows={5}
