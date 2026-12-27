@@ -22,6 +22,7 @@ import { InfoIconTooltip } from '../components/InfoIconTooltip'
 import { Checkbox } from '../components/Checkbox'
 import { Radio } from '../components/Radio'
 import { Slider } from '../components/Slider'
+import { PageRangeSlider } from '../components/PageRangeSlider'
 import { ViewModeToggle, type ViewMode } from '../components/ViewModeToggle'
 import { TimeText } from '../components/TimeText'
 import { EmptyState } from '../components/EmptyState'
@@ -46,13 +47,15 @@ import {
   type Usage,
 } from '../lib/styleSampler'
 import { counted } from '../lib/localeFormat'
+import type { PageRange } from '../lib/pageRange'
 
 // A reference of the app's visual style as it stands, for prototyping
-// against (dark mode first). Unlike every other mockup it is never
-// hand-maintained: colors and fonts come from index.css, usage counts,
+// against (dark mode first). Unlike every other mockup it is almost never
+// hand-maintained: colors and fonts come from index.css, and usage counts,
 // type styles and button/field styles from scanning the app's own source
-// (mockups excluded), and the shared field components are the real ones.
-// Only the example window below is hand-built, out of the color tokens.
+// (mockups excluded). Two parts are kept by hand: the example window, built
+// out of the color tokens, and the list of shared components
+// (LiveComponents), which are the real ones — add a new one there.
 
 // Loaded on demand, so the source text is only fetched on this page.
 const SOURCES = import.meta.glob<string>(
@@ -783,6 +786,7 @@ function LiveComponents({ disabled }: { disabled: boolean }) {
   const [checked, setChecked] = useState(true)
   const [radio, setRadio] = useState('singlepass')
   const [zoom, setZoom] = useState(140)
+  const [pages, setPages] = useState<PageRange>({ min: 3, max: 8 })
   const [view, setView] = useState<ViewMode>('grid')
 
   return (
@@ -894,8 +898,8 @@ function LiveComponents({ disabled }: { disabled: boolean }) {
             aria-label="Zoom"
             className="w-full"
           />
-          <p className="font-mono text-xs text-ink-soft">ViewModeToggle</p>
-          <ViewModeToggle value={view} onChange={setView} className="self-start" />
+          <p className="mt-2 font-mono text-xs text-ink-soft">PageRangeSlider (Pages filter)</p>
+          <PageRangeSlider value={pages} onChange={setPages} count={42} />
         </div>
         <div className="flex flex-col gap-2">
           <p className="font-mono text-xs text-ink-soft">TimeText (time-figures)</p>
@@ -914,6 +918,8 @@ function LiveComponents({ disabled }: { disabled: boolean }) {
             detail="Pieces you upload show up here."
             className="rounded-lg border border-dashed border-border p-4"
           />
+          <p className="mt-4 mb-1 font-mono text-xs text-ink-soft">ViewModeToggle</p>
+          <ViewModeToggle value={view} onChange={setView} className="w-max" />
         </div>
       </div>
     </div>

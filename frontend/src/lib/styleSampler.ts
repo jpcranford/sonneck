@@ -79,7 +79,7 @@ export function parseThemeColors(css: string): ColorGroup[] {
   return groups
     .filter((g) => g.length > 0)
     .map((tokens) => ({
-      label: [...new Set(tokens.map((t) => t.name.split('-')[0]))].join(' · '),
+      label: [...new Set(tokens.map((t) => t.name.split('-')[0]))].join(' • '),
       tokens,
     }))
 }
