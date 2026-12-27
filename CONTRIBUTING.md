@@ -45,7 +45,7 @@ Open a GitHub issue. The **Bug report** and **Feature request** forms (`.github/
 1. Fork, branch off `dev` (where day-to-day work lands; `main` only moves when `dev` is brought into it for a release), and make your change.
 2. Run the relevant tests and linters (see below). `.github/workflows/docker-publish.yml` validates that the Docker image still builds on every push to `dev` or `main`, but it doesn't run `go test`/`npm test`/lint for you — a green local run of those before opening a PR is still the real safety net.
 3. Open a pull request against `dev` (GitHub suggests `main`, so change the base) with a clear description of *why*, not just *what* — the diff already shows what changed; the description is where the reasoning goes; that's genuinely more useful to a future reader than a restatement of the diff.
-4. If your change touches a documented convention or a deliberate deviation described in `CLAUDE.md`, update that file in the same PR rather than leaving it stale.
+4. If your change touches a documented convention or a deliberate deviation described in `CLAUDE.md`, update that file in the same PR rather than leaving it stale. The same goes for a feature people will notice: add it to `docs/features.md`, and to the README's Features section only if its short version changes.
 
 Commit messages: a clear, present-tense summary line is enough. No required format beyond that. One thing *not* to include: a `Co-Authored-By: <AI tool>` trailer or a "Generated with ..." badge, even if you used one to help write the change — see above for why.
 
@@ -160,9 +160,10 @@ sonneck/
 │       ├── hooks/        # Shared React hooks
 │       ├── lib/          # Pure helper logic (formatting, split-page math, etc.)
 │       └── routes/       # One file per page (including /mockup/* design references), wired up in App.tsx
-├── docs/                 # User docs the README links to: OIDC setup, music symbol shortcodes
+├── docs/                 # User docs the README links to: full feature list, OIDC setup, music symbol shortcodes
 ├── data/                 # Local dev library (DB, files, cache) — gitignored
 ├── design-review/        # Local screenshot/comparison scratch space — gitignored; the only one (never a frontend/design-review/)
+├── .github/assets/       # The README's wordmark, badge and screenshots (public domain music only)
 ├── .github/workflows/    # docker-publish.yml (the image, see the Docker section below) and native-build.yml (the desktop apps)
 ├── Dockerfile            # 3-stage: build frontend → embed it into the Go binary → slim runtime
 ├── docker-compose.yml    # What the README's Docker install path actually downloads and runs

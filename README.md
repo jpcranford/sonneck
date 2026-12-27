@@ -16,28 +16,46 @@
 An intuitive sheet music organizer app. Import, tag, browse, and download music pieces and books. Made by a musician, for musicians.
 
 ## Features
-Sonneck is a bookshelf for your sheet music, whether you have public domain classics or the newest pop hits. It's a fancy way of replacing that folder of PDFs with an all-in-one solution.
+Sonneck is a bookshelf for your sheet music, whether you have public domain classics or the newest pop hits. It's a fancy way of replacing that folder of PDFs with an all-in-one solution. This is the short version; the [full feature list](docs/features.md) has the details.
 
-- **Organize your sheet music library.** Upload individual pieces or entire books — the built-in book splitter and metadata inheritance make quick work of prepping a whole book's worth of pieces to be found later.
-- **Use it from anywhere.** Any device with a browser can use every feature of Sonneck, with everything you do saved to the library. Edit metadata on your phone, mark up your score on your tablet, or build a setlist on your computer.
-- **Composers and arrangers are real people, not text fields.** Each one gets their own page — portrait, bio, birth/death years, and every piece and book they're credited on — browsable from a dedicated People library. A piece or book can credit more than one composer or arranger, in the right order (think "Rodgers and Hart" or a hymn with a separate composer and arranger).
-- **Metadata that works for you.** Record key(s), instruments, sheet type, opus number, ISBN, and your own tags, plus a one-click citation generator that collects it all for you. Give it an IMSLP catalog number and it'll auto-fill composer, opus number, year, and publisher for you. The citation line adapts to show only the fields you've actually filled in, and descriptions/user notes support [Markdown](https://www.tomarkdown.org/guides/markdown-tutorial-for-beginners) syntax — including shortcode music symbols like `:mf:` for a mezzo-forte marking (see the [emoji doc](docs/music-emoji.md) for the full list).
-  - **Book-to-piece inheritance.** Set a book's composer, publisher, and year once. Every piece inside it inherits the information automatically, you only ever need to override the pieces that are actually different.
-  - **Public domain badge.** A small badge shows whether a piece is Public Domain, Likely Public Domain, Copyleft, or In Copyright — computed automatically from the copyright year and composer death year(s) where possible, or set explicitly when you know better. See [Public domain badge](#public-domain-badge) below for how the calculation works and its limitations.
-- **Search that keeps up with you.** Full-text fuzzy search across your whole library as you type. Narrow it down with filters for key, instrument, sheet type, practice status, your tags and more (each one can include or exclude), or by length with a two-ended pages slider, with a live count of how many pieces match. Grid views are optimized for number of items shown at once, while list views show you the most detail about each piece without having to open it up.
-- **Track your wishlist.** Ever forget you were learning a piece only to rediscover it weeks later at the bottom of your bag? Or buy new pieces to learn, only for them to get lost in the stacks? No more! Use the practice status and filter views to track what you want to play, what you have in progress, and even the stuff you never want to touch again! (Take *that*, [Sorabji](https://www.youtube.com/watch?v=_OrAewTxBrc)!)
-- **Plan your sets.** Setlists can contain a gig date, title, description, and any number of pieces and custom entries that you require. Check the auto-calculated total duration and page count from its details page, reorder things to flow better, and even export the entire set as one combined PDF for convenient backup to another device. Need the program for a bulletin or a group chat? Copy it in one click as Markdown or plain text, complete with every piece's citation.
-- **Gather pieces into binders.** A binder is a collection with a name: add pieces to a manual binder by hand, or make a smart binder from any search and set of filters (think "solo piano pieces I've Learned" or "lead sheets in E♭") and every matching piece shows up in it on its own, new uploads included. A smart binder can still take a piece it doesn't match, or hide one it does. Pin up to five to the sidebar, and browse, search, filter and sort inside any binder just like the library.
-- **Practice and perform with the Sheet Viewer.** Hit Play and the piece goes full screen.
-  - **Annotations.** Mark up the score with a pen (pressure-sensitive), highlighter, text, and eraser, in six colors you can hide and show like layers. Markings are saved to your account on the server, so they're there on every device. Download a piece or a whole setlist with them included as real PDF annotations, not flattened into the page, so other apps can still move, edit, or delete them.
-  - **Page turns your way.** Turn pages with a tap, swipe, or page turner stompbox. On a big enough screen it shows two or more pages at once, turning a spread at a time or sliding along one page at a time, and you can keep pages that belong together on the same spread.
-  - **Pages that read well.** Adjust brightness, contrast, or invert a page (remembered per piece) so a faded scan or a dim room is a little easier to read. A cover, title page or publisher's catalogue can be skipped, so the piece opens on its first page of music (and the setlist PDF leaves it out too). Wide scanned margins can be trimmed off page by page, so the music fills more of the screen, every page at the same size; switch back at any time.
-  - **Everything at hand.** Keep an eye on the clock or a stopwatch, and your practice notes and practice status are a tap away. The metronome lets you accent or silence any beat for gap practice, clicks in eighths, triplets or sixteenths, and remembers your settings per piece.
-  - **Practice List and Play Set.** Line pieces up on your Practice List, which automatically marks each one you've practiced today, or hit Play Set to run through a whole setlist in order, custom entries and all.
-  - **The Practice page.** Build your practice list from one handy dashboard. It gathers it all in one place: your list, the week you've practiced, any gig in the next four weeks, and shelves of what you're learning, played lately or just added (plus one for any binder you choose), to add from.
-- **A truly *responsive* workflow.** None of that "resize-and-rerender-everything" lag. Resize and it's good to go, instantly. Useful keyboard shortcuts throughout — hold `/` or `?` on any page to see them — plus right-click (desktop)/long-press (mobile) context menus for quick edits. Drag and drop a file to upload it, no matter what page you're on.
-- **Easy on the eyes.** Light, dark, or follow your device. Dark mode even goes for your sheet music, if you want it to: turn on Dark Mode Scores in User Settings and pages render as light ink on a dark background, so a late-night practice session doesn't feel like staring into the sun.
-- **It's completely yours.** Self-hosted, one SQLite file, daily automatic backups. No algorithm, no callbacks to some centralized analytics server. It’s a tool for you: use it, break it, repurpose it, join us (or don’t) in making it better, or even leave– a full CSV export is available at any time. If Sonneck isn't the right solution for you, the information you enter and gather (and the time you take doing so) is completely yours.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshot-library-dark.webp">
+    <img alt="The Library, a grid of sheet music with practice statuses, and upcoming sets and binders in the sidebar" src=".github/assets/screenshot-library-light.webp" width="800">
+  </picture>
+</p>
+
+### Build your library
+- **Upload a piece or a whole book.** Drop a PDF anywhere in the app. The built-in splitter turns a book into separate pieces, and each one inherits the book's composer, publisher, and year.
+- **Skip the typing.** Give it an IMSLP number and it fills in the composer, opus number, year, and publisher for you. Citations are one click to copy.
+- **Composers and arrangers are real people, not text fields.** Each one gets their own page, with a portrait, a bio, and everything they're credited on.
+- **Know what's public domain.** A small badge shows each piece's [likely copyright status](#public-domain-badge).
+
+### Find anything
+- **Search that keeps up with you.** Results appear as you type, typos and all, with filters for key, instrument, length, your tags, and more.
+- **Gather pieces into binders.** Fill one by hand, or save a search (think "lead sheets in E♭") as a smart binder, and new pieces file themselves.
+
+### Practice and perform
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshot-viewer-dark.webp">
+    <img alt="The Sheet Viewer showing two pages side by side, marked up with a pen, highlighter, and text" src=".github/assets/screenshot-viewer-light.webp" width="800">
+  </picture>
+</p>
+
+- **Play from any screen.** Hit Play and the piece goes full screen. Turn pages with a tap, a swipe, or a page turner pedal, and see two or more at once if there's room.
+- **Mark it up.** Pen, highlighter, and text in six colors, saved to your account so they're there on every device.
+- **Rescue a bad scan.** Trim the margins, straighten crooked pages, or turn up the contrast on a faded one. Your PDF never changes.
+- **Practice with everything at hand.** There's a clock, your own notes, and a metronome that can silence any beat for gap practice.
+- **Remember what you're learning.** Track what you want to play, what you have in progress, and even the stuff you never want to touch again. (Take *that*, [Sorabji](https://www.youtube.com/watch?v=_OrAewTxBrc)!) The Practice page gathers your list, your week, and your next gig in one place.
+
+### Plan your sets
+- **Build a setlist.** Add pieces and anything that goes in between, and the total time adds itself up. Then hit Play set to run through it in order.
+- **Hand it out.** Export the whole set as one PDF with a cover and table of contents, or copy the program for a bulletin or a group chat.
+
+### Yours to keep
+- **Use it from anywhere.** Edit on your phone, mark up a score on your tablet, or build a setlist on your computer. Light or dark, even for the sheet music itself.
+- **It's completely yours.** Self-hosted, one SQLite file, automatic daily backups, and no analytics. Use it, break it, repurpose it, or join us in making it better. If it isn't for you, a full CSV export is available at any time.
 
 ## Installation
 
@@ -46,7 +64,7 @@ There are two ways of installing Sonneck: there are native Mac and Windows apps 
 ### Native apps (macOS/Windows)
 Grab the latest installer from the [releases](https://github.com/jpcranford/sonneck/releases) page and open it up. On a Mac, that's a `.dmg`: drag Sonneck onto the Applications folder beside it. On Windows, run the installer.
 
-On first launch you'll pick where your library lives (defaults to a `Sonneck Library` folder inside your Music folder) and how you want to sign in. Once in, you'll have the option of going into Admin Settings at any time and using two controls: **Share on Network** (off by default) so you can reach your library on other devices, and a **Library location** control to move or repoint your library to a different folder later.
+On first launch you'll pick where your library lives (defaults to a `Sonneck Library` folder inside your Music folder) and how you want to sign in. Once in, you'll have the option of going into Admin Settings at any time and using two controls: **Share on network** (off by default) so you can reach your library on other devices, and a **Library location** control to move or repoint your library to a different folder later.
 
 > [!NOTE]
 > These installers aren't code-signed (that costs money per year per platform) so your OS will warn you before the first launch:
@@ -178,7 +196,7 @@ DATA_DIR=./data go run ./cmd/sonneck <command>
 | `regenerate-pages` | Re-renders the Sheet Viewer's full-size pages (`$DATA_DIR/cache/pages`) for every piece that already has them; a piece never opened in the viewer stays unrendered until it is. | After an upgrade whose notes say pages render differently now, or if a page in the viewer looks wrong. |
 | `regenerate-pages <piece ID> …` | The same, for just the pieces you name, whether or not they've been opened yet. | When one piece's pages look wrong. |
 | `cleanup-pages` | Removes Sheet Viewer pages nothing can use anymore: pages from an older version of the renderer, pages for files no piece has now, unreadable pages (they render again next time the piece opens) and leftovers from an interrupted render. Everything else stays. | Routine housekeeping — safe to run any time. |
-| `check-library` | Lists every piece or book PDF, book cover and portrait the database expects but can't find on disk, and exits with an error if any are missing. Changes nothing. (The server also runs this check each time it starts and logs a warning for each missing file.) | If an item won't open, or after moving or copying your library folder by hand. Fix a missing file by using **Replace File** on that piece, or deleting it. |
+| `check-library` | Lists every piece or book PDF, book cover and portrait the database expects but can't find on disk, and exits with an error if any are missing. Changes nothing. (The server also runs this check each time it starts and logs a warning for each missing file.) | If an item won't open, or after moving or copying your library folder by hand. Fix a missing file by using **Replace file** on that piece, or deleting it. |
 | `reset-password` | Clears the stored password for **Password** mode's shared account, so a fresh one has to be set the next time the server reboots. | If you've forgotten that password. |
 | `link-oidc-account <user-id-or-name> <subject>` | Links an existing account to a specific identity-provider identity, without waiting for that person to sign in first. See [OIDC / SSO setup](docs/oidc-setup.md). | If `OIDC_ALLOW_REGISTRATION=false` and you need to pre-provision someone, or to fix an account that got linked to the wrong identity. |
 | `export-csv` | Writes a full export of your library data to `$DATA_DIR/export/<timestamp>/` — one CSV file per database table (books, pieces, tags, keys, and so on). Read-only; doesn't touch the database or any existing files. | Any time you want your data out of Sonneck as plain CSV — a one-off backup in a format other tools can read, or just to take it with you. |
