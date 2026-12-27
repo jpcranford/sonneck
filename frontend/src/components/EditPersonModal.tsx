@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -34,6 +33,7 @@ import { isMultilineField } from '../lib/multilineField'
 import { refreshAfterSave } from '../lib/refreshAfterSave'
 import { MarkdownHint } from './MarkdownHint'
 import { counted } from '../lib/localeFormat'
+import { useResultsPanel } from '../hooks/useResultsPanel'
 
 // The real Edit Person modal (approved mockup: EditPersonModalMockup.tsx,
 // /mockup/edit-person-modal, left intact as a standing reference).
@@ -122,12 +122,18 @@ function WikipediaAutofillButton({
   valid: boolean
   onClick: () => void
 }) {
-  const disabled = !valid || state === 'searching'
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
+      onClick={(event) => {
+        // Safari doesn't focus a button on a click; the keys need it here.
+        event.currentTarget.focus()
+        onClick()
+      }}
+      // Not disabled while it searches: that would drop the keyboard focus,
+      // which the results' arrow keys start from.
+      disabled={!valid}
+      aria-busy={state === 'searching'}
       aria-label={
         valid ? 'Search Wikipedia to autofill blank fields' : 'Type a name to search Wikipedia'
       }
@@ -266,29 +272,8 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
   // footer.
   const panelStyle = useAnchoredPanel(anchorRef, wikiState === 'open', 'below')
 
-  // Close on outside click / Escape — same dismiss conventions
-  // ContextMenu.tsx and TagComboBox.tsx's own dropdown already use
-  // app-wide.
-  useLayoutEffect(() => {
-    if (wikiState !== 'open') return
-    function onMouseDown(event: MouseEvent) {
-      const target = event.target as Node
-      if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) return
-      setWikiState('idle')
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setWikiState('idle')
-    }
-    document.addEventListener('mousedown', onMouseDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onMouseDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [wikiState])
-
   function handleSearchClick() {
-    if (!isValidName) return
+    if (!isValidName || wikiState === 'searching') return
     if (wikiState === 'open') {
       setWikiState('idle')
       return
@@ -316,6 +301,14 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
     setWikiState('idle')
     window.setTimeout(() => setWikiFilledFields(new Set()), HIGHLIGHT_MS)
   }
+
+  const litResult = useResultsPanel({
+    open: wikiState === 'open',
+    results: wikiResults,
+    within: [anchorRef, panelRef],
+    onPick: pickResult,
+    onClose: () => setWikiState('idle'),
+  })
 
   const saveMutation = useMutation({
     mutationFn: (data: FormValues) => {
@@ -485,7 +478,12 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
                   <input
                     id="f-name"
                     className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 pr-12 text-ink"
-                    {...register('name', { required: 'Name is required.', maxLength: 255 })}
+                    {...register('name', {
+                      required: 'Name is required.',
+                      maxLength: 255,
+                      // Results for the name as it was no longer apply.
+                      onChange: () => setWikiState((state) => (state === 'open' ? 'idle' : state)),
+                    })}
                   />
                   <WikipediaAutofillButton
                     state={wikiState}
@@ -569,12 +567,19 @@ export function EditPersonModal({ person, open, onClose }: EditPersonModalProps)
                 disambiguator, always shown) still does the real work
                 here — this hint was always a bonus nudge on top of it,
                 never load-bearing. */}
-              {wikiResults.map((result) => (
+              {wikiResults.map((result, i) => (
                 <button
                   key={result.title}
                   type="button"
+                  // Keyboard focus stays where it was, as in the other dropdowns.
+                  onMouseDown={(event) => event.preventDefault()}
                   onClick={() => pickResult(result)}
-                  className="flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left hover:bg-paper-hover"
+                  ref={
+                    i === litResult ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined
+                  }
+                  className={`flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left hover:bg-paper-hover ${
+                    i === litResult ? 'bg-paper-hover' : ''
+                  }`}
                 >
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-soft text-paper">
                     <IconExternalLink size={14} />

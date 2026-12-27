@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { useForm } from 'react-hook-form'
 import {
@@ -16,6 +16,8 @@ import { PALETTE } from '../lib/pieceSplitLogic'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { isMultilineField } from '../lib/multilineField'
 import { MarkdownHint } from '../components/MarkdownHint'
+import { useResultsPanel } from '../hooks/useResultsPanel'
+import { useAnchoredPanel } from '../hooks/useAnchorRect'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Edit Person modal. Not wired to real data — Save
@@ -150,12 +152,18 @@ function WikipediaAutofillButton({
   valid: boolean
   onClick: () => void
 }) {
-  const disabled = !valid || state === 'searching'
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
+      onClick={(event) => {
+        // Safari doesn't focus a button on a click; the keys need it here.
+        event.currentTarget.focus()
+        onClick()
+      }}
+      // Not disabled while it searches: that would drop the keyboard focus,
+      // which the results' arrow keys start from.
+      disabled={!valid}
+      aria-busy={state === 'searching'}
       aria-label={
         valid ? 'Search Wikipedia to autofill blank fields' : 'Type a name to search Wikipedia'
       }
@@ -244,59 +252,12 @@ export function EditPersonModalMockup() {
   const anchorRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
-  // The results panel renders through a portal to document.body with
-  // JS-computed position: fixed coordinates — not position: absolute
-  // inside the field's own wrapper — same reason TagComboBox.tsx's own
-  // dropdown needs this (see CLAUDE.md's overflow-hidden/fixed-position
-  // gotcha): this modal's dialog has overflow-hidden for its rounded
-  // corners, which clips ANY absolutely-positioned descendant regardless
-  // of that descendant's own `position` value, unless it's moved out of
-  // that DOM subtree entirely. z-[60] for the same reason too — higher
-  // than Modal's own z-50, so the results panel isn't painted underneath
-  // the dialog's footer.
-  const [panelRect, setPanelRect] = useState<{ top: number; left: number; width: number } | null>(
-    null,
-  )
-  useLayoutEffect(() => {
-    if (wikiState !== 'open') return
-    function updatePosition() {
-      const el = anchorRef.current
-      if (!el) return
-      const rect = el.getBoundingClientRect()
-      setPanelRect({ top: rect.bottom + 4, left: rect.left, width: rect.width })
-    }
-    updatePosition()
-    window.addEventListener('resize', updatePosition)
-    window.addEventListener('scroll', updatePosition, true)
-    return () => {
-      window.removeEventListener('resize', updatePosition)
-      window.removeEventListener('scroll', updatePosition, true)
-    }
-  }, [wikiState])
-
-  // Close on outside click / Escape — same dismiss conventions
-  // ContextMenu.tsx and TagComboBox.tsx's own dropdown already use
-  // app-wide.
-  useLayoutEffect(() => {
-    if (wikiState !== 'open') return
-    function onMouseDown(event: MouseEvent) {
-      const target = event.target as Node
-      if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) return
-      setWikiState('idle')
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setWikiState('idle')
-    }
-    document.addEventListener('mousedown', onMouseDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('mousedown', onMouseDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [wikiState])
+  // Portaled to <body> (the dialog's overflow-hidden would clip it) and kept
+  // on the Name field, over the dialog (z-[60]), as the real window does.
+  const panelStyle = useAnchoredPanel(anchorRef, wikiState === 'open', 'below')
 
   function handleSearchClick() {
-    if (!isValidName) return
+    if (!isValidName || wikiState === 'searching') return
     if (wikiState === 'open') {
       setWikiState('idle')
       return
@@ -327,6 +288,14 @@ export function EditPersonModalMockup() {
     setWikiState('idle')
     setTimeout(() => setWikiFilledFields(new Set()), HIGHLIGHT_MS)
   }
+
+  const litResult = useResultsPanel({
+    open: wikiState === 'open',
+    results: wikiResults,
+    within: [anchorRef, panelRef],
+    onPick: pickResult,
+    onClose: () => setWikiState('idle'),
+  })
 
   // No real PATCH here (mockup) — just the same perceived-progress
   // sequence EditBookModalMockup.tsx's own Save button already replays.
@@ -497,7 +466,12 @@ export function EditPersonModalMockup() {
                 <input
                   id="f-name"
                   className="w-full min-w-0 rounded-md border border-border bg-paper-raised px-3 py-2 pr-12 text-ink"
-                  {...register('name', { required: 'Name is required.', maxLength: 255 })}
+                  {...register('name', {
+                    required: 'Name is required.',
+                    maxLength: 255,
+                    // Results for the name as it was no longer apply.
+                    onChange: () => setWikiState((state) => (state === 'open' ? 'idle' : state)),
+                  })}
                 />
                 <WikipediaAutofillButton
                   state={wikiState}
@@ -555,16 +529,11 @@ export function EditPersonModalMockup() {
       </Modal>
 
       {wikiState === 'open' &&
-        panelRect &&
+        panelStyle &&
         createPortal(
           <div
             ref={panelRef}
-            style={{
-              position: 'fixed',
-              top: panelRect.top,
-              left: panelRect.left,
-              width: panelRect.width,
-            }}
+            style={panelStyle}
             className="z-[60] max-h-72 overflow-y-auto rounded-md border border-border bg-paper-raised py-1 shadow-lg"
           >
             {wikiResults.length === 0 && (
@@ -579,12 +548,17 @@ export function EditPersonModalMockup() {
                 and kept in sync here even though this file's own fixture
                 data was curated so the heuristic happens to work by
                 construction. */}
-            {wikiResults.map((result) => (
+            {wikiResults.map((result, i) => (
               <button
                 key={result.title}
                 type="button"
+                // Keyboard focus stays where it was, as in the other dropdowns.
+                onMouseDown={(event) => event.preventDefault()}
                 onClick={() => pickResult(result)}
-                className="flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left hover:bg-paper-hover"
+                ref={i === litResult ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
+                className={`flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left hover:bg-paper-hover ${
+                  i === litResult ? 'bg-paper-hover' : ''
+                }`}
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-soft text-paper">
                   <IconExternalLink size={14} />
