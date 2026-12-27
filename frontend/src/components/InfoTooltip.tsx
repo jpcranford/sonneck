@@ -244,18 +244,10 @@ export function InfoTooltip({
         }}
         aria-expanded={open}
         aria-label={ariaLabel}
-        // cursor-pointer baked in here (not left to each caller's own
-        // triggerClassName) by default — a plain <button> resets to
-        // cursor: default (Tailwind's preflight, CLAUDE.md > Frontend),
-        // and this component exists specifically so callers don't have to
-        // each remember the rest of this trigger's styling either,
-        // cursor included. showPointerCursor={false} opts a specific
-        // trigger back out — written as a ternary between two literal
-        // class strings (`cursor-pointer`/`cursor-default`), not a
-        // template-interpolated `cursor-${x}`, so both possible classes
-        // appear verbatim in this file's source for Tailwind's build-time
-        // scanner to find; a runtime-only interpolated class name isn't
-        // guaranteed to exist in the generated stylesheet at all.
+        // The pointer, as every button (index.css), unless a caller opts out
+        // with showPointerCursor={false}: a "coming soon" control shouldn't
+        // look pressable. Literal class names, not `cursor-${x}`, so
+        // Tailwind's build-time scan finds them.
         className={`${showPointerCursor ? 'cursor-pointer' : 'cursor-default'} ${triggerClassName}`}
       >
         {children}

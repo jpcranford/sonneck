@@ -815,6 +815,13 @@ body {
     outline-offset: 2px;
   }
 
+  /* Every button gets the pointer, as links do (Tailwind gives buttons the
+     arrow), unless a cursor-* utility says otherwise. A disabled one shows
+     not-allowed: see button:disabled below. */
+  button {
+    cursor: pointer;
+  }
+
   /* Every field's placeholder, in place of Tailwind's own default (half of
      the typed text's color): never set one per field. */
   ::placeholder {
