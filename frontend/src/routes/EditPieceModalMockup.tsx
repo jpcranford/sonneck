@@ -25,6 +25,7 @@ import { Modal } from '../components/Modal'
 import { InfoIconTooltip } from '../components/InfoIconTooltip'
 import { Toggle } from '../components/Toggle'
 import { PageCycleControl } from '../components/PageCycleControl'
+import { SingleSelect } from '../components/SingleSelect'
 import { matchesKeyQuery } from '../lib/keySearch'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { COPYRIGHT_BADGE_META } from '../lib/copyrightBadge'
@@ -43,12 +44,11 @@ import { MarkdownHint } from '../components/MarkdownHint'
 // built to lock in the Piece Properties Edit Menu's visual design (design
 // doc §15) before the real EditPieceModal.tsx existed; kept as its own
 // standalone route since (no API/local dev data needed to view the
-// design). Its own TagComboBox/SingleSelect/InheritedNote stay local
-// duplicates rather than importing the real shared components (this page
-// has always been self-contained), but small pure-logic pieces — page
-// preview's PageCycleControl, key search's matchesKeyQuery — get imported
-// directly, since duplicating actual logic (not just markup) is exactly
-// the kind of drift risk keeping this in sync by hand is meant to avoid.
+// design). Its own TagComboBox/InheritedNote stay local duplicates rather
+// than importing the real shared components, but the dropdown
+// (SingleSelect, as in the other mockups) and small pure-logic pieces —
+// page preview's PageCycleControl, key search's matchesKeyQuery — are the
+// real ones, since a copy of actual logic drifts from it.
 // ---------------------------------------------------------------------
 
 interface TagOption {
@@ -107,9 +107,8 @@ const PRACTICE_STATUS_OPTIONS = [
 // Public Domain Badge feature — order matches the original design table
 // exactly. Descriptions render under each row
 // in the open menu AND under whichever value is currently effective
-// (SingleSelect's new description support, below) — this is the one
-// field in this modal that needs that, so the extension is opt-in/
-// backward-compatible rather than changing every other SingleSelect caller.
+// (SingleSelect's optional `description`) — the one field in this modal
+// that needs that.
 const COPYRIGHT_STATUS_OPTIONS = [
   {
     value: 'publicDomain',
@@ -748,179 +747,6 @@ function TagComboBox({
       {selected.length === 0 && bookValue && onCopy && (
         <InheritedNote bookValue={bookValue} onCopy={onCopy} />
       )}
-    </div>
-  )
-}
-
-// A single value from a small fixed option list (Sheet Type, Practice
-// Status) — same custom-styled trigger/panel treatment as TagComboBox
-// above for visual consistency (a bare native <select> renders with the
-// browser/OS's own chrome, which doesn't match the rest of this form), but
-// deliberately no pill: picking a value just sets it in place, since
-// there's only ever one and nothing to remove/re-add.
-// Public Domain Badge feature — description/placeholder/onClear are all
-// new, optional props (existing Sheet Type/Practice Status callers pass
-// none of them, unaffected). description renders under a row in the open
-// menu AND under the trigger once that row is the effective value —
-// Copyright Status is the first field in this modal that needs a
-// per-option explanation, not just a label. placeholder/placeholderDescription
-// stand in for "nothing picked here — this is what's currently in effect
-// anyway" (a live-calculated default, or a book-inherited one), styled the
-// same faded way the existing bare '—' placeholder already was. onClear
-// renders a small text link beside the label, shown only once a value is
-// actually set, resetting back to that placeholder/calculated state.
-function SingleSelect({
-  label,
-  options,
-  value,
-  onChange,
-  bookValue,
-  onCopy,
-  placeholder,
-  placeholderDescription,
-  onClear,
-  clearLabel = 'Clear',
-}: {
-  label: string
-  options: { value: string; label: string; description?: string }[]
-  value: string
-  onChange: (next: string) => void
-  bookValue?: string
-  onCopy?: () => void
-  placeholder?: string
-  placeholderDescription?: string
-  onClear?: () => void
-  clearLabel?: string
-}) {
-  const [open, setOpen] = useState(false)
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  // Which option row ArrowUp/Down move between and Enter would pick — set
-  // to the currently selected option (or 0) whenever the menu opens, same
-  // "start somewhere sensible" convention as TagComboBox's own
-  // highlightedIndex, just seeded from the current value instead of
-  // always 0 since there's always exactly one already-selected option
-  // here (TagComboBox has no equivalent "current value" to seed from).
-  const [highlightedIndex, setHighlightedIndex] = useState(0)
-  const selected = options.find((opt) => opt.value === value)
-
-  function openMenu() {
-    const currentIndex = options.findIndex((opt) => opt.value === value)
-    setHighlightedIndex(currentIndex >= 0 ? currentIndex : 0)
-    setOpen(true)
-  }
-
-  function selectOption(opt: { value: string; label: string }) {
-    onChange(opt.value)
-    setOpen(false)
-  }
-
-  // ArrowUp/Down opens the (closed) menu seeded at the current value, or
-  // cycles the highlighted row (wrapping both ends) when already open;
-  // Enter/Space picks whichever row is highlighted. Mirrors TagComboBox's
-  // handleKeyDown, adapted for a fixed option list with no text input to
-  // type into.
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    // Esc closes the open list and stops there: the window around the field
-    // would otherwise take it too, and close with what was typed in it.
-    if (event.key === 'Escape' && open) {
-      event.preventDefault()
-      event.stopPropagation()
-      setOpen(false)
-      return
-    }
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      if (!open) openMenu()
-      else setHighlightedIndex((i) => (i + 1) % options.length)
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      if (!open) openMenu()
-      else setHighlightedIndex((i) => (i - 1 + options.length) % options.length)
-    } else if (event.key === 'Enter' || event.key === ' ') {
-      if (open) {
-        event.preventDefault()
-        const opt = options[highlightedIndex]
-        if (opt) selectOption(opt)
-      }
-      // Closed: let the native click-on-Enter/Space behavior open it via
-      // the button's own onClick below — no preventDefault needed.
-    }
-  }
-
-  // The description shown under the (closed) trigger — the selected
-  // option's own if something's really picked, else the placeholder's
-  // (e.g. "Calculated automatically…"), else nothing at all for a plain
-  // field like Sheet Type that never passes either.
-  const currentDescription = selected?.description ?? (!value ? placeholderDescription : undefined)
-
-  return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between gap-2">
-        {/* Focuses the trigger, as SingleSelect.tsx's label does. */}
-        <label onClick={() => triggerRef.current?.focus()} className="text-sm text-ink-soft">
-          {label}
-        </label>
-        {onClear && value && (
-          <button
-            type="button"
-            onClick={() => onChange('')}
-            className="cursor-pointer text-xs text-ink-soft underline decoration-dotted underline-offset-2 hover:text-accent"
-          >
-            {clearLabel}
-          </button>
-        )}
-      </div>
-      <div className="relative">
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={(event) => {
-            // Safari doesn't focus a button on a click, and the list's keys
-            // and closing both go by its focus.
-            event.currentTarget.focus()
-            if (open) setOpen(false)
-            else openMenu()
-          }}
-          onKeyDown={handleKeyDown}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          className="flex w-full cursor-pointer items-center justify-between rounded-md border border-border bg-paper-raised px-3 py-2 text-left text-ink focus:outline focus:outline-2 focus:outline-accent focus:outline-offset-2"
-        >
-          <span className={value ? '' : 'text-ink-placeholder'}>
-            {selected?.label ?? placeholder ?? '—'}
-          </span>
-          {/* Solid pre-blend, not opacity — overlapping icon strokes would re-blend unevenly under real translucency. */}
-          <IconChevronDown size={16} className="text-ink-faint" />
-        </button>
-        {open && (
-          <div className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border border-border bg-paper-raised py-1 shadow-lg">
-            {options.map((opt, index) => (
-              <button
-                key={opt.value}
-                type="button"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => selectOption(opt)}
-                className={`flex w-full cursor-pointer items-start gap-2 px-3 py-2 text-left text-ink hover:bg-paper-hover ${
-                  index === highlightedIndex ? 'bg-paper-hover' : ''
-                }`}
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm">{opt.label}</span>
-                  {opt.description && (
-                    <span className="mt-0.5 block text-xs text-ink-soft">{opt.description}</span>
-                  )}
-                </span>
-                {opt.value === value && (
-                  <IconCheck size={14} stroke={2.5} className="mt-[3px] shrink-0 text-accent" />
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-      {!open && currentDescription && <p className="text-xs text-ink-soft">{currentDescription}</p>}
-      {!value && bookValue && onCopy && <InheritedNote bookValue={bookValue} onCopy={onCopy} />}
     </div>
   )
 }
