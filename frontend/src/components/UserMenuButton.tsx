@@ -14,7 +14,7 @@ import {
 } from '@tabler/icons-react'
 import { logout } from '../api/auth'
 import { clearAccountData } from '../lib/clearAccountData'
-import { useAuth } from '../lib/AuthContext'
+import { hasPermission, useAuth } from '../lib/AuthContext'
 import { setThemePreference, useThemePreference, type ThemePreference } from '../lib/theme'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
 import { useShortcutBlocker } from '../lib/shortcuts'
@@ -153,7 +153,7 @@ export function UserMenuButton({
     }
   }, [open])
 
-  const isAdmin = me.permissions.includes('admin')
+  const isAdmin = hasPermission(me, 'admin')
   // Hidden entirely in `none` mode — there's no session to log out of,
   // since every request there
   // resolves to the same implicit id=1 user with zero session overhead.

@@ -24,7 +24,7 @@ import { Radio } from '../components/Radio'
 import { SingleSelect } from '../components/SingleSelect'
 import { Toggle } from '../components/Toggle'
 import { usePageTitle } from '../lib/usePageTitle'
-import { useAuth } from '../lib/AuthContext'
+import { hasPermission, useAuth } from '../lib/AuthContext'
 import { copyToClipboard } from '../lib/clipboard'
 import { ApiError } from '../api/client'
 import { getConfig } from '../api/config'
@@ -1398,7 +1398,7 @@ export function AdminPage() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [navigate])
 
-  if (!me.permissions.includes('admin')) {
+  if (!hasPermission(me, 'admin')) {
     return <Navigate to="/" replace />
   }
 
