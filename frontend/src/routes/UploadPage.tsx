@@ -41,6 +41,7 @@ import {
 } from '../lib/usRenewalWindow'
 import { BookUploadWizard } from './BookUploadWizard'
 import { isDetectedImslpNumber } from '../lib/imslpFromFilename'
+import { atLeast } from '../lib/minDuration'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { MarkdownHint } from '../components/MarkdownHint'
 
@@ -373,30 +374,32 @@ export function UploadPage() {
 
   const saveMutation = useMutation({
     mutationFn: (data: DetailsForm) =>
-      updatePiece(piece!.id, {
-        title: data.title,
-        composers: data.composer.map((t) => t.name),
-        arrangers: data.arranger.map((t) => t.name),
-        keys: data.keys.map((k) => k.name),
-        sheetTypeName: data.sheetType,
-        workOpusNumber: data.workOpusNumber,
-        yearWritten: data.yearWritten,
-        publisher: data.publisher,
-        publisherId: data.publisherId,
-        imslpNumber: stripImslpPrefix(data.imslpNumber),
-        instruments: data.instruments.map((i) => i.name),
-        description: data.description,
-        sourceBookId: data.sourceBookId,
-        sourcePageStart: toIntOrNull(data.sourcePageStart),
-        sourcePageEnd: toIntOrNull(data.sourcePageEnd),
-        copyrightStatus: (data.copyrightStatus || null) as PieceWriteRequest['copyrightStatus'],
-        copyrightYear: toIntOrNull(data.copyrightYear),
-        copyrightHolder: data.copyrightHolder || null,
-        copyrightSlug: data.copyrightSlug || null,
-        copyrightRenewed: data.copyrightRenewed === '' ? null : data.copyrightRenewed === 'true',
-        favorite: false,
-        userTags: [],
-      }),
+      atLeast(
+        updatePiece(piece!.id, {
+          title: data.title,
+          composers: data.composer.map((t) => t.name),
+          arrangers: data.arranger.map((t) => t.name),
+          keys: data.keys.map((k) => k.name),
+          sheetTypeName: data.sheetType,
+          workOpusNumber: data.workOpusNumber,
+          yearWritten: data.yearWritten,
+          publisher: data.publisher,
+          publisherId: data.publisherId,
+          imslpNumber: stripImslpPrefix(data.imslpNumber),
+          instruments: data.instruments.map((i) => i.name),
+          description: data.description,
+          sourceBookId: data.sourceBookId,
+          sourcePageStart: toIntOrNull(data.sourcePageStart),
+          sourcePageEnd: toIntOrNull(data.sourcePageEnd),
+          copyrightStatus: (data.copyrightStatus || null) as PieceWriteRequest['copyrightStatus'],
+          copyrightYear: toIntOrNull(data.copyrightYear),
+          copyrightHolder: data.copyrightHolder || null,
+          copyrightSlug: data.copyrightSlug || null,
+          copyrightRenewed: data.copyrightRenewed === '' ? null : data.copyrightRenewed === 'true',
+          favorite: false,
+          userTags: [],
+        }),
+      ),
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['pieces'] })
       setPiece(updated)

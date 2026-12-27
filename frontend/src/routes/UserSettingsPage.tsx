@@ -35,6 +35,7 @@ import {
   type UserSettings,
 } from '../api/userSettings'
 import { setThemePreference, useThemePreference, type ThemePreference } from '../lib/theme'
+import { atLeast } from '../lib/minDuration'
 import {
   listPracticeStatuses,
   listUserTags,
@@ -416,7 +417,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
   const [showPassword, setShowPassword] = useState(false)
 
   const mutation = useMutation({
-    mutationFn: () => changePassword(currentPassword, newPassword),
+    mutationFn: () => atLeast(changePassword(currentPassword, newPassword)),
     onSuccess: () => {
       setCurrentPassword('')
       setNewPassword('')
@@ -549,7 +550,7 @@ export function UserSettingsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (target: DeleteTarget) =>
-      deleteUserListItem(target.resource, target.id, mergeTargetId ?? undefined),
+      atLeast(deleteUserListItem(target.resource, target.id, mergeTargetId ?? undefined)),
     onSuccess: (_result, target) => {
       const queryKey = target.resource === 'tags' ? ['user-tags'] : ['practice-statuses']
       void queryClient.invalidateQueries({ queryKey })

@@ -18,6 +18,7 @@ import { ApiError } from '../api/client'
 import { Modal } from './Modal'
 import { Slider } from './Slider'
 import { showAlert } from '../lib/dialogs'
+import { atLeast } from '../lib/minDuration'
 
 // Person Details' own Upload Portrait flow — real build of the
 // PersonDetailsSample.tsx mockup (device upload OR Wikipedia search, then
@@ -223,13 +224,14 @@ export function UploadPortraitModal({
     dragState.current = null
   }
 
+  async function savePortrait() {
+    if (!image || !frameRef.current) throw new Error('No image chosen.')
+    const blob = await renderCropToBlob(image, pan, zoom, frameRef.current)
+    const file = new File([blob], 'portrait.png', { type: 'image/png' })
+    return uploadPersonPortrait(personId, file)
+  }
   const uploadMutation = useMutation({
-    mutationFn: async () => {
-      if (!image || !frameRef.current) throw new Error('No image chosen.')
-      const blob = await renderCropToBlob(image, pan, zoom, frameRef.current)
-      const file = new File([blob], 'portrait.png', { type: 'image/png' })
-      return uploadPersonPortrait(personId, file)
-    },
+    mutationFn: () => atLeast(savePortrait()),
     onSuccess: (updated) => {
       queryClient.setQueryData(['person', personId], updated)
       queryClient.invalidateQueries({ queryKey: ['people'] })

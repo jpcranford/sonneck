@@ -56,6 +56,7 @@ import {
 } from '../api/admin'
 import { confirmAction } from '../lib/dialogs'
 import { counted, nounFor } from '../lib/localeFormat'
+import { atLeast } from '../lib/minDuration'
 
 // Admin Settings — matches /mockup/admin-settings' Option B jump-nav +
 // bordered section cards, wired to the real endpoints: Users/Security/
@@ -242,7 +243,7 @@ function SecurityChangeModal({
     choice === 'none' || (passwordValid && (currentMethod === 'singlepass' || password.length > 0))
 
   const mutation = useMutation({
-    mutationFn: () => setSecurity(choice, password || undefined),
+    mutationFn: () => atLeast(setSecurity(choice, password || undefined)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['auth', 'me'] })
       setPassword('')
@@ -599,7 +600,7 @@ function LookupTablesSection() {
 
   const deleteMutation = useMutation({
     mutationFn: (target: LookupDeleteTarget) =>
-      deleteLookupItem(target.resource, target.id, mergeTargetId ?? undefined),
+      atLeast(deleteLookupItem(target.resource, target.id, mergeTargetId ?? undefined)),
     onSuccess: (_result, target) => {
       const queryKey = target.resource === 'sheet-types' ? ['sheet-types'] : ['instruments']
       void queryClient.invalidateQueries({ queryKey })
@@ -1064,7 +1065,7 @@ function LibraryLocationModal({
   })
 
   const saveMutation = useMutation({
-    mutationFn: () => updateNativeSettings({ libraryPath: candidatePath, moveExisting }),
+    mutationFn: () => atLeast(updateNativeSettings({ libraryPath: candidatePath, moveExisting })),
     onSuccess: (updated) => {
       queryClient.setQueryData(['native-settings'], updated)
       onClose()
@@ -1190,6 +1191,8 @@ function LibrarySettingsSection() {
   })
   const [libraryLocationModalOpen, setLibraryLocationModalOpen] = useState(false)
   const restartMutation = useMutation({ mutationFn: restartNativeApp })
+  // The request answers just before the app closes, so it stays "Restarting…".
+  const restarting = restartMutation.isPending || restartMutation.isSuccess
   const { data: counts } = useQuery({
     queryKey: ['admin', 'library-counts'],
     queryFn: getLibraryCounts,
@@ -1336,10 +1339,10 @@ function LibrarySettingsSection() {
           <button
             type="button"
             onClick={() => restartMutation.mutate()}
-            disabled={restartMutation.isPending}
+            disabled={restarting}
             className="shrink-0 cursor-pointer rounded-md bg-accent-fill px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-fill/90 disabled:opacity-50"
           >
-            {restartMutation.isPending ? 'Restarting…' : 'Restart now'}
+            {restarting ? 'Restarting…' : 'Restart now'}
           </button>
         </div>
       )}

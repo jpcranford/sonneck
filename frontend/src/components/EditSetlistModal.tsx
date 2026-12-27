@@ -45,6 +45,7 @@ import { MarkdownHint } from './MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
 import { shownRange } from '../lib/sheetViewerSpreads'
 import { counted } from '../lib/localeFormat'
+import { atLeast } from '../lib/minDuration'
 
 // Real port of EditSetlistMockup.tsx's own exported EditSetlistModal
 // (Setlists design pass, Phase 10 mockup approved, decision 23's full
@@ -695,66 +696,78 @@ export function EditSetlistModal({
     lastPointerRef.current = null
   }
 
+  // Set the moment a save starts, before the button redraws, and kept until
+  // it fails or the window next opens: another Shift+Enter (a held key
+  // repeats, even while the window closes) would create a second setlist.
+  const busyRef = useRef(false)
+  useEffect(() => {
+    if (open) busyRef.current = false
+  }, [open])
   const createMutation = useMutation({
     mutationFn: () =>
-      createSetlist({
-        name: name.trim(),
-        gigDate: gigDate || null,
-        description: description.trim() || null,
-      }),
+      atLeast(
+        createSetlist({
+          name: name.trim(),
+          gigDate: gigDate || null,
+          description: description.trim() || null,
+        }),
+      ),
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['setlists'] })
       onCreated?.(created)
       onClose()
     },
-    onError: (error) =>
-      showAlert(error instanceof ApiError ? error.message : 'Could not create this setlist.'),
+    onError: (error) => {
+      busyRef.current = false
+      showAlert(error instanceof ApiError ? error.message : 'Could not create this setlist.')
+    },
   })
 
   // Save Setlist: the details, then the Program made to match the draft —
   // entries removed, entries added in this window created (each with its
   // role or custom fields, appended in draft order), and the final order
   // sent if it isn't already the server's.
+  async function saveAll(entries: SetlistEntry[]) {
+    const id = setlistId!
+    const saved =
+      queryClient.getQueryData<SetlistDetail>(['setlist', id])?.entries ??
+      setlistDetail?.entries ??
+      []
+    await updateSetlist(id, {
+      name: name.trim(),
+      gigDate: gigDate || null,
+      description: description.trim() || null,
+      archived: setlistDetail?.archived ?? false,
+    })
+    const keptIds = new Set(entries.filter((e) => e.id > 0).map((e) => e.id))
+    const removed = saved.filter((e) => !keptIds.has(e.id))
+    for (const entry of removed) await removeSetlistEntry(id, entry.id)
+    const realIds = new Map<number, number>()
+    for (const entry of entries) {
+      if (entry.id > 0) continue
+      const body =
+        entry.kind === 'piece'
+          ? { pieceId: entry.piece!.id, role: entry.role, description: entry.description ?? null }
+          : {
+              role: entry.role,
+              customName: entry.customName,
+              customDurationSeconds: entry.customDurationSeconds ?? null,
+              description: entry.description ?? null,
+              customCountsAsMusic: entry.customCountsAsMusic,
+            }
+      const after = await addSetlistEntry(id, body)
+      realIds.set(entry.id, after.entries[after.entries.length - 1].id)
+    }
+    const finalIds = entries.map((e) => (e.id > 0 ? e.id : realIds.get(e.id)!))
+    const serverIds = [
+      ...saved.filter((e) => keptIds.has(e.id)).map((e) => e.id),
+      ...entries.filter((e) => e.id < 0).map((e) => realIds.get(e.id)!),
+    ]
+    if (finalIds.some((v, i) => v !== serverIds[i])) await reorderSetlistEntries(id, finalIds)
+    return getSetlist(id)
+  }
   const saveAllMutation = useMutation({
-    mutationFn: async (entries: SetlistEntry[]) => {
-      const id = setlistId!
-      const saved =
-        queryClient.getQueryData<SetlistDetail>(['setlist', id])?.entries ??
-        setlistDetail?.entries ??
-        []
-      await updateSetlist(id, {
-        name: name.trim(),
-        gigDate: gigDate || null,
-        description: description.trim() || null,
-        archived: setlistDetail?.archived ?? false,
-      })
-      const keptIds = new Set(entries.filter((e) => e.id > 0).map((e) => e.id))
-      const removed = saved.filter((e) => !keptIds.has(e.id))
-      for (const entry of removed) await removeSetlistEntry(id, entry.id)
-      const realIds = new Map<number, number>()
-      for (const entry of entries) {
-        if (entry.id > 0) continue
-        const body =
-          entry.kind === 'piece'
-            ? { pieceId: entry.piece!.id, role: entry.role, description: entry.description ?? null }
-            : {
-                role: entry.role,
-                customName: entry.customName,
-                customDurationSeconds: entry.customDurationSeconds ?? null,
-                description: entry.description ?? null,
-                customCountsAsMusic: entry.customCountsAsMusic,
-              }
-        const after = await addSetlistEntry(id, body)
-        realIds.set(entry.id, after.entries[after.entries.length - 1].id)
-      }
-      const finalIds = entries.map((e) => (e.id > 0 ? e.id : realIds.get(e.id)!))
-      const serverIds = [
-        ...saved.filter((e) => keptIds.has(e.id)).map((e) => e.id),
-        ...entries.filter((e) => e.id < 0).map((e) => realIds.get(e.id)!),
-      ]
-      if (finalIds.some((v, i) => v !== serverIds[i])) await reorderSetlistEntries(id, finalIds)
-      return getSetlist(id)
-    },
+    mutationFn: (entries: SetlistEntry[]) => atLeast(saveAll(entries)),
     onSuccess: (updated) => {
       if (setlistId != null) customEntryDrafts.delete(setlistId)
       applyUpdatedSetlist(updated)
@@ -763,6 +776,7 @@ export function EditSetlistModal({
       onClose()
     },
     onError: (error) => {
+      busyRef.current = false
       showAlert(error instanceof ApiError ? error.message : 'Could not save this setlist.')
       // Part of it may have saved: show the page what the server has now.
       queryClient.invalidateQueries({ queryKey: ['setlist', setlistId] })
@@ -791,8 +805,11 @@ export function EditSetlistModal({
     onClose()
   }
 
+  const saving = createMutation.isPending || saveAllMutation.isPending
+
   function handleSave() {
-    if (!name.trim() || loadingFresh) return
+    if (!open || busyRef.current || !name.trim() || loadingFresh) return
+    busyRef.current = true
     if (mode === 'create') {
       createMutation.mutate()
     } else {
@@ -806,8 +823,6 @@ export function EditSetlistModal({
       saveAllMutation.mutate(toSave)
     }
   }
-
-  const saving = createMutation.isPending || saveAllMutation.isPending
 
   function handleFormKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     // A line break in a description/notes field, never a save.

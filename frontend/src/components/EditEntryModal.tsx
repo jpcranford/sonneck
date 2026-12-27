@@ -11,6 +11,7 @@ import { showAlert } from '../lib/dialogs'
 import { isMultilineField } from '../lib/multilineField'
 import { MarkdownHint } from './MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
+import { atLeast } from '../lib/minDuration'
 
 // Real port of EditEntryMockup.tsx's own exported EditEntryModal (Setlists
 // design pass, Phase 11 mockup approved; this is Phase 15's real build) — a
@@ -95,13 +96,15 @@ export function EditEntryModal({ open, onClose, setlistId, entry }: EditEntryMod
 
   const saveMutation = useMutation({
     mutationFn: () =>
-      updateSetlistEntry(setlistId, entry!.id, {
-        role: countsAsMusic ? role.trim() || null : null,
-        customName: name.trim(),
-        customDurationSeconds: parseDurationInput(duration) ?? null,
-        description: description.trim() || null,
-        customCountsAsMusic: countsAsMusic,
-      }),
+      atLeast(
+        updateSetlistEntry(setlistId, entry!.id, {
+          role: countsAsMusic ? role.trim() || null : null,
+          customName: name.trim(),
+          customDurationSeconds: parseDurationInput(duration) ?? null,
+          description: description.trim() || null,
+          customCountsAsMusic: countsAsMusic,
+        }),
+      ),
     onSuccess: (updated) => {
       queryClient.setQueryData(['setlist', setlistId], updated)
       // The copy-as-text program is cached separately (see EditSetlistModal).
@@ -114,7 +117,7 @@ export function EditEntryModal({ open, onClose, setlistId, entry }: EditEntryMod
   })
 
   function handleSave() {
-    if (!name.trim() || !entry || loadingFresh) return
+    if (!name.trim() || !entry || loadingFresh || saveMutation.isPending) return
     saveMutation.mutate()
   }
 

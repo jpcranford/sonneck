@@ -18,6 +18,7 @@ import { clearWizardDraft, loadWizardDraft, type WizardDraftStep } from '../lib/
 import { isAnyModalOpen, Modal } from './Modal'
 import { isDropToUploadBlocked } from '../lib/dropToUploadBlock'
 import { showAlert } from '../lib/dialogs'
+import { atLeast } from '../lib/minDuration'
 
 // Drag-and-drop upload anywhere in the app (design doc §13; design B,
 // /mockup/drop-to-upload). While a file is dragged over the app, a "Drop
@@ -249,15 +250,16 @@ export function DropToUpload() {
   // Same as the wizard's own Cancel: the draft's uploaded book (it has no
   // pieces yet) is deleted along with the draft, then the dropped book
   // carries on. A book that's already gone just clears the stale draft.
+  async function deleteDraft() {
+    if (!draft) return
+    try {
+      await deleteBook(draft.bookId)
+    } catch (error) {
+      if (!(error instanceof ApiError && error.status === 404)) throw error
+    }
+  }
   const deleteDraftMutation = useMutation({
-    mutationFn: async () => {
-      if (!draft) return
-      try {
-        await deleteBook(draft.bookId)
-      } catch (error) {
-        if (!(error instanceof ApiError && error.status === 404)) throw error
-      }
-    },
+    mutationFn: () => atLeast(deleteDraft()),
     onSuccess: () => {
       clearWizardDraft()
       setDraft(null)

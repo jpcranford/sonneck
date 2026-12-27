@@ -49,6 +49,7 @@ import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted } from '../lib/localeFormat'
+import { atLeast } from '../lib/minDuration'
 
 // The real Person Details page (/people/:id) — composer/arranger overhaul,
 // Stage B. Real build of PersonDetailsSample.tsx (/mockup/person-details,
@@ -521,7 +522,7 @@ export function PersonDetailsPage() {
   })
 
   const splitMutation = useMutation({
-    mutationFn: (names: string[]) => splitPerson(personId, { replacementNames: names }),
+    mutationFn: (names: string[]) => atLeast(splitPerson(personId, { replacementNames: names })),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['people'] })
       queryClient.invalidateQueries({ queryKey: ['person', personId] })

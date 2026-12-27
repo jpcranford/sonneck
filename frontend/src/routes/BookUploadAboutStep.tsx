@@ -32,6 +32,7 @@ import {
 } from '../lib/usRenewalWindow'
 import { TOTAL_WIZARD_STEPS } from './BookUploadWizard'
 import { imslpNumberFromFilename, isDetectedImslpNumber } from '../lib/imslpFromFilename'
+import { atLeast } from '../lib/minDuration'
 import { MarkdownHint } from '../components/MarkdownHint'
 
 // Book Upload Wizard, Screen 3 of 6: "About this book" (design doc §5 step
@@ -334,7 +335,7 @@ export function BookUploadAboutStep({
   ]
 
   const saveMutation = useMutation({
-    mutationFn: (data: FormValues) => updateBook(book.id, formValuesToWriteRequest(data)),
+    mutationFn: (data: FormValues) => atLeast(updateBook(book.id, formValuesToWriteRequest(data))),
     onSuccess: (updated) => onNext(updated),
   })
 

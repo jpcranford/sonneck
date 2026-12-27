@@ -4,6 +4,7 @@ import { Modal } from './Modal'
 import { showAlert } from '../lib/dialogs'
 import { shownRange } from '../lib/sheetViewerSpreads'
 import { plural } from '../lib/localeFormat'
+import { atLeast } from '../lib/minDuration'
 
 // Manage Pages (design B of https://claude.ai/artifact/38ezJE9QQLEA5PtzWXEgjQ,
 // copied on /mockup/piece-details and /mockup/sheet-viewer):
@@ -212,7 +213,7 @@ export function ManagePagesModal({
                 type="button"
                 onClick={() => {
                   setSaving(true)
-                  onSave(start, end)
+                  atLeast(onSave(start, end))
                     .then(onClose)
                     .catch((err: unknown) =>
                       showAlert(

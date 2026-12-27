@@ -6,6 +6,7 @@ import { ApiError } from '../api/client'
 import { login } from '../api/auth'
 import { SonneckWordmark } from '../components/SonneckWordmark'
 import { clearAccountData } from '../lib/clearAccountData'
+import { atLeast } from '../lib/minDuration'
 
 // The small fixed set of ?oidcError= codes handleOIDCCallback
 // (internal/handlers/oidc.go) can redirect back with — mapped to a short,
@@ -63,7 +64,7 @@ export function LoginScreen({
   }, [])
 
   const loginMutation = useMutation({
-    mutationFn: () => login(password),
+    mutationFn: () => atLeast(login(password)),
     onSuccess: () => {
       // Whatever an earlier session left cached (one that expired rather
       // than signing out) goes before the app mounts for this one.

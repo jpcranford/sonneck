@@ -18,6 +18,7 @@ import { ApiError } from '../api/client'
 import { chooseNativeFolder, restartNativeApp, updateNativeSettings } from '../api/native'
 import { completeSetup } from '../api/setup'
 import { SonneckWordmark } from '../components/SonneckWordmark'
+import { atLeast } from '../lib/minDuration'
 
 // First-Time Launch Flow — real build of FirstLaunchMockup.tsx
 // (/mockup/first-launch, kept as a standing design reference) — same
@@ -562,7 +563,7 @@ export function FirstLaunchFlow({ config }: FirstLaunchFlowProps) {
 
   const completeMutation = useMutation({
     mutationFn: (vars: { authMethod: 'none' | 'singlepass'; password?: string }) =>
-      completeSetup(vars.authMethod, vars.password),
+      atLeast(completeSetup(vars.authMethod, vars.password)),
     // Parity with AuthChangeFlow.tsx's own completion step: no automatic
     // ['config'] invalidation here — App.tsx only ever swaps this component
     // out for the real app once DoneStep's own "Continue to Library"/

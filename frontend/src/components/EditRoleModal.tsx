@@ -8,6 +8,7 @@ import type { SetlistEntry } from '../api/types'
 import { Modal } from './Modal'
 import { showAlert } from '../lib/dialogs'
 import { isMultilineField } from '../lib/multilineField'
+import { atLeast } from '../lib/minDuration'
 import { MarkdownHint } from './MarkdownHint'
 
 // A piece entry's Edit Entry modal — its `role` (the small-caps label above
@@ -70,11 +71,13 @@ export function EditRoleModal({ open, onClose, setlistId, entry }: EditRoleModal
   // piece — see repo.UpdateSetlistEntry), so they're the whole body here.
   const saveMutation = useMutation({
     mutationFn: () =>
-      updateSetlistEntry(setlistId, entry!.id, {
-        role: role.trim() || null,
-        description: description.trim() || null,
-        customCountsAsMusic: false,
-      }),
+      atLeast(
+        updateSetlistEntry(setlistId, entry!.id, {
+          role: role.trim() || null,
+          description: description.trim() || null,
+          customCountsAsMusic: false,
+        }),
+      ),
     onSuccess: (updated) => {
       queryClient.setQueryData(['setlist', setlistId], updated)
       // The copy-as-text program is cached separately (see EditSetlistModal).
@@ -87,7 +90,7 @@ export function EditRoleModal({ open, onClose, setlistId, entry }: EditRoleModal
   })
 
   function handleSave() {
-    if (!canSave || !entry || loadingFresh) return
+    if (!canSave || !entry || loadingFresh || saveMutation.isPending) return
     saveMutation.mutate()
   }
 

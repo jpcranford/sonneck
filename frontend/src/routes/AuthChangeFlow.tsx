@@ -10,7 +10,7 @@ import {
 import type { AuthMethod } from '../api/config'
 import { getAuthChangeCandidates, completeAuthChange } from '../api/authChange'
 import { ApiError } from '../api/client'
-import { afterMinDuration } from '../lib/minDuration'
+import { afterMinDuration, atLeast } from '../lib/minDuration'
 import { counted } from '../lib/localeFormat'
 
 // Auth Change flow — matches AuthChangeFlowMockup.tsx (see that file's
@@ -178,10 +178,12 @@ export function AuthChangeFlow({
 
   const completeMutation = useMutation({
     mutationFn: () =>
-      completeAuthChange({
-        password: pending.needsPassword ? password : undefined,
-        keepUserId: keptAdmin?.id ?? undefined,
-      }),
+      atLeast(
+        completeAuthChange({
+          password: pending.needsPassword ? password : undefined,
+          keepUserId: keptAdmin?.id ?? undefined,
+        }),
+      ),
   })
 
   function goNext() {

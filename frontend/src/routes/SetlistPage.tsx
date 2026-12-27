@@ -70,6 +70,7 @@ import { useToday } from '../hooks/useToday'
 import { confirmRemoveCustomEntry, confirmRemovePieceEntry } from '../lib/confirmRemoveEntry'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted, nounFor } from '../lib/localeFormat'
+import { atLeast } from '../lib/minDuration'
 
 // The real Setlist Details page (§13) — built against SetlistDetailsMockup.tsx
 // (the approved Phase 6 mockup, incl. its own Round 1-10 polish and the
@@ -430,32 +431,33 @@ export function SetlistPage() {
   // it in order (sequential awaits — addSetlistEntry always appends at the
   // end, so this is what keeps the copy's own sort_order matching the
   // original's).
-  const duplicateMutation = useMutation({
-    mutationFn: async () => {
-      const created = await createSetlist({
-        name: duplicateTitle.trim() || `${setlist!.name} (Copy)`,
-        gigDate: duplicateGigDate || null,
-        description: setlist!.description,
-      })
-      for (const entry of setlist!.entries) {
-        if (entry.kind === 'piece' && entry.piece) {
-          await addSetlistEntry(created.id, {
-            pieceId: entry.piece.id,
-            role: entry.role,
-            description: entry.description ?? null,
-          })
-        } else {
-          await addSetlistEntry(created.id, {
-            customName: entry.customName,
-            customDurationSeconds: entry.customDurationSeconds ?? null,
-            description: entry.description ?? null,
-            customCountsAsMusic: entry.customCountsAsMusic,
-            role: entry.role,
-          })
-        }
+  async function duplicate() {
+    const created = await createSetlist({
+      name: duplicateTitle.trim() || `${setlist!.name} (Copy)`,
+      gigDate: duplicateGigDate || null,
+      description: setlist!.description,
+    })
+    for (const entry of setlist!.entries) {
+      if (entry.kind === 'piece' && entry.piece) {
+        await addSetlistEntry(created.id, {
+          pieceId: entry.piece.id,
+          role: entry.role,
+          description: entry.description ?? null,
+        })
+      } else {
+        await addSetlistEntry(created.id, {
+          customName: entry.customName,
+          customDurationSeconds: entry.customDurationSeconds ?? null,
+          description: entry.description ?? null,
+          customCountsAsMusic: entry.customCountsAsMusic,
+          role: entry.role,
+        })
       }
-      return created
-    },
+    }
+    return created
+  }
+  const duplicateMutation = useMutation({
+    mutationFn: () => atLeast(duplicate()),
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ['setlists'] })
       // React Router reuses this component instance across a /setlists/:id
