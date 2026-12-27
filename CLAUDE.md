@@ -23,7 +23,10 @@ Standing process rules, independent of any one feature — a new contributor poi
 - **A third-party API or scraping approach gets a live verification pass before an implementation is designed around it.** Official docs can be incomplete or actively misleading about the real access mechanism (see IMSLP live autofill's own section below for a concrete case) — spend a research pass making real requests against real data first. This includes re-checking whether a specific already-resolved context actually removes an ambiguity a docs-only reading would assume still applies.
 
 ## Database migrations
-Tool: **goose**. Every schema change is a migration file, checked into the repo, never a hand-edited change to an existing migration.
+Tool: **goose**. Every schema change is a migration file, checked into the repo, never a hand-edited change to an existing migration's SQL.
+- A library that has already run a migration never runs it again, so changed SQL would leave old and new libraries different.
+- **Its comments can be corrected**: goose tracks only each migration's number, not what the file says.
+- Never touch a `-- +goose` line: it looks like a comment but is an instruction (`NO TRANSACTION` in `00025` is what lets its foreign-key bracket work).
 
 Deliberate deviations from the design doc's original schema:
 - **`Piece.key` is many-to-many** (`Piece.keys`, migration `00008`), not the single `key` tag/FK column §3 specifies — a piece that modulates, or a medley, can legitimately need more than one. `piece_keys` uses `PRIMARY KEY (piece_id, position)` (migration `00012`), not `(piece_id, key_id)`, so the same key can legitimately repeat (e.g. a modulation back to an earlier key). Keys remain explicitly *not* book-inheritable — this is about single- vs. multi-valued, not inheritance.

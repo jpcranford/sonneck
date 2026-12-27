@@ -247,7 +247,7 @@ To test `docker-compose.yml` itself against a local build rather than the publis
 
 ## Database migrations
 
-Every schema change is a new [`goose`](https://github.com/pressly/goose) migration file under `internal/db/migrations/`, numbered sequentially — never a hand-edit of an existing migration, even one you just wrote and haven't shipped anywhere. Create one with:
+Every schema change is a new [`goose`](https://github.com/pressly/goose) migration file under `internal/db/migrations/`, numbered sequentially — never a hand-edit of an existing migration's SQL, even one you just wrote and haven't shipped anywhere. (Correcting its comments is fine, but not its `-- +goose` lines, which are instructions to goose.) Create one with:
 
 ```sh
 go run github.com/pressly/goose/v3/cmd/goose@latest \

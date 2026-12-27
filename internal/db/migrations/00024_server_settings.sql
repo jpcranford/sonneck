@@ -1,13 +1,12 @@
 -- +goose Up
--- Multi-user support, first-time launch flow (Phase 3 of the plan in
--- memory project_multiuser_build.md) — the minimal slice of the full
--- planned multi-user schema this phase actually needs: somewhere to
--- persist which security mode the operator picked and the one local admin
--- account's password, if singlepass is chosen. The rest of that plan's
--- schema (user_permissions, sessions, piece_favorites/
--- piece_practice_status/piece_user_notes, user_tags.owner_user_id,
--- user_settings) is deliberately NOT part of this migration — that's real
--- multi-user enforcement, scoped to a later "Backend changes" phase.
+-- Multi-user support, first-time launch flow — the minimal slice of the
+-- multi-user schema that flow actually needs: somewhere to persist which
+-- security mode the operator picked and the one local admin account's
+-- password, if singlepass is chosen. The rest of the schema
+-- (user_permissions, sessions, piece_favorites/piece_practice_status/
+-- piece_user_notes, user_tags.owner_user_id, user_settings) is
+-- deliberately NOT part of this migration — that's real multi-user
+-- enforcement, added in migration 00025.
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     display_name TEXT NOT NULL,

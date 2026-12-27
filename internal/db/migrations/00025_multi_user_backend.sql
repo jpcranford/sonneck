@@ -7,15 +7,14 @@
 -- toggle itself is non-negotiable. Applies to both Up and Down.
 
 -- +goose Up
--- Multi-user support, Phase 10 of the plan (memory project_multiuser_build.md,
--- precious-kindling-pretzel.md's "Data model" section) — real per-user data
--- scoping and permissions. Builds on migration 00024's users/server_settings
--- (Phase 3), which deliberately left all of this for later. No OIDC yet
--- (Phase 14) — oidc_subject and the rest of the OIDC-specific surface are
--- added when that phase actually wires up login, not pre-built here.
+-- Multi-user support — real per-user data scoping and permissions. Builds
+-- on migration 00024's users/server_settings, which deliberately left all
+-- of this for later. No OIDC yet — oidc_subject and the rest of the
+-- OIDC-specific surface are added when login is actually wired up
+-- (migration 00027), not pre-built here.
 --
 -- IMPORTANT — DROP TABLE + foreign_keys(1) + ON DELETE CASCADE gotcha
--- (found the hard way, 2026-09-08, memory feedback_migration_fk_cascade_wipe.md):
+-- (found the hard way, 2026-09-08):
 -- internal/db/db.go sets `_pragma=foreign_keys(1)` on every connection.
 -- With that pragma on, SQLite's DROP TABLE performs an implicit DELETE FROM
 -- every row of the table being dropped before removing it — and that
@@ -30,8 +29,7 @@
 -- piece_arrangers, piece_keys, piece_instruments, piece_user_tags, plus
 -- this same migration's own freshly-backfilled piece_favorites/
 -- piece_practice_status/piece_user_notes. It did exactly that against the
--- real dev library the first time this migration shipped — see memory
--- project_multiuser_build.md's recovery section for the incident. Fix:
+-- real dev library the first time this migration shipped. Fix:
 -- bracket each rebuild's DROP TABLE in PRAGMA foreign_keys = OFF / ON,
 -- which requires the NO TRANSACTION directive above.
 
@@ -75,9 +73,7 @@ SELECT 1, id FROM pieces WHERE favorite = 1;
 
 -- Practice Status became a real, per-user-renameable/creatable lookup
 -- (same shape as user_tags) rather than a fixed enum, per direct feedback
--- during the Phase 8 mockup — see precious-kindling-pretzel.md's Data
--- model section for the plain CHECK-enum design this replaces (kept there,
--- commented, for the historical record).
+-- on its mockup.
 CREATE TABLE practice_statuses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     owner_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -135,18 +131,14 @@ PRAGMA foreign_keys = ON;
 
 -- Structured, admin-screen-visible user settings — a small fixed set, one
 -- column each. The silent per-page grid/list view-mode memory is
--- deliberately NOT here (frontend localStorage, per device, per the plan's
--- own "Frontend surfaces" section).
+-- deliberately NOT here (frontend localStorage, per device).
 CREATE TABLE user_settings (
     user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     show_books_in_sidebar INTEGER NOT NULL DEFAULT 1,
     theme_preference TEXT NOT NULL DEFAULT 'system' CHECK (theme_preference IN ('light', 'dark', 'system')),
     -- 'infinite' default confirmed correct 2026-09-08 against the real,
     -- already-shipped PieceBrowseView.tsx (useInfiniteQuery + an
-    -- IntersectionObserver sentinel, unconditionally) — see
-    -- precious-kindling-pretzel.md's Data model section for the audit that
-    -- caught the original draft defaulting this to 'paginated', which was
-    -- simply wrong.
+    -- IntersectionObserver sentinel, unconditionally).
     content_view_mode TEXT NOT NULL DEFAULT 'infinite' CHECK (content_view_mode IN ('paginated', 'infinite'))
 );
 INSERT INTO user_settings (user_id) VALUES (1);

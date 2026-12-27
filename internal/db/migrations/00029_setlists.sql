@@ -1,6 +1,5 @@
 -- +goose Up
--- Setlists (design doc §13, precious-kindling-pretzel.md's own "Data
--- model" section) — the first and only real consumer of the `create`
+-- Setlists (design doc §13) — the first and only real consumer of the `create`
 -- permission (migration 00025), which has sat reserved-but-unused since
 -- multi-user support shipped. Pure CREATE TABLE, nothing to rebuild — no
 -- NO TRANSACTION / PRAGMA foreign_keys bracket needed (that gotcha, see
@@ -24,11 +23,11 @@ CREATE TABLE setlists (
 
 -- "setlist_entries," not "setlist_pieces" — an entry is either a real
 -- piece reference or a freeform custom row (announcements, an offering,
--- walk-in music — decision 5). Exactly one of piece_id/custom_name is set,
+-- walk-in music). Exactly one of piece_id/custom_name is set,
 -- enforced by the CHECK below rather than trusted to application code
 -- alone. A surrogate `id` PK (not a composite key on piece_id) is what
 -- lets the same piece repeat within one setlist (a reprised
--- piece/encore — decision 4) and, since piece_id carries no uniqueness
+-- piece/encore) and, since piece_id carries no uniqueness
 -- constraint of its own, what lets one piece belong to any number of
 -- different setlists at once too.
 CREATE TABLE setlist_entries (

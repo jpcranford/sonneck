@@ -1,9 +1,8 @@
 -- +goose Up
--- Composer/arranger overhaul (Phases 1-5 approved, this is the real build):
+-- Composer/arranger overhaul:
 -- Piece.composer/arranger and Book.composer/arranger move from plain
 -- strings to an ordered many-to-many relationship to a new Person entity —
--- see CLAUDE.md's own "People / Composer & Arranger" section and memory
--- project_people_composer_overhaul.md for the full design history.
+-- see CLAUDE.md's own "People / Composer & Arranger" section.
 --
 -- Additive only. pieces.composer/arranger and books.composer/arranger are
 -- deliberately NOT dropped here — they stay in place, unused by application

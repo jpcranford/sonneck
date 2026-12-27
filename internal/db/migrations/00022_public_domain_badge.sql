@@ -1,6 +1,6 @@
 -- +goose Up
--- Public Domain Badge feature (design doc §13) — see the design artifact
--- (memory project_public_domain_badge.md has the URL) for the full spec.
+-- Public Domain Badge feature (design doc §13) — see CLAUDE.md's own
+-- "Public domain badge" section.
 
 -- Book.yearWritten is renamed to yearPublished: same column, same
 -- inheritance behavior (still settable in Edit Book, still inherited by
