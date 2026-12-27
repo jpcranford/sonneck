@@ -5287,10 +5287,12 @@ function SheetViewer({
   )
 
   // Practiced today (Track practice on, User Settings): time on a piece
-  // adds up while it shows, across visits in the session; once its last
-  // page has been reached too, it's marked — unless it already has a mark
-  // for today, practiced or explicitly unmarked. A setlist session records
-  // it too, just without showing marks.
+  // adds up while it shows, across visits in the session; past PRACTICED_MS
+  // it's marked — unless it already has a mark for today, practiced or
+  // explicitly unmarked. A setlist session records it too, just without
+  // showing marks. Preparing its pages isn't practicing, so the time stops
+  // while Manage Pages, Trim margins or Even out pages is open.
+  const prepToolOpen = preparing || managePagesOpen
   const day = useToday()
   const tracking = settings?.trackPractice !== false
   const { data: practicedToday } = useQuery({
@@ -5304,7 +5306,7 @@ function SheetViewer({
     if (practicedToday?.practiced != null) trackState.current.marked = true
   })
   useEffect(() => {
-    if (pieceId === null) return
+    if (pieceId === null || prepToolOpen) return
     const { spentOn, addSpent } = session.shared
     const state = trackState.current
     state.since = Date.now()
@@ -5330,7 +5332,7 @@ function SheetViewer({
       window.clearInterval(t)
       addSpent(pieceId, Date.now() - state.since)
     }
-  }, [pieceId, day, queryClient, session.shared])
+  }, [pieceId, prepToolOpen, day, queryClient, session.shared])
 
   // The next piece in the queue loads ahead from this piece's last pages,
   // so moving on to it shows its first page at once.

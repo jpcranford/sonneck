@@ -1988,8 +1988,9 @@ export function SheetViewerMockup() {
 
   // Practiced today: time on each piece adds up while it's showing; past
   // PRACTICED_MS, it's marked.
-  // A custom entry isn't a piece: nothing to mark.
-  const viewId = customKey ? null : activeId
+  // A custom entry isn't a piece: nothing to mark. Nor does preparing a
+  // piece's pages count: the time stops while one of those tools is open.
+  const viewId = customKey || preparing || managePagesOpen ? null : activeId
   const spent = useRef(new Map<number, number>())
   const viewing = useRef<{ id: number | null; since: number }>({ id: null, since: 0 })
   const threshold = useRef(PRACTICED_MS)
