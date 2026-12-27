@@ -59,7 +59,7 @@ A small badge shows whether a piece is Public Domain, Likely Public Domain, Poss
 ### The Sheet Viewer
 Hit Play and the piece fills the screen.
 
-- **Turn pages** with a tap, a swipe, the keyboard, or a page turner pedal. An accidental double press is ignored.
+- **Turn pages** with a tap, a swipe, the keyboard, or a page turner pedal (any that pairs like a keyboard). An accidental double press is ignored.
 - **See more at once.** A big enough screen shows two or more pages, turning a spread at a time or sliding along one page at a time. You can keep pages that belong together on the same screen.
 - **Play a whole list.** Run through your Practice List or a setlist without stopping. The next piece follows the last page.
 - **The screen stays awake** while you play.

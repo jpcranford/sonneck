@@ -43,7 +43,8 @@ Sonneck is a bookshelf for your sheet music, whether you have public domain clas
   </picture>
 </p>
 
-- **Play from any screen.** Hit Play and the piece goes full screen. Turn pages with a tap, a swipe, or a page turner pedal, and see two or more at once if there's room.
+- **Play from any screen.** Hit Play and the piece goes full screen. Turn pages with a tap or a swipe, and see two or more at once if there's room.
+- **Keep your hands on your instrument.** Page turner pedals work with nothing to set up in Sonneck. If yours pairs like a keyboard, as most Bluetooth ones do, just start playing.
 - **Mark it up.** Pen, highlighter, and text in six colors, saved to your account so they're there on every device.
 - **Rescue a bad scan.** Trim the margins, straighten crooked pages, or turn up the contrast on a faded one. Your PDF never changes.
 - **Practice with everything at hand.** There's a clock, your own notes, and a metronome that can silence any beat for gap practice.
