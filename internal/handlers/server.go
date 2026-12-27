@@ -45,9 +45,8 @@ type Server struct {
 	// build's identity (no GitHub lookup needed); see version.go.
 	BuildVersion    string
 	releaseIdentity *releaseIdentity
-	// BuildTarget — "docker" (default) or "native", ldflags-injected
-	// exactly like BuildSHA/BuildDate (project_wails_native_app_investigation
-	// memory's Phase 3) — GET /api/config's own signal for every
+	// BuildTarget — "docker" (default) or "native", ldflags-injected exactly
+	// like BuildSHA/BuildDate — GET /api/config's own signal for every
 	// native-only frontend branch.
 	BuildTarget string
 

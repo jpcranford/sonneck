@@ -3,16 +3,15 @@
 // per custom (non-piece) entry, and a colophon, concatenated with each
 // piece entry's own real PDF pages into one merged document.
 //
-// The four generated page types are drawn via codeberg.org/go-pdf/fpdf
-// (the maintained continuation of the archived jung-kurt/gofpdf). Merging
-// those generated pages with each piece's own real PDF file is done via
-// poppler's pdfunite (internal/pdf.Merge), not an in-process PDF-import
-// library — an earlier version used fpdf's own contrib/gofpdi sub-package
-// to import a piece's pages directly, and that panicked on an entirely
-// ordinary real-world PDF (see CLAUDE.md > Setlists and this project's
-// plan file for the full story); pdfunite handles real-world files far
-// more robustly and, since poppler-utils is already a dependency this app
-// bundles everywhere, cost nothing new to add.
+// The four generated page types are drawn via codeberg.org/go-pdf/fpdf (the
+// maintained continuation of the archived jung-kurt/gofpdf). Merging those
+// generated pages with each piece's own real PDF file is done via poppler's
+// pdfunite (internal/pdf.Merge), not an in-process PDF-import library — an
+// earlier version used fpdf's own contrib/gofpdi sub-package to import a
+// piece's pages directly, and that panicked on an entirely ordinary
+// real-world PDF (see CLAUDE.md > Setlists); pdfunite handles real-world
+// files far more robustly and, since poppler-utils is already a dependency
+// this app bundles everywhere, cost nothing new to add.
 package setlistpdf
 
 import "github.com/jpcranford/sonneck/internal/setlistduration"

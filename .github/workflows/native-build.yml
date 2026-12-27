@@ -1,8 +1,7 @@
 name: Native Release
 
 # Builds Sonneck's native macOS/Windows apps and publishes them as GitHub
-# Release assets (project_wails_native_app_investigation memory, Phases
-# 6-8). Only ever runs on a real `release` event (types: [released,
+# Release assets. Only ever runs on a real `release` event (types: [released,
 # prereleased]) or a manual workflow_dispatch — there's no separate
 # push-triggered validation tier the way docker-publish.yml has, since a
 # native build's full pipeline (poppler bundling, codesigning, NSIS
@@ -13,14 +12,14 @@ name: Native Release
 # a file, so "publish" is just "upload it to the release" (`gh release
 # upload`), no separate merge/nightly/sync-latest jobs needed.
 #
-# Every step below reuses a recipe already empirically proven for real in
-# this project's own investigation, not a fresh guess:
-#   - macOS poppler bundling (Homebrew + dylibbundler) — re-verified this
-#     phase against a real .app bundle with a fully stripped PATH (zero
+# Every step below reuses a recipe already proven for real, not a fresh
+# guess:
+#   - macOS poppler bundling (Homebrew + dylibbundler) — verified against
+#     a real .app bundle with a fully stripped PATH (zero
 #     Homebrew reachable) uploading a real PDF through the actual
 #     POST /api/books endpoint and getting a real pageCount back.
 #   - Windows poppler bundling (oschwartz10612/poppler-windows) — verified
-#     for real on an actual windows-latest runner (Phase 2).
+#     for real on an actual windows-latest runner.
 #   - `wails build` itself needs no manual -tags desktop,production (the
 #     CLI injects them) but DOES still need CGO_LDFLAGS="-framework
 #     UniformTypeIdentifiers" on macOS even through the official CLI —
@@ -102,7 +101,7 @@ jobs:
       # compile time, and that directory's checked-in content is
       # deliberately just a placeholder index.html (internal/webui/webui.go's
       # own doc comment). Missing this copy step is a real bug this
-      # workflow shipped with since Phase 6 — every prior verification
+      # workflow first shipped with — every earlier verification
       # pass only ever hit the JSON API directly (curl against
       # /api/native/settings etc.), never actually loaded the page in a
       # browser, so a built app silently served the placeholder's own
@@ -123,10 +122,10 @@ jobs:
       # (e.g. "0.5" or "0.5.1" — CLAUDE.md's own confirmed bare-number
       # convention, never "v"-prefixed) padded out to the strict X.X.X
       # NSIS/Info.plist both require (project.nsi's own template appends
-      # one more ".0" on top of this to make X.X.X.X — Phase 6's own
-      # "invalid VIFileVersion format" bug came from skipping this exact
-      # normalization). Falls back to the same "0.0.1" placeholder Phase 6
-      # already used when there's no release tag at all — a manual
+      # one more ".0" on top of this to make X.X.X.X — an
+      # "invalid VIFileVersion format" failure came from skipping this exact
+      # normalization). Falls back to a "0.0.1" placeholder when there's no
+      # release tag at all — a manual
       # workflow_dispatch run, the only other way this workflow triggers.
       #
       # A 0.7-beta release tag hit a second, distinct version of that bug
@@ -159,14 +158,14 @@ jobs:
           jq --arg v "$VERSION" '.info.productVersion = $v' cmd/sonneck-desktop/wails.json > /tmp/wails.json.tmp
           mv /tmp/wails.json.tmp cmd/sonneck-desktop/wails.json
 
-      # Proven recipe (Phase 1, re-verified Phase 6): binaries land in
+      # Proven recipe: binaries land in
       # bin/, their dylibs in a *sibling* libs/ folder — dylibbundler's
       # binaries reference "@executable_path/../libs/" as their own baked-
       # in rpath regardless of whatever name is passed to -d, so the
       # destination folder MUST be named "libs" (not "lib") or this
       # silently produces binaries that fail to load their own
       # dependencies at runtime. Confirmed by actually renaming it wrong
-      # once during this phase's own testing and watching it matter.
+      # once in testing and watching it matter.
       - name: Bundle poppler-utils (macOS)
         run: |
           brew install poppler dylibbundler
@@ -259,8 +258,7 @@ jobs:
           curl -sf http://127.0.0.1:26163/healthz
 
           # Real regression guard for a real bug this workflow shipped
-          # with undetected through Phases 6-8 (project_wails_native_app_
-          # investigation memory): every check here used to hit only the
+          # with undetected at first: every check here used to hit only the
           # JSON API, so a build silently embedding internal/webui/dist's
           # own committed placeholder (instead of the real frontend)
           # passed clean every single time — "the backend works" and "the
@@ -410,7 +408,7 @@ jobs:
           $nsiContent = $nsiContent -replace 'VIFileVersion\s+"\$\{INFO_PRODUCTVERSION\}\.0"', "VIFileVersion    `"${NsisVersion}.0`""
           Set-Content -Path $nsiPath -Value $nsiContent
 
-      # Real, previously-run recipe (Phase 2's own windows-latest CI spike)
+      # Real, previously-run recipe (checked on a windows-latest runner)
       # — the release zip ships every .exe with its .dll dependencies flat
       # in one folder, no separate bin/libs split the way dylibbundler's
       # macOS output needs. Staged directly at the final build/bin/poppler

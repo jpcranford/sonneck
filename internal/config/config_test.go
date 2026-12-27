@@ -47,8 +47,7 @@ func TestLoad_DefaultsWhenUnset(t *testing.T) {
 
 	// Port's default is GOOS-aware (internal/config.defaultPort) —
 	// "8080" on Linux (Docker convention), "26163" (middle C's frequency)
-	// on darwin/windows — project_wails_native_app_investigation memory's
-	// Phase 3 addendum, locked 2026-09-11.
+	// on darwin/windows.
 	wantPort := "8080"
 	if runtime.GOOS != "linux" {
 		wantPort = "26163"

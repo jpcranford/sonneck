@@ -17,13 +17,11 @@ import (
 )
 
 // toolPath resolves a poppler-utils tool name against an optional binDir.
-// binDir == "" (Docker/dev's only mode today — nothing sets
-// config.Config.PDFBinDir yet) keeps today's PATH-resolved behavior
-// unchanged, via a bare command name. A non-empty binDir is native-only
-// (project_wails_native_app_investigation memory's Phase 3/6) — a native
-// build bundles its own poppler binaries rather than relying on a system
-// PATH, since there's no `apt-get install` equivalent for an end user's
-// machine. Windows binaries carry the .exe suffix; macOS/Linux don't.
+// binDir == "" (Docker and local development) finds the tool on PATH, via a
+// bare command name. A non-empty binDir (config.Config.PDFBinDir) is the
+// desktop app's: it bundles its own poppler binaries rather than relying on
+// a system PATH, since there's no `apt-get install` equivalent for an end
+// user's machine. Windows binaries carry the .exe suffix; macOS/Linux don't.
 func toolPath(binDir, name string) string {
 	if binDir == "" {
 		return name

@@ -144,9 +144,8 @@ jobs:
         with:
           ref: ${{ github.event_name == 'schedule' && steps.resolve.outputs.sha || github.sha }}
 
-      # Backs Admin Settings' Version section (memory
-      # project_multiuser_build.md's Phase 13 section) — sha mirrors the
-      # exact same ref the checkout step above just used (never a bare
+      # Backs Admin Settings' Version section
+      # (internal/handlers/version.go) — sha mirrors the exact same ref the checkout step above just used (never a bare
       # github.sha; the nightly build must report the commit it actually
       # checked out, not necessarily HEAD), so the injected identity always
       # matches what's really running in the image.

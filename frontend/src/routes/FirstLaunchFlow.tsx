@@ -26,21 +26,20 @@ import { atLeast } from '../lib/minDuration'
 // If the two ever look different, that's either a bug or a change that
 // needs porting to both.
 //
-// FolderStep's native branch (Phase 7) is one deliberate expansion beyond
-// the mockup, which only ever previews it with fixture paths: picking a
-// folder here doesn't just update local state — DATA_DIR is resolved once
-// at process start (internal/config.Load, before db.Open), so a changed
-// library path genuinely can't take effect without a real restart. Picking
-// a *different* folder than the one currently in use (config.dataDir)
-// persists it (PATCH /api/native/settings — no moveExisting, always
-// point-only here, since there's nothing to move yet on a first launch —
-// see the Library location card's own comment in AdminPage.tsx for the
-// "move existing" case that only makes sense post-setup) and immediately
-// restarts, skipping the rest of this wizard entirely: the new process
-// naturally lands back on a fresh Welcome screen if the chosen folder has
-// no completed setup of its own, or straight into the real app if it does
-// (the mockup's own "Choose an empty folder, or one that already has a
-// Sonneck library in it" copy already describes exactly this).
+// FolderStep's native branch is one deliberate expansion beyond the mockup,
+// which only ever previews it with fixture paths: picking a folder here doesn't
+// just update local state — DATA_DIR is resolved once at process start
+// (internal/config.Load, before db.Open), so a changed library path genuinely
+// can't take effect without a real restart. Picking a *different* folder than
+// the one currently in use (config.dataDir) persists it (PATCH
+// /api/native/settings — no moveExisting, always point-only here, since there's
+// nothing to move yet on a first launch — see the Library location card's own
+// comment in AdminPage.tsx for the "move existing" case that only makes sense
+// post-setup) and immediately restarts, skipping the rest of this wizard
+// entirely: the new process naturally lands back on a fresh Welcome screen if
+// the chosen folder has no completed setup of its own, or straight into the
+// real app if it does (the mockup's own "Choose an empty folder, or one that
+// already has a Sonneck library in it" copy already describes exactly this).
 //
 // App.tsx renders this in place of the real app for as long as
 // config.firstLaunchCompleted is false, and passes down the same

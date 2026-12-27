@@ -96,8 +96,7 @@ Section
 
     !insertmacro wails.files
 
-    ; Bundled poppler-utils (project_wails_native_app_investigation memory's
-    ; Phase 6) — internal/pdf needs pdfinfo/pdftoppm/pdftocairo, and there's
+    ; Bundled poppler-utils — internal/pdf needs pdfinfo/pdftoppm/pdftocairo, and there's
     ; no system-wide install to rely on for a real end user's machine.
     ; resolvePopplerBinDir (cmd/sonneck-desktop/main.go) looks for these
     ; directly alongside the installed executable, in a "poppler" folder —

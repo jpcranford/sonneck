@@ -20,8 +20,8 @@ RUN npm run build
 
 # ---- Stage 2: backend ----
 FROM golang:1.26-bookworm AS backend-builder
-# BUILD_SHA/BUILD_DATE back Admin Settings' Version section (memory
-# project_multiuser_build.md's Phase 13 section) — the workflow that builds
+# BUILD_SHA/BUILD_DATE back Admin Settings' Version section
+# (internal/handlers/version.go) — the workflow that builds
 # this image passes the real commit SHA/date it actually checked out;
 # defaults here only ever apply to a manual `docker build` with no
 # --build-arg, which cmd/sonneck/main.go's own buildSHA="dev" default

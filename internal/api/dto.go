@@ -633,11 +633,10 @@ type ConfigResponse struct {
 	AuthMethodSetByEnv   bool    `json:"authMethodSetByEnv"`
 	FirstLaunchCompleted bool    `json:"firstLaunchCompleted"`
 	DataDir              *string `json:"dataDir,omitempty"`
-	// BuildTarget — "docker" or "native", ldflags-injected at build time
-	// exactly like BuildSHA/BuildDate (project_wails_native_app_investigation
-	// memory's Phase 3, locked 2026-09-11) — the one signal every
-	// native-only UI branch (First Launch's real folder picker, Admin
-	// Settings' Share on Network / reset-library-location) gates on.
+	// BuildTarget — "docker" or "native", ldflags-injected at build time exactly
+	// like BuildSHA/BuildDate — the one signal every native-only UI branch
+	// (First Launch's real folder picker, Admin Settings' Share on Network /
+	// reset-library-location) gates on.
 	BuildTarget string `json:"buildTarget"`
 	// OIDCProviderName — only meaningful when AuthMethod is
 	// "oidc"; drives LoginScreen.tsx's "Sign in with {name}" button text.
@@ -889,19 +888,18 @@ func BuildAuthMeResponse(user *models.User, authMethod string) (*AuthMeResponse,
 }
 
 // NativeSettingsResponse backs Admin Settings' "Share on Network"/"Library
-// location" cards on a native build only (project_wails_native_app_
-// investigation memory's Phase 7) — GET 404s outright on Docker
+// location" cards on a native build only — GET 404s outright on Docker
 // (BuildTarget != "native"), since none of this is meaningful there.
 //
 // ShareOnNetwork/LibraryPath are the *persisted* choice (nativeconfig.json,
 // what a restart will apply); AppliedShareOnNetwork/AppliedLibraryPath are
 // what this running process actually booted with — a real restart is the
-// only thing that ever moves the Applied* pair, mirroring the already-
-// locked "restart required, not live-rebind" decision (Phase 4). The
-// frontend diffs the two pairs itself to render the same restart-pending
-// banner/status-pill honesty the approved mockup already built.
-// PendingLibraryPath is non-empty exactly when a library-location change
-// is waiting on a restart to actually move/repoint (nil once applied).
+// only thing that ever moves the Applied* pair, since neither can change
+// while the app runs. The frontend diffs the two pairs itself to render the
+// same restart-pending banner/status-pill honesty the approved mockup
+// already built. PendingLibraryPath is non-empty exactly when a
+// library-location change is waiting on a restart to actually move/repoint
+// (nil once applied).
 type NativeSettingsResponse struct {
 	ShareOnNetwork        bool     `json:"shareOnNetwork"`
 	AppliedShareOnNetwork bool     `json:"appliedShareOnNetwork"`
@@ -915,11 +913,10 @@ type NativeSettingsResponse struct {
 // usual full-replace PATCH convention) — Share on Network and Library
 // location are two independent controls on the page that never submit
 // together, and Share on Network specifically must persist on every single
-// toggle click regardless of whether Library location has ever been
-// touched (Phase 4's locked design: persisting is decoupled from
-// applying). LibraryPath/MoveExisting only take effect together — setting
-// LibraryPath without MoveExisting means "just point there," matching the
-// approved mockup's own two-choice modal.
+// toggle click regardless of whether Library location has ever been touched
+// (persisting is decoupled from applying). LibraryPath/MoveExisting only
+// take effect together — setting LibraryPath without MoveExisting means
+// "just point there," matching the approved mockup's own two-choice modal.
 type UpdateNativeSettingsRequest struct {
 	ShareOnNetwork *bool   `json:"shareOnNetwork,omitempty"`
 	LibraryPath    *string `json:"libraryPath,omitempty"`

@@ -836,14 +836,12 @@ function VersionSection() {
 
 // QRCodeCanvas draws a real, genuinely-encoded QR code entirely client-side
 // (the `qrcode` package's browser build, canvas output) — never a remote
-// QR-generation API, per the locked design-Artifact decision
-// (project_wails_native_app_investigation memory's Phase 4): sending a
-// user's own LAN address to a third party just to render a code for
-// something that only ever needs to work on that LAN is both a real
-// privacy leak and a pointless internet dependency for a local-network
+// QR-generation API: sending a user's own LAN address to a third party just to
+// render a code for something that only ever needs to work on that LAN is both
+// a real privacy leak and a pointless internet dependency for a local-network
 // feature. Fixed white background regardless of theme (CLAUDE.md's own
-// documented exception for this control) — a QR code needs real
-// dark-on-light contrast to stay scannable.
+// documented exception for this control) — a QR code needs real dark-on-light
+// contrast to stay scannable.
 function QRCodeCanvas({ value, size }: { value: string; size: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   useEffect(() => {
@@ -857,15 +855,14 @@ function QRCodeCanvas({ value, size }: { value: string; size: number }) {
   return <canvas ref={canvasRef} width={size} height={size} className="block" />
 }
 
-// ShareOnNetworkSection is a real build of the approved design Artifact's
-// Option C (project_wails_native_app_investigation memory's Phase 4) —
-// status pill in the header, restart-required toggle, primary LAN address
-// + real QR code once live. shareOnNetwork/libraryPath are the persisted
-// choice (what a restart will apply); appliedShareOnNetwork is what this
-// running process actually booted with — only a real restart
-// (handleRestartNow, POST /api/native/restart) ever moves the latter, so
-// the status pill and address/QR panel both track *applied*, never the
-// pending toggle value, exactly like the mockup's own locked reasoning.
+// ShareOnNetworkSection (option C of a side-by-side) — status pill in the
+// header, restart-required toggle, primary LAN address + real QR code once
+// live. shareOnNetwork/libraryPath are the persisted choice (what a restart
+// will apply); appliedShareOnNetwork is what this running process actually
+// booted with — only a real restart (handleRestartNow, POST
+// /api/native/restart) ever moves the latter, so the status pill and address/QR
+// panel both track *applied*, never the pending toggle value, exactly like the
+// mockup's own locked reasoning.
 function ShareOnNetworkSection() {
   const { data: settings } = useQuery({ queryKey: ['native-settings'], queryFn: getNativeSettings })
   const queryClient = useQueryClient()

@@ -53,13 +53,11 @@ export function AppShell() {
   useDarkScoresSync(settings?.darkModeScores)
   useNativeLaunchTheme(settings)
 
-  // Pull-to-refresh — mobile/tablet widths only, not desktop (a touch
-  // gesture makes no sense gated purely on chrome, which stays desktop/
-  // tablet-shared at `md`). 1024px, inclusive, matches the responsive
-  // plan's own locked device-target table (project_responsive_device_plan.md)
-  // exactly — iPad 6th gen landscape is 1024×768 and is explicitly called
-  // "Tablet" there, so the cutover needs to include 1024, not exclude it
-  // the way Tailwind's own `lg:` (min-width: 1024px) media query would.
+  // Pull-to-refresh — mobile/tablet widths only, not desktop (a touch gesture
+  // makes no sense gated purely on chrome, which stays desktop/ tablet-shared
+  // at `md`). 1024px, inclusive: an iPad 6th gen in landscape is 1024×768 and
+  // counts as a tablet here, so the cutover needs to include 1024, not exclude
+  // it the way Tailwind's own `lg:` (min-width: 1024px) media query would.
   const isMobileOrTablet = useMediaQuery('(max-width: 1024px)')
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   // New pages start at the top; Back/Forward returns to where you were.

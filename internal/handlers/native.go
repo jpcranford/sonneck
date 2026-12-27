@@ -12,14 +12,14 @@ import (
 )
 
 // NativeOptions carries cmd/sonneck-desktop's native-only capabilities into
-// Server (project_wails_native_app_investigation memory's Phase 7) — one
-// small optional struct (nil for Docker/every test/CLI-subcommand
-// construction) rather than more positional params on New, which was
-// already long. ChooseFolder/RequestRestart are plain closures, not a
-// Wails dependency leaking into this package: cmd/sonneck-desktop owns the
-// actual runtime.OpenDirectoryDialog/runtime.Quit calls (and the wails.Run
-// context those need) entirely on its own side, so internal/handlers never
-// imports wailsapp/wails at all.
+// Server — one small optional struct (nil for Docker/every
+// test/CLI-subcommand construction) rather than more positional params on
+// New, which was already long. ChooseFolder/RequestRestart are plain
+// closures, not a Wails dependency leaking into this package:
+// cmd/sonneck-desktop owns the actual
+// runtime.OpenDirectoryDialog/runtime.Quit calls (and the wails.Run context
+// those need) entirely on its own side, so internal/handlers never imports
+// wailsapp/wails at all.
 type NativeOptions struct {
 	// SettingsPath is nativeconfig.DefaultPath()'s resolved value, passed
 	// in rather than re-resolved here so every read/write this package
@@ -118,14 +118,14 @@ func (s *Server) handleGetNativeSettings(w http.ResponseWriter, r *http.Request)
 }
 
 // handleUpdateNativeSettings is a partial update, deliberately not this
-// app's usual full-replace PATCH (see UpdateNativeSettingsRequest's own
-// doc comment for why): ShareOnNetwork persists immediately whenever
-// present, independent of LibraryPath — Phase 4's locked "persisting is
-// decoupled from applying" design means the toggle has to write through to
-// disk on every click, not just when the whole card gets saved. Neither
-// field ever live-applies here; both only take effect via
-// nativeconfig.ApplyPendingLibraryMove / a fresh ListenWithFallback call at
-// the next real process start (RequestRestart, handleNativeRestart below).
+// app's usual full-replace PATCH (see UpdateNativeSettingsRequest's own doc
+// comment for why): ShareOnNetwork persists immediately whenever present,
+// independent of LibraryPath — persisting is decoupled from applying, so the
+// toggle has to write through to disk on every click, not just when the
+// whole card gets saved. Neither field ever live-applies here; both only
+// take effect via nativeconfig.ApplyPendingLibraryMove / a fresh
+// ListenWithFallback call at the next real process start (RequestRestart,
+// handleNativeRestart below).
 func (s *Server) handleUpdateNativeSettings(w http.ResponseWriter, r *http.Request) {
 	if !s.requireNativeAccess(w, r) {
 		return

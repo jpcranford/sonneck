@@ -73,11 +73,9 @@ import { counted, nounFor } from '../lib/localeFormat'
 import { atLeast } from '../lib/minDuration'
 
 // The real Setlist Details page (§13) — built against SetlistDetailsMockup.tsx
-// (the approved Phase 6 mockup, incl. its own Round 1-10 polish and the
-// Option F unified Program list, decision 18) and EditSetlistModal.tsx/
-// EditEntryModal.tsx (the real modals those mockups' own EditSetlistMockup.tsx/
-// EditEntryMockup.tsx are ported into). See CLAUDE.md > Setlists and memory
-// project_setlists_build.md for the full design history — not repeated here.
+// (the approved mockup) and EditSetlistModal.tsx/ EditEntryModal.tsx (the real
+// modals those mockups' own EditSetlistMockup.tsx/ EditEntryMockup.tsx are
+// ported into). See CLAUDE.md > Setlists.
 //
 // Two real behaviors this build adds beyond what the mockup could show
 // (the mockup only ever rendered one fixed fixture setlist, so neither had

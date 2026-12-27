@@ -1,10 +1,7 @@
-// Command sonneck-desktop is Sonneck's native (Wails) entry point —
-// project_wails_native_app_investigation memory's Phase 6. Reuses the
-// exact same handlers.New(...) http.Handler cmd/sonneck/main.go builds
-// (the architecture-fit claim proven for real in Phase 2's throwaway
-// spike, cmd/sonneck-desktop-spike, now made permanent here) via
-// wails.Run's AssetServer.Handler option — zero adapter code, zero new
-// API surface.
+// Command sonneck-desktop is Sonneck's native (Wails) entry point. It
+// reuses the exact same handlers.New(...) http.Handler
+// cmd/sonneck/main.go builds, via wails.Run's AssetServer.Handler option —
+// zero adapter code, zero new API surface.
 //
 // Deliberately does NOT support the admin-CLI subcommand pattern
 // (rebuild-search-index, reset-password, etc.) that cmd/sonneck/main.go
@@ -48,14 +45,13 @@ import (
 	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-// buildSHA/buildDate/buildTarget are overridden at build time via
-// -ldflags, exactly mirroring cmd/sonneck/main.go's own convention
-// (Phase 3's locked decision: keep buildTarget ldflags-driven in *both*
-// binaries, not a hardcoded const here, purely for consistency — this
-// binary's real build step should still pass
-// -X main.buildTarget=native explicitly rather than relying on the
-// default alone). buildVersion is the release tag (e.g. "0.7-beta"),
-// injected by native-build.yml only on a real release — "" otherwise.
+// buildSHA/buildDate/buildTarget are overridden at build time via -ldflags,
+// exactly mirroring cmd/sonneck/main.go's own convention (buildTarget stays
+// ldflags-driven in *both* binaries, not a hardcoded const here, purely for
+// consistency — this binary's real build step should still pass -X
+// main.buildTarget=native explicitly rather than relying on the default
+// alone). buildVersion is the release tag (e.g. "0.7-beta"), injected by
+// native-build.yml only on a real release — "" otherwise.
 var (
 	buildSHA     = "dev"
 	buildDate    = "unknown"
@@ -63,36 +59,34 @@ var (
 	buildTarget  = "native"
 )
 
-// resolvePopplerBinDir returns the directory a CI-packaged release
-// bundles poppler-utils into, or "" if it isn't present (e.g. a local
-// `wails build`/dev run with no bundling step) — "" falls through to
-// internal/pdf's existing PATH-based lookup, so local development keeps
-// working against a system-installed poppler exactly like it does today.
-// macOS bundles into Contents/Resources/poppler alongside the executable
-// (Contents/MacOS/<exe>), matching the already-proven dylibbundler output
-// layout from Phase 1/2's spikes; Windows has no bundle convention, so
-// poppler sits in a `poppler` folder next to the .exe in the same install
-// directory.
+// resolvePopplerBinDir returns the directory a CI-packaged release bundles
+// poppler-utils into, or "" if it isn't present (e.g. a local `wails
+// build`/dev run with no bundling step) — "" falls through to internal/pdf's
+// existing PATH-based lookup, so local development keeps working against a
+// system-installed poppler exactly like it does today. macOS bundles into
+// Contents/Resources/poppler alongside the executable
+// (Contents/MacOS/<exe>), matching dylibbundler's own output layout; Windows
+// has no bundle convention, so poppler sits in a `poppler` folder next to
+// the .exe in the same install directory.
 //
 // internal/pdf.toolPath (internal/pdf/pdf.go) joins PDF_BIN_DIR directly
-// against a bare tool name ("pdfinfo", etc.) — no "bin" segment of its
-// own — so this must return a directory that directly *contains* the
-// three binaries, not their parent. That distinction matters differently
-// per OS: dylibbundler's own real output (Phase 6, empirically re-tested
-// against a real generated PDF, not assumed) puts the binaries in a `bin/`
-// subfolder with their dylibs in a *sibling* `libs/` folder (the binaries'
-// own baked-in rpath is literally "@executable_path/../libs/", regardless
-// of whatever destination folder name a `-d` flag was given — a real,
-// easy-to-miss mismatch if the two don't end up named to match), so macOS
-// needs the extra "bin" join below. The Windows poppler-windows release
-// ships every .exe and its .dll dependencies flat in one folder
-// (confirmed via Phase 2's real windows-latest CI run,
-// poppler-extracted\poppler-26.07.0\Library\bin\) with no separate
+// against a bare tool name ("pdfinfo", etc.) — no "bin" segment of its own —
+// so this must return a directory that directly *contains* the three
+// binaries, not their parent. That distinction matters differently per OS:
+// dylibbundler's own real output (tested against a real generated PDF, not
+// assumed) puts the binaries in a `bin/` subfolder with their dylibs in a
+// *sibling* `libs/` folder (the binaries' own baked-in rpath is literally
+// "@executable_path/../libs/", regardless of whatever destination folder
+// name a `-d` flag was given — a real, easy-to-miss mismatch if the two
+// don't end up named to match), so macOS needs the extra "bin" join below.
+// The Windows poppler-windows release ships every .exe and its .dll
+// dependencies flat in one folder (confirmed on a real windows-latest CI
+// run, poppler-extracted\poppler-26.07.0\Library\bin\) with no separate
 // lib-folder split — so Windows' own resolved directory already directly
-// contains the binaries with no extra segment needed.
-// desktopCtx is the context.Context Wails hands OnStartup, needed by
-// chooseFolder (runtime.OpenDirectoryDialog) and requestRestart
-// (runtime.Quit) — both real HTTP handler functions (handlers.NativeOptions,
+// contains the binaries with no extra segment needed. desktopCtx is the
+// context.Context Wails hands OnStartup, needed by chooseFolder
+// (runtime.OpenDirectoryDialog) and requestRestart (runtime.Quit) — both
+// real HTTP handler functions (handlers.NativeOptions,
 // internal/handlers/native.go) that run on their own goroutines, entirely
 // independent of Wails' own callback. A package-level var guarded by a
 // mutex, not passed as a constructor param, because it genuinely doesn't
@@ -225,15 +219,14 @@ func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
 
-	// Native-only settings (project_wails_native_app_investigation memory's
-	// Phase 3): a chosen library path and Share on Network both live in a
-	// small local JSON file, not an env var — nothing else sets DATA_DIR/
+	// Native-only settings: a chosen library path and Share on Network both live
+	// in a small local JSON file, not an env var — nothing else sets DATA_DIR/
 	// PDF_BIN_DIR for a double-clicked native app the way a docker-compose
 	// environment: block or the dev tooling recipe does. Missing file ==
-	// zero-value Settings (nativeconfig.Load's own documented behavior),
-	// so a first-ever launch just falls through to config.Load()'s own
-	// GOOS-aware default (internal/config.DefaultDataDir) and a
-	// PATH-based poppler lookup below.
+	// zero-value Settings (nativeconfig.Load's own documented behavior), so a
+	// first-ever launch just falls through to config.Load()'s own GOOS-aware
+	// default (internal/config.DefaultDataDir) and a PATH-based poppler lookup
+	// below.
 	settingsPath, err := nativeconfig.DefaultPath()
 	if err != nil {
 		logger.Error("failed to resolve native settings path", "error", err)
@@ -245,16 +238,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Phase 7: apply a library-location change chosen (but not yet
-	// applied) on a prior run — First Launch's folder step or Admin
-	// Settings' "Library location" control, both via PATCH
-	// /api/native/settings, which only ever writes PendingLibraryPath/
-	// PendingMoveExisting, never LibraryPath itself directly. This is the
-	// one safe place to do it: strictly before config.Load()/db.Open(),
-	// so nothing has opened a database under either the old or new path
-	// yet. A failed move is non-fatal by design (see that function's own
-	// doc comment) — settings comes back unchanged and this process just
-	// boots against whatever it was already using.
+	// Apply a library-location change chosen (but not yet applied) on a prior
+	// run — First Launch's folder step or Admin Settings' "Library location"
+	// control, both via PATCH /api/native/settings, which only ever writes
+	// PendingLibraryPath/ PendingMoveExisting, never LibraryPath itself
+	// directly. This is the one safe place to do it: strictly before
+	// config.Load()/db.Open(), so nothing has opened a database under either the
+	// old or new path yet. A failed move is non-fatal by design (see that
+	// function's own doc comment) — settings comes back unchanged and this
+	// process just boots against whatever it was already using.
 	if applied, err := nativeconfig.ApplyPendingLibraryMove(logger, settingsPath, settings); err != nil {
 		logger.Error("failed to apply pending library location change", "error", err)
 	} else {
@@ -367,15 +359,13 @@ func main() {
 	}
 	logger.Info("starting server", "address", ln.Addr().String(), "shareOnNetwork", settings.ShareOnNetwork)
 
-	// Two separate consumers of the same handler, deliberately, not a
-	// mistake: wails.Run's own AssetServer.Handler below serves the native
-	// webview window itself, entirely in-process — confirmed in Phase 2's
-	// spike to need no real TCP port at all (no extra listening port ever
-	// showed up in that spike's own lsof check). A real net.Listener is a
-	// second, independent thing this binary needs on top of that — the one
-	// that actually makes Share on Network possible, since another device
-	// on the LAN has no way to reach into Wails' own internal webview
-	// channel.
+	// Two separate consumers of the same handler, deliberately, not a mistake:
+	// wails.Run's own AssetServer.Handler below serves the native webview window
+	// itself, entirely in-process — it needs no real TCP port at all (checked
+	// with lsof: no extra listening port shows up). A real net.Listener is a
+	// second, independent thing this binary needs on top of that — the one that
+	// actually makes Share on Network possible, since another device on the LAN
+	// has no way to reach into Wails' own internal webview channel.
 	go func() {
 		if err := http.Serve(ln, handler); err != nil {
 			logger.Error("server stopped", "error", err)
@@ -414,8 +404,7 @@ func main() {
 		// button. Native Spaces-based fullscreen (the green button's
 		// hover-to-fullscreen affordance, Cmd+Ctrl+F) is a separate,
 		// deeper Wails v2 limitation this does NOT fix — see
-		// project_wails_native_app_investigation memory for the full
-		// writeup and upstream reference (wailsapp/wails#2582).
+		// CLAUDE.md > Native app and the upstream issue, wailsapp/wails#2582.
 		//
 		// WebviewIsTransparent: on macOS BackgroundColour only colors the
 		// window, and the web view paints its own white over it until the

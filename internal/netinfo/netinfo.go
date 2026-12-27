@@ -8,15 +8,10 @@
 // on buildTarget so a Docker caller gets today's unchanged behavior for
 // free rather than needing its own separate code path.
 //
-// project_wails_native_app_investigation memory's Phase 3 (locked
-// 2026-09-11). ListenWithFallback is real and wired into
-// cmd/sonneck/main.go's actual listen call — Docker's own behavior is
-// unchanged (one attempt, every interface) since buildTarget stays
-// "docker" there. ListenAddress/LocalIPs otherwise stay groundwork: no
-// native entry point exists yet (Phase 6) to ever pass buildTarget ==
-// "native" or shareOnNetwork == true, and no endpoint surfaces LocalIPs to
-// the frontend yet (Phase 7's Admin Settings "Share on Network" section,
-// still mid-design — Phase 4).
+// Both binaries listen through ListenWithFallback: cmd/sonneck as "docker"
+// (one attempt, every interface), cmd/sonneck-desktop as "native" with the
+// saved Share on network choice. LocalIPs reaches Admin Settings' Share on
+// network card through GET /api/native/settings.
 package netinfo
 
 import (
@@ -31,7 +26,7 @@ import (
 // Native binds loopback-only by default (the standing decision: a native
 // build shouldn't be reachable from another device until the user
 // consciously opts in) and only every interface once shareOnNetwork is
-// true — the "Share on Network" toggle's real effect once it exists.
+// true — Admin Settings' "Share on network" switch.
 func ListenAddress(buildTarget, port string, shareOnNetwork bool) string {
 	if buildTarget != "native" || shareOnNetwork {
 		return ":" + port
@@ -46,19 +41,18 @@ func ListenAddress(buildTarget, port string, shareOnNetwork bool) string {
 const maxFallbackAttempts = 9
 
 // ListenWithFallback binds an HTTP listener for port, retrying on the next
-// port up (bounded by maxFallbackAttempts) only for native builds, and
-// only when the configured port is already taken — Phase 3 addendum,
-// project_wails_native_app_investigation memory, locked 2026-09-11. Docker
-// (buildTarget != "native") always makes exactly one attempt, identical to
-// this app's behavior before this function existed: a Docker deploy's
-// whole port story is the operator's own docker-compose.yml mapping, and
-// silently rebinding to some other port here would desync from it with no
-// way for the operator to even notice. Native has no operator standing by
-// to read a log line and fix a config file — a musician just wants the
-// app to open — so it's worth the extra attempts, especially since 8080
-// (Docker's own default, the same PORT env var either build reads) is a
-// genuinely common port elsewhere on a real machine, unlike native's own
-// default (see defaultPort's own comment for why 26163 specifically).
+// port up (bounded by maxFallbackAttempts) only for native builds, and only
+// when the configured port is already taken. Docker (buildTarget !=
+// "native") always makes exactly one attempt, identical to this app's
+// behavior before this function existed: a Docker deploy's whole port story
+// is the operator's own docker-compose.yml mapping, and silently rebinding
+// to some other port here would desync from it with no way for the operator
+// to even notice. Native has no operator standing by to read a log line and
+// fix a config file — a musician just wants the app to open — so it's worth
+// the extra attempts, especially since 8080 (Docker's own default, the same
+// PORT env var either build reads) is a genuinely common port elsewhere on a
+// real machine, unlike native's own default (see defaultPort's own comment
+// for why 26163 specifically).
 func ListenWithFallback(buildTarget, port string, shareOnNetwork bool) (net.Listener, error) {
 	ln, err := net.Listen("tcp", ListenAddress(buildTarget, port, shareOnNetwork))
 	if err == nil || buildTarget != "native" {

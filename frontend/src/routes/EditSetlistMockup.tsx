@@ -30,27 +30,23 @@ import { MarkdownHint } from '../components/MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
 import { counted } from '../lib/localeFormat'
 
-// Setlists design pass, Phase 10 — decision 23 skipped Phase 9's own
-// comparison Artifact outright (scope had narrowed too far to warrant one —
-// a fairly conventional name/gig-date/description form plus delete) and
-// handed down a concrete build direction instead: copy the former
+// Built without a side-by-side first (a fairly conventional
+// name/gig-date/description form plus delete left little to compare), from
+// a concrete build direction instead: copy the former
 // `EditProgramMockup.tsx`'s own body wholesale and add underlined text tabs
 // at the top ("Setlist Details" / "Program Order") switching between two
 // panels in one modal, rather than designing this from scratch. "Program
 // Order" below is that now-retired file's own body, carried over unchanged
 // in every particular (drag-handle reorder, "+ Piece"/"+ Custom Entry",
 // inline custom-entry edit, the scroll-into-view fix, the standard
-// keystroke-shortcut set) — its own full build history (13+ polish rounds)
-// lives in memory `project_setlists_build.md`'s "Phase 8" sections, not
-// repeated here. "Setlist Details" is the other half: name/gig
-// date/description (decision 1's remaining scope after reordering moved to
-// Phase 8). This modal also doubles as the New Setlist create state
-// (decision 3a) — the page wrapper below has an "Open New Setlist" demo
+// keystroke-shortcut set). "Setlist Details" is the other half: name/gig
+// date/description. This modal also doubles as the New Setlist create
+// state — the page wrapper below has an "Open New Setlist" demo
 // button alongside "Open Edit Setlist," both driving the same
 // `EditSetlistModal`.
 //
 // **The full fold happened — direct instruction — and `EditProgramMockup.tsx`
-// no longer exists.** Decision 23 had left this genuinely open: "whether
+// no longer exists.** This was first left genuinely open: "whether
 // this stays two mockup files sharing a tab strip, or gets fully folded
 // into one real modal... every trigger button on the Setlist Details page
 // opening this same modal, auto-opened to the relevant tab." The answer
@@ -62,7 +58,7 @@ import { counted } from '../lib/localeFormat'
 // comment below for why a one-time-at-mount default wasn't enough).
 //
 // **Whole-setlist delete does NOT live here** — first built inside this
-// modal's own footer (decision 1's original call), then moved out by a
+// modal's own footer (the original call), then moved out by a
 // direct correction to actually match the rest of the app: delete lives on
 // `SetlistDetailsMockup.tsx`'s own header as an icon-only button, the same
 // treatment `PiecePage.tsx`/`BookDetailsPage.tsx` already give Delete

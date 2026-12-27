@@ -1,11 +1,10 @@
 import { apiGet, apiPatch, apiPost } from './client'
 
-// Native-only endpoints (project_wails_native_app_investigation memory's
-// Phase 7) — 404 on a Docker build, server-side (internal/handlers/
-// native.go). Reachable pre-session during First Launch's native folder
-// step, admin-gated afterward (Admin Settings' Share on Network/Library
-// location cards) — see requireNativeAccess's own doc comment for the
-// exact rule; nothing here needs to re-derive it client-side.
+// Native-only endpoints — 404 on a Docker build, server-side
+// (internal/handlers/ native.go). Reachable pre-session during First Launch's
+// native folder step, admin-gated afterward (Admin Settings' Share on
+// Network/Library location cards) — see requireNativeAccess's own doc comment
+// for the exact rule; nothing here needs to re-derive it client-side.
 
 // ShareOnNetwork/LibraryPath are the persisted choice (what a restart will
 // apply); AppliedShareOnNetwork/nothing-else-for-library-path-since-

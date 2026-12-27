@@ -6,10 +6,8 @@ import _ "embed"
 // this app already self-hosts as woff2 for the web UI, SIL OFL 1.1) —
 // fpdf needs real font bytes to embed, and this repo has no TTF/OTF
 // source format checked in anywhere else. Weights match what the four
-// locked page designs actually use; see the plan file's "Download Set
-// PDF" section for the live verification that Libre Baskerville genuinely
-// has a real 700 upstream (this app's own web subset only ever needed
-// 400/500, so it never had reason to check one in before now).
+// page designs actually use; Libre Baskerville's 700 is a real cut
+// upstream, not one synthesized from the regular.
 
 //go:embed assets/fonts/LibreBaskerville-Regular.ttf
 var fontLibreBaskervilleRegular []byte

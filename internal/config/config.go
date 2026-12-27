@@ -59,13 +59,12 @@ type Config struct {
 	BackupDir      string
 	LogsDir        string
 	CitationFormat string
-	// PDFBinDir — "" (default, Docker/dev's only mode today) keeps
-	// poppler-utils resolved via PATH, unchanged. A native build (not yet
-	// built — project_wails_native_app_investigation memory's Phase 6)
-	// sets this to point at its own bundled poppler binaries, since there's
-	// no system-wide `apt-get install` equivalent to rely on. Threaded
-	// into internal/pdf's three functions by every call site in
-	// internal/handlers.
+	// PDFBinDir — "" (the default: Docker and local development) finds
+	// poppler-utils on PATH. The desktop app sets PDF_BIN_DIR to its own
+	// bundled poppler binaries (resolvePopplerBinDir,
+	// cmd/sonneck-desktop/main.go), since there's no system-wide
+	// `apt-get install` equivalent to rely on. Every call into internal/pdf
+	// passes it along.
 	PDFBinDir string
 	// DrawThumbnailsAhead has the server draw thumbnails in the background
 	// before they're first shown (internal/handlers/thumbsahead.go). Not a
@@ -214,17 +213,16 @@ func ValidateBackupRetentionDays(days int) error {
 	return nil
 }
 
-// DefaultDataDir is DATA_DIR's fallback when unset — "/data" on Linux
-// (this binary only ever runs inside a Docker container there, matching
-// the compose file's bind mount) and, on darwin/windows, the user's own
-// Music folder (project_wails_native_app_investigation memory's Phase 3,
-// locked 2026-09-11: "~/Music/Sonneck Library" — discoverable/backup-able
-// by the musician it belongs to, not an opaque app-support path). Exported
-// (Phase 7) so cmd/sonneck-desktop/internal/nativeconfig can compute "what
-// directory is a native install currently using" without duplicating this
-// logic — needed to know which folder to move data *out of* when the
-// library location changes (nativeconfig.Settings.LibraryPath is empty
-// until a user has ever picked something other than this default).
+// DefaultDataDir is DATA_DIR's fallback when unset — "/data" on Linux (this
+// binary only ever runs inside a Docker container there, matching the
+// compose file's bind mount) and, on darwin/windows, the user's own Music
+// folder ("~/Music/Sonneck Library" — discoverable/backup-able by the
+// musician it belongs to, not an opaque app-support path). Exported so
+// cmd/sonneck-desktop/internal/nativeconfig can compute "what directory is a
+// native install currently using" without duplicating this logic — needed to
+// know which folder to move data *out of* when the library location changes
+// (nativeconfig.Settings.LibraryPath is empty until a user has ever picked
+// something other than this default).
 func DefaultDataDir() string {
 	if runtime.GOOS == "linux" {
 		return "/data"

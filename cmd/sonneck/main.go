@@ -30,12 +30,9 @@ import (
 // internal/handlers' version.go treats as a real sentinel ("running from
 // source," never attempts a GitHub check against them) — see that file's
 // own isDevBuild.
-// buildTarget follows the same ldflags-injection convention, locked in
-// project_wails_native_app_investigation.md's Phase 3 — "docker" here
-// (this binary), overridden to "native" only by whatever build step
-// produces the separate native entry point (working name
-// cmd/sonneck-desktop, not yet built). GET /api/config's own buildTarget
-// field is this value verbatim.
+// buildTarget follows the same ldflags-injection convention — "docker"
+// for this binary; the desktop app (cmd/sonneck-desktop) has its own,
+// "native". GET /api/config's own buildTarget field is this value verbatim.
 // buildVersion is the release tag (e.g. "0.7-beta"), injected only by the
 // release workflows — "" otherwise, in which case Admin Settings falls back
 // to matching buildSHA against GitHub's tags at runtime.
@@ -186,9 +183,9 @@ func main() {
 	// shareOnNetwork is always false here — this binary's buildTarget stays
 	// "docker" (see the var block above), and ListenAddress/ListenWithFallback
 	// only ever consult shareOnNetwork when buildTarget == "native", so this
-	// call is unconditionally today's exact prior behavior (one bind attempt,
-	// every interface). The real native entry point (Phase 6, not yet built)
-	// will pass its own nativeconfig.Settings.ShareOnNetwork here instead.
+	// call always makes one bind attempt, on every interface. The desktop app
+	// (cmd/sonneck-desktop) passes its saved
+	// nativeconfig.Settings.ShareOnNetwork here instead.
 	ln, err := netinfo.ListenWithFallback(buildTarget, cfg.Port, false)
 	if err != nil {
 		logger.Error("failed to bind listener", "error", err, "port", cfg.Port)

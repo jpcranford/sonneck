@@ -7,13 +7,10 @@
 // "share on network" toggle since Docker's own port mapping already is
 // that choice.
 //
-// project_wails_native_app_investigation memory's Phase 3 (locked
-// 2026-09-11) — groundwork only. No native entry point exists yet
-// (working name cmd/sonneck-desktop, Phase 6) to actually call Load/Save;
-// this package exists so that whenever it does, both the first-launch
-// folder picker and the reset-library-location control (both Phase 7, not
-// yet designed — see that memory's Phase 4/5) share one implementation
-// rather than building this twice.
+// cmd/sonneck-desktop loads it at start-up, before config.Load(). The
+// first-launch folder picker and Admin Settings' Library location and Share
+// on network all read and write it through GET/PATCH /api/native/settings
+// (internal/handlers/native.go), one implementation for all three.
 package nativeconfig
 
 import (
@@ -35,33 +32,29 @@ import (
 // ShareOnNetwork: an empty LibraryPath means fall through to
 // config.DefaultDataDir()'s own GOOS-aware default, and ShareOnNetwork
 // false means the native-only loopback-only default bind stays in effect
-// (project_wails_native_app_investigation memory's own "native binds
-// loopback-only by default" decision).
+// (internal/netinfo.ListenAddress).
 type Settings struct {
 	LibraryPath    string `json:"libraryPath"`
 	ShareOnNetwork bool   `json:"shareOnNetwork"`
 
-	// PendingLibraryPath/PendingMoveExisting (Phase 7) — a chosen-but-not-
-	// yet-applied library folder. Both the First Launch folder step and
-	// Admin Settings' "Library location" control write here, never
-	// directly to LibraryPath: DATA_DIR is resolved once, before
-	// db.Open(), so a change can't take effect until the next process
-	// start. ApplyPendingLibraryMove runs at the very top of that next
-	// start (cmd/sonneck-desktop/main.go), before config.Load()/db.Open(),
-	// and is the only thing that ever promotes a pending path into
-	// LibraryPath itself. PendingMoveExisting mirrors the locked
-	// move-vs-point design (project_wails_native_app_investigation memory's
-	// Phase 5 mockup): true physically moves the current library's
-	// contents into the new folder first; false just repoints, leaving
-	// whatever's at the old path untouched (the normal case for a fresh
-	// pick during First Launch, since there's nothing to move yet).
+	// PendingLibraryPath/PendingMoveExisting — a chosen-but-not- yet-applied
+	// library folder. Both the First Launch folder step and Admin Settings'
+	// "Library location" control write here, never directly to LibraryPath:
+	// DATA_DIR is resolved once, before db.Open(), so a change can't take effect
+	// until the next process start. ApplyPendingLibraryMove runs at the very top
+	// of that next start (cmd/sonneck-desktop/main.go), before
+	// config.Load()/db.Open(), and is the only thing that ever promotes a
+	// pending path into LibraryPath itself. PendingMoveExisting is Library
+	// location's move-or-just-point choice: true physically moves the current
+	// library's contents into the new folder first; false just repoints, leaving
+	// whatever's at the old path untouched (the normal case for a fresh pick
+	// during First Launch, since there's nothing to move yet).
 	PendingLibraryPath  string `json:"pendingLibraryPath,omitempty"`
 	PendingMoveExisting bool   `json:"pendingMoveExisting,omitempty"`
 }
 
 // DefaultPath returns the OS-conventional location for this file —
-// os.UserConfigDir() already resolves to exactly the per-OS convention
-// the 2026-08-29 investigation pass specified by hand (~/Library/
+// os.UserConfigDir() already resolves to the per-OS convention (~/Library/
 // Application Support on macOS, %AppData% on Windows), so this just adds
 // the app's own subdirectory and filename rather than hardcoding either
 // path directly.
@@ -75,8 +68,7 @@ func DefaultPath() (string, error) {
 
 // Load reads path, returning a zero-value Settings (not an error) if the
 // file doesn't exist yet — the normal state on a brand-new native install,
-// before the first-launch folder picker (Phase 7, not yet built) has ever
-// run.
+// before the first-launch folder picker has ever run.
 func Load(path string) (*Settings, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {

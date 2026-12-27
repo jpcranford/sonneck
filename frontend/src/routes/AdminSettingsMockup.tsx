@@ -115,15 +115,13 @@ import { counted, nounFor } from '../lib/localeFormat'
 // own fixture; a real backend would additionally reassign every
 // piece/book tagged with it before removing the row on the merge path).
 
-// Docker/Native preview toggle — this page's first-ever need for one
-// (project_wails_native_app_investigation memory's Phase 4/5, locked
-// 2026-09-11: "Share on Network" + "reset library location" are both
-// native-build-only, and this mockup previously had none — SecurityCard's
-// own comment below used to explain why it didn't need one). Hand-copied
-// from FirstLaunchMockup.tsx's own RuntimeModeToggle/RuntimeMode, same
-// convention as SecurityCard's own hand-copy — mockups don't share
-// component code (CLAUDE.md's mockup-first rule), only plain
-// presentational logic.
+// Docker/Native preview toggle — this page's first-ever need for one ("Share on
+// Network" + "reset library location" are both native-build-only, and this
+// mockup previously had none — SecurityCard's own comment below used to explain
+// why it didn't need one). Hand-copied from FirstLaunchMockup.tsx's own
+// RuntimeModeToggle/RuntimeMode, same convention as SecurityCard's own
+// hand-copy — mockups don't share component code (CLAUDE.md's mockup-first
+// rule), only plain presentational logic.
 type RuntimeMode = 'docker' | 'native'
 
 // Same fictional user/path as FirstLaunchMockup.tsx's own
@@ -660,13 +658,13 @@ export function AdminSettingsMockup() {
   // the new folder, or just point there going forward without moving
   // anything.
   //
-  // "Save changes" is pending-until-restart, ported in from the real
-  // build (Phase 7) after this mockup's own first pass wrongly modeled it
-  // as applying immediately — DATA_DIR can't actually change without a
-  // real process restart (same underlying reason Share on Network's own
-  // toggle above is restart-required, not live-rebind), so this needed
-  // the identical "Restart Now" pattern, just scoped to its own row
-  // instead of the Share on Network card's header pill.
+  // "Save changes" is pending-until-restart, ported in from the real build
+  // after this mockup's own first pass wrongly modeled it as applying
+  // immediately — DATA_DIR can't actually change without a real process restart
+  // (same underlying reason Share on Network's own toggle above is
+  // restart-required, not live-rebind), so this needed the identical "Restart
+  // Now" pattern, just scoped to its own row instead of the Share on Network
+  // card's header pill.
   const [libraryPath, setLibraryPath] = useState(NATIVE_LIBRARY_PATH)
   const [pendingLibraryPath, setPendingLibraryPath] = useState<string | null>(null)
   const [libraryRestarting, setLibraryRestarting] = useState(false)
@@ -924,8 +922,8 @@ export function AdminSettingsMockup() {
                 the same instant the fade starts. "Restart now" is a real,
                 working affordance here (not just instructive text telling
                 the user to quit and reopen the app themselves) — the real
-                build (Phase 7) should make this a genuine native
-                app-restart action, per the same "everything here is real
+                build makes this a genuine native app-restart
+                action, per the same "everything here is real
                 and clickable" standard as the rest of this mockup. */}
             {showRestartBanner && (
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-3.5 py-2.5">
@@ -969,7 +967,7 @@ export function AdminSettingsMockup() {
                   {/* Fixed white card regardless of theme — a QR code needs
                       real dark-on-light contrast to stay scannable, one of
                       the rare intentional exceptions to "every color comes
-                      from a token." The real build (Phase 7) renders a
+                      from a token." The real build renders a
                       genuine QR code from this address via a real npm
                       library, same as the design Artifact proved with
                       qrcodejs; IconQrcode stands in here since a mockup
