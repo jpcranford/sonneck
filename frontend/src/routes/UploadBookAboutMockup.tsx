@@ -501,7 +501,7 @@ export function UploadBookAboutMockup() {
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Design mockup —{' '}
         <span className="font-medium text-ink">
-          Book Upload Wizard, Screen 3 of 6: "About this book"
+          Book Upload Wizard, Screen 3 of 6: “About this book”
         </span>{' '}
         (design doc §5). Not wired to real data.
       </div>
@@ -986,8 +986,8 @@ export function UploadBookAboutMockup() {
                       )}
                     />
                     <InfoIconTooltip
-                      message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a "(renewed …)" note next to the copyright year above.`}
-                      ariaLabel="What 'This work was renewed' means"
+                      message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a “(renewed …)” note next to the copyright year above.`}
+                      ariaLabel="What “This work was renewed” means"
                     />
                   </div>
                 )}

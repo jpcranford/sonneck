@@ -85,7 +85,7 @@ const ALL_PERMS: Permission[] = [
 // not re-derived independently.
 const PERM_DESCRIPTIONS: Record<Permission, string> = {
   read: 'View and search pieces, books, and people.',
-  download: "Download a piece's file.",
+  download: 'Download a piece’s file.',
   practice: 'Use practice tracking and annotations (Sheet Viewer, once built).',
   edit: 'Edit piece, book, and person details, including adding a new book or person.',
   upload: 'Upload a piece or book file — adding a book also needs Edit.',
@@ -319,7 +319,7 @@ function SecurityChangeModal({
             />
             {password.length > 0 && !passwordValid && (
               <p className="text-xs text-danger">
-                {password.length < 8 ? 'At least 8 characters.' : "Passwords don't match."}
+                {password.length < 8 ? 'At least 8 characters.' : 'Passwords don’t match.'}
               </p>
             )}
           </div>
@@ -331,8 +331,8 @@ function SecurityChangeModal({
         </p>
       )}
       <p className="mt-4 text-xs text-ink-soft">
-        Switching to "No login" clears the current password entirely — the next person to switch
-        back to "Password" has to set a new one.
+        Switching to “No login” clears the current password entirely — the next person to switch
+        back to “Password” has to set a new one.
       </p>
     </Modal>
   )
@@ -367,11 +367,11 @@ function UsersSection() {
   async function handleDelete(user: AdminUser) {
     if (isLastAdmin(user)) return
     const confirmed = await confirmAction({
-      title: `Delete ${user.displayName}'s account?`,
+      title: `Delete ${user.displayName}’s account?`,
       message:
         'This removes it from Sonneck only — the account still exists with its identity provider, so ' +
-        "signing in again will create a brand-new Sonneck account with none of this one's data " +
-        "(permissions, favorites, notes). This can't be undone.",
+        'signing in again will create a brand-new Sonneck account with none of this one’s data ' +
+        '(permissions, favorites, notes). This can’t be undone.',
       confirmLabel: 'Delete account',
     })
     if (!confirmed) return
@@ -420,7 +420,7 @@ function UsersSection() {
                   onClick={() => handleDelete(user)}
                   title={
                     lastAdmin
-                      ? "The only admin account can't be deleted."
+                      ? 'The only admin account can’t be deleted.'
                       : `Delete ${user.displayName}`
                   }
                   aria-label={`Delete ${user.displayName}`}
@@ -447,7 +447,7 @@ function UsersSection() {
                         </label>
                         <InfoIconTooltip
                           message={PERM_DESCRIPTIONS[perm]}
-                          ariaLabel={`What "${perm}" allows`}
+                          ariaLabel={`What “${perm}” allows`}
                         />
                       </div>
                     )
@@ -456,7 +456,7 @@ function UsersSection() {
               )}
               {isOpen && isAdmin && lastAdmin && (
                 <p className="px-3 pb-3 pl-[46px] text-xs text-ink-soft">
-                  The only admin account can't remove its own admin permission or be deleted.
+                  The only admin account can’t remove its own admin permission or be deleted.
                 </p>
               )}
             </div>
@@ -620,8 +620,8 @@ function LookupTablesSection() {
       <p className="mb-4 text-sm text-ink-soft">
         These names are shared across the whole library — every piece and book already tagged with
         one updates automatically when you rename it here, rather than creating a new, separate
-        value. Renaming "Piano" to "Keyboard," for example, changes it everywhere "Piano" was used,
-        instead of leaving old pieces on "Piano" and new ones on "Keyboard."
+        value. Renaming “Piano” to “Keyboard,” for example, changes it everywhere “Piano” was used,
+        instead of leaving old pieces on “Piano” and new ones on “Keyboard.”
       </p>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <LookupColumn
@@ -671,7 +671,7 @@ function LookupTablesSection() {
         {deleteTarget && (
           <>
             <h2 id="lookup-delete-title" className="font-display text-lg font-medium text-ink">
-              Delete "{deleteTarget.name}"?
+              Delete “{deleteTarget.name}”?
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
               Choose what happens to pieces and books already tagged with it.
@@ -700,7 +700,7 @@ function LookupTablesSection() {
                       {deleteTarget.resource === 'sheet-types' ? 'sheet type' : 'instrument'}
                     </p>
                     <p className="text-sm text-ink-soft">
-                      Every piece/book tagged "{deleteTarget.name}" will be retagged instead.
+                      Every piece/book tagged “{deleteTarget.name}” will be retagged instead.
                     </p>
                     {deleteMode === 'merge' && (
                       <SingleSelect
@@ -733,7 +733,7 @@ function LookupTablesSection() {
                 <div className="min-w-0 flex-1">
                   <p className="font-display font-medium text-ink">Delete outright</p>
                   <p className="text-sm text-ink-soft">
-                    Pieces/books tagged "{deleteTarget.name}" will just lose that tag — nothing else
+                    Pieces/books tagged “{deleteTarget.name}” will just lose that tag — nothing else
                     is affected.
                   </p>
                 </div>
@@ -1100,7 +1100,7 @@ function LibraryLocationModal({
       <h2 id="library-location-modal-title" className="font-display text-lg font-medium text-ink">
         Change library location
       </h2>
-      <p className="mt-1 text-sm text-ink-soft">Choose a new folder for Sonneck's library.</p>
+      <p className="mt-1 text-sm text-ink-soft">Choose a new folder for Sonneck’s library.</p>
 
       <div className="mt-4 flex items-center gap-3 rounded-md border border-border bg-paper-sunken px-3.5 py-2.5">
         <span className="min-w-0 flex-1 truncate font-mono text-sm text-ink">{candidatePath}</span>
@@ -1162,7 +1162,7 @@ function LibraryLocationModal({
       )}
       <p className="mt-3 flex items-start gap-1.5 text-xs text-ink-soft">
         <IconInfoCircle size={14} className="mt-0.5 shrink-0" />
-        Takes effect after a restart — you'll get a "Restart now" button once this is saved.
+        Takes effect after a restart — you’ll get a “Restart now” button once this is saved.
       </p>
     </Modal>
   )

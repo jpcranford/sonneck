@@ -115,7 +115,7 @@ func (s *Server) nativeFileTarget(w http.ResponseWriter, r *http.Request) (strin
 	}
 	u, err := url.Parse(req.URL)
 	if err != nil || u.Scheme != "" || u.Host != "" || !strings.HasPrefix(u.Path, "/api/") {
-		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "url must be one of this app's own /api/ paths")
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "url must be one of this app’s own /api/ paths")
 		return "", false
 	}
 	return u.RequestURI(), true

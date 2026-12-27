@@ -14,7 +14,7 @@ import { atLeast } from '../lib/minDuration'
 const OIDC_ERROR_MESSAGES: Record<string, string> = {
   state: 'That sign-in link expired or was already used — try again.',
   exchange: 'Your identity provider could not complete sign-in — try again.',
-  registration_disabled: "This account isn't set up yet. Ask an admin to add it first.",
+  registration_disabled: 'This account isn’t set up yet. Ask an admin to add it first.',
   unconfigured: 'Sign-in through an identity provider is not set up on this server.',
   internal: 'Something went wrong signing you in — try again.',
 }

@@ -71,7 +71,7 @@ const PAGES = {
     title: 'Book Details',
     keys: [
       { keys: ['E'], label: 'Edit book', needs: 'edit' },
-      { keys: ['O'], label: "Open the book's PDF", needs: 'download' },
+      { keys: ['O'], label: 'Open the book’s PDF', needs: 'download' },
       { keys: ['V'], label: 'Toggle grid / list view' },
     ],
     window: { title: 'In Edit book', needs: 'edit', keys: SAVE_CLOSE },
@@ -349,8 +349,8 @@ export function ShortcutHelpMockup() {
       <h1 className="font-display text-3xl font-medium text-ink">Shortcut Help</h1>
       <p className="mt-2 max-w-2xl text-sm text-ink-soft">
         Hold <Key>/</Key> or <Key>?</Key> for about a second — anywhere but a text field — and a
-        card in the corner lists this page's shortcuts until you let go. Choose a page and what the
-        viewer is allowed to do; keys they can't use are left off.
+        card in the corner lists this page’s shortcuts until you let go. Choose a page and what the
+        viewer is allowed to do; keys they can’t use are left off.
       </p>
 
       <div className="mt-6 flex flex-col gap-5">

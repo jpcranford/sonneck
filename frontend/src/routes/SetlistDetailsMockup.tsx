@@ -232,7 +232,7 @@ const INITIAL_ENTRIES: SetlistEntry[] = [
 ]
 
 const DESCRIPTION =
-  "Our regular Sunday service, followed by a fellowship reception in the parish hall. *Please note*: the organ's swell pedal is still being serviced, so dynamics will lean quieter than usual this week."
+  'Our regular Sunday service, followed by a fellowship reception in the parish hall. *Please note*: the organ’s swell pedal is still being serviced, so dynamics will lean quieter than usual this week.'
 
 function formatDuration(seconds: number): string {
   const m = Math.floor(seconds / 60)
@@ -311,7 +311,7 @@ function buildProgramCopy(
       const opus = entry.opus ? ` (${entry.opus})` : ''
       rowMd += `**${escapeMarkdown(entry.title)}**${escapeMarkdown(opus)} — ${escapeMarkdown(entry.composer)}`
       rowPt += `${entry.title}${opus} — ${entry.composer}`
-      const citation = `${entry.composer}, "${entry.title}"${opus}.`
+      const citation = `${entry.composer}, “${entry.title}”${opus}.`
       sourcesMd.push(num + escapeMarkdown(citation))
       sourcesPt.push(num + citation)
     }
@@ -627,8 +627,8 @@ export function SetlistDetailsMockup() {
   // confirmDuplicate above already takes).
   function handleDelete() {
     void confirmAction({
-      title: `Delete "${setlist.name}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${setlist.name}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete setlist',
     })
   }
@@ -690,17 +690,17 @@ export function SetlistDetailsMockup() {
 
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Reference sample — <span className="font-medium text-ink">Setlist Details</span> (design doc
-        §13, Phase 6). Built against the approved Option B ("Stats dashboard") layout and Phase 3's
+        §13, Phase 6). Built against the approved Option B (“Stats dashboard”) layout and Phase 3’s
         rough-in decisions. Play set (moved above the description, direct instruction) is inert —
-        its own dependency, the Sheet Viewer's core playback, isn't built yet; Download set PDF,
-        right next to it, is a literal port of PieceDetailsSample.tsx's own Download PDF
-        split-button/"+ Annotations" dropdown, relabeled for the whole set. Edit setlist, Edit
+        its own dependency, the Sheet Viewer’s core playback, isn’t built yet; Download set PDF,
+        right next to it, is a literal port of PieceDetailsSample.tsx’s own Download PDF
+        split-button/“+ Annotations” dropdown, relabeled for the whole set. Edit setlist, Edit
         Program, Archive, Duplicate, and Delete are genuinely interactive — Edit setlist and Edit
-        Program both open EditSetlistMockup.tsx's own real modal, landed on its "Setlist
-        Details"/"Program Order" tab respectively (the full-fold decision — there's no separate Edit
-        Program modal anymore), Edit setlist also reachable via the "E" key (same shortcut
+        Program both open EditSetlistMockup.tsx’s own real modal, landed on its “Setlist
+        Details”/“Program Order” tab respectively (the full-fold decision — there’s no separate Edit
+        Program modal anymore), Edit setlist also reachable via the “E” key (same shortcut
         PiecePage.tsx/BookDetailsPage.tsx/PersonDetailsPage.tsx already use), and Delete reuses the
-        identical confirm dialog those two pages' own icon-only Delete buttons already use — each
+        identical confirm dialog those two pages’ own icon-only Delete buttons already use — each
         row can also be removed via its own right-click menu (no standalone button — too easy to hit
         by accident).
       </div>
@@ -1202,8 +1202,8 @@ export function SetlistDetailsMockup() {
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
               {archived
-                ? `"${setlist.name}" will move back into your active list.`
-                : `"${setlist.name}" will move out of your active list. You can unarchive it any time.`}
+                ? `“${setlist.name}” will move back into your active list.`
+                : `“${setlist.name}” will move out of your active list. You can unarchive it any time.`}
             </p>
           </div>
           <div className="flex justify-end gap-2">
@@ -1236,7 +1236,7 @@ export function SetlistDetailsMockup() {
               Duplicate this setlist
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
-              Copies every entry in "{setlist.name}" into a new setlist. Both fields below are
+              Copies every entry in “{setlist.name}” into a new setlist. Both fields below are
               optional.
             </p>
           </div>

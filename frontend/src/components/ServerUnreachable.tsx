@@ -67,7 +67,7 @@ export function ServerUnreachable({ onRetry }: { onRetry: () => Promise<unknown>
   })
 
   let message: string
-  if (gaveUp) message = "The server didn't answer. Check that it's running, then try again."
+  if (gaveUp) message = 'The server didn’t answer. Check that it’s running, then try again.'
   else if (trying) message = 'Trying again…'
   else message = `Trying again in ${counted(secondsLeft, 'second')}…`
 
@@ -102,7 +102,7 @@ export function ServerUnreachable({ onRetry }: { onRetry: () => Promise<unknown>
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <IconCloudOff size={48} stroke={1.5} className="text-ink-soft" />
-        <h1 className="font-display text-xl font-medium text-ink">Can't reach Sonneck</h1>
+        <h1 className="font-display text-xl font-medium text-ink">Can’t reach Sonneck</h1>
         <p className="max-w-xs text-ink-soft" aria-live="polite">
           {message}
         </p>

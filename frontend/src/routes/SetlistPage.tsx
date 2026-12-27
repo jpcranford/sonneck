@@ -480,8 +480,8 @@ export function SetlistPage() {
   async function handleDelete() {
     if (!setlist) return
     const confirmed = await confirmAction({
-      title: `Delete "${setlist.name}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${setlist.name}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete setlist',
     })
     if (confirmed) deleteMutation.mutate()
@@ -1041,8 +1041,8 @@ export function SetlistPage() {
                 </h2>
                 <p className="mt-1 text-sm text-ink-soft">
                   {setlist.archived
-                    ? `"${setlist.name}" will move back into your active list.`
-                    : `"${setlist.name}" will move out of your active list. You can unarchive it any time.`}
+                    ? `“${setlist.name}” will move back into your active list.`
+                    : `“${setlist.name}” will move out of your active list. You can unarchive it any time.`}
                 </p>
               </div>
               <div className="flex justify-end gap-2">
@@ -1079,7 +1079,7 @@ export function SetlistPage() {
                   Duplicate this setlist
                 </h2>
                 <p className="mt-1 text-sm text-ink-soft">
-                  Copies every entry in "{setlist.name}" into a new setlist. Both fields below are
+                  Copies every entry in “{setlist.name}” into a new setlist. Both fields below are
                   optional.
                 </p>
               </div>

@@ -59,7 +59,7 @@ function isPdf(name: string, type: string): boolean {
 
 const REFUSALS: Record<Refusal, { title: string; detail: string }> = {
   permission: {
-    title: "You don't have permission to upload",
+    title: 'You don’t have permission to upload',
     detail: 'Ask an admin for the Upload permission.',
   },
   type: { title: 'Only PDF files can be uploaded', detail: 'Sonneck stores sheet music as PDFs.' },
@@ -81,7 +81,7 @@ function DropOverlay({ refusal }: { refusal: Refusal | null }) {
           {refusal ? REFUSALS[refusal].title : 'Drop to upload'}
         </p>
         <p className="mt-1 text-sm text-ink-soft">
-          {refusal ? REFUSALS[refusal].detail : "You'll choose piece or book next."}
+          {refusal ? REFUSALS[refusal].detail : 'You’ll choose piece or book next.'}
         </p>
       </div>
     </div>,
@@ -278,7 +278,7 @@ export function DropToUploadMockup() {
   })
 
   function choosePiece() {
-    setOutcome(`Upload page, uploading step — "${dropped?.name}" uploads as a piece.`)
+    setOutcome(`Upload page, uploading step — “${dropped?.name}” uploads as a piece.`)
     setDropped(null)
   }
 
@@ -288,7 +288,7 @@ export function DropToUploadMockup() {
       return
     }
     setOutcome(
-      `Book wizard — "${dropped?.name}" uploads as a book, then the wizard carries on as usual.`,
+      `Book wizard — “${dropped?.name}” uploads as a book, then the wizard carries on as usual.`,
     )
     setDropped(null)
   }
@@ -299,7 +299,7 @@ export function DropToUploadMockup() {
         <h1 className="font-display text-2xl font-medium text-ink">Drop to Upload</h1>
         <p className="mt-2 text-sm text-ink-soft">
           Drag a PDF from your desktop anywhere over this page — sidebar included — and drop it. The
-          app asks whether it's a piece or a book, then carries on along the matching Upload path.
+          app asks whether it’s a piece or a book, then carries on along the matching Upload path.
           Nothing is actually uploaded here. Use the buttons below to try the refusals without a
           real file.
         </p>
@@ -363,7 +363,7 @@ export function DropToUploadMockup() {
             onClick={() => setDemoModalOpen(true)}
             className="cursor-pointer rounded-md border border-border px-3 py-1.5 text-sm text-ink hover:border-accent"
           >
-            Open a modal (drops are ignored while it's open)
+            Open a modal (drops are ignored while it’s open)
           </button>
         </div>
         {outcome && (
@@ -426,7 +426,7 @@ export function DropToUploadMockup() {
                 destructive
                 onClick={() => {
                   setHasDraft(false)
-                  setOutcome(`Draft deleted. Book wizard — "${dropped?.name}" uploads as a book.`)
+                  setOutcome(`Draft deleted. Book wizard — “${dropped?.name}” uploads as a book.`)
                   setDropped(null)
                 }}
               >
@@ -436,7 +436,7 @@ export function DropToUploadMockup() {
                 primary
                 onClick={() => {
                   setOutcome(
-                    `Book wizard, resuming "${SAMPLE_DRAFT.title}" at ${SAMPLE_DRAFT.step}. The dropped file is set aside.`,
+                    `Book wizard, resuming “${SAMPLE_DRAFT.title}” at ${SAMPLE_DRAFT.step}. The dropped file is set aside.`,
                   )
                   setDropped(null)
                 }}
@@ -458,7 +458,7 @@ export function DropToUploadMockup() {
             <ChoiceCard
               icon={<IconBook2 size={19} />}
               title="Upload a book"
-              detail="One PDF containing several pieces — we'll walk you through splitting it up."
+              detail="One PDF containing several pieces — we’ll walk you through splitting it up."
               onClick={chooseBook}
             />
           </div>
@@ -516,7 +516,7 @@ export function DropToUploadMockup() {
       >
         <p className="text-sm text-ink">
           While a modal like this is open, dragging a file over the app shows no overlay and a drop
-          does nothing — the modal may have its own file input (Edit Book's custom cover, Upload
+          does nothing — the modal may have its own file input (Edit Book’s custom cover, Upload
           Portrait).
         </p>
       </Modal>

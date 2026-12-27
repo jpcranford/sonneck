@@ -656,8 +656,8 @@ export function PiecePage() {
   async function handleDelete() {
     if (!piece) return
     const confirmed = await confirmAction({
-      title: `Delete "${piece.title}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${piece.title}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete piece',
     })
     if (confirmed) deleteMutation.mutate()
@@ -1209,7 +1209,7 @@ export function PiecePage() {
             {replaceConfirming && !replaceMutation.isPending && (
               <div className="flex flex-col items-center gap-2 rounded-md border border-border bg-accent-soft/40 px-4 py-2.5 text-center text-sm">
                 <span className="text-ink">
-                  Replace this piece's file? The old file is deleted permanently.
+                  Replace this piece’s file? The old file is deleted permanently.
                 </span>
                 <div className="flex shrink-0 gap-2">
                   <button

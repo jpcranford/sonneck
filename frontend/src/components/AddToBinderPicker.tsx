@@ -121,7 +121,7 @@ export function AddToBinderPicker({
     try {
       await setBinderPieceState(b.id, piece.id, next)
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : "Couldn't change the binder.")
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t change the binder.')
     } finally {
       setPending(null)
       refreshAfterBinderChange(queryClient)

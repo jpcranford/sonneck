@@ -406,7 +406,7 @@ export function TagComboBox({
                     highlightedIndex === visibleOptions.length ? 'bg-paper-hover' : ''
                   }`}
                 >
-                  {newOptionLabel ?? 'New tag'}: "{query.trim()}"
+                  {newOptionLabel ?? 'New tag'}: “{query.trim()}”
                 </button>
               )}
             </div>,

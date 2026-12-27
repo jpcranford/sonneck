@@ -714,7 +714,7 @@ export function UploadBookTitlesMockup() {
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Design mockup —{' '}
         <span className="font-medium text-ink">
-          Book Upload Wizard, Screen 5 of 6: "Name each piece"
+          Book Upload Wizard, Screen 5 of 6: “Name each piece”
         </span>{' '}
         (design doc §5). Not wired to real data — clear a field and hit Next to see live validation.
       </div>
@@ -761,7 +761,7 @@ export function UploadBookTitlesMockup() {
               `This book already has a composer and IMSLP number on record, so there are no per-piece Composer/Arranger fields below — every piece already credits ${BOOK_COMPOSER}.`}
             {!BOOK_HAS_CONFIRMED_ATTRIBUTION &&
               BOOK_HAS_ARRANGER &&
-              `This book already credits arranger ${BOOK_ARRANGER}, so there's no per-piece Arranger field below — set a Composer per piece if you'd like one on record.`}
+              `This book already credits arranger ${BOOK_ARRANGER}, so there’s no per-piece Arranger field below — set a Composer per piece if you’d like one on record.`}
             {REQUIRE_COMPOSER_OR_ARRANGER &&
               ' This book has no composer or arranger set, so enter at least one of the two for each piece below.'}
           </p>

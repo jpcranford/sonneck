@@ -56,12 +56,12 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
     })
 
     function confirmMessage(): string {
-      if (book.pieceCount === 0) return "This can't be undone."
+      if (book.pieceCount === 0) return 'This can’t be undone.'
       const pieces = plural(book.pieceCount, {
         one: 'the 1 piece',
         other: `all ${book.pieceCount} pieces`,
       })
-      return `This also permanently deletes ${pieces} in this book. This can't be undone.`
+      return `This also permanently deletes ${pieces} in this book. This can’t be undone.`
     }
 
     return (
@@ -100,7 +100,7 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
                     destructive: true,
                     onSelect: async () => {
                       const confirmed = await confirmAction({
-                        title: `Delete "${book.bookTitle}"?`,
+                        title: `Delete “${book.bookTitle}”?`,
                         message: confirmMessage(),
                         confirmLabel: 'Delete book',
                       })

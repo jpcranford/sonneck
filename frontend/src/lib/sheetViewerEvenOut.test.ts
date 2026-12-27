@@ -91,10 +91,10 @@ describe('the automatic buttons', () => {
     const read = { 3: null, 4: null, 5: m(0, 0.007), 6: m(0, 0.007) }
     const done = applyMeasured(NONE, read, true)
     expect(measuredMessage(done, read, (p) => p - 2)).toBe(
-      "The pages are already straight • Couldn't find the staves on pages 1 and 2",
+      'The pages are already straight • Couldn’t find the staves on pages 1 and 2',
     )
     expect(measuredMessage(NONE, { 3: null }, (p) => p)).toBe(
-      "Couldn't find the staves on this page",
+      'Couldn’t find the staves on this page',
     )
   })
 })

@@ -513,9 +513,9 @@ export function EditBinderWindow({
   }
   async function convertToManual() {
     const ok = await confirmAction({
-      title: `Convert "${name}" to a manual binder?`,
+      title: `Convert “${name}” to a manual binder?`,
       message:
-        "It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won't appear on their own.",
+        'It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won’t appear on their own.',
       confirmLabel: 'Convert',
       destructive: false,
     })
@@ -969,8 +969,8 @@ export function BinderDetailsMockup() {
 
   async function deleteBinder() {
     const ok = await confirmAction({
-      title: `Delete "${binder.name}"?`,
-      message: "Its pieces stay in your library. This can't be undone.",
+      title: `Delete “${binder.name}”?`,
+      message: 'Its pieces stay in your library. This can’t be undone.',
       confirmLabel: 'Delete binder',
     })
     if (ok) {
@@ -1040,12 +1040,12 @@ export function BinderDetailsMockup() {
         <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           <p>
             Design mockup — <span className="font-medium text-ink">Binder Details</span>, layout E
-            (the details pages' toolbar, the title on the page, the controls over a rule, as the
-            Piece Library's toolbar). Search, Filters, Sort and grid/list work on the binder's
-            pieces; each binder keeps the sort you last used. A piece's right-click menu ends with
+            (the details pages’ toolbar, the title on the page, the controls over a rule, as the
+            Piece Library’s toolbar). Search, Filters, Sort and grid/list work on the binder’s
+            pieces; each binder keeps the sort you last used. A piece’s right-click menu ends with
             Remove from the binder (Undo in the toast). Pin, Edit Binder (E) and Delete work too. In
-            Edit Binder, Edit search and filters… shows the library mockup's own Filter Drawer
-            sections, as the app's Filter Drawer would. Nothing is saved.
+            Edit Binder, Edit search and filters… shows the library mockup’s own Filter Drawer
+            sections, as the app’s Filter Drawer would. Nothing is saved.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span>Binder:</span>
@@ -1074,7 +1074,7 @@ export function BinderDetailsMockup() {
           </div>
           {deleted && (
             <p className="font-medium text-ink">
-              “{deleted}” would be deleted now, and you'd land on the Binders library.
+              “{deleted}” would be deleted now, and you’d land on the Binders library.
             </p>
           )}
         </div>
@@ -1159,11 +1159,11 @@ export function BinderDetailsMockup() {
           binder.smart
             ? {
                 title: 'Nothing matches yet',
-                detail: "Pieces matching this binder's search appear here on their own.",
+                detail: 'Pieces matching this binder’s search appear here on their own.',
               }
             : {
                 title: 'Nothing in this binder yet',
-                detail: "Add pieces from any piece's menu, or from Piece Details.",
+                detail: 'Add pieces from any piece’s menu, or from Piece Details.',
               }
         }
         noMatch={(query, hasFilters) =>

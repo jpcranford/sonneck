@@ -397,7 +397,7 @@ function PersonFilterDrawer({
               <span className="flex flex-1 items-center gap-1.5">
                 Show all composers
                 <InfoIconTooltip
-                  message="By default, only people credited on more than 2 pieces are shown, so one-off arrangers and duplicate/misspelled entries from older data don't clutter this list. Check this to see everyone."
+                  message="By default, only people credited on more than 2 pieces are shown, so one-off arrangers and duplicate/misspelled entries from older data don’t clutter this list. Check this to see everyone."
                   ariaLabel="What does this mean?"
                 />
               </span>

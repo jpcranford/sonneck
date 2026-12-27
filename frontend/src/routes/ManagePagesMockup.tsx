@@ -222,8 +222,8 @@ export function ManagePagesWindow({
     >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-ink-soft">
-          Drag the handles to skip pages at the start or end: a cover, a title page, a
-          publisher&rsquo;s catalogue. The Sheet Viewer only displays the pages inside the frame.
+          Drag the handles to skip pages at the start or end: a cover, a title page, a publisher’s
+          catalogue. The Sheet Viewer only displays the pages inside the frame.
         </p>
         <div
           ref={measureStrip}

@@ -108,7 +108,7 @@ function Specimen({
 function EmptyStates() {
   return (
     <>
-      <Specimen where="Library — no pieces at all" note="PieceBrowseView's `empty`">
+      <Specimen where="Library — no pieces at all" note="PieceBrowseView’s `empty`">
         <EmptyState
           title="Your library is empty"
           detail="Drop a PDF anywhere on this page, or choose Upload in the sidebar."
@@ -231,10 +231,10 @@ function ServerUnreachableSample({ gaveUp }: { gaveUp: boolean }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
       <IconCloudOff size={48} stroke={1.5} className="text-ink-soft" />
-      <h1 className="font-display text-xl font-medium text-ink">Can't reach Sonneck</h1>
+      <h1 className="font-display text-xl font-medium text-ink">Can’t reach Sonneck</h1>
       <p className="max-w-xs text-ink-soft">
         {gaveUp
-          ? "The server didn't answer. Check that it's running, then try again."
+          ? 'The server didn’t answer. Check that it’s running, then try again.'
           : 'Trying again in 8 seconds…'}
       </p>
       <span
@@ -264,7 +264,7 @@ function ErrorStates() {
       <Specimen where="Any unknown address">
         <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
           <h1 className="font-display text-3xl font-medium text-ink">Page not found</h1>
-          <p className="text-ink-soft">There's nothing at this address.</p>
+          <p className="text-ink-soft">There’s nothing at this address.</p>
           <span className="mt-4 cursor-pointer text-accent underline">Back to Library</span>
         </div>
       </Specimen>
@@ -281,13 +281,13 @@ function ErrorStates() {
         <ServerUnreachableSample gaveUp />
       </Specimen>
       <Specimen
-        where="A page that couldn't load"
-        note="Library, Books, People, Piece Details… (the server's own message when it sends one)"
+        where="A page that couldn’t load"
+        note="Library, Books, People, Piece Details… (the server’s own message when it sends one)"
       >
         <p className="p-8 text-center text-ink-soft">Could not load these pieces.</p>
       </Specimen>
       <Specimen
-        where="A window that couldn't save"
+        where="A window that couldn’t save"
         note="Edit Piece, Edit Book, Edit Person, New Book…"
         surface="card"
       >
@@ -339,7 +339,7 @@ function ErrorStates() {
           </p>
         </div>
       </Specimen>
-      <Specimen where="Upload — a file that couldn't upload" note="Upload page, Book Upload Wizard">
+      <Specimen where="Upload — a file that couldn’t upload" note="Upload page, Book Upload Wizard">
         <p className="flex items-center gap-2 text-sm text-danger">
           <IconAlertTriangle size={16} />
           Upload failed. Please try again.
@@ -440,7 +440,7 @@ export function StatesMockup() {
         Empty, Error &amp; Loading States
       </h1>
       <p className="mt-2 max-w-3xl text-sm text-ink-soft">
-        What screens show when there's nothing to show, when something goes wrong, and while
+        What screens show when there’s nothing to show, when something goes wrong, and while
         waiting. Copies of the real markup; each label says where the real one lives.
       </p>
       <div className="sticky top-0 z-10 -mx-4 mt-5 flex flex-wrap items-center gap-3 bg-paper/95 px-4 py-3 backdrop-blur-sm sm:-mx-8 sm:px-8">

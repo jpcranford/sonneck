@@ -196,7 +196,7 @@ export const PIECES: MockPiece[] = [
   },
   {
     id: 10,
-    title: 'Sonata No. 8 "Pathétique," II.',
+    title: 'Sonata No. 8 “Pathétique,” II.',
     composer: 'Beethoven',
     key: 'A♭ Major',
     instrument: 'Piano',

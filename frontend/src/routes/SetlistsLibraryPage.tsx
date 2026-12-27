@@ -258,8 +258,8 @@ export function SetlistsLibraryPage() {
 
   async function confirmDelete(target: Setlist) {
     const confirmed = await confirmAction({
-      title: `Delete "${target.name}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${target.name}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete setlist',
     })
     if (confirmed) deleteMutation.mutate(target)
@@ -353,8 +353,8 @@ export function SetlistsLibraryPage() {
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
               {archiveDirection === 'unarchive'
-                ? `"${archiveTarget?.name}" will move back into your active list.`
-                : `"${archiveTarget?.name}" will move out of your active list. You can unarchive it any time.`}
+                ? `“${archiveTarget?.name}” will move back into your active list.`
+                : `“${archiveTarget?.name}” will move out of your active list. You can unarchive it any time.`}
             </p>
           </div>
           <div className="flex justify-end gap-2">

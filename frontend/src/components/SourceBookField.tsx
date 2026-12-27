@@ -86,7 +86,7 @@ export function SourceBookField({
       <label htmlFor="f-source-book" className="flex items-center gap-1 text-sm text-ink-soft">
         Source book
         <InfoIconTooltip
-          message="Use this to match with an existing book. If the book hasn't been created yet, go do that and come back here."
+          message="Use this to match with an existing book. If the book hasn’t been created yet, go do that and come back here."
           ariaLabel="What Source book means"
         />
       </label>

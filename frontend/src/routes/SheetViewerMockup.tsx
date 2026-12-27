@@ -2155,7 +2155,7 @@ export function SheetViewerMockup() {
     if (trimRun.current !== run) return
     setAutoTrimming(null)
     if (!Object.keys(found).length) {
-      flash(pages.length > 1 ? "Couldn't load the pages" : "Couldn't load the page")
+      flash(pages.length > 1 ? 'Couldn’t load the pages' : 'Couldn’t load the page')
       return
     }
     const next = { ...trimDraftRef.current }
@@ -2282,7 +2282,7 @@ export function SheetViewerMockup() {
     setMeasuring(null)
     const read = Object.keys(found).map(Number)
     if (!read.length) {
-      flash("Couldn't load the pages")
+      flash('Couldn’t load the pages')
       return
     }
     const next = applyMeasured(now, found, pages.length === shownCount)
@@ -6323,7 +6323,7 @@ export function SheetViewerMockup() {
                 aria-hidden="true"
               />
               <span className="font-medium">Auto trim</span> works inward from the current edges,
-              including any you&apos;ve moved.
+              including any you’ve moved.
             </span>
             <span className="mt-1 block text-balance text-white/80">
               Trim close: a small margin is added on screen.
@@ -6510,15 +6510,15 @@ export function SheetViewerMockup() {
                 Show hit areas
               </label>
               <p className="text-xs text-ink-soft">
-                Tap the score&rsquo;s sides to turn pages; arrow keys, Space and Page Up/Down act as
-                a pedal. The exit arrow needs two taps.
+                Tap the score’s sides to turn pages; arrow keys, Space and Page Up/Down act as a
+                pedal. The exit arrow needs two taps.
               </p>
               <div className="flex flex-col gap-2 border-t border-border pt-3">
                 <p className="font-medium">Turn test</p>
                 <p className="text-xs text-ink-soft">
-                  Times page turns on this piece&rsquo;s real pages: one at a time as today, two
-                  turning by spread, and two sliding, with the canvas memory each needs. About half
-                  a minute; don&rsquo;t touch the screen.
+                  Times page turns on this piece’s real pages: one at a time as today, two turning
+                  by spread, and two sliding, with the canvas memory each needs. About half a
+                  minute; don’t touch the screen.
                 </p>
                 <button
                   type="button"

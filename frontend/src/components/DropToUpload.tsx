@@ -40,7 +40,7 @@ type Refusal = 'permission' | 'type' | 'multiple'
 
 const REFUSALS: Record<Refusal, { title: string; detail: string }> = {
   permission: {
-    title: "You don't have permission to upload",
+    title: 'You don’t have permission to upload',
     detail: 'Ask an admin for the Upload permission.',
   },
   type: { title: 'Only PDF files can be uploaded', detail: 'Sonneck stores sheet music as PDFs.' },
@@ -298,7 +298,7 @@ export function DropToUpload() {
               <p className="mt-1 text-sm text-ink-soft">
                 {dragging.refusal
                   ? REFUSALS[dragging.refusal].detail
-                  : "You'll choose piece or book next."}
+                  : 'You’ll choose piece or book next.'}
               </p>
             </div>
           </div>,
@@ -372,13 +372,13 @@ export function DropToUpload() {
             <ChoiceCard
               icon={<IconBook2 size={19} />}
               title="Upload a book"
-              detail="One PDF containing several pieces — we'll walk you through splitting it up."
+              detail="One PDF containing several pieces — we’ll walk you through splitting it up."
               onClick={chooseBook}
             />
           </div>
         ) : (
           <p className="text-sm text-ink">
-            {draftBook ? 'This book' : 'A book'} is waiting at "{draftStepHeading}". Finish it or
+            {draftBook ? 'This book' : 'A book'} is waiting at “{draftStepHeading}”. Finish it or
             delete it before uploading another book.
           </p>
         )}

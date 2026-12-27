@@ -324,9 +324,9 @@ export function EditPersonModalMockup() {
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Design mockup — <span className="font-medium text-ink">Edit Person modal</span>. Not wired
         to real data — Save replays the approved progress animation. Click the cloud icon next to
-        Name (already "Frédéric Chopin", with Death year blank) to see the Wikipedia search-and-pick
-        flow — including the same irrelevant-result noise Upload Portrait's own search already
-        demonstrates. "Change Portrait" in the left column is a stub — see the banner it produces.
+        Name (already “Frédéric Chopin”, with Death year blank) to see the Wikipedia search-and-pick
+        flow — including the same irrelevant-result noise Upload Portrait’s own search already
+        demonstrates. “Change Portrait” in the left column is a stub — see the banner it produces.
       </div>
 
       {!open && (

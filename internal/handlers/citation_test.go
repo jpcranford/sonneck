@@ -30,7 +30,7 @@ func TestCitation_OmitsBlankFieldsAndUsesBookTitle(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Charles-Marie Widor, "Toccata" (Op. 42). Published in Six Symphonies.`
+	want := `Charles-Marie Widor, “Toccata” (Op. 42). Published in Six Symphonies.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -59,7 +59,7 @@ func TestCitation_FallsBackToPublisherIdWhenImslpNumberBlank(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo", #PN-123`
+	want := `Someone, “Solo”, #PN-123`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -90,7 +90,7 @@ func TestCitation_PublisherIdFusesOntoPublisherName(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo", G. Schirmer #HL50252950. Copyright © G. Schirmer.`
+	want := `Someone, “Solo”, G. Schirmer #HL50252950. Copyright © G. Schirmer.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -126,7 +126,7 @@ func TestCitation_ImslpNumberSuppressesPublisherAndPublisherId(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo", IMSLP #04154. Copyright © G. Schirmer.`
+	want := `Someone, “Solo”, IMSLP #04154. Copyright © G. Schirmer.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -157,7 +157,7 @@ func TestCitation_ImslpNumberGetsHashLabelAndStripsExistingPrefix(t *testing.T) 
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo", IMSLP #04154`
+	want := `Someone, “Solo”, IMSLP #04154`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -189,7 +189,7 @@ func TestCitation_ArrangerRendersInlineAfterTitle(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Robert Schumann, "Solo", arr. J. Someone`
+	want := `Robert Schumann, “Solo”, arr. J. Someone`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -218,7 +218,7 @@ func TestCitation_ArrangerAloneWithNoComposer(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `"Traditional Tune", arr. J. Someone`
+	want := `“Traditional Tune”, arr. J. Someone`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -274,7 +274,7 @@ func TestCitation_ArrangementYearPrefersBookYearPublishedOverCopyrightYear(t *te
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Jane Doe, Songbook, "Folk Medley", arr. Sam Smith, 2015.`
+	want := `Jane Doe, Songbook, “Folk Medley”, arr. Sam Smith, 2015.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -322,7 +322,7 @@ func TestCitation_ArrangerInlineInTwoSentenceCitation(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Jane Doe, Album for the Young, Op. 68, No. 3 "The Reaper's Song", arr. Alex Arranger, 1878. Published by Henle Verlag, 2015. Copyright © 2015 Henle Verlag.`
+	want := `Jane Doe, Album for the Young, Op. 68, No. 3 “The Reaper’s Song”, arr. Alex Arranger, 1878. Published by Henle Verlag, 2015. Copyright © 2015 Henle Verlag.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -365,7 +365,7 @@ func TestCitation_ISBNAppearsAfterPublisherWhenImslpBlank(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Charles-Marie Widor, "Toccata". Published in Six Symphonies, G. Schirmer, ISBN 978-0-13235088-4. Copyright © G. Schirmer.`
+	want := `Charles-Marie Widor, “Toccata”. Published in Six Symphonies, G. Schirmer, ISBN 978-0-13235088-4. Copyright © G. Schirmer.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -404,7 +404,7 @@ func TestCitation_ISBNHiddenWhenImslpPresent(t *testing.T) {
 	// have shown — is dropped entirely, not just the ISBN within it: a
 	// piece already pinned to its own IMSLP record doesn't need a second
 	// sentence restating facts that record already carries.
-	want := `Charles-Marie Widor, "Toccata", IMSLP #04154.`
+	want := `Charles-Marie Widor, “Toccata”, IMSLP #04154.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -441,7 +441,7 @@ func TestCitation_ISBN10Hyphenation(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Charles-Marie Widor, "Toccata". Published in Six Symphonies, ISBN 0-13235088-2.`
+	want := `Charles-Marie Widor, “Toccata”. Published in Six Symphonies, ISBN 0-13235088-2.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -484,7 +484,7 @@ func TestCitation_BookOpusNumberMovesToBookNameWhenPieceOpusIncorporatesIt(t *te
 	// citation already uses — rather than a separate "Published in ..."
 	// sentence; there's no publisher/IMSLP/ISBN on record here for a
 	// publish sentence to add anyway.
-	want := `Robert Schumann, Album für die Jugend, Op. 68, No. 9 "Volksliedchen".`
+	want := `Robert Schumann, Album für die Jugend, Op. 68, No. 9 “Volksliedchen”.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -523,7 +523,7 @@ func TestCitation_BookOpusNumberWithPureInheritanceLeavesTitleBare(t *testing.T)
 	// Same opus-match fold-in as the Schumann test above — the book's title/
 	// opus join the one sentence, with nothing left over to prefix the
 	// title with (pure inheritance).
-	want := `Sergei Prokofiev, Symphony No. 1: Classical Symphony, Op. 25, "Allegro".`
+	want := `Sergei Prokofiev, Symphony No. 1: Classical Symphony, Op. 25, “Allegro”.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -586,7 +586,7 @@ func TestCitation_FlatCitationMovesBookOpusToBookNameForPublicDomainPiece(t *tes
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Alexandre Boëly, 24 Pièces pour l'orgue, Op. 12, No. 5 "Prélude", IMSLP #972987, 1842. Public domain.`
+	want := `Alexandre Boëly, 24 Pièces pour l’orgue, Op. 12, No. 5 “Prélude”, IMSLP #972987, 1842. Public domain.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -620,7 +620,7 @@ func TestCitation_LikelyPublicDomainGetsNoTrailingNote(t *testing.T) {
 	// yearWritten falls back to the piece's own copyrightYear when blank —
 	// this piece never set yearWritten, so
 	// "1700" now correctly appears, sourced from copyrightYear.
-	want := `Someone, "Solo", 1700.`
+	want := `Someone, “Solo”, 1700.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -654,7 +654,7 @@ func TestCitation_ExplicitPublicDomainAgreeingWithCalculationGetsNoTrailingNote(
 
 	// yearWritten falls back to the piece's own copyrightYear when blank —
 	// same reasoning as the test above.
-	want := `Someone, "Solo", 1700.`
+	want := `Someone, “Solo”, 1700.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -695,7 +695,7 @@ func TestCitation_PublicDomainNoteGetsPeriodWhenFlatCitationHasNoYear(t *testing
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Tom Lehrer, "A Christmas Carol". Public domain.`
+	want := `Tom Lehrer, “A Christmas Carol”. Public domain.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -726,7 +726,7 @@ func TestCitation_CopyrightClauseGetsPeriodWhenFlatCitationHasNoYear(t *testing.
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo". Copyright © Test Publishing.`
+	want := `Someone, “Solo”. Copyright © Test Publishing.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -764,7 +764,7 @@ func TestCitation_PublicDomainOverrideNeverShowsCopyrightSlug(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Tom Lehrer, "Smut", 1965. Public domain.`
+	want := `Tom Lehrer, “Smut”, 1965. Public domain.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -799,7 +799,7 @@ func TestCitation_ShowsBookOpusNumberWhenNotContainedInPieceOpusNumber(t *testin
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Johann Sebastian Bach, "Minuet" (BWV Anh. 114). Published in Notebook for Anna Magdalena Bach, BWV Anh. 113-132.`
+	want := `Johann Sebastian Bach, “Minuet” (BWV Anh. 114). Published in Notebook for Anna Magdalena Bach, BWV Anh. 113-132.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -853,7 +853,7 @@ func TestCitation_OpusMatchWithPieceOwnedImslp(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Charles Villiers Stanford, Six Short Preludes and Postludes, Op. 105, III. "Lento", IMSLP #07953, 1908. Copyright © 2013 Stainer & Bell.`
+	want := `Charles Villiers Stanford, Six Short Preludes and Postludes, Op. 105, III. “Lento”, IMSLP #07953, 1908. Copyright © 2013 Stainer & Bell.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -902,7 +902,7 @@ func TestCitation_OpusMatchWithBookOwnedImslp(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Jane Doe, Album for the Young, Op. 68, No. 3 "The Reaper's Song", 1878. Published by Henle Verlag, IMSLP #12345, 2015. Copyright © 2015 Henle Verlag.`
+	want := `Jane Doe, Album for the Young, Op. 68, No. 3 “The Reaper’s Song”, 1878. Published by Henle Verlag, IMSLP #12345, 2015. Copyright © 2015 Henle Verlag.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -947,7 +947,7 @@ func TestCitation_OpusMatchWithNoImslpUsesPublishedByWording(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Jane Doe, Album for the Young, Op. 68, No. 3 "The Reaper's Song", 1878. Published by Henle Verlag, 2015. Copyright © 2015 Henle Verlag.`
+	want := `Jane Doe, Album for the Young, Op. 68, No. 3 “The Reaper’s Song”, 1878. Published by Henle Verlag, 2015. Copyright © 2015 Henle Verlag.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -993,7 +993,7 @@ func TestCitation_NoOpusMatchWithBookOwnedImslp(t *testing.T) {
 	}
 	decodeData(t, rec, &citation)
 
-	want := `Jane Doe, "The Reaper's Song" (No. 3), 1878. Published in Album for the Young, Henle Verlag, IMSLP #12345, 2015. Copyright © 2015 Henle Verlag.`
+	want := `Jane Doe, “The Reaper’s Song” (No. 3), 1878. Published in Album for the Young, Henle Verlag, IMSLP #12345, 2015. Copyright © 2015 Henle Verlag.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -1033,7 +1033,7 @@ func TestCitation_CopyrightClauseShowsRenewedMarker(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo", 1950. Copyright © 1950 (renewed) Test Publishing.`
+	want := `Someone, “Solo”, 1950. Copyright © 1950 (renewed) Test Publishing.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -1072,7 +1072,7 @@ func TestCitation_CopyrightClauseOmitsRenewedMarkerWhenUnset(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo", 1990. Copyright © 1990 Test Publishing.`
+	want := `Someone, “Solo”, 1990. Copyright © 1990 Test Publishing.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -1106,7 +1106,7 @@ func TestCitation_TitleDoubleQuotesBecomeSingleQuotes(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Joe Hisaishi, "Merry-Go-Round of Life from 'Howl's Moving Castle'", arr. M. Yamamoto, Sony/ATV Music Publishing (UK), 2004. Copyright © Sony/ATV Music Publishing (UK).`
+	want := `Joe Hisaishi, “Merry-Go-Round of Life from ‘Howl’s Moving Castle’”, arr. M. Yamamoto, Sony/ATV Music Publishing (UK), 2004. Copyright © Sony/ATV Music Publishing (UK).`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -1137,7 +1137,7 @@ func TestCitation_ArrangerKeepsImslpInPlace(t *testing.T) {
 	}
 	decodeData(t, citeRec, &citation)
 
-	want := `Someone, "Solo", arr. J. Arranger, IMSLP #04154, 1901.`
+	want := `Someone, “Solo”, arr. J. Arranger, IMSLP #04154, 1901.`
 	if citation.Citation != want {
 		t.Errorf("citation = %q, want %q", citation.Citation, want)
 	}
@@ -1179,7 +1179,7 @@ func TestCitation_SelfPublishedHolderFallsBackToArranger(t *testing.T) {
 		"arrangers": []string{"Sam Arranger", "Pat Arranger"},
 		"publisher": "SELF published",
 	})
-	want := `Jane Composer, "Solo", arr. Sam Arranger and Pat Arranger, self-published, 2021. Copyright © 2021 Sam Arranger and Pat Arranger.`
+	want := `Jane Composer, “Solo”, arr. Sam Arranger and Pat Arranger, self-published, 2021. Copyright © 2021 Sam Arranger and Pat Arranger.`
 	if got != want {
 		t.Errorf("citation = %q, want %q", got, want)
 	}
@@ -1191,7 +1191,7 @@ func TestCitation_SelfPublishedHolderFallsBackToComposer(t *testing.T) {
 		"composers": []string{"Jane Composer"},
 		"publisher": "Self-Published",
 	})
-	want := `Jane Composer, "Solo", self-published, 2021. Copyright © 2021 Jane Composer.`
+	want := `Jane Composer, “Solo”, self-published, 2021. Copyright © 2021 Jane Composer.`
 	if got != want {
 		t.Errorf("citation = %q, want %q", got, want)
 	}
@@ -1206,7 +1206,7 @@ func TestCitation_SelfPublishedExplicitHolderWins(t *testing.T) {
 		"publisher":       "Self-Published",
 		"copyrightHolder": "Doe Music LLC",
 	})
-	want := `Jane Composer, "Solo", arr. Sam Arranger, self-published, 2021. Copyright © 2021 Doe Music LLC.`
+	want := `Jane Composer, “Solo”, arr. Sam Arranger, self-published, 2021. Copyright © 2021 Doe Music LLC.`
 	if got != want {
 		t.Errorf("citation = %q, want %q", got, want)
 	}

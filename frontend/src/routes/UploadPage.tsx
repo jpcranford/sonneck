@@ -602,7 +602,7 @@ export function UploadPage() {
                   Upload a book
                 </span>
                 <span className="block text-xs text-ink-soft">
-                  One PDF containing several pieces — we'll walk you through splitting it up.
+                  One PDF containing several pieces — we’ll walk you through splitting it up.
                 </span>
               </span>
             </button>
@@ -727,7 +727,7 @@ export function UploadPage() {
             <div>
               <h1 className="font-display text-2xl font-medium text-ink">About this piece</h1>
               <p className="text-sm text-ink-soft">
-                Fill in what you know now — Title is the only one that's required, and everything
+                Fill in what you know now — Title is the only one that’s required, and everything
                 else is easy to add later from Piece Details.
               </p>
             </div>
@@ -1245,8 +1245,8 @@ export function UploadPage() {
                               )}
                             />
                             <InfoIconTooltip
-                              message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a "(renewed …)" note next to the copyright year above.`}
-                              ariaLabel="What 'This work was renewed' means"
+                              message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a “(renewed …)” note next to the copyright year above.`}
+                              ariaLabel="What “This work was renewed” means"
                             />
                           </div>
                         )}
@@ -1298,7 +1298,7 @@ export function UploadPage() {
               font-medium is now redundant but harmless; left in place
               rather than touched for an unrelated reason. */}
           <h1 className="font-display text-2xl font-medium text-ink">
-            "<span className="font-medium">{piece.title}</span>" uploaded
+            “<span className="font-medium">{piece.title}</span>” uploaded
           </h1>
           {/* "View piece" alongside "Upload another file" — same
               accent-filled/bordered pairing as the Book Upload Wizard's

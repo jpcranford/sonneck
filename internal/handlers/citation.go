@@ -105,7 +105,9 @@ func (s *Server) pieceCitation(ctx context.Context, q repo.Queryer, p *models.Pi
 		arrangementYearWritten: resolveArrangementYearWritten(p.YearWritten, bookYearPublished, p.CopyrightYear),
 	})
 
-	return citation, nil
+	// Names, titles and publishers are stored as typed; a citation is text
+	// this app composes, so it's set in print form whole.
+	return printQuotes(citation), nil
 }
 
 // pieceCitationYear is the year a piece's citation ends with (citationYear,
@@ -344,7 +346,7 @@ func buildTwoSentenceCitation(in citationInput) string {
 	if opus.titlePrefix != "" {
 		fmt.Fprintf(&sentence1, "%s ", opus.titlePrefix)
 	}
-	fmt.Fprintf(&sentence1, `"%s"`, strings.ReplaceAll(in.title, `"`, `'`))
+	sentence1.WriteString(quoteTitle(in.title))
 	if opus.titleParen != "" {
 		fmt.Fprintf(&sentence1, " (%s)", opus.titleParen)
 	}
@@ -449,7 +451,7 @@ func buildFlatCitation(eff *repo.EffectivePiece, composerNames, arrangerNames []
 	if opus.titlePrefix != "" {
 		titlePart = opus.titlePrefix + " "
 	}
-	titlePart += fmt.Sprintf(`"%s"`, strings.ReplaceAll(title, `"`, `'`))
+	titlePart += quoteTitle(title)
 	if opus.titleParen != "" {
 		titlePart += fmt.Sprintf(" (%s)", opus.titleParen)
 	}

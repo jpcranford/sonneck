@@ -79,7 +79,7 @@ func ValidatePiece(ctx context.Context, q repo.Queryer, p *models.Piece) (Valida
 		// FieldError's lowercase field-name prefix, e.g. "title is
 		// required") — Composer and Arranger read as the app's own field
 		// labels in this sentence, not a generic identifier prefix.
-		errs = append(errs, FieldError{"Composer", "or Arranger is required (set directly, or via the piece's book)"})
+		errs = append(errs, FieldError{"Composer", "or Arranger is required (set directly, or via the piece’s book)"})
 	}
 	checkLineLength(&errs, "workOpusNumber", p.WorkOpusNumber)
 	checkLineLength(&errs, "publisher", p.Publisher)

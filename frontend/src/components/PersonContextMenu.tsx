@@ -62,8 +62,8 @@ export const PersonContextMenu = forwardRef<ContextMenuHandle, PersonContextMenu
                     destructive: true,
                     onSelect: async () => {
                       const confirmed = await confirmAction({
-                        title: `Delete "${person.name}"?`,
-                        message: "This can't be undone.",
+                        title: `Delete “${person.name}”?`,
+                        message: 'This can’t be undone.',
                         confirmLabel: 'Delete person',
                       })
                       if (confirmed) deleteMutation.mutate()

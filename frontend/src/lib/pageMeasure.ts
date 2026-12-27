@@ -238,14 +238,14 @@ export function commonSize(sizes: readonly number[], within = 0.03) {
  * browser. */
 export async function pageInk(url: string) {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(`Couldn't load the page (${response.status})`)
+  if (!response.ok) throw new Error(`Couldn’t load the page (${response.status})`)
   const image = await createImageBitmap(await response.blob())
   const { width, height } = image
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) throw new Error("Couldn't read the page")
+  if (!context) throw new Error('Couldn’t read the page')
   context.drawImage(image, 0, 0)
   image.close()
   const { data } = context.getImageData(0, 0, width, height)

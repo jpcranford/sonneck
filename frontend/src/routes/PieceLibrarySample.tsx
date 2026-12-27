@@ -1164,7 +1164,7 @@ export function PieceLibrarySample() {
           Design mockup — <span className="font-medium text-ink">Piece Library sort/filter</span>.
           Option B (Filter Drawer) from the sort/filter comparison. Search, Filters, Sort, and the
           grid/list toggle are all genuinely interactive against the 10 fixture pieces below; cards
-          aren't real links.
+          aren’t real links.
         </div>
       </div>
 

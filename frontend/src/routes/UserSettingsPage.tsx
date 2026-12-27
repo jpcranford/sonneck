@@ -458,7 +458,7 @@ function ChangePasswordModal({ open, onClose }: { open: boolean; onClose: () => 
         />
         {confirmPassword.length > 0 && !passwordsMatch && (
           <p className="text-xs text-danger">
-            {newPassword.length < 8 ? 'At least 8 characters.' : "Passwords don't match."}
+            {newPassword.length < 8 ? 'At least 8 characters.' : 'Passwords don’t match.'}
           </p>
         )}
         {mutation.isError && (
@@ -625,7 +625,7 @@ export function UserSettingsPage() {
         <SettingsCard title="Appearance">
           <SettingsRow
             label="Theme"
-            help="Saved on this device only. System follows the device's own light/dark setting."
+            help="Saved on this device only. System follows the device’s own light/dark setting."
             control={<ThemeControl theme={themePreference} onChange={setThemePreference} />}
           />
           <SettingsRow
@@ -645,8 +645,8 @@ export function UserSettingsPage() {
 
         <SettingsCard title="Library">
           <SettingsRow
-            label='Hide "Books" in sidebar'
-            help="Books stay editable and browsable from the Source book link on a piece's own details page even when hidden here."
+            label="Hide “Books” in sidebar"
+            help="Books stay editable and browsable from the Source book link on a piece’s own details page even when hidden here."
             control={
               // Inverse polarity, deliberately: the stored field is
               // showBooksInSidebar (default true — books shown), but this
@@ -667,7 +667,7 @@ export function UserSettingsPage() {
           {/* The same setting the sidebar Binders section's ⋯ switches. */}
           <SettingsRow
             label="Binders in sidebar"
-            help="Which binders the sidebar's Binders section lists, at most five: your pinned ones and then the rest by when you last opened them, or only your pinned ones. The section's ⋯ menu switches it too."
+            help="Which binders the sidebar’s Binders section lists, at most five: your pinned ones and then the rest by when you last opened them, or only your pinned ones. The section’s ⋯ menu switches it too."
             control={
               <SingleSelect
                 ariaLabel="Binders in sidebar"
@@ -708,7 +708,7 @@ export function UserSettingsPage() {
                 the record of practiced days. On by default. */}
             <SettingsRow
               label="Track practice"
-              help="Mark pieces as practiced today once you've spent 30 seconds on them in the Sheet Viewer, and keep a record of the days you practiced each one. Turned off, nothing is marked or recorded, and the Practice page leaves out your week and practiced marks."
+              help="Mark pieces as practiced today once you’ve spent 30 seconds on them in the Sheet Viewer, and keep a record of the days you practiced each one. Turned off, nothing is marked or recorded, and the Practice page leaves out your week and practiced marks."
               control={
                 <Toggle
                   checked={settings?.trackPractice ?? true}
@@ -727,7 +727,7 @@ export function UserSettingsPage() {
             />
             <SettingsRow
               label="Ignore double page turns"
-              help="A second turn the same way this soon after the last one is ignored, so a double tap or a bouncing pedal doesn't skip a page. Turning back always works."
+              help="A second turn the same way this soon after the last one is ignored, so a double tap or a bouncing pedal doesn’t skip a page. Turning back always works."
               control={
                 <SingleSelect
                   ariaLabel="Ignore double page turns"
@@ -744,7 +744,7 @@ export function UserSettingsPage() {
             {/* Display's page layout defaults; a piece set its own way keeps it. */}
             <SettingsRow
               label="Pages on screen"
-              help="On a screen big enough for more than one page, show as many as fit, or one at a time. A piece set its own way in the Sheet Viewer's Display panel keeps it."
+              help="On a screen big enough for more than one page, show as many as fit, or one at a time. A piece set its own way in the Sheet Viewer’s Display panel keeps it."
               control={
                 <SingleSelect
                   ariaLabel="Pages on screen"
@@ -780,7 +780,7 @@ export function UserSettingsPage() {
                 overrides it for that piece. */}
             <SettingsRow
               label="Show practice notes as banner"
-              help="For pieces you haven't set yourself."
+              help="For pieces you haven’t set yourself."
               control={
                 <Toggle
                   checked={settings?.notesBarDefault ?? false}
@@ -793,7 +793,7 @@ export function UserSettingsPage() {
             />
             <SettingsRow
               label="Show hidden colors faintly"
-              help="When you hide a color in Annotate, its marks stay on the page as faint gray ghosts, so you can tell something is there; show it again from Annotate's Layers menu. Turned off, hidden marks don't show at all."
+              help="When you hide a color in Annotate, its marks stay on the page as faint gray ghosts, so you can tell something is there; show it again from Annotate’s Layers menu. Turned off, hidden marks don’t show at all."
               control={
                 <Toggle
                   checked={settings?.ghostMarks ?? true}
@@ -806,7 +806,7 @@ export function UserSettingsPage() {
             />
             <SettingsRow
               label="Keep the screen awake"
-              help="While a piece is open, your device's screen won't dim or go to sleep. Turn off to save battery."
+              help="While a piece is open, your device’s screen won’t dim or go to sleep. Turn off to save battery."
               control={
                 <Toggle
                   checked={settings?.keepAwake ?? true}
@@ -906,7 +906,7 @@ export function UserSettingsPage() {
         {deleteTarget && (
           <>
             <h2 id="list-delete-title" className="font-display text-lg font-medium text-ink">
-              Delete "{deleteTarget.name}"?
+              Delete “{deleteTarget.name}”?
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
               {deleteTarget.resource === 'tags'
@@ -937,8 +937,8 @@ export function UserSettingsPage() {
                       Merge into another {deleteTarget.resource === 'tags' ? 'tag' : 'status'}
                     </p>
                     <p className="text-sm text-ink-soft">
-                      Every piece {deleteTarget.resource === 'tags' ? 'tagged' : 'set to'} "
-                      {deleteTarget.name}" will be moved to this one instead.
+                      Every piece {deleteTarget.resource === 'tags' ? 'tagged' : 'set to'} “
+                      {deleteTarget.name}” will be moved to this one instead.
                     </p>
                     {deleteMode === 'merge' && (
                       <SingleSelect
@@ -972,8 +972,8 @@ export function UserSettingsPage() {
                   <p className="font-display font-medium text-ink">Delete outright</p>
                   <p className="text-sm text-ink-soft">
                     {deleteTarget.resource === 'tags'
-                      ? `Pieces tagged "${deleteTarget.name}" will just lose that tag — nothing else is affected.`
-                      : `Pieces set to "${deleteTarget.name}" will just have no practice status — nothing else is affected.`}
+                      ? `Pieces tagged “${deleteTarget.name}” will just lose that tag — nothing else is affected.`
+                      : `Pieces set to “${deleteTarget.name}” will just have no practice status — nothing else is affected.`}
                   </p>
                 </div>
               </label>

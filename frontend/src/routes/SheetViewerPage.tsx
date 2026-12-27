@@ -2522,7 +2522,7 @@ function SheetViewer({
     if (trimRun.current !== run) return
     setAutoTrimming(null)
     if (!Object.keys(found).length) {
-      flash(pages.length > 1 ? "Couldn't load the pages" : "Couldn't load the page")
+      flash(pages.length > 1 ? 'Couldn’t load the pages' : 'Couldn’t load the page')
       return
     }
     const next = { ...trimDraftRef.current }
@@ -2589,7 +2589,7 @@ function SheetViewer({
     }
     evenOutMutation.mutate(kept, {
       onSuccess: done,
-      onError: () => flash("Couldn't save the changes"),
+      onError: () => flash('Couldn’t save the changes'),
     })
   }
   const evenPage = shown[0]
@@ -2663,7 +2663,7 @@ function SheetViewer({
     setMeasuring(null)
     const read = Object.keys(found).map(Number)
     if (!read.length) {
-      flash("Couldn't load the pages")
+      flash('Couldn’t load the pages')
       return
     }
     const next = applyMeasured(now, found, pages.length === shownCount)
@@ -6989,7 +6989,7 @@ function SheetViewer({
                 aria-hidden="true"
               />
               <span className="font-medium">Auto trim</span> works inward from the current edges,
-              including any you&apos;ve moved.
+              including any you’ve moved.
             </span>
             <span className="mt-1 block text-balance text-white/80">
               Trim close: a small margin is added on screen.

@@ -721,7 +721,7 @@ export function SidebarMockup() {
           <p>
             <span className="font-medium text-ink">Binders</span> (under Upcoming Sets): at most 5,
             pinned first or only pinned (switch in its ⋯, which also has New Binder…, Reorder
-            Pinned… and View All Binders). Collapsed, it's one button with a flyout.
+            Pinned… and View All Binders). Collapsed, it’s one button with a flyout.
           </p>
           <div className="flex items-center gap-2 text-xs">
             <span className="font-medium text-ink-soft">Binders:</span>

@@ -233,7 +233,7 @@ export function EditBinderModal({
       onSaved?.(saved)
       onClose()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't save the binder.")
+      setError(e instanceof ApiError ? e.message : 'Couldn’t save the binder.')
     } finally {
       setSaving(false)
     }
@@ -242,9 +242,9 @@ export function EditBinderModal({
   async function convertToManual() {
     if (!binder) return
     const ok = await confirmAction({
-      title: `Convert "${name.trim() || binder.name}" to a manual binder?`,
+      title: `Convert “${name.trim() || binder.name}” to a manual binder?`,
       message:
-        "It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won't appear on their own. Books it holds stay, and keep following their pieces.",
+        'It keeps exactly the pieces it shows now. Its search and filters are dropped, so new matches won’t appear on their own. Books it holds stay, and keep following their pieces.',
       confirmLabel: 'Convert',
       destructive: false,
     })
@@ -268,7 +268,7 @@ export function EditBinderModal({
       onSaved?.(saved)
       onClose()
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't convert the binder.")
+      setError(e instanceof ApiError ? e.message : 'Couldn’t convert the binder.')
     }
   }
 

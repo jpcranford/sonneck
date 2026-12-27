@@ -201,7 +201,7 @@ func SetBinderPieces(ctx context.Context, q Queryer, binderID int64, added, hidd
 	}
 	for _, id := range hidden {
 		if _, dup := state[id]; dup {
-			return ErrValidation("a piece can't be both added and hidden")
+			return ErrValidation("a piece can’t be both added and hidden")
 		}
 		state[id] = 1
 	}

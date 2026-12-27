@@ -257,8 +257,8 @@ export const PieceContextMenu = forwardRef<ContextMenuHandle, PieceContextMenuPr
                     destructive: true,
                     onSelect: async () => {
                       const confirmed = await confirmAction({
-                        title: `Delete "${piece.title}"?`,
-                        message: "This can't be undone.",
+                        title: `Delete “${piece.title}”?`,
+                        message: 'This can’t be undone.',
                         confirmLabel: 'Delete piece',
                       })
                       if (confirmed) deleteMutation.mutate()

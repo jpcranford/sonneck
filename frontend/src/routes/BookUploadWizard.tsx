@@ -47,7 +47,7 @@ const EMPTY_ASSIGNMENTS: PageAssignments = {
 // wired in): ≤3 pieces lists every title in full; >3 lists the first two
 // titles, then "and N more pieces" where N is the remainder.
 function formatImportedTitlesSentence(titles: string[]): string {
-  const quoted = titles.map((t) => `"${t}"`)
+  const quoted = titles.map((t) => `“${t}”`)
   const verb = plural(quoted.length, { one: 'is', other: 'are' })
   if (quoted.length <= 3) {
     const list =

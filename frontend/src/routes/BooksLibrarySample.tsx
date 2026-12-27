@@ -1270,7 +1270,7 @@ export function BooksLibrarySample() {
           Design mockup — <span className="font-medium text-ink">Books library sort/filter</span>.
           Grid and list match the real BookGridCard/BookListCard exactly; Search, Filters, Sort, and
           the grid/list toggle are all genuinely interactive against the 8 fixture books below.
-          Cards aren't real links.
+          Cards aren’t real links.
         </div>
       </div>
 

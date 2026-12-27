@@ -698,7 +698,7 @@ export function BookDetailsSample() {
   useShortcuts(
     [
       { key: 'e', label: 'Edit book', run: () => {} },
-      { key: 'o', label: "Open the book's PDF", run: () => {} },
+      { key: 'o', label: 'Open the book’s PDF', run: () => {} },
       {
         key: 'v',
         label: 'Toggle grid / list view',
@@ -796,7 +796,7 @@ export function BookDetailsSample() {
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Design mockup — <span className="font-medium text-ink">Book Details page</span>. Not wired
         to real data; Open book PDF, Edit Book, and Delete book stay inert here on purpose — this
-        fixture's data doesn't correspond to any real record, so wiring these to a real API call
+        fixture’s data doesn’t correspond to any real record, so wiring these to a real API call
         could edit or delete whatever real book happens to share its id. Custom cover upload{' '}
         <em>is</em> genuinely interactive though (same for the right-click/long-press cover menu) —
         try the camera badge on the cover, or right-click/long-press the cover itself.

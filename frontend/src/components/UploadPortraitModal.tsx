@@ -170,7 +170,7 @@ export function UploadPortraitModal({
     onSuccess: async ({ result, r }) => {
       if (!r.imageUrl) {
         setWikiImageError(
-          `"${result.title}" has no photo on Wikipedia — try another result or upload from device.`,
+          `“${result.title}” has no photo on Wikipedia — try another result or upload from device.`,
         )
         return
       }

@@ -463,8 +463,8 @@ export function SetlistsLibraryMockup() {
 
   async function confirmDelete(setlist: MockSetlist) {
     const confirmed = await confirmAction({
-      title: `Delete "${setlist.name}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${setlist.name}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete setlist',
     })
     if (!confirmed) return
@@ -485,12 +485,12 @@ export function SetlistsLibraryMockup() {
 
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Reference sample — <span className="font-medium text-ink">Setlists Library</span> (design
-        doc §13, Phase 12, was "Setlist Archive" — renamed, since Active is most of what's here, not
-        just an archive) — built against Phase 4's approved artifact (Option C: one unified page,
-        sectioned by scroll, no toggle, no separate route), a compact card grid per that artifact's
-        own chosen layout. Every card's own right-click menu is real (decision 19's own "Duplicate"
+        doc §13, Phase 12, was “Setlist Archive” — renamed, since Active is most of what’s here, not
+        just an archive) — built against Phase 4’s approved artifact (Option C: one unified page,
+        sectioned by scroll, no toggle, no separate route), a compact card grid per that artifact’s
+        own chosen layout. Every card’s own right-click menu is real (decision 19’s own “Duplicate”
         forward note, plus Archive/Unarchive — which genuinely moves a card between sections — and a
-        real Delete). "New Setlist"/"Edit Setlist" open the same real{' '}
+        real Delete). “New Setlist”/“Edit Setlist” open the same real{' '}
         <span className="font-mono">EditSetlistModal</span> Setlist Details already uses, in its
         create/edit states — saving is a no-op close there, same posture as everywhere else this
         modal is demoed. Cards link to the one Setlist Details mockup that actually exists,
@@ -595,8 +595,8 @@ export function SetlistsLibraryMockup() {
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
               {archiveDirection === 'unarchive'
-                ? `"${archiveTarget?.name}" will move back into your active list.`
-                : `"${archiveTarget?.name}" will move out of your active list. You can unarchive it any time.`}
+                ? `“${archiveTarget?.name}” will move back into your active list.`
+                : `“${archiveTarget?.name}” will move out of your active list. You can unarchive it any time.`}
             </p>
           </div>
           <div className="flex justify-end gap-2">
@@ -632,7 +632,7 @@ export function SetlistsLibraryMockup() {
               Duplicate this setlist
             </h2>
             <p className="mt-1 text-sm text-ink-soft">
-              Copies every entry in "{duplicateTarget?.name}" into a new setlist. Both fields below
+              Copies every entry in “{duplicateTarget?.name}” into a new setlist. Both fields below
               are optional.
             </p>
           </div>

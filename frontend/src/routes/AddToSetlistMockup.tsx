@@ -720,9 +720,9 @@ export function AddToSetlistMockup() {
           Add to setlist — Library cards
         </h1>
         <p className="mt-2 text-sm text-ink-soft">
-          Reference sample — the Library grid/list cards' new right-click "Add to setlist" item
+          Reference sample — the Library grid/list cards’ new right-click “Add to setlist” item
           (icon <IconCalendarPlus size={14} className="inline align-[-2px]" />, shared across every
-          add-to-setlist entry point) and the "already in a setlist" indicator next to the favorite
+          add-to-setlist entry point) and the “already in a setlist” indicator next to the favorite
           heart. Right-click either card below, or long-press on touch.
         </p>
         <p className="mt-2 text-sm text-ink-soft">

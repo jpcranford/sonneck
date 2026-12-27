@@ -625,9 +625,9 @@ export function SetlistProgramPageMockup() {
         own wider comparison pass. Only the cover and colophon carry any reference to the app
         itself.
         <div className="mt-2">
-          The Cover is the locked redesign, drawn at true point sizes: two frames, Bringhurst's
+          The Cover is the locked redesign, drawn at true point sizes: two frames, Bringhurst’s
           classical type scale, three solid print colors on white, and the Garamond fleuron (redrawn
-          from a 1927 printing of Caslon's English Flowers no. 1) upright above and rotated below.
+          from a 1927 printing of Caslon’s English Flowers no. 1) upright above and rotated below.
           The Generated Program Page is its quieter sibling: unframed, marked with a small diamond,
           optically centered the same way. internal/setlistpdf draws both from these same point
           values.
@@ -636,7 +636,7 @@ export function SetlistProgramPageMockup() {
           The Table of Contents is the locked redesign too, also in true points, shown for a
           one-page program and one that runs onto a continuation page. The real PDF measures how
           many rows fit (a long setlist name or wrapped titles leave room for fewer);
-          internal/setlistpdf still draws the previous TOC until it's ported.
+          internal/setlistpdf still draws the previous TOC until it’s ported.
         </div>
         <div className="mt-3 flex items-center gap-2">
           <span className="text-xs font-medium text-ink-soft">Page shape:</span>

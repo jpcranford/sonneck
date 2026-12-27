@@ -103,7 +103,7 @@ export function AddBookToBinderPicker({
     try {
       await setBinderBook(b.id, book.id, added)
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : "Couldn't change the binder.")
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t change the binder.')
     } finally {
       setPending(null)
       refreshAfterBinderChange(queryClient)

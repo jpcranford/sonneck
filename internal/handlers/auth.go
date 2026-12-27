@@ -219,7 +219,7 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if repo.ResolveAuthMethod(s.Cfg.AuthMethod, settings) != "singlepass" {
-		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "changing your password isn't applicable for the current auth method")
+		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, "changing your password isn’t applicable for the current auth method")
 		return
 	}
 

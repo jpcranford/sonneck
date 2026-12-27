@@ -89,7 +89,7 @@ func (s *Server) handleSetUserPermissions(w http.ResponseWriter, r *http.Request
 				return err
 			}
 			if adminCount <= 1 {
-				return api.ValidationErrors{{Field: "permissions", Message: "can't remove admin from the last remaining admin"}}
+				return api.ValidationErrors{{Field: "permissions", Message: "can’t remove admin from the last remaining admin"}}
 			}
 		}
 
@@ -139,7 +139,7 @@ func (s *Server) handleDeleteAdminUser(w http.ResponseWriter, r *http.Request) {
 				return err
 			}
 			if adminCount <= 1 {
-				return api.ValidationErrors{{Field: "id", Message: "can't delete the last remaining admin"}}
+				return api.ValidationErrors{{Field: "id", Message: "can’t delete the last remaining admin"}}
 			}
 		}
 		return repo.DeleteUser(r.Context(), tx, id)

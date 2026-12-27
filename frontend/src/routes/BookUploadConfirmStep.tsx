@@ -205,7 +205,7 @@ export function BookUploadConfirmStep({
         <div className="flex items-center gap-2 text-xs text-ink-soft">
           <IconEyeOff size={14} className="shrink-0" />
           {counted(skippedPages.length, 'page')} skipped (p.{' '}
-          {formatPageList(skippedPages.map((p) => p + pageOffset))}) — won't be included in any
+          {formatPageList(skippedPages.map((p) => p + pageOffset))}) — won’t be included in any
           piece
         </div>
       )}

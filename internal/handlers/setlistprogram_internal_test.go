@@ -10,12 +10,12 @@ func intPtr(n int) *int { return &n }
 func TestBuildSetlistProgram(t *testing.T) {
 	entries := []programEntry{
 		{number: intPtr(1), title: "Allegro", opus: "Op. 105 VI.", credit: "Charles Villiers Stanford",
-			citation: `Charles Villiers Stanford, "Allegro", 1908.`},
+			citation: `Charles Villiers Stanford, “Allegro”, 1908.`},
 		{number: intPtr(2), role: "Prelude", title: "Toccata in G Major", opus: "BuxWV 165", credit: "Dieterich Buxtehude",
-			citation: `Dieterich Buxtehude, "Toccata in G Major" (BuxWV 165), 1903.`},
+			citation: `Dieterich Buxtehude, “Toccata in G Major” (BuxWV 165), 1903.`},
 		{custom: true, title: "Audience work"},
 		{number: intPtr(3), title: "Angels *We* Have Heard", credit: "Traditional, arr. Janet Linker",
-			citation: `Traditional, "Angels *We* Have Heard", arr. Janet Linker, 1994.`},
+			citation: `Traditional, “Angels *We* Have Heard”, arr. Janet Linker, 1994.`},
 	}
 	md, text := buildSetlistProgram("Test Setlist I", "October 31, 2026", entries)
 
@@ -32,9 +32,9 @@ October 31, 2026
 
 ## Sources
 
-1. Charles Villiers Stanford, "Allegro", 1908.
-2. Dieterich Buxtehude, "Toccata in G Major" (BuxWV 165), 1903.
-3. Traditional, "Angels \*We\* Have Heard", arr. Janet Linker, 1994.
+1. Charles Villiers Stanford, “Allegro”, 1908.
+2. Dieterich Buxtehude, “Toccata in G Major” (BuxWV 165), 1903.
+3. Traditional, “Angels \*We\* Have Heard”, arr. Janet Linker, 1994.
 `
 	wantText := `TEST SETLIST I
 October 31, 2026
@@ -45,9 +45,9 @@ October 31, 2026
 3. Angels *We* Have Heard — Traditional, arr. Janet Linker
 
 SOURCES
-1. Charles Villiers Stanford, "Allegro", 1908.
-2. Dieterich Buxtehude, "Toccata in G Major" (BuxWV 165), 1903.
-3. Traditional, "Angels *We* Have Heard", arr. Janet Linker, 1994.
+1. Charles Villiers Stanford, “Allegro”, 1908.
+2. Dieterich Buxtehude, “Toccata in G Major” (BuxWV 165), 1903.
+3. Traditional, “Angels *We* Have Heard”, arr. Janet Linker, 1994.
 `
 	if md != wantMD {
 		t.Errorf("markdown:\n%s\nwant:\n%s", md, wantMD)

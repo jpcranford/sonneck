@@ -986,7 +986,7 @@ export function BookUploadTitlesStep({
               `This book already has a composer and IMSLP number on record, so there are no per-piece Composer/Arranger fields below — every piece already credits ${bookComposer}.`}
             {!bookHasConfirmedAttribution &&
               bookHasArranger &&
-              `This book already credits arranger ${bookArranger}, so there's no per-piece Arranger field below — set a Composer per piece if you'd like one on record.`}
+              `This book already credits arranger ${bookArranger}, so there’s no per-piece Arranger field below — set a Composer per piece if you’d like one on record.`}
             {requireComposerOrArranger &&
               ' This book has no composer or arranger set, so enter at least one of the two for each piece below.'}
           </p>

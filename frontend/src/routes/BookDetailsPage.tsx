@@ -483,18 +483,18 @@ export function BookDetailsPage() {
   })
 
   function confirmDeleteMessage(): string {
-    if (!book || book.pieceCount === 0) return "This can't be undone."
+    if (!book || book.pieceCount === 0) return 'This can’t be undone.'
     const pieceWord = plural(book.pieceCount, {
       one: 'the 1 piece',
       other: `all ${book.pieceCount} pieces`,
     })
-    return `This also permanently deletes ${pieceWord} in this book. This can't be undone.`
+    return `This also permanently deletes ${pieceWord} in this book. This can’t be undone.`
   }
 
   async function handleDelete() {
     if (!book) return
     const confirmed = await confirmAction({
-      title: `Delete "${book.bookTitle}"?`,
+      title: `Delete “${book.bookTitle}”?`,
       message: confirmDeleteMessage(),
       confirmLabel: 'Delete book',
     })
@@ -538,7 +538,7 @@ export function BookDetailsPage() {
           { key: 'e', label: 'Edit book', enabled: canEdit, run: () => setBookEditOpen(true) },
           {
             key: 'o',
-            label: "Open the book's PDF",
+            label: 'Open the book’s PDF',
             enabled: !!book.fileHash && canDownload,
             run: () => openPdfLinkRef.current?.click(),
           },

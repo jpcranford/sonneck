@@ -68,7 +68,7 @@ function FannedPages({ binder }: { binder: Binder }) {
           <span className="max-w-[80%] rounded-md bg-paper px-1.5 py-0.5 text-center text-xs text-ink-muted italic">
             {binder.savedQuery !== null
               ? 'Matches appear here'
-              : "Add pieces from any piece's menu"}
+              : 'Add pieces from any piece’s menu'}
           </span>
         </span>
       </>

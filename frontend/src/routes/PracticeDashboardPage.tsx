@@ -392,7 +392,7 @@ function WeekBox({
           </div>
           <div
             role="progressbar"
-            aria-label="This week's target"
+            aria-label="This week’s target"
             aria-valuemin={0}
             aria-valuemax={target}
             aria-valuenow={Math.min(done, target)}

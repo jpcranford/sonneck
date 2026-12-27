@@ -128,7 +128,7 @@ const MOCK_PEOPLE: MockPerson[] = [
     pieceCount: 9,
     avatarKind: 'initials',
     paletteIndex: 5,
-    bio: "German pianist and composer, one of the most distinguished performers of the Romantic era.\n\nShe premiered many of Brahms's and Robert Schumann's works.",
+    bio: 'German pianist and composer, one of the most distinguished performers of the Romantic era.\n\nShe premiered many of Brahms’s and Robert Schumann’s works.',
   },
   {
     id: 7,
@@ -247,7 +247,7 @@ const MOCK_PEOPLE: MockPerson[] = [
   // string comparison against the literal leading quote would put it.
   {
     id: 18,
-    name: '"Jelly Roll" Morton',
+    name: '“Jelly Roll” Morton',
     birthYear: 1890,
     deathYear: 1941,
     pieceCount: 3,
@@ -344,8 +344,8 @@ function PersonContextMenu({
           destructive: true,
           onSelect: async () => {
             const confirmed = await confirmAction({
-              title: `Delete "${person.name}"?`,
-              message: "This can't be undone.",
+              title: `Delete “${person.name}”?`,
+              message: 'This can’t be undone.',
               confirmLabel: 'Delete person',
             })
             if (confirmed) onDelete()
@@ -694,7 +694,7 @@ function PersonFilterDrawer({
               <span className="flex flex-1 items-center gap-1.5">
                 Show all composers
                 <InfoIconTooltip
-                  message="By default, only people credited on more than 2 pieces are shown, so one-off arrangers and duplicate/misspelled entries from older data don't clutter this list. Check this to see everyone."
+                  message="By default, only people credited on more than 2 pieces are shown, so one-off arrangers and duplicate/misspelled entries from older data don’t clutter this list. Check this to see everyone."
                   ariaLabel="What does this mean?"
                 />
               </span>
@@ -1322,7 +1322,7 @@ export function PeopleLibrarySample() {
         <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           Design mockup — <span className="font-medium text-ink">People Library</span>. Search,
           Filters, Sort, grid/list, New Person, and right-click Delete are all genuinely interactive
-          against 17 fixture people. Cards aren't real links — this mockup keeps its own fixture
+          against 17 fixture people. Cards aren’t real links — this mockup keeps its own fixture
           data separate from the real Person Details page.
         </div>
       </div>

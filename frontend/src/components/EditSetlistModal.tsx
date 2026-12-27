@@ -1137,7 +1137,7 @@ export function EditSetlistModal({
                 className="w-fit rounded-md border border-border bg-paper-raised px-3 py-2 text-ink"
               />
               <span className="text-xs text-ink-soft">
-                Shown in your browser's own date format.
+                Shown in your browser’s own date format.
               </span>
             </div>
             <div className="flex flex-col gap-1">

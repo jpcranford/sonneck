@@ -160,8 +160,8 @@ export function measuredMessage(
   const unread = pages.filter((p) => measured[p] === null)
   if (unread.length === pages.length)
     return pages.length === 1
-      ? "Couldn't find the staves on this page"
-      : "Couldn't find the staves on any page"
+      ? 'Couldn’t find the staves on this page'
+      : 'Couldn’t find the staves on any page'
   const rotated = pages.filter((p) => settings.rotations[p])
   const resized = pages.filter((p) => measured[p] && differsInSize(settings.sizes, p))
   const said = [
@@ -175,7 +175,7 @@ export function measuredMessage(
   ]
   if (pages.length > 1 && resized.length)
     said.push(`Evened out the notes on ${pageList(resized.map(number))}`)
-  if (unread.length) said.push(`Couldn't find the staves on ${pageList(unread.map(number))}`)
+  if (unread.length) said.push(`Couldn’t find the staves on ${pageList(unread.map(number))}`)
   return said.join(' • ')
 }
 

@@ -403,7 +403,7 @@ export function UploadBookSplitMockup() {
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Design mockup —{' '}
         <span className="font-medium text-ink">
-          Book Upload Wizard, Screen 4 of 6: "Mark where each piece begins"
+          Book Upload Wizard, Screen 4 of 6: “Mark where each piece begins”
         </span>{' '}
         (design doc §5). Not wired to real data — genuinely interactive: tap a page to cycle its
         state, press-hold and drag to select a range.

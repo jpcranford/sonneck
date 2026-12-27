@@ -100,7 +100,7 @@ function formatPageList(pages: number[]): string {
 // "X" and "Y"; "X", "Y", and "Z"); >3 lists only the first two titles,
 // then "and N more pieces" where N is the remainder, not the total.
 function formatImportedTitlesSentence(titles: string[]): string {
-  const quoted = titles.map((t) => `"${t}"`)
+  const quoted = titles.map((t) => `“${t}”`)
   const verb = plural(quoted.length, { one: 'is', other: 'are' })
   if (quoted.length <= 3) {
     const list =
@@ -187,7 +187,7 @@ export function UploadBookConfirmMockup() {
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Design mockup —{' '}
         <span className="font-medium text-ink">
-          Book Upload Wizard, Screen 6 of 6: "Ready to import"
+          Book Upload Wizard, Screen 6 of 6: “Ready to import”
         </span>{' '}
         (design doc §5). Not wired to real data — click Import to see the real stripe-animation
         loading state and the success screen.
@@ -249,7 +249,7 @@ export function UploadBookConfirmMockup() {
             <div className="flex items-center gap-2 text-xs text-ink-soft">
               <IconEyeOff size={14} className="shrink-0" />
               {counted(SKIPPED_PAGES.length, 'page')} skipped (p.{' '}
-              {formatPageList(SKIPPED_PAGES.map((p) => p + PAGE_OFFSET))}) — won't be included in
+              {formatPageList(SKIPPED_PAGES.map((p) => p + PAGE_OFFSET))}) — won’t be included in
               any piece
             </div>
           )}

@@ -181,7 +181,7 @@ const samplePiece = {
   yearWritten: { value: '1848', inherited: true },
   description: {
     value:
-      "A short, wistful A-minor miniature from the Album — one of the more melancholy entries among the collection's otherwise sunny character pieces.\n\nOpens :mf:, then settles into a quieter dynamic through the middle section before returning to the opening theme.",
+      'A short, wistful A-minor miniature from the Album — one of the more melancholy entries among the collection’s otherwise sunny character pieces.\n\nOpens :mf:, then settles into a quieter dynamic through the middle section before returning to the opening theme.',
     inherited: false,
   },
   userNotes: 'Left hand voicing in m.9 keeps tripping me up — slow it down to 60bpm next time.',
@@ -272,7 +272,7 @@ function publicDomainNote(slug: string | null): string {
 // same "1848" the book itself carries, same value the old (pre-
 // restructuring) fused format already showed.
 const FLAT_CITATION =
-  'Robert Schumann, Album für die Jugend, "No. 9, Volksliedchen (Little Folk Song)" (Op. 68, No. 9), arr. Louis Köhler, IMSLP #04154, 1848.'
+  'Robert Schumann, Album für die Jugend, “No. 9, Volksliedchen (Little Folk Song)” (Op. 68, No. 9), arr. Louis Köhler, IMSLP #04154, 1848.'
 // Copyright Holder falls back to effective Publisher when unset (or to the
 // arranger(s)/composer(s) when that publisher is "self-published") —
 // samplePiece.copyrightHolder is null above, so this reads "G. Schirmer"
@@ -286,7 +286,7 @@ const COPYRIGHT_CLAUSE =
 // clause (In Copyright, Copyleft). Public Domain/Likely Public Domain
 // never use this structure (see sampleCitationFor below) — they keep the
 // flat format, just with a different trailing note.
-const TWO_SENTENCE_CITATION = `Robert Schumann, "No. 9, Volksliedchen (Little Folk Song)" (Op. 68, No. 9), arr. Louis Köhler, 1848. Published in Album für die Jugend, IMSLP #04154, 1848. ${COPYRIGHT_CLAUSE}`
+const TWO_SENTENCE_CITATION = `Robert Schumann, “No. 9, Volksliedchen (Little Folk Song)” (Op. 68, No. 9), arr. Louis Köhler, 1848. Published in Album für die Jugend, IMSLP #04154, 1848. ${COPYRIGHT_CLAUSE}`
 
 function sampleCitationFor(status: CopyrightStatus): string {
   if (status === 'inCopyright' || status === 'copyleft') return TWO_SENTENCE_CITATION
@@ -338,7 +338,7 @@ function SheetPagePlaceholder({ page, className }: { page: number; className?: s
     return svg(
       <g fontFamily="Georgia, serif" fill="#5c5349">
         <text x="100" y="30" fontSize="8" textAnchor="middle" letterSpacing="1">
-          SCHIRMER&apos;S LIBRARY
+          SCHIRMER’S LIBRARY
         </text>
         {Array.from({ length: 20 }, (_, i) => (
           <g key={i}>
@@ -1235,7 +1235,7 @@ export function PieceDetailsSample() {
           {replaceConfirming && !replacePending && (
             <div className="flex flex-col items-center gap-2 rounded-md border border-border bg-accent-soft/40 px-4 py-2.5 text-center text-sm">
               <span className="text-ink">
-                Replace this piece's file? The old file is deleted permanently.
+                Replace this piece’s file? The old file is deleted permanently.
               </span>
               <div className="flex shrink-0 gap-2">
                 <button

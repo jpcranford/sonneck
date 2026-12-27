@@ -912,7 +912,7 @@ function Pieces({ today, log, gigs }: { today: string; log: PracticeLog; gigs: H
       destructive: true,
       onSelect: () =>
         void confirmAction({
-          title: `Delete "${piece.title}"?`,
+          title: `Delete “${piece.title}”?`,
           message: 'Nothing is deleted in this mockup.',
           confirmLabel: 'Delete piece',
         }),

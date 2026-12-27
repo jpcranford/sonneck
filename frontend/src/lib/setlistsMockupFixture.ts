@@ -85,7 +85,7 @@ export const ALL_MOCK_SETLISTS: MockSetlist[] = [
   },
   {
     id: '3',
-    name: "All Saints' Day",
+    name: 'All Saints’ Day',
     gigDate: daysFromNow(50),
     entryCount: 9,
     totalDurationSeconds: 1920,
@@ -110,7 +110,7 @@ export const ALL_MOCK_SETLISTS: MockSetlist[] = [
   },
   {
     id: '6',
-    name: "New Year's Eve Concert",
+    name: 'New Year’s Eve Concert',
     gigDate: daysFromNow(130),
     entryCount: 6,
     totalDurationSeconds: 1560,

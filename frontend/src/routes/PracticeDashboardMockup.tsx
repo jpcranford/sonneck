@@ -705,7 +705,7 @@ function WeekBox({
           </div>
           <div
             role="progressbar"
-            aria-label="This week's target"
+            aria-label="This week’s target"
             aria-valuemin={0}
             aria-valuemax={target}
             aria-valuenow={Math.min(done, target)}
@@ -1625,7 +1625,7 @@ export function PracticeDashboardMockup() {
         destructive: true,
         onSelect: () =>
           void confirmAction({
-            title: `Delete "${p.title}"?`,
+            title: `Delete “${p.title}”?`,
             message: 'Nothing is deleted in this mockup.',
             confirmLabel: 'Delete piece',
           }),

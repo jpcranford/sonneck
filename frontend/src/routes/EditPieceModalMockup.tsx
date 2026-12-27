@@ -291,7 +291,7 @@ const SIBLING_PIECES: FormValues[] = [
     title: 'No. 10, Fröhlicher Landmann (The Happy Farmer)',
     workOpusNumber: 'Op. 68, No. 10',
     arranger: '',
-    description: "Schumann's best-known miniature from the Album — a cheerful, march-like tune.",
+    description: 'Schumann’s best-known miniature from the Album — a cheerful, march-like tune.',
     sourcePageStart: '25',
     sourcePageEnd: '26',
   },
@@ -739,7 +739,7 @@ function TagComboBox({
                   highlightedIndex === visibleOptions.length ? 'bg-paper-hover' : ''
                 }`}
               >
-                New tag: "{query.trim()}"
+                New tag: “{query.trim()}”
               </button>
             )}
           </div>
@@ -989,7 +989,7 @@ function SourceBookField({
       <label htmlFor="f-source-book" className="flex items-center gap-1 text-sm text-ink-soft">
         Source book
         <InfoIconTooltip
-          message="Use this to match with an existing book. If the book hasn't been created yet, go do that and come back here."
+          message="Use this to match with an existing book. If the book hasn’t been created yet, go do that and come back here."
           ariaLabel="What Source book means"
         />
       </label>
@@ -2221,8 +2221,8 @@ export function EditPieceModalMockup() {
                       )}
                     />
                     <InfoIconTooltip
-                      message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a "(renewed …)" note next to the copyright year above.`}
-                      ariaLabel="What 'This work was renewed' means"
+                      message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a “(renewed …)” note next to the copyright year above.`}
+                      ariaLabel="What “This work was renewed” means"
                     />
                   </div>
                 )}

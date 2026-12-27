@@ -118,7 +118,7 @@ function WelcomeStep({ onStart }: { onStart: () => void }) {
           on your network.
         </p>
         <p className="text-sm text-ink-soft">
-          Two quick things before you start: where your library lives, and who's allowed in. Takes
+          Two quick things before you start: where your library lives, and who’s allowed in. Takes
           about a minute.
         </p>
       </div>
@@ -149,7 +149,7 @@ function FolderStep({
   return (
     <div className="flex w-full max-w-md flex-col">
       <WizardChrome step={1} onBack={onBack} />
-      <h1 className="font-display text-2xl font-medium text-ink">Where's your library?</h1>
+      <h1 className="font-display text-2xl font-medium text-ink">Where’s your library?</h1>
       <p className="mt-1 text-sm text-ink-soft">
         This is the folder Sonneck reads and writes your books, pieces, and database to.
       </p>
@@ -285,10 +285,10 @@ function SecurityStep({
   return (
     <div className="flex w-full max-w-md flex-col">
       <WizardChrome step={2} onBack={onBack} />
-      <h1 className="font-display text-2xl font-medium text-ink">Who's allowed in?</h1>
+      <h1 className="font-display text-2xl font-medium text-ink">Who’s allowed in?</h1>
       <p className="mt-1 text-sm text-ink-soft">
         You can change this later from Admin Settings. Every option can add named accounts and
-        permissions once Sonneck's multi-user support is fully built out.
+        permissions once Sonneck’s multi-user support is fully built out.
       </p>
 
       <div className="mt-6 flex flex-col gap-3" role="radiogroup" aria-label="Security">
@@ -338,7 +338,7 @@ function SecurityStep({
             />
             {confirmPassword.length > 0 && !passwordValid && (
               <p className="text-xs text-danger">
-                {password.length < 8 ? 'At least 8 characters.' : "Passwords don't match."}
+                {password.length < 8 ? 'At least 8 characters.' : 'Passwords don’t match.'}
               </p>
             )}
           </div>
@@ -414,7 +414,7 @@ function DoneStep({ choice, onRestart }: { choice: AuthChoice; onRestart: () => 
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4 text-center">
       <IconCheck size={48} className="text-ink-soft" />
-      <h1 className="font-display text-2xl font-medium text-ink">You're all set</h1>
+      <h1 className="font-display text-2xl font-medium text-ink">You’re all set</h1>
       <p className="text-sm text-ink-soft">
         {choice === 'none'
           ? 'No login is required — Sonneck is ready to use. You can add a password or full sign-in later from Admin Settings.'

@@ -141,7 +141,7 @@ const MOCK_WORKS: MockWork[] = [
   },
   {
     id: 103,
-    title: 'Waltz in D-flat major "Minute Waltz"',
+    title: 'Waltz in D-flat major “Minute Waltz”',
     opus: 'Op. 64 No. 1',
     yearWritten: { value: '1847', inherited: false },
     role: 'Composer',
@@ -563,7 +563,7 @@ function workContextMenuItems(
       label: 'Edit piece…',
       icon: IconPencil,
       onSelect: () =>
-        onAction(`Mock action: this opens the Edit Piece modal for "${workTitle(work)}".`),
+        onAction(`Mock action: this opens the Edit Piece modal for “${workTitle(work)}”.`),
     },
     {
       label: 'Delete piece',
@@ -571,11 +571,11 @@ function workContextMenuItems(
       destructive: true,
       onSelect: async () => {
         const confirmed = await confirmAction({
-          title: `Delete "${workTitle(work)}"?`,
-          message: "This can't be undone.",
+          title: `Delete “${workTitle(work)}”?`,
+          message: 'This can’t be undone.',
           confirmLabel: 'Delete piece',
         })
-        if (confirmed) onAction(`Mock action: "${workTitle(work)}" would be deleted.`)
+        if (confirmed) onAction(`Mock action: “${workTitle(work)}” would be deleted.`)
       },
     },
   ]
@@ -1000,8 +1000,8 @@ function SplitPeopleModal({
     names.length === 0
       ? null
       : names.length === 1
-        ? `This will rename "${MOCK_PERSON.name}" to "${names[0]}" — every piece and book credit stays exactly where it is.`
-        : `This will split "${MOCK_PERSON.name}"'s ${MOCK_WORKS.length + MOCK_BOOK_CREDITS.length} credits among ${joinNames(names)}, in that order.`
+        ? `This will rename “${MOCK_PERSON.name}” to “${names[0]}” — every piece and book credit stays exactly where it is.`
+        : `This will split “${MOCK_PERSON.name}”’s ${MOCK_WORKS.length + MOCK_BOOK_CREDITS.length} credits among ${joinNames(names)}, in that order.`
 
   return (
     <Modal
@@ -1031,11 +1031,11 @@ function SplitPeopleModal({
       <div className="flex flex-col gap-4">
         <div>
           <h2 id="split-people-title" className="font-display text-2xl font-medium text-ink">
-            Split "{MOCK_PERSON.name}"
+            Split “{MOCK_PERSON.name}”
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Reassign every one of this person's current piece and book credits to one or more
-            replacement people, in order. "{MOCK_PERSON.name}" isn't deleted — they're just left
+            Reassign every one of this person’s current piece and book credits to one or more
+            replacement people, in order. “{MOCK_PERSON.name}” isn’t deleted — they’re just left
             with zero credits afterward.
           </p>
         </div>
@@ -1098,13 +1098,13 @@ export function PersonDetailsSample() {
 
   async function handleDelete() {
     const confirmed = await confirmAction({
-      title: `Delete "${MOCK_PERSON.name}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${MOCK_PERSON.name}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete person',
     })
     if (confirmed) {
       setLastAction(
-        `Mock action: "${MOCK_PERSON.name}" would be deleted, and you'd be sent back to the People Library.`,
+        `Mock action: “${MOCK_PERSON.name}” would be deleted, and you’d be sent back to the People Library.`,
       )
     }
   }
@@ -1181,11 +1181,11 @@ export function PersonDetailsSample() {
       <div className="p-0">
         <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           Design mockup — <span className="font-medium text-ink">Person Details</span>.
-          Change/remove portrait (right-click the avatar, or its camera badge), Upload Portrait's
-          device/Wikipedia + drag-to-pan/zoom adjust step, Split people's ordered replacement
+          Change/remove portrait (right-click the avatar, or its camera badge), Upload Portrait’s
+          device/Wikipedia + drag-to-pan/zoom adjust step, Split people’s ordered replacement
           picker, the works grid/list toggle, and right-click/long-press on a work (favorite toggle
           is real; Edit/Delete piece are stubs) are all genuinely interactive against one fixture
-          person. Edit Person is a stub in this mockup, but its "E" keyboard shortcut (matching the
+          person. Edit Person is a stub in this mockup, but its “E” keyboard shortcut (matching the
           real page) still fires the same stub message.
         </div>
       </div>
@@ -1356,8 +1356,8 @@ export function PersonDetailsSample() {
           setSplitPeopleOpen(false)
           setLastAction(
             names.length === 1
-              ? `Mock action: "${MOCK_PERSON.name}" renamed to "${names[0]}".`
-              : `Mock action: "${MOCK_PERSON.name}" split into ${joinNames(names)}.`,
+              ? `Mock action: “${MOCK_PERSON.name}” renamed to “${names[0]}”.`
+              : `Mock action: “${MOCK_PERSON.name}” split into ${joinNames(names)}.`,
           )
         }}
       />

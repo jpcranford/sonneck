@@ -57,7 +57,7 @@ export function SaveAsBinderModal({
       refreshAfterBinderChange(queryClient)
       onSaved(saved)
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't save the binder.")
+      setError(e instanceof ApiError ? e.message : 'Couldn’t save the binder.')
     } finally {
       setSaving(false)
     }

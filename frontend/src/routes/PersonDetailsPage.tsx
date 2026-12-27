@@ -363,8 +363,8 @@ function SplitPeopleModal({
     names.length === 0
       ? null
       : names.length === 1
-        ? `This will rename "${person.name}" to "${names[0]}" — every piece and book credit stays exactly where it is.`
-        : `This will replace "${person.name}"'s ${counted(workCount, 'credit')} with ${joinNames(names)}, in that order.`
+        ? `This will rename “${person.name}” to “${names[0]}” — every piece and book credit stays exactly where it is.`
+        : `This will replace “${person.name}”’s ${counted(workCount, 'credit')} with ${joinNames(names)}, in that order.`
 
   return (
     <Modal
@@ -395,11 +395,11 @@ function SplitPeopleModal({
       <div className="flex flex-col gap-4">
         <div>
           <h2 id="split-people-title" className="font-display text-2xl font-medium text-ink">
-            Split "{person.name}"
+            Split “{person.name}”
           </h2>
           <p className="mt-1 text-sm text-ink-soft">
-            Reassign every one of this person's current piece and book credits to one or more
-            replacement people, in order. "{person.name}" isn't deleted — they're just left with
+            Reassign every one of this person’s current piece and book credits to one or more
+            replacement people, in order. “{person.name}” isn’t deleted — they’re just left with
             zero credits afterward.
           </p>
         </div>
@@ -539,8 +539,8 @@ export function PersonDetailsPage() {
   async function handleDelete() {
     if (!person) return
     const confirmed = await confirmAction({
-      title: `Delete "${person.name}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${person.name}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete person',
     })
     if (confirmed) deleteMutation.mutate()

@@ -492,7 +492,7 @@ export function UploadPieceAboutMockup() {
               adapted for a single piece having nothing to inherit from/
               override, and for how little is actually required here. */}
           <p className="text-sm text-ink-soft">
-            Fill in what you know now — Title is the only one that's required, and everything else
+            Fill in what you know now — Title is the only one that’s required, and everything else
             is easy to add later from Piece Details.
           </p>
         </div>
@@ -846,8 +846,8 @@ export function UploadPieceAboutMockup() {
                     )}
                   />
                   <InfoIconTooltip
-                    message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a "(renewed …)" note next to the copyright year above.`}
-                    ariaLabel="What 'This work was renewed' means"
+                    message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a “(renewed …)” note next to the copyright year above.`}
+                    ariaLabel="What “This work was renewed” means"
                   />
                 </div>
               )}

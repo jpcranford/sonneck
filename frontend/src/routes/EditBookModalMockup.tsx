@@ -130,7 +130,7 @@ const defaultValues: FormValues = {
   isbn: '9780132350884',
   imslpNumber: 'IMSLP04154',
   description:
-    "Schumann's collection of 43 short pieces for young pianists, composed for his own children.",
+    'Schumann’s collection of 43 short pieces for young pianists, composed for his own children.',
   // Public Domain Badge feature — all blank, demonstrating a Book that's
   // never touched this feature: the Copyright Status trigger shows a
   // plain "Not set" (Book has nothing to calculate a live default from,
@@ -594,8 +594,8 @@ export function EditBookModalMockup() {
                       )}
                     />
                     <InfoIconTooltip
-                      message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a "(renewed …)" note next to the copyright year above.`}
-                      ariaLabel="What 'This work was renewed' means"
+                      message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a “(renewed …)” note next to the copyright year above.`}
+                      ariaLabel="What “This work was renewed” means"
                     />
                   </div>
                 )}

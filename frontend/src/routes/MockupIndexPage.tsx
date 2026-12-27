@@ -25,7 +25,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/style-sampler',
         name: 'Style Sampler',
-        note: "The app's visual style at a glance: every color token and where it's used, hard-coded colors, an example window, every type size and weight, every button and field style, and the shared controls, live. Colors and styles come from index.css and the source; the controls list is hand-kept.",
+        note: 'The app’s visual style at a glance: every color token and where it’s used, hard-coded colors, an example window, every type size and weight, every button and field style, and the shared controls, live. Colors and styles come from index.css and the source; the controls list is hand-kept.',
       },
       {
         to: '/mockup/states',
@@ -35,7 +35,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/shortcut-help',
         name: 'Shortcut Help',
-        note: "Hold / or ? for about a second to see a corner card of the page's keyboard shortcuts; let go to hide it. Pick a page and the viewer's permissions: keys they can't use are left off.",
+        note: 'Hold / or ? for about a second to see a corner card of the page’s keyboard shortcuts; let go to hide it. Pick a page and the viewer’s permissions: keys they can’t use are left off.',
       },
       {
         to: '/mockup/mobile-nav-drawer',
@@ -70,12 +70,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/people-library',
         name: 'People Library',
-        note: 'Composer/arranger overhaul — real toolbar/grid/list/Filter Drawer shell (same system as Piece/Books Library) with the oval Person card and the "Show all composers" default (>2-piece) filter. Genuinely interactive against 17 fixture people.',
+        note: 'Composer/arranger overhaul — real toolbar/grid/list/Filter Drawer shell (same system as Piece/Books Library) with the oval Person card and the “Show all composers” default (>2-piece) filter. Genuinely interactive against 17 fixture people.',
       },
       {
         to: '/mockup/setlists-library',
         name: 'Setlists Library',
-        note: "The Setlists page: Active and Archived sections of cards, each topped by its program's pages in running order. Each card's right-click menu works: Archive or Unarchive with a confirmation, Duplicate, Edit Setlist and Delete. New Setlist and Edit Setlist open the real Edit Setlist window.",
+        note: 'The Setlists page: Active and Archived sections of cards, each topped by its program’s pages in running order. Each card’s right-click menu works: Archive or Unarchive with a confirmation, Duplicate, Edit Setlist and Delete. New Setlist and Edit Setlist open the real Edit Setlist window.',
       },
       {
         to: '/mockup/binders-library',
@@ -85,7 +85,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/add-to-setlist',
         name: 'Add to Setlist',
-        note: "A Library card's right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, Add to Binder with its checkbox picker (a smart binder's match unticks to hide), and Add to or Remove from Practice List.",
+        note: 'A Library card’s right-click or long-press menu: the practice status strip at the top, Add to Setlist with its setlist picker, Add to Binder with its checkbox picker (a smart binder’s match unticks to hide), and Add to or Remove from Practice List.',
       },
     ],
   },
@@ -97,7 +97,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         name: 'Piece Details',
         note: 'Reference sample for the Piece Details page (§14). Play opens the Sheet Viewer mockup; the list icon adds the piece to the Practice List; the binder icon opens Add to Binder. ⋯ › Manage Pages skips pages at the start and end: the sample begins on a skipped title page.',
         testing: [
-          "In Chrome's full screen, Esc closes an open window first, and only then leaves full screen.",
+          'In Chrome’s full screen, Esc closes an open window first, and only then leaves full screen.',
         ],
       },
       {
@@ -128,17 +128,17 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/person-details',
         name: 'Person Details',
-        note: "A person's page, for one sample composer: the header with portrait (upload, or search Wikipedia, then crop), bio and book credits, a grid or list of works, and the Split People window.",
+        note: 'A person’s page, for one sample composer: the header with portrait (upload, or search Wikipedia, then crop), bio and book credits, a grid or list of works, and the Split People window.',
       },
       {
         to: '/mockup/edit-person-modal',
         name: 'Edit Person Modal',
-        note: "Composer/arranger overhaul — Name/Biography/Birth year/Death year, deliberately minimal (no portrait field — that stays on the camera badge). Wikipedia autofill button mimics the real ImslpAutofillButton's states/behavior via a mock lookup.",
+        note: 'Composer/arranger overhaul — Name/Biography/Birth year/Death year, deliberately minimal (no portrait field — that stays on the camera badge). Wikipedia autofill button mimics the real ImslpAutofillButton’s states/behavior via a mock lookup.',
       },
       {
         to: '/mockup/setlist-details',
         name: 'Setlist Details',
-        note: "Setlist Details: gig date, roles, custom entries (one with a note, one counted as music with a role), a piece with a description, each row's right-click menu and the Archive confirmation. Play Set opens the Sheet Viewer mockup on the set; its caret adds every piece to the Practice List.",
+        note: 'Setlist Details: gig date, roles, custom entries (one with a note, one counted as music with a role), a piece with a description, each row’s right-click menu and the Archive confirmation. Play Set opens the Sheet Viewer mockup on the set; its caret adds every piece to the Practice List.',
       },
       {
         to: '/mockup/edit-setlist',
@@ -148,12 +148,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/edit-entry',
         name: 'Edit Entry',
-        note: "The window for one custom setlist entry (name, duration, Count as music, a role while counted as music, notes), opened from its right-click Edit Entry on Setlist Details. Edit Setlist's Program tab edits the same fields in place.",
+        note: 'The window for one custom setlist entry (name, duration, Count as music, a role while counted as music, notes), opened from its right-click Edit Entry on Setlist Details. Edit Setlist’s Program tab edits the same fields in place.',
       },
       {
         to: '/mockup/setlist-program-page',
         name: 'Download Set PDF',
-        note: "The Set PDF's generated pages in order: Cover, Table of Contents, the stand-in page for a custom entry, and Colophon, drawn in real points. Switches for the previewed entry and the page size (Letter or A4) exist only here.",
+        note: 'The Set PDF’s generated pages in order: Cover, Table of Contents, the stand-in page for a custom entry, and Colophon, drawn in real points. Switches for the previewed entry and the page size (Letter or A4) exist only here.',
       },
     ],
   },
@@ -168,7 +168,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/practice-history',
         name: 'Practice History',
-        note: "A summary, week rows in columns (newest first on phones; gig days ringed yellow), the picked week's pieces at the right (a popover on phones), and pieces by how recently played. Pick the span at the top right; the Mockup line switches goal, week start and history length.",
+        note: 'A summary, week rows in columns (newest first on phones; gig days ringed yellow), the picked week’s pieces at the right (a popover on phones), and pieces by how recently played. Pick the span at the top right; the Mockup line switches goal, week start and history length.',
       },
       {
         to: '/mockup/pen-playground',
@@ -180,7 +180,7 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
         name: 'Sheet Viewer',
         note: 'The full-screen practice and performance mode on a piece you pick: toolbar, tap zones and keys, clock, metronome, Info, Practice Notes, Display (more pages on bigger screens, Piece Preparation: skipped pages, trimming, evening out), the Practice List and Annotate. Benedictus opens past its cover. The Mockup panel picks the piece, theme and entry point.',
         testing: [
-          "In Chrome's full screen, Esc closes a panel, then arms Exit; F leaves full screen.",
+          'In Chrome’s full screen, Esc closes a panel, then arms Exit; F leaves full screen.',
           'Screen stays awake over your home-network address: leave a page open past auto-lock, Low Power Mode too.',
         ],
       },
@@ -192,12 +192,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/drop-to-upload',
         name: 'Drop to Upload',
-        note: 'Drag-and-drop upload anywhere in the app (§13), design B: a "Drop to upload" overlay, then "Is this a piece or a book?" with the Upload page’s own cards. Refuses multiple files, non-PDFs, a second book while a draft exists, and viewers without upload. Drag a real PDF over the page.',
+        note: 'Drag-and-drop upload anywhere in the app (§13), design B: a “Drop to upload” overlay, then “Is this a piece or a book?” with the Upload page’s own cards. Refuses multiple files, non-PDFs, a second book while a draft exists, and viewers without upload. Drag a real PDF over the page.',
       },
       {
         to: '/mockup/upload-piece-about',
         name: 'Upload Piece — About This Piece',
-        note: 'Single-piece Upload flow\'s "details" step — Title/Composer/Arranger/Year Written/IMSLP No. always visible, the rest behind "More details", "From a book?" and "Copyright". The IMSLP number from the filename autofills blank fields shortly after the screen appears, as the book upload does.',
+        note: 'Single-piece Upload flow’s “details” step — Title/Composer/Arranger/Year Written/IMSLP No. always visible, the rest behind “More details”, “From a book?” and “Copyright”. The IMSLP number from the filename autofills blank fields shortly after the screen appears, as the book upload does.',
       },
       {
         to: '/mockup/upload-book-about',
@@ -237,12 +237,12 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/first-launch',
         name: 'First-Time Launch Flow',
-        note: 'Multi-user support — Welcome → Library Folder → Security, with a "Preview as Docker/Native" toggle since OIDC and the folder picker both branch on runtime mode. Fixture/preview state only, no real API calls (the real flow is FirstLaunchFlow.tsx).',
+        note: 'Multi-user support — Welcome → Library Folder → Security, with a “Preview as Docker/Native” toggle since OIDC and the folder picker both branch on runtime mode. Fixture/preview state only, no real API calls (the real flow is FirstLaunchFlow.tsx).',
       },
       {
         to: '/mockup/auth-change-flow',
         name: 'Auth Change Flow',
-        note: 'The start-up flow when the sign-in method (AUTH_METHOD) has changed since the last run. Switch "Simulate detected change" for each case: an OIDC upgrade, a new password needed, a single-account downgrade, and a multi-account downgrade (choose the surviving admin, confirm the deletions).',
+        note: 'The start-up flow when the sign-in method (AUTH_METHOD) has changed since the last run. Switch “Simulate detected change” for each case: an OIDC upgrade, a new password needed, a single-account downgrade, and a multi-account downgrade (choose the surviving admin, confirm the deletions).',
       },
       {
         to: '/mockup/login-screen',
@@ -262,8 +262,8 @@ export function MockupIndexPage() {
         <h1 className="font-display text-xl font-medium text-ink">Mockups</h1>
         <p className="text-sm text-ink-soft">
           Design mockups and reference samples, unlinked from the main nav. Not every page has a
-          mockup; they're mostly to avoid breaking the main ones while I experiment with
-          "improvements."
+          mockup; they’re mostly to avoid breaking the main ones while I experiment with
+          “improvements.”
         </p>
       </div>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">

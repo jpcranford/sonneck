@@ -118,7 +118,7 @@ export function BinderPage() {
       queryClient.invalidateQueries({ queryKey: ['binders'] })
       queryClient.invalidateQueries({ queryKey: ['binder'] })
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : "Couldn't change the pin.")
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t change the pin.')
     }
   }
 
@@ -144,7 +144,7 @@ export function BinderPage() {
       window.clearTimeout(toastTimer.current)
       toastTimer.current = window.setTimeout(() => setToast(null), 6000)
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : "Couldn't remove the piece.")
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t remove the piece.')
     }
   }
 
@@ -157,15 +157,15 @@ export function BinderPage() {
       await setBinderPieceState(undoBinder, pieceId, was)
       refreshAfterBinderChange(queryClient)
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : "Couldn't put the piece back.")
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t put the piece back.')
     }
   }
 
   async function handleDelete() {
     if (!binder) return
     const ok = await confirmAction({
-      title: `Delete "${binder.name}"?`,
-      message: "Its pieces stay in your library. This can't be undone.",
+      title: `Delete “${binder.name}”?`,
+      message: 'Its pieces stay in your library. This can’t be undone.',
       confirmLabel: 'Delete binder',
     })
     if (!ok) return
@@ -176,7 +176,7 @@ export function BinderPage() {
       queryClient.removeQueries({ queryKey: ['binder', binder.id] })
       navigate('/binders')
     } catch (e) {
-      showAlert(e instanceof ApiError ? e.message : "Couldn't delete the binder.")
+      showAlert(e instanceof ApiError ? e.message : 'Couldn’t delete the binder.')
     }
   }
 
@@ -302,11 +302,11 @@ export function BinderPage() {
           binder.savedQuery !== null
             ? {
                 title: 'Nothing matches yet',
-                detail: "Pieces matching this binder's search appear here on their own.",
+                detail: 'Pieces matching this binder’s search appear here on their own.',
               }
             : {
                 title: 'Nothing in this binder yet',
-                detail: "Add pieces from any piece's menu, or from Piece Details.",
+                detail: 'Add pieces from any piece’s menu, or from Piece Details.',
               }
         }
         noMatchNoun="pieces in this binder"

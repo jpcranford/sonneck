@@ -495,7 +495,7 @@ func (s *Server) handlePieceThumbnail(w http.ResponseWriter, r *http.Request) {
 	}
 	if page > p.PageCount {
 		api.WriteError(w, http.StatusBadRequest, api.CodeValidationError,
-			fmt.Sprintf("page %d exceeds this piece's %d page(s)", page, p.PageCount))
+			fmt.Sprintf("page %d exceeds this piece’s %d page(s)", page, p.PageCount))
 		return
 	}
 
@@ -861,8 +861,8 @@ func (s *Server) handleSetPieceEvenOut(w http.ResponseWriter, r *http.Request) {
 		if !req.Sizes.Valid(p.PageCount) {
 			return api.ValidationErrors{{
 				Field: "sizes",
-				Message: fmt.Sprintf("each measurement needs a space from %.3f to %.4f of the page's height, "+
-					"pages from 1 to %d, and a measurement for all pages before any page's own",
+				Message: fmt.Sprintf("each measurement needs a space from %.3f to %.4f of the page’s height, "+
+					"pages from 1 to %d, and a measurement for all pages before any page’s own",
 					repo.NoteSizeMin, repo.NoteSizeMax, p.PageCount),
 			}}
 		}

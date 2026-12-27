@@ -244,7 +244,7 @@ export function ReorderPinsWindow({
       }
     >
       <p className="mb-3 text-sm text-ink-soft">
-        Pinned binders lead the sidebar's Binders section in this order, up to {SIDEBAR_BINDER_CAP}.
+        Pinned binders lead the sidebar’s Binders section in this order, up to {SIDEBAR_BINDER_CAP}.
       </p>
       {order.length === 0 ? (
         <p className="text-sm text-ink-muted italic">No pinned binders.</p>

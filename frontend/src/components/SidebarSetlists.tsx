@@ -155,7 +155,7 @@ export function SetlistsSection({
     onNavigate?.()
     const ok = await confirmAction({
       title: 'Archive this setlist?',
-      message: `"${setlist.name}" will move out of your active list. You can unarchive it any time.`,
+      message: `“${setlist.name}” will move out of your active list. You can unarchive it any time.`,
       confirmLabel: 'Archive',
       destructive: false,
     })
@@ -180,8 +180,8 @@ export function SetlistsSection({
   async function remove(setlist: Setlist) {
     onNavigate?.()
     const ok = await confirmAction({
-      title: `Delete "${setlist.name}"?`,
-      message: "This can't be undone.",
+      title: `Delete “${setlist.name}”?`,
+      message: 'This can’t be undone.',
       confirmLabel: 'Delete setlist',
     })
     if (!ok) return

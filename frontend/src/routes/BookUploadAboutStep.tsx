@@ -825,8 +825,8 @@ export function BookUploadAboutStep({
                         )}
                       />
                       <InfoIconTooltip
-                        message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a "(renewed …)" note next to the copyright year above.`}
-                        ariaLabel="What 'This work was renewed' means"
+                        message={`US works published ${US_RENEWAL_WINDOW_START}–${US_RENEWAL_WINDOW_END} needed a separate renewal filing to keep protection past the first 28 years. Enable this if your source shows a “(renewed …)” note next to the copyright year above.`}
+                        ariaLabel="What “This work was renewed” means"
                       />
                     </div>
                   )}

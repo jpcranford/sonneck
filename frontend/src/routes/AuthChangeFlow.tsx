@@ -287,7 +287,7 @@ export function AuthChangeFlow({
               />
               {confirmPassword.length > 0 && !passwordValid && (
                 <p className="text-xs text-danger">
-                  {password.length < 8 ? 'At least 8 characters.' : "Passwords don't match."}
+                  {password.length < 8 ? 'At least 8 characters.' : 'Passwords don’t match.'}
                 </p>
               )}
             </div>
@@ -459,10 +459,10 @@ export function AuthChangeFlow({
               ))}
             </ul>
             <p className="mt-4 text-xs text-ink-soft">
-              This is the last step — until you click "Delete accounts now" below, you can still
+              This is the last step — until you click “Delete accounts now” below, you can still
               switch <code className="rounded bg-paper-sunken px-1 py-0.5">AUTH_METHOD</code> back
               to <strong className="text-ink">{fromLabel}</strong> and nothing will be lost.
-              Clicking it deletes them immediately and can't be undone — anything specific to just
+              Clicking it deletes them immediately and can’t be undone — anything specific to just
               those accounts (their own favorites, notes, and tags) is deleted along with them.
             </p>
             {completeMutation.isError && (
