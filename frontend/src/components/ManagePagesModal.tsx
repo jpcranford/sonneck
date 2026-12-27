@@ -6,11 +6,11 @@ import { shownRange } from '../lib/sheetViewerSpreads'
 import { plural } from '../lib/localeFormat'
 import { atLeast } from '../lib/minDuration'
 
-// Manage Pages (design B of https://claude.ai/artifact/38ezJE9QQLEA5PtzWXEgjQ,
-// copied on /mockup/piece-details and /mockup/sheet-viewer):
-// every page, wrapping onto rows, in a green frame around the ones the Sheet Viewer
-// shows; dragging either handle inward skips pages from the start or the
-// end. Opened from Piece Details and the Sheet Viewer's Display panel.
+// Manage Pages (design B of a side-by-side, copied on /mockup/piece-details and
+// /mockup/sheet-viewer): every page, wrapping onto rows, in a green frame
+// around the ones the Sheet Viewer shows; dragging either handle inward skips
+// pages from the start or the end. Opened from Piece Details and the Sheet
+// Viewer's Display panel.
 
 /** The strip's padding and the space between its pages, in px. */
 const PAD = 14

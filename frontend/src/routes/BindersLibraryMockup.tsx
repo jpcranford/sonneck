@@ -30,11 +30,10 @@ import {
 import type { MockPiece } from './mockLibraryPieces'
 import { binderMenuItems } from '../lib/collectionMenus'
 
-// The Binders library (/binders), from https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr:
-// a plain page like the Setlists library's (frame 1A), a Pinned section over
-// All binders (4B), fanned-pages cards with no frame (H of
-// https://claude.ai/artifact/6w77QQte4Bhy3XSGt3FFAd), and New Binder as a split
-// button (5A + 5B).
+// The Binders library (/binders), from a side-by-side: a plain page like the
+// Setlists library's (frame 1A), a Pinned section over All binders (4B),
+// fanned-pages cards with no frame (H of a side-by-side), and New Binder as a
+// split button (5A + 5B).
 
 const PIN_LIMIT = 5
 
@@ -76,10 +75,10 @@ function PageSheet({ piece }: { piece: MockPiece }) {
   )
 }
 
-// The card's fan (H of https://claude.ai/artifact/6w77QQte4Bhy3XSGt3FFAd):
-// three of the binder's pieces picked at random, fanned; an empty binder shows a
-// dashed outline holding its icon. Sized in shares of the card's width, so it
-// fills a narrow phone card as it does a wide one.
+// The card's fan (H of a side-by-side): three of the binder's pieces picked at
+// random, fanned; an empty binder shows a dashed outline holding its icon.
+// Sized in shares of the card's width, so it fills a narrow phone card as it
+// does a wide one.
 function FannedPages({ binder }: { binder: MockBinder }) {
   // Three pieces from anywhere in the binder, picked afresh on each visit
   // (as the real page's cover seed does), kept while the page stays open.
@@ -92,9 +91,8 @@ function FannedPages({ binder }: { binder: MockBinder }) {
     .map((x) => x.p)
   const angles = pieces.length === 1 ? [0] : pieces.length === 2 ? [-6, 6] : [-8, 0, 8]
   if (pieces.length === 0) {
-    // B of https://claude.ai/artifact/TTB3b4rK8uaVvAunFozPK9: the fan's three
-    // pages as dashed outlines where real pages would sit, with one line
-    // saying how this kind fills.
+    // B of a side-by-side: the fan's three pages as dashed outlines where real
+    // pages would sit, with one line saying how this kind fills.
     return (
       <>
         {[-8, 0, 8].map((angle, i) => (
@@ -165,9 +163,9 @@ function KindIcon({ binder, className }: { binder: MockBinder; className?: strin
 }
 
 // H: no card frame. The fan stands on the page, like a Books library cover,
-// with the name and line under it. On hover (F of
-// https://claude.ai/artifact/HvjtasfRhJ7NL8B1nzEwUS) a faint tint and a green
-// outline wrap the pages and the name together: the whole clickable card.
+// with the name and line under it. On hover (F of a side-by-side) a faint tint
+// and a green outline wrap the pages and the name together: the whole clickable
+// card.
 function BinderGridCard({
   binder,
   pinned,
@@ -419,9 +417,9 @@ export function BindersLibraryMockup() {
     'grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]'
 
   return (
-    // Frame A of https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr: a plain page
-    // like the Setlists library's, a title and New Binder over the sections,
-    // with no toolbar (no search, sort or list view).
+    // Frame A of a side-by-side: a plain page like the Setlists library's, a
+    // title and New Binder over the sections, with no toolbar (no search, sort
+    // or list view).
     <div className={`flex flex-1 flex-col gap-6 p-6 md:px-8 ${CONTENT_MAX_W}`}>
       <div className="flex flex-col gap-2 rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         <p>

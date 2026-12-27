@@ -57,23 +57,21 @@ import {
   type TargetChange,
 } from '../lib/practiceHistory'
 
-// Practice History (design A24 of
-// https://claude.ai/artifact/YBQo4P5CJvXayHbsGgeYjs): opened from the
-// Practice Dashboard week box's History link. A summary line, the span's
-// weeks as rows in newspaper columns (oldest top-left; on phones one column,
-// newest first), the picked week's pieces in a panel beside them, and every
-// piece practiced lately grouped by how recently. The span is picked at the top right (last
-// 3, 6 or 12 months, offered only as far back as the history reaches, or a
-// custom range); the calendar never starts before the first practiced day.
-// The goal mode and week start follow the week box's Customize. Gig days
-// (a setlist's gig date) are ringed in the gig yellow. The calendar logic
-// is lib/practiceHistory.ts.
+// Practice History (design A24 of a side-by-side): opened from the Practice
+// Dashboard week box's History link. A summary line, the span's weeks as rows
+// in newspaper columns (oldest top-left; on phones one column, newest first),
+// the picked week's pieces in a panel beside them, and every piece practiced
+// lately grouped by how recently. The span is picked at the top right (last 3,
+// 6 or 12 months, offered only as far back as the history reaches, or a custom
+// range); the calendar never starts before the first practiced day. The goal
+// mode and week start follow the week box's Customize. Gig days (a setlist's
+// gig date) are ringed in the gig yellow. The calendar logic is
+// lib/practiceHistory.ts.
 
 type Goal = 'daily' | 'target'
 /** Where the picked week's panel goes: beside the calendar, locked to the
- * right, or — wherever there isn't room for that — a popover pointing at
- * its week (option C of https://claude.ai/artifact/EdX3ZfHz4RZ6Tfy8mG2ieF).
- * Never below the calendar. */
+ * right, or — wherever there isn't room for that — a popover pointing at its
+ * week (option C of a side-by-side). Never below the calendar. */
 type PanelLayout = 'side' | 'popover'
 
 /** One calendar column's width: the row's padding, the 30px month gutter,

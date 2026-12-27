@@ -1,10 +1,9 @@
 import { counted } from './localeFormat'
 
-// The piece libraries' Pages filter (design A of
-// https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP, on a 1 to "12+" scale):
-// a range of shown pages — the pages the Sheet Viewer shows, skipped ones
-// left out (Manage Pages). No markup, so the Library, its mockup and the
-// drawer share it.
+// The piece libraries' Pages filter (design A of a side-by-side, on a 1 to
+// "12+" scale): a range of shown pages — the pages the Sheet Viewer shows,
+// skipped ones left out (Manage Pages). No markup, so the Library, its mockup
+// and the drawer share it.
 
 /** The slider's top stop, meaning "this many or more". */
 export const PAGES_TOP = 12

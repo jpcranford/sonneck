@@ -4,10 +4,10 @@ import { Modal } from '../components/Modal'
 import { shownRange } from '../lib/sheetViewerSpreads'
 import { plural } from '../lib/localeFormat'
 
-// Manage Pages (design B of https://claude.ai/artifact/38ezJE9QQLEA5PtzWXEgjQ):
-// every page, wrapping onto rows, in a green frame around the ones the Sheet Viewer
-// shows; dragging either handle inward skips pages from the start or the
-// end. Shared by the Piece Details and Sheet Viewer mockups.
+// Manage Pages (design B of a side-by-side): every page, wrapping onto rows, in
+// a green frame around the ones the Sheet Viewer shows; dragging either handle
+// inward skips pages from the start or the end. Shared by the Piece Details and
+// Sheet Viewer mockups.
 
 /** The strip's padding and the space between its pages, in px. */
 const PAD = 14

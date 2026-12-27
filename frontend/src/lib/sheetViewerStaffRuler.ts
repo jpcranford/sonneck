@@ -1,7 +1,6 @@
-// The staff ruler (Even Out Pages; design B of
-// https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8): a five-line ruler laid
-// on a staff and stretched to fit, which measures how far apart the page's
-// staff lines are printed. Its math, for
+// The staff ruler (Even Out Pages; design B of a side-by-side): a five-line
+// ruler laid on a staff and stretched to fit, which measures how far apart the
+// page's staff lines are printed. Its math, for
 // components/SheetViewerStaffRuler.tsx.
 
 /** The ruler on the page: its top-left corner and its height (top line to

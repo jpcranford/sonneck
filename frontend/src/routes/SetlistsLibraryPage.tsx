@@ -285,10 +285,9 @@ export function SetlistsLibraryPage() {
 
       {isLoading && <p className="text-ink-soft">Loading…</p>}
 
-      {/* Empty states (B of https://claude.ai/artifact/WugkU9bJV7qPu98g5Xr4Fi):
-          with no setlists, one for the page and no sections; otherwise an
-          empty Active says so, and a section with nothing in it (Archived)
-          isn't shown. */}
+      {/* Empty states (B of a side-by-side): with no setlists, one for the page
+          and no sections; otherwise an empty Active says so, and a section with
+          nothing in it (Archived) isn't shown. */}
       {!isLoading && setlists.length === 0 && (
         <EmptyState
           title="No setlists yet"

@@ -136,15 +136,14 @@ function pathFromOutline(outline: number[][], k = 1) {
 // repo.StrokeTouchesPage): a stroke may run off an edge as long as one of
 // its points is on the page.
 // A pen stroke drawn without a stylus (mouse, trackpad, finger) is eased as
-// it's drawn (option A of https://claude.ai/artifact/LTu1bg5gS9B5FJYzTwY96L):
-// a slow mouse reports whole-pixel steps, and the library's own speed
-// pressure swelled the line there until it traced the staircase. Each point
-// lags toward the pointer — strongly for steps under a tenth of the pen's
-// width, lightly from a whole width on, so a fast line keeps up — and takes
-// a pressure of its own, a little over 0.5 when slow and under when fast
-// (MOUSE_PRESSURE_SWING), eased between points. The stroke is then saved
-// with `pressure: true`, so it draws from these points; a stroke saved
-// before (`pressure: false`) still draws as it always did.
+// it's drawn (option A of a side-by-side): a slow mouse reports whole-pixel
+// steps, and the library's own speed pressure swelled the line there until it
+// traced the staircase. Each point lags toward the pointer — strongly for steps
+// under a tenth of the pen's width, lightly from a whole width on, so a fast
+// line keeps up — and takes a pressure of its own, a little over 0.5 when slow
+// and under when fast (MOUSE_PRESSURE_SWING), eased between points. The stroke
+// is then saved with `pressure: true`, so it draws from these points; a stroke
+// saved before (`pressure: false`) still draws as it always did.
 export const MOUSE_PRESSURE_SWING = 0.08
 const MOUSE_EASE_SLOW = 0.8
 const MOUSE_EASE_FAST = 0.2

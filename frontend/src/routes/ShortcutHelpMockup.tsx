@@ -5,14 +5,13 @@ import { OPTION_KEY, useShortcutBlocker } from '../lib/shortcuts'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — the shortcut help: hold / or ? for about a second (not
-// while typing) and a small card in the bottom-right corner lists the
-// current page's shortcuts; letting go hides it. Design D of a side-by-side
-// (https://claude.ai/artifact/9DnBZ9e89ARPXfZ69fHEH4); a "Keep holding"
-// pill fills while the key is held. Keys the viewer can't use are left
-// off; a page's edit window keys are listed for reference; the sidebar's
-// number keys fold into one line. The lists below copy the real ones each
-// page registers with lib/shortcuts.ts — not wired to it, so a choice of
-// page and viewer can be previewed from here.
+// while typing) and a small card in the bottom-right corner lists the current
+// page's shortcuts; letting go hides it. Design D of a side-by-side; a "Keep
+// holding" pill fills while the key is held. Keys the viewer can't use are left
+// off; a page's edit window keys are listed for reference; the sidebar's number
+// keys fold into one line. The lists below copy the real ones each page
+// registers with lib/shortcuts.ts — not wired to it, so a choice of page and
+// viewer can be previewed from here.
 // ---------------------------------------------------------------------
 
 const HOLD_MS = 1000

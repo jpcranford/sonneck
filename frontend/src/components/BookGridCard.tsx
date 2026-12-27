@@ -61,9 +61,9 @@ export function BookGridCard({ book }: BookGridCardProps) {
         to={`/books/${book.id}`}
         className="flex h-full flex-col justify-end gap-2 text-left"
       >
-        {/* Drawn as a book (H of https://claude.ai/artifact/FJ6tzbfJDPTLkVxJN8MNpx):
-            a spine crease on the cover and a sliver of pages along the
-            fore-edge (index.css's .book-cover / .book-cover-face). */}
+        {/* Drawn as a book (H of a side-by-side): a spine crease on the cover
+            and a sliver of pages along the fore-edge (index.css's .book-cover /
+            .book-cover-face). */}
         <div className="book-cover">
           <div className={`book-cover-face bg-paper-sunken ${coverLoaded ? '' : 'aspect-[2/3]'}`}>
             {book.hasCustomCover || book.fileHash ? (

@@ -24,7 +24,7 @@ export function PracticeStatusStrip({
       <div className="mb-1.5 flex justify-between gap-3 text-xs whitespace-nowrap text-ink-soft">
         <span>Practice status</span>
         {/* Pointing at the current status says how to clear it (1A of
-            https://claude.ai/artifact/7vuZLEwTwgDzPYrSWwTozN). */}
+            a side-by-side). */}
         <span className="truncate font-medium text-ink">
           {hovered && hovered === current ? 'Click to clear' : (hovered ?? current ?? 'None')}
         </span>

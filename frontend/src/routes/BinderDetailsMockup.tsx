@@ -52,10 +52,10 @@ import {
 } from './mockBinders'
 import { counted, nounFor } from '../lib/localeFormat'
 
-// Binder Details, frame A of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR:
-// a library view (the Piece Library mockup's own toolbar, chips, cards and
-// Filter Drawer, through its MockLibraryView) with the binder's title,
-// summary line and actions opening the scrolling area above the cards.
+// Binder Details, frame A of a side-by-side: a library view (the Piece Library
+// mockup's own toolbar, chips, cards and Filter Drawer, through its
+// MockLibraryView) with the binder's title, summary line and actions opening
+// the scrolling area above the cards.
 
 // The saved search as read-only chips (no ×): the binder itself, not filters
 // to remove (Your Tags in the green of your own data, as their filter chips are).
@@ -87,23 +87,22 @@ function BinderHeader({ binder, count }: { binder: MockBinder; count: number }) 
   const Icon = q ? SmartBinderIcon : BinderIcon
   const countText = counted(count, 'piece')
   return (
-    // Layout E of https://claude.ai/artifact/HNUhbYS7pg4W8MAmfvvrGR: no card.
-    // Like Setlist Details, the title sits on the page itself, with the
-    // summary under it (led by the binder's kind), then the search, Filters,
-    // Sort and grid/list row with a rule under it, as the Piece Library's
-    // toolbar has; the actions are in the details toolbar above.
+    // Layout E of a side-by-side: no card. Like Setlist Details, the title sits
+    // on the page itself, with the summary under it (led by the binder's kind),
+    // then the search, Filters, Sort and grid/list row with a rule under it, as
+    // the Piece Library's toolbar has; the actions are in the details toolbar
+    // above.
     <div className="flex flex-col gap-1.5 pt-1 pb-2">
       <h1 className="min-w-0 font-display text-3xl font-medium break-words text-ink">
         {binder.name}
       </h1>
-      {/* S2 of https://claude.ai/artifact/RFV1bwvJwPRWLJfPbBYt1x: the count, then
-          the saved search as read-only chips (no ×, no Show), then how many
-          are individually added (books counted apart from pieces, in plain
-          text) or hidden. A manual binder shows only its count. */}
+      {/* S2 of a side-by-side: the count, then the saved search as read-only
+          chips (no ×, no Show), then how many are individually added (books
+          counted apart from pieces, in plain text) or hidden. A manual binder
+          shows only its count. */}
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-sm text-ink-soft">
-        {/* The kind leads the line (A of
-            https://claude.ai/artifact/5JNNjZxnu2sfXJDJXDtTV8): its icon and
-            name, then what's in it. */}
+        {/* The kind leads the line (A of a side-by-side): its icon and name,
+            then what's in it. */}
         <span className="flex items-center gap-1.5">
           <Icon size={15} className="shrink-0" />
           {q ? 'Smart binder' : 'Manual binder'}
@@ -149,9 +148,9 @@ function MiniPage() {
   )
 }
 
-// A book's tiny cover in Edit Binder's rows and results (1A of
-// https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD): its first page, upright,
-// as the Books library shows a book with no cover image of its own.
+// A book's tiny cover in Edit Binder's rows and results (1A of a side-by-side):
+// its first page, upright, as the Books library shows a book with no cover
+// image of its own.
 function MiniCover() {
   return (
     <span
@@ -168,12 +167,12 @@ function MiniCover() {
   )
 }
 
-// Search the library for a piece to add by hand (suggestion F of
-// https://claude.ai/artifact/ThNwV3vRmY819TddgEr6rp): each result shows its
-// first page and where it stands, hidden here (adding shows it again) or
-// already in another binder. The list sits under the field, inside the
-// window, so its edges never clip it; arrow keys move through it, Enter adds
-// and keeps the field ready for the next, Escape clears the search first.
+// Search the library for a piece to add by hand (suggestion F of a
+// side-by-side): each result shows its first page and where it stands, hidden
+// here (adding shows it again) or already in another binder. The list sits
+// under the field, inside the window, so its edges never clip it; arrow keys
+// move through it, Enter adds and keeps the field ready for the next, Escape
+// clears the search first.
 function AddPieceField({
   exclude,
   hidden,
@@ -197,8 +196,8 @@ function AddPieceField({
   const inputId = useId()
   const listId = useId()
   const q = query.trim().toLowerCase()
-  // Books on top (2A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD):
-  // up to two matching books, then pieces, in one list.
+  // Books on top (2A of a side-by-side): up to two matching books, then pieces,
+  // in one list.
   type Result = { kind: 'book'; key: string } | { kind: 'piece'; id: number }
   const results: Result[] = q
     ? [
@@ -419,10 +418,9 @@ function MoreMenu({
   )
 }
 
-// Edit Binder, and New Binder when `binder` is null (5A + 5B of
-// https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr): the same fields, under a
-// Smart / Manual choice that `newKind` presets when the split button's caret
-// picked a kind.
+// Edit Binder, and New Binder when `binder` is null (5A + 5B of a
+// side-by-side): the same fields, under a Smart / Manual choice that `newKind`
+// presets when the split button's caret picked a kind.
 export function EditBinderWindow({
   open,
   binder,
@@ -1091,8 +1089,7 @@ export function BinderDetailsMockup() {
           { key: 'p', label: 'Toggle pin', run: togglePin },
         ]}
         header={<BinderHeader binder={binder} count={universe.length} />}
-        // Once the title scrolls away (E of
-        // https://claude.ai/artifact/MoNLXB71oevDTUUQ4TZ73m): the binder's kind,
+        // Once the title scrolls away (E of a side-by-side): the binder's kind,
         // name and count over the toolbar, with Pin and Edit Binder at hand.
         stuckHeader={
           <>

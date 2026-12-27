@@ -3,13 +3,12 @@
 // through a piece's real pages the way the viewer draws them — each page
 // drawn at screen size into a canvas kept off screen, then copied onto a
 // visible canvas on each turn (SheetViewerPage.tsx's PageDrawing and
-// ShownPage) — three ways: one page at a time, as today; two pages turning
-// by spread; and two pages sliding a page at a time on a strip that moves
-// (https://claude.ai/artifact/J9T8zCieMcc82cRqRJXKFD). Each keeps the
-// viewer's preload window (one screen behind, two ahead), times each turn
-// from the change to the frame after it's drawn, and reports the most
-// memory its canvases held at once, since iPad Safari caps what all
-// canvases may hold. A slide also reports its longest frame while moving.
+// ShownPage) — three ways: one page at a time, as today; two pages turning by
+// spread; and two pages sliding a page at a time on a strip that moves. Each
+// keeps the viewer's preload window (one screen behind, two ahead), times each
+// turn from the change to the frame after it's drawn, and reports the most
+// memory its canvases held at once, since iPad Safari caps what all canvases
+// may hold. A slide also reports its longest frame while moving.
 //
 // Progress is saved as it goes: if Safari reloads the tab mid-run (out of
 // memory), the next visit to the mockup reports where it stopped.

@@ -17,13 +17,13 @@ import { ReplacePinModal } from './ReplacePinModal'
 import { binderMenuItems } from '../lib/collectionMenus'
 
 // The sidebar's Binders section (ported from /mockup/sidebar's
-// MockSidebarBinders; 1A of https://claude.ai/artifact/LVW5icSbCvpMUE8JsjURos,
-// with the later switch and cap): under Upcoming Sets, at most 5 binders —
-// "Pinned first" (your pins in your order, then the rest by last opened) or
-// "Only pinned" (user_settings.binder_sidebar_mode). The heading's ⋯ holds
-// New Binder… (with `create`), Reorder Pinned…, View All Binders and the
-// switch. On the collapsed rail it's one Binders button with a flyout of the
-// same list. Shared by Sidebar.tsx and MobileNav.tsx's drawer.
+// MockSidebarBinders; 1A of a side-by-side, with the later switch and cap):
+// under Upcoming Sets, at most 5 binders — "Pinned first" (your pins in your
+// order, then the rest by last opened) or "Only pinned"
+// (user_settings.binder_sidebar_mode). The heading's ⋯ holds New Binder… (with
+// `create`), Reorder Pinned…, View All Binders and the switch. On the collapsed
+// rail it's one Binders button with a flyout of the same list. Shared by
+// Sidebar.tsx and MobileNav.tsx's drawer.
 
 function KindIcon({ binder }: { binder: Binder }) {
   const Icon = binder.savedQuery !== null ? SmartBinderIcon : BinderIcon

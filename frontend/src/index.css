@@ -26,9 +26,9 @@
 
 /* A time or duration: Atkinson Hyperlegible Next with tabular figures, so
    a ticking clock never shifts and durations line up, and a little letter
-   spacing (option A2 of https://claude.ai/artifact/DSrrfeKYhHEEeAP8gsjN7Q).
-   No weight of its own: components/TimeText sets 400, the viewer's clock
-   inherits its button's 500. TimeText also raises the colons. */
+   spacing (option A2 of a side-by-side). No weight of its own:
+   components/TimeText sets 400, the viewer's clock inherits its button's 500.
+   TimeText also raises the colons. */
 @utility time-figures {
   font-family: var(--font-clock);
   letter-spacing: 0.05em;
@@ -336,11 +336,9 @@
    figures for times (--font-clock, through the time-figures utility below):
    setlist durations at 400, the Sheet Viewer's clock and stopwatch at 500
    (400 read too thin there), and its photo-filter percentages. Drawn for
-   reading at a distance, with real tabular figures, which Cabin lacks.
-   Picked from a side-by-side of 16 faces
-   (https://claude.ai/artifact/MErMxck4q46QJopCX3fGs1); weight and spacing
-   from a second, against the system monospace durations used before (option
-   A2, https://claude.ai/artifact/DSrrfeKYhHEEeAP8gsjN7Q). */
+   reading at a distance, with real tabular figures, which Cabin lacks. Picked
+   from a side-by-side of 16 faces; weight and spacing from a second, against
+   the system monospace durations used before (option A2). */
 @font-face {
   font-family: 'Atkinson Hyperlegible Next';
   font-style: normal;
@@ -387,12 +385,12 @@
 /* Lexend (Bonnie Shaver-Troup and Thomas Jockin, SIL OFL 1.1) — the Sheet
    Viewer's text marks only (--font-hand), at 500, bold at 700: wide, open
    letters with sturdy strokes, readable from the music stand at the smallest
-   size (picked from a distance test, https://claude.ai/artifact/QsDELxes2jswwyxeHQg2dT).
-   No italic; the browser slants it. Two fixed weights cut from Google's
-   variable Lexend (fontTools varLib.instancer), whole fonts, not subset: the
-   same cuts are embedded in annotated PDFs (internal/annotpdf/assets), and a
-   variable font's in-between widths differ slightly from a fixed cut's,
-   which would wrap a long note differently in the download. */
+   size (picked from a distance test). No italic; the browser slants it. Two
+   fixed weights cut from Google's variable Lexend (fontTools varLib.instancer),
+   whole fonts, not subset: the same cuts are embedded in annotated PDFs
+   (internal/annotpdf/assets), and a variable font's in-between widths differ
+   slightly from a fixed cut's, which would wrap a long note differently in the
+   download. */
 @font-face {
   font-family: 'Lexend';
   font-style: normal;
@@ -552,7 +550,7 @@
   --color-gig: #f5ecd9;
   --color-gig-border: #e6d3ad;
   --color-gig-ink: #7a5a1e;
-  /* An imminent gig's card and its +N button when hovered: golden yellow, warm like the card (B of https://claude.ai/artifact/B2NRH4JhyjJJCUvY85BwoM). */
+  /* An imminent gig's card and its +N button when hovered: golden yellow, warm like the card (B of a side-by-side). */
   --color-gig-hover: #d4a12e;
 
   /* The keyboard focus outline. Same as accent, referenced directly so
@@ -634,8 +632,7 @@
    receding, so the dark theme fades it much further. --onlist-fade: a
    Practice Dashboard thumbnail already on the Practice List, faded over
    the paper (not the grey card fill) and only a little further in the
-   dark theme, so the music stays readable (option B of a side-by-side,
-   https://claude.ai/artifact/VEfSKy2oMvQas4tLQshk4d). */
+   dark theme, so the music stays readable (option B of a side-by-side). */
 :root {
   --split-tint: 10%;
   --skip-fade: 0.6;
@@ -743,10 +740,9 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
    class, and while the setting is on and the theme is dark it shows light
    notes on a dark page. invert(0.95) (white paper to #0d0d0d, black notes to
    #f2f2f2, 17.4:1 — picked from a side-by-side for more contrast than the
-   earlier 0.9, https://claude.ai/artifact/M532zRxYKg6HhDRSj4B1N2) stops just
-   short of pure black and white; hue-rotate puts colored marks (pencil,
-   highlighter) back on their own hue after the invert. Book covers and portraits aren't tagged,
-   so they stay as they are. */
+   earlier 0.9) stops just short of pure black and white; hue-rotate puts
+   colored marks (pencil, highlighter) back on their own hue after the invert.
+   Book covers and portraits aren't tagged, so they stay as they are. */
 :root[data-theme='dark'][data-dark-scores] .score-page {
   filter: invert(0.95) hue-rotate(180deg);
 }
@@ -754,7 +750,7 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
 /* With Dark Mode Scores off, the dark theme still dims every score page a
    little, so a grid of white pages isn't glaring against the dark paper:
    85% brightness turns white into #d9d9d9. Picked from a side-by-side of
-   six strengths (https://claude.ai/artifact/1Q6Wea9PM4k9PPgKUPMTSg). */
+   six strengths. */
 :root[data-theme='dark']:not([data-dark-scores]) .score-page {
   filter: brightness(0.85);
 }
@@ -855,12 +851,11 @@ body {
    visible on a white window, where a plain white knob vanished. Plain CSS
    because a range input's track and knob are browser pseudo-elements, one
    set per engine. --slider-fill is the filled share, set by the component. */
-/* A Books library cover drawn as a book (H of
-   https://claude.ai/artifact/FJ6tzbfJDPTLkVxJN8MNpx): .book-cover is the
-   book, its pages showing as one sliver along the fore-edge (the right),
-   corners squarer at the spine; .book-cover-face is the cover itself,
-   with a shaded hinge down its left edge where it bends at the spine.
-   Shadows come from the theme's --shadow-* (theme-aware). */
+/* A Books library cover drawn as a book (H of a side-by-side): .book-cover is
+   the book, its pages showing as one sliver along the fore-edge (the right),
+   corners squarer at the spine; .book-cover-face is the cover itself, with a
+   shaded hinge down its left edge where it bends at the spine. Shadows come
+   from the theme's --shadow-* (theme-aware). */
 @layer components {
   .book-cover {
     position: relative;

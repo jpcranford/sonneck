@@ -1,13 +1,12 @@
 import { useRef, useState } from 'react'
 import { moveRuler, stretchRuler, type StaffRuler } from '../lib/sheetViewerStaffRuler'
 
-// Even Out Pages' ruler on the page (design B of
-// https://claude.ai/artifact/BT3V2BWfST5zgu3aEczUu8): five green lines to
-// lay on a staff. Drag it by its lines to move it; drag the handle on its
-// left end (the top line) or its right end (the bottom line) to stretch it
+// Even Out Pages' ruler on the page (design B of a side-by-side): five green
+// lines to lay on a staff. Drag it by its lines to move it; drag the handle on
+// its left end (the top line) or its right end (the bottom line) to stretch it
 // until its lines sit on the staff's. While dragging, a magnifier above the
-// finger shows the lines on the page at three times the size. Its touches
-// never turn the page.
+// finger shows the lines on the page at three times the size. Its touches never
+// turn the page.
 
 /** The ruler's width on screen, whatever the page's size. */
 export const RULER_WIDTH = 168

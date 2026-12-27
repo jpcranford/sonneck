@@ -1,9 +1,8 @@
-// Practice History's calendar logic (design A24 of
-// https://claude.ai/artifact/YBQo4P5CJvXayHbsGgeYjs): weeks as rows over a
-// span of months, each week's result against the target set for it then,
-// the summary line, and the pieces grouped by how recently they were
-// played. Pure, on date-only "YYYY-MM-DD" strings (lib/dateOnly.ts), shared
-// by /mockup/practice-history and the real page.
+// Practice History's calendar logic (design A24 of a side-by-side): weeks as
+// rows over a span of months, each week's result against the target set for it
+// then, the summary line, and the pieces grouped by how recently they were
+// played. Pure, on date-only "YYYY-MM-DD" strings (lib/dateOnly.ts), shared by
+// /mockup/practice-history and the real page.
 
 /** Every practiced day and the pieces practiced on it. A day listed with no
  * pieces was still practiced: its pieces have since been deleted. */

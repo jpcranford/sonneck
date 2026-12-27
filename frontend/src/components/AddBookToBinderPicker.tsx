@@ -28,14 +28,13 @@ import { EditBinderModal } from './EditBinderModal'
 import { MODAL_TRANSITION_MS } from './Modal'
 import { plural } from '../lib/localeFormat'
 
-// Add to Binder on a book (3A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD;
-// ported from the mockups' AddBookToBinderPicker): Book Details' toolbar and
-// the Books library's card menu, both hidden without `create`. A box is
-// ticked only when the book itself is in that binder, so the box always
-// means the book; a binder holding some of its pieces another way says how
-// many and stays unticked. Ticking adds the whole book, live: every piece in
-// it, now and later. New Binder… makes a manual binder holding the book.
-// Portaled and anchored like AddToBinderPicker.
+// Add to Binder on a book (3A of a side-by-side; ported from the mockups'
+// AddBookToBinderPicker): Book Details' toolbar and the Books library's card
+// menu, both hidden without `create`. A box is ticked only when the book itself
+// is in that binder, so the box always means the book; a binder holding some of
+// its pieces another way says how many and stays unticked. Ticking adds the
+// whole book, live: every piece in it, now and later. New Binder… makes a
+// manual binder holding the book. Portaled and anchored like AddToBinderPicker.
 
 const PANEL_WIDTH = 288
 

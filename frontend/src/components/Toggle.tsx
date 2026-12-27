@@ -11,13 +11,11 @@ import type { ReactNode } from 'react'
 // switch.
 //
 // The switch is 44×26 everywhere (the size the Sheet Viewer's rows
-// introduced, adopted app-wide). `row` is the Sheet Viewer's switch-row
-// style (design D, picked from a side-by-side:
-// https://claude.ai/artifact/Cx5oktzeNJnW1BCXRmnBmH): the label first at the
-// surrounding text's size, the switch at the row's right edge, and the
-// whole row clickable. The caller sizes the row
-// (`className`, e.g. a 48pt height and the padding that lines the label up
-// with the text around it).
+// introduced, adopted app-wide). `row` is the Sheet Viewer's switch-row style
+// (design D, picked from a side-by-side): the label first at the surrounding
+// text's size, the switch at the row's right edge, and the whole row clickable.
+// The caller sizes the row (`className`, e.g. a 48pt height and the padding
+// that lines the label up with the text around it).
 export function Toggle({
   checked,
   onChange,

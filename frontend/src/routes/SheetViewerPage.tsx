@@ -591,14 +591,13 @@ function MetronomeIcon({ size = 22, swung = false }: { size?: number; swung?: bo
   )
 }
 
-/** The metronome's panel (option A5 of
- * https://claude.ai/artifact/FqYsh6YjuaqHNeFBzmuqZD): the tempo, "BPM" beside
- * it between − and +, the Italian marking under them (a list to jump to),
- * one tile per beat with a dot per click under it, "− 3 beats +" beside the
- * subdivision's note menu (option B with C's dots, of
- * https://claude.ai/artifact/1ueVX73wWrosYCdRbVCftG), then Start and Tap.
- * Typing a tempo, the two lists, holding − or + and tap tempo keep their
- * state here; the settings themselves are the piece's, kept by the viewer. */
+/** The metronome's panel (option A5 of a side-by-side): the tempo, "BPM" beside
+ * it between − and +, the Italian marking under them (a list to jump to), one
+ * tile per beat with a dot per click under it, "− 3 beats +" beside the
+ * subdivision's note menu (option B with C's dots, of a side-by-side), then
+ * Start and Tap. Typing a tempo, the two lists, holding − or + and tap tempo
+ * keep their state here; the settings themselves are the piece's, kept by the
+ * viewer. */
 function MetronomeBody({
   settings,
   onChange,
@@ -754,12 +753,11 @@ function MetronomeBody({
         </div>
       </div>
 
-      {/* One tile per beat: tap to go played → accented → silent. Option D
-          of https://claude.ai/artifact/RfnXwd9X9xMmBWgUXnd9DZ: the muted
-          green level in a well of the panel's own paper. The beat
-          playing now is outlined, and, with a subdivision picked, under each
-          tile a dot per click (the beat's own first, stronger) lights the
-          click playing now. */}
+      {/* One tile per beat: tap to go played → accented → silent. Option D of a
+          side-by-side: the muted green level in a well of the panel's own
+          paper. The beat playing now is outlined, and, with a subdivision
+          picked, under each tile a dot per click (the beat's own first,
+          stronger) lights the click playing now. */}
       <div className="-mx-3 flex flex-wrap justify-center" role="group" aria-label="Beats">
         {settings.levels.map((level, i) => (
           <button
@@ -1059,7 +1057,7 @@ function PrepStep({
   n: number
   label: string
   /** What the step does, in a line under its name (set A of
-   * https://claude.ai/artifact/KKcuLswt46QnoS1JZunrmj). */
+   * a side-by-side). */
   hint: string
   done: boolean
   trailing: string
@@ -1111,11 +1109,10 @@ function PrepStep({
   )
 }
 
-// Display's page layout as one choice of three pictures (design B of
-// https://claude.ai/artifact/J9T8zCieMcc82cRqRJXKFD): one page, spreads, or
-// pages sliding a page at a time. Spreads and Sliding grey out while the
-// screen fits only one page (or the whole piece); One page never does, so
-// it can always be switched back from.
+// Display's page layout as one choice of three pictures (design B of a
+// side-by-side): one page, spreads, or pages sliding a page at a time. Spreads
+// and Sliding grey out while the screen fits only one page (or the whole
+// piece); One page never does, so it can always be switched back from.
 type LayoutChoice = 'one' | 'spread' | 'slide'
 function LayoutPicture({ kind }: { kind: LayoutChoice }) {
   const page = (x: number, dashed = false) => (
@@ -1882,12 +1879,12 @@ function SheetViewer({
       : shownRange(pageCount, piece.skipStart, piece.skipEnd)
   const shownCount = range.last - range.first + 1
   const viewerNumber = (n: number) => n - range.first + 1
-  // Piece Preparation's Trim Margins (S2 and Trim mode B of
-  // https://claude.ai/artifact/3mpmGQfJggWhAUPXV5nNVg; lib/sheetViewerTrim.ts):
-  // the piece's frames by page (shared by everyone, set with edit), and the
-  // frames being edited while the Trim mode is open. Its advice shows until
-  // the first drag. After Piece Preparation's Reset the frames are kept
-  // (savedTrims, where the Trim mode starts) but switched off (trims).
+  // Piece Preparation's Trim Margins (S2 and Trim mode B of a side-by-side;
+  // lib/sheetViewerTrim.ts): the piece's frames by page (shared by everyone,
+  // set with edit), and the frames being edited while the Trim mode is open.
+  // Its advice shows until the first drag. After Piece Preparation's Reset the
+  // frames are kept (savedTrims, where the Trim mode starts) but switched off
+  // (trims).
   const savedTrims: Record<number, TrimBox> = {}
   if (!custom && piece)
     for (const t of piece.pageTrims ?? [])
@@ -1900,11 +1897,10 @@ function SheetViewer({
   const [trimOffer, setTrimOffer] = useState<number | null>(null)
   const [autoTrimming, setAutoTrimming] = useState<{ done: number; total: number } | null>(null)
   const trimming = trimDraft !== null
-  // Even Out Pages (S1 and M3 of
-  // https://claude.ai/artifact/8Y17Ajmff4JToSMJCPzgFc;
-  // lib/sheetViewerEvenOut.ts): how far each of the piece's pages is rotated
-  // and how large its notes are (shared by everyone, set with edit), and
-  // the settings being made while its mode is open.
+  // Even Out Pages (S1 and M3 of a side-by-side; lib/sheetViewerEvenOut.ts):
+  // how far each of the piece's pages is rotated and how large its notes are
+  // (shared by everyone, set with edit), and the settings being made while its
+  // mode is open.
   const evenOut: EvenOut = {
     rotations: (!custom && piece?.pageRotations) || {},
     sizes: (!custom && piece?.noteSizes) || NO_NOTE_SIZES,
@@ -2035,12 +2031,10 @@ function SheetViewer({
   }
   const photo = practice
 
-  // The metronome (design A5 of
-  // https://claude.ai/artifact/FqYsh6YjuaqHNeFBzmuqZD, subdivisions as B
-  // with C's dots of https://claude.ai/artifact/1ueVX73wWrosYCdRbVCftG).
-  // Its tempo, beats and subdivision are this piece's practice setting,
-  // starting from the piece's own BPM and beats per measure until changed.
-  // It plays for this item only: moving on unmounts this viewer, which
+  // The metronome (design A5 of a side-by-side, subdivisions as B with C's dots
+  // of another). Its tempo, beats and subdivision are this piece's practice
+  // setting, starting from the piece's own BPM and beats per measure until
+  // changed. It plays for this item only: moving on unmounts this viewer, which
   // stops it.
   const metro = practice.metronome ?? seedMetronome(piece ?? {})
   const metroEngine = useRef<MetronomeEngine | null>(null)
@@ -2166,11 +2160,10 @@ function SheetViewer({
     return () => observer.disconnect()
   }
 
-  // More pages on bigger screens (https://claude.ai/artifact/J9T8zCieMcc82cRqRJXKFD,
-  // lib/sheetViewerSpreads.ts): as many as fit by fitPages' two rules,
-  // unless Display's Pages is One; turned by spread (links, page 1 alone)
-  // or slid a page at a time. A piece's own Pages and Turn win over User
-  // Settings' defaults. `page` is the first page on screen.
+  // More pages on bigger screens (lib/sheetViewerSpreads.ts): as many as fit by
+  // fitPages' two rules, unless Display's Pages is One; turned by spread
+  // (links, page 1 alone) or slid a page at a time. A piece's own Pages and
+  // Turn win over User Settings' defaults. `page` is the first page on screen.
   const layoutPages = practice.pages ?? settings?.sheetViewerPages ?? 'auto'
   const layoutTurn = practice.turn ?? settings?.sheetViewerTurn ?? 'spread'
   // The piece's page shape, from its first drawing (they're drawn at the
@@ -3005,16 +2998,15 @@ function SheetViewer({
     }
   }
 
-  // Select (the lasso; action bar A and look 2 of
-  // https://claude.ai/artifact/JY84LH3NnTLwv3T7MKYcZh). A loop takes every
-  // visible mark it touches (crosses or encloses); a tap takes the topmost
-  // one under it, or clears; a drag that starts on the selection moves it,
-  // kept on the page. A floating bar over the selection recolors,
-  // duplicates or deletes it. Each is one undo step, saved like any change.
-  // The selection lives on the marked page and goes with a page turn,
-  // another tool, leaving Annotate, or an Undo or Redo. Its text marks'
-  // drawn boxes are kept with it (measured when it's made, moved with it),
-  // since a text's size is only known from the page.
+  // Select (the lasso; action bar A and look 2 of a side-by-side). A loop takes
+  // every visible mark it touches (crosses or encloses); a tap takes the
+  // topmost one under it, or clears; a drag that starts on the selection moves
+  // it, kept on the page. A floating bar over the selection recolors,
+  // duplicates or deletes it. Each is one undo step, saved like any change. The
+  // selection lives on the marked page and goes with a page turn, another tool,
+  // leaving Annotate, or an Undo or Redo. Its text marks' drawn boxes are kept
+  // with it (measured when it's made, moved with it), since a text's size is
+  // only known from the page.
   const [selection, setSelection] = useState<{
     key: string
     ids: string[]
@@ -3832,9 +3824,9 @@ function SheetViewer({
 
   // Exit: the back arrow — the app's "go back", which is where exiting takes
   // you. Two taps, the first arming it for 3 seconds. A fixed width (picked
-  // from a side-by-side, https://claude.ai/artifact/AGotxhczR6JhLquY1YMJBB):
-  // the arrow and the armed "Exit?" share one grid cell, so the face is
-  // always as wide as "Exit?" and the toolbar never shifts when it's tapped.
+  // from a side-by-side): the arrow and the armed "Exit?" share one grid cell,
+  // so the face is always as wide as "Exit?" and the toolbar never shifts when
+  // it's tapped.
   const closeButton = (
     <HitButton
       label={closeArmed ? 'Tap again to exit' : 'Exit'}
@@ -4001,10 +3993,10 @@ function SheetViewer({
   )
 
   // The Display panel (Photo filters, renamed): the page layout over the
-  // filters (design A of https://claude.ai/artifact/J9T8zCieMcc82cRqRJXKFD).
-  // Its Keep pages together page replaces the panel's own while open.
-  // Links and Page 1 alone apply to the shown pages: page 1 is the first
-  // shown one, and a link on a skipped page does nothing.
+  // filters (design A of a side-by-side). Its Keep pages together page replaces
+  // the panel's own while open. Links and Page 1 alone apply to the shown
+  // pages: page 1 is the first shown one, and a link on a skipped page does
+  // nothing.
   const firstLinked = practice.links.includes(range.first)
   const shownLinks = practice.links.filter((l) => l >= range.first && l < range.last)
   const linkSummary =
@@ -4040,11 +4032,10 @@ function SheetViewer({
       </div>
       {layoutIdle && <p className="px-3 pb-1 text-xs text-ink-muted italic">{layoutIdle}</p>}
       <div className="-mx-3 my-1 border-t border-border" />
-      {/* Piece Preparation (S2 of
-          https://claude.ai/artifact/3mpmGQfJggWhAUPXV5nNVg): the chain as
-          numbered steps on a line, a done step ticked; tapping one (re)does
-          it. The steps and Reset need edit; Show skipped pages and Show
-          original pages are everyone's own. */}
+      {/* Piece Preparation (S2 of a side-by-side): the chain as numbered steps
+          on a line, a done step ticked; tapping one (re)does it. The steps and
+          Reset need edit; Show skipped pages and Show original pages are
+          everyone's own. */}
       {!custom && piece && (canEdit || prepared || skippedCount > 0) && (
         <>
           <div className="flex min-h-12 items-center pl-3">
@@ -4380,10 +4371,9 @@ function SheetViewer({
   const status = statusMutation.isPending
     ? (statusMutation.variables ?? null)
     : (piece?.practiceStatus ?? null)
-  // The favorite heart beside the title in About this piece (option B of
-  // https://claude.ai/artifact/PFNMqbNZoR42qUDCyiPbuB). Favoriting saves the
-  // whole piece, as Piece Details' heart does, so it needs `edit` and is
-  // left out without it.
+  // The favorite heart beside the title in About this piece (option B of a
+  // side-by-side). Favoriting saves the whole piece, as Piece Details' heart
+  // does, so it needs `edit` and is left out without it.
   const canFavorite = hasPermission(useAuth(), 'edit')
   const favoriteMutation = useMutation({
     mutationFn: (next: boolean) =>
@@ -4417,12 +4407,11 @@ function SheetViewer({
   const showBar = !custom && notes !== '' && notesBarShown && (menu === null || menu === 'notes')
 
   // Info: the piece's own details (your practice status and notes are in
-  // Practice Notes, the split of
-  // https://claude.ai/artifact/1my7Fq6HxJsynRmTp7w68n's option F). It opens
-  // from the title — the piece's name and credit — which hugs its text with
-  // a hover fill like a toolbar button's, turns green while Info is open and
-  // cuts off with an ellipsis when room runs short. A custom entry, the
-  // loading title and an empty list's have no Info, so they're plain text.
+  // Practice Notes, split per option F of a side-by-side). It opens from the
+  // title — the piece's name and credit — which hugs its text with a hover fill
+  // like a toolbar button's, turns green while Info is open and cuts off with
+  // an ellipsis when room runs short. A custom entry, the loading title and an
+  // empty list's have no Info, so they're plain text.
   const titleText = (
     <>
       <span className={`truncate font-display font-medium ${custom ? 'italic' : ''}`}>
@@ -4549,9 +4538,8 @@ function SheetViewer({
             </dl>
           )}
           {/* The piece's description (book-inheritable), after its details,
-              at most three lines until More (option F of
-              https://claude.ai/artifact/1my7Fq6HxJsynRmTp7w68n). Markdown and
-              :shortcodes:, as everywhere. */}
+              at most three lines until More (option F of a side-by-side).
+              Markdown and :shortcodes:, as everywhere. */}
           {piece.description.value && (
             <div className="flex flex-col">
               {piece.description.inherited && (
@@ -4577,7 +4565,7 @@ function SheetViewer({
           )}
           {/* Leaves the viewer for the piece's own page, with everything the
               details above leave out (option C of
-              https://claude.ai/artifact/3bwSWq4TLtSrpPAWksqmmS). */}
+              a side-by-side). */}
           <button
             type="button"
             data-hit
@@ -4879,9 +4867,9 @@ function SheetViewer({
       />,
       METRONOME_WIDTH,
     )
-  // Lifted off the toolbar as the app's neutral outlined button (option A of
-  // https://claude.ai/artifact/FpNMCmUgTMsbqfpiLzDNro): raised fill, hairline
-  // border turning green on hover, labeled or not.
+  // Lifted off the toolbar as the app's neutral outlined button (option A of a
+  // side-by-side): raised fill, hairline border turning green on hover, labeled
+  // or not.
   const annotateButton = (
     <HitButton
       label="Annotate"
@@ -5008,12 +4996,11 @@ function SheetViewer({
   // Picking a color or size keeps the text box's keyboard up.
   const keepTextKeyboard = (event: ReactMouseEvent) => textEdit && event.preventDefault()
   // The picked tool's color and size: one button right beside it, at every
-  // width and in the zoomed bar (design A of
-  // https://claude.ai/artifact/XNcKs6NW2EKi9RU3ZxCABf, made one circle): the
-  // color as a dot with the size letter on it, opening one panel with both,
-  // which stays open for picking both until × or a tap outside. The
-  // eraser's is the same circle, outlined, opening its sizes. Pinch-zoomed,
-  // the button sits beside the zoomed bar's tool, its panel under that bar.
+  // width and in the zoomed bar (design A of a side-by-side, made one circle):
+  // the color as a dot with the size letter on it, opening one panel with both,
+  // which stays open for picking both until × or a tap outside. The eraser's is
+  // the same circle, outlined, opening its sizes. Pinch-zoomed, the button sits
+  // beside the zoomed bar's tool, its panel under that bar.
   const sizeAnchorRef = useRef<HTMLDivElement>(null)
   const styleAnchorRef = useRef<HTMLDivElement>(null)
   // Wide enough for the tool's sizes: three 48pt buttons, or four for the
@@ -5162,12 +5149,12 @@ function SheetViewer({
   const sizePanel = menu === 'size' && !zoomed && optionsPanel(sizeBody, sizeStyle, sizePanelWidth)
   const stylePanel = menu === 'style' && !zoomed && optionsPanel(styleBody, styleStyle, 312)
   // Pinch-zoomed in Annotate, the toolbar zooms off the screen, so a small
-  // bar holds steady at the top right at its normal size (design B of
-  // https://claude.ai/artifact/45Cv8tYpwo5Bef9E9E5g5F): every tool, in the
-  // toolbar's order, and Undo. Each tool button works as on the toolbar
-  // (tap to pick, again for its color and size), with its color and size buttons
-  // beside it and their panels under the bar. Held on a full-screen layer by lib/pinchZoom.ts'
-  // holdWhileZoomed, which hides it while not zoomed.
+  // bar holds steady at the top right at its normal size (design B of a
+  // side-by-side): every tool, in the toolbar's order, and Undo. Each tool
+  // button works as on the toolbar (tap to pick, again for its color and size),
+  // with its color and size buttons beside it and their panels under the bar.
+  // Held on a full-screen layer by lib/pinchZoom.ts' holdWhileZoomed, which
+  // hides it while not zoomed.
   const zoomedBarTool = (key: Tool) => {
     const { label, Icon } = TOOLS.find((t) => t.key === key)!
     const picked = tool === key
@@ -5955,9 +5942,8 @@ function SheetViewer({
         )}
       </HitButton>
       {/* Opens the by-hand panel: a plain toolbar button, like Trim
-          margins' (style 2 of
-          https://claude.ai/artifact/Kr4pvjfYcdBZFARn3vdwpz), filled while
-          it's open, with a dot when this page has been adjusted. */}
+          margins' (style 2 of a side-by-side), filled while it's open, with a
+          dot when this page has been adjusted. */}
       <div ref={evenAnchorRef}>
         <HitButton
           label={`Adjust page${evenAdjusted ? ' (adjusted)' : ''}`}
@@ -7392,14 +7378,13 @@ const LETTER = { w: 612, h: 792 }
 // are shares of the viewer's width.
 const PAGE_WIDTH = `min(100cqw, calc(100cqh * ${LETTER.w} / ${LETTER.h}))`
 const pt = (n: number) => `calc(${n} * ${PAGE_WIDTH} / ${LETTER.w})`
-// On screen it's drawn half again as large as the printed page (picked from
-// a side-by-side, https://claude.ai/artifact/WRq89mAWk6oVYk4N595MGS, option
-// B): print size read small on a stand. Margins and the optical lift stay
-// the page's; the column widens to 400pt. Outside the phone layout the
-// name and notes instead wrap at half the viewer's width (at most 480px, a
-// comfortable line for the capped text however wide the screen), centered — past
-// the page's edges where it's narrower, onto the mat, which is white too.
-// The Setlist PDF is unchanged.
+// On screen it's drawn half again as large as the printed page (picked from a
+// side-by-side, option B): print size read small on a stand. Margins and the
+// optical lift stay the page's; the column widens to 400pt. Outside the phone
+// layout the name and notes instead wrap at half the viewer's width (at most
+// 480px, a comfortable line for the capped text however wide the screen),
+// centered — past the page's edges where it's narrower, onto the mat, which is
+// white too. The Setlist PDF is unchanged.
 const PLACEHOLDER_SCALE = 1.5
 const PLACEHOLDER_COLUMN = 400
 // The text block (and the gaps, diamond and rule in it) never shrinks so

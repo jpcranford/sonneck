@@ -1,6 +1,6 @@
 // The Sheet Viewer showing more than one page at a time: how many fit, and
-// how pages group into spreads. No markup, so the viewer and its mockup
-// share it. Designed on https://claude.ai/artifact/J9T8zCieMcc82cRqRJXKFD.
+// how pages group into spreads. No markup, so the viewer and its mockup share
+// it. Designed in a side-by-side.
 
 /** A page shows beside others only while each stays at least this share of
  * the size it would be alone on the screen… */

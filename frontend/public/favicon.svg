@@ -4,8 +4,7 @@
   (the sidebar-bg token, #0f0c0b), the S knocked out in the sidebar's own
   warm cream (the sidebar-text token, #d9d0c3), rather than the accent
   green + paper pairing. Chosen from a 6-option comparison
-  (https://claude.ai/code/artifact/7758ed6a-aefa-40ed-911c-3adb5bbdae69,
-  favicon 🎨) after the Forest Badge was flagged as "doesn't look good" —
+  after the Forest Badge was flagged as "doesn't look good" —
   ties the favicon to the sidebar's dark palette instead, and reads with
   very high contrast against both light and dark real browser tab bars
   (verified in that comparison's tab mockups), unlike a couple of the

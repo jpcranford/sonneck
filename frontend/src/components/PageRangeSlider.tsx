@@ -8,12 +8,11 @@ import {
 } from '../lib/pageRange'
 import { nounFor } from '../lib/localeFormat'
 
-// The piece libraries' Pages filter (design A of
-// https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP): two knobs on one track
-// from 1 to "12+", a page a step, and the two ends as fields under it to
-// type into. Two real range inputs share the drawn track (index.css's
-// .range-slider), so the keyboard and screen readers work as usual; only
-// their knobs take the pointer, each with a 48pt grab area on touch.
+// The piece libraries' Pages filter (design A of a side-by-side): two knobs on
+// one track from 1 to "12+", a page a step, and the two ends as fields under it
+// to type into. Two real range inputs share the drawn track (index.css's
+// .range-slider), so the keyboard and screen readers work as usual; only their
+// knobs take the pointer, each with a 48pt grab area on touch.
 
 const TICKS = [1, 4, 8, PAGES_TOP]
 

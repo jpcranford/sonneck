@@ -312,9 +312,9 @@ function BookCoverCard({ book }: { book: MockBook }) {
       {/* aspect-[var] via style, not a Tailwind aspect-[W/H] class — the
           ratio is per-book data here (coverAspect), not a fixed design
           constant, so it can't be a static utility class. */}
-      {/* Drawn as a book (H of https://claude.ai/artifact/FJ6tzbfJDPTLkVxJN8MNpx):
-          a spine crease on the cover, a sliver of pages along the fore-edge
-          (index.css's .book-cover / .book-cover-face). */}
+      {/* Drawn as a book (H of a side-by-side): a spine crease on the cover, a
+          sliver of pages along the fore-edge (index.css's .book-cover /
+          .book-cover-face). */}
       <div className="book-cover">
         <div className="book-cover-face" style={{ aspectRatio: `${aspectW} / ${aspectH}` }}>
           <CoverPlaceholder book={book} />
@@ -339,10 +339,9 @@ function BookCoverCard({ book }: { book: MockBook }) {
 }
 
 // A card's right-click / long-press menu, as the real BookContextMenu's (Edit
-// Book, Delete Book, inert here), with Add to Binder first (3A of
-// https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD): the whole book, live.
-// The picker opens under the card; the book's binders are kept per card for
-// the visit.
+// Book, Delete Book, inert here), with Add to Binder first (3A of a
+// side-by-side): the whole book, live. The picker opens under the card; the
+// book's binders are kept per card for the visit.
 function BookCardMenu({ book, children }: { book: MockBook; children: ReactNode }) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [bookIn, setBookIn] = useState<string[]>([])

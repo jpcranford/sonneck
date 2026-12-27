@@ -61,8 +61,8 @@ import { libraryByStatusKeys, PRACTICING_KEYS } from '../lib/practiceStatusLink'
 import { counted, nounFor } from '../lib/localeFormat'
 
 // The Practice Dashboard: where the sidebar's "Practice" lands (real:
-// routes/PracticeDashboardPage.tsx). Layout A3 of https://claude.ai/artifact/AadkReodCUoqEqNqS8Acjn
-// and the boxes picked in https://claude.ai/artifact/SFrqyBdvMYGjLY6hLpR3Bg:
+// routes/PracticeDashboardPage.tsx). Layout A3 of a side-by-side and the boxes
+// picked in another:
 // - Left column, scrolling: the gigs under 4 weeks away (G2, countdown
 //   cards, two across), then the shelves (T7) — Currently Practicing,
 //   Other Recently Played, Recently Added, Favorites, Want to Learn,
@@ -680,9 +680,8 @@ function WeekBox({
           <p className="mt-3 text-sm text-ink-soft">Practiced {done} of the last 7 days</p>
         </>
       ) : (
-        // W3 of https://claude.ai/artifact/SFrqyBdvMYGjLY6hLpR3Bg: the
-        // days, how many are done and how many to go, and a bar toward the
-        // target that stays full once it's met.
+        // W3 of a side-by-side: the days, how many are done and how many to go,
+        // and a bar toward the target that stays full once it's met.
         <>
           <div className="flex w-full min-w-0 items-center gap-1.5">
             {days.map((d) => (
@@ -1524,10 +1523,10 @@ export function PracticeDashboardMockup() {
     return trackPractice ? all : all.filter((s) => s.key !== 'played')
   }, [pieces, seedOf, trackPractice])
 
-  // E of https://claude.ai/artifact/3WcfhJoJXhAaH7v1cM3SU7: with the list in
-  // a drawer, adding a piece says where it went — a small page flies from
-  // the card's + into the tab (not with Reduce Motion, nor from a menu or a
-  // gig's +N), the tab lights up, and a message offers to show the list.
+  // E of a side-by-side: with the list in a drawer, adding a piece says where
+  // it went — a small page flies from the card's + into the tab (not with
+  // Reduce Motion, nor from a menu or a gig's +N), the tab lights up, and a
+  // message offers to show the list.
   const tabRef = useRef<HTMLButtonElement>(null)
   const [fly, setFly] = useState<{ key: number; from: DOMRect; to: DOMRect } | null>(null)
   const [nudge, setNudge] = useState(0)
@@ -1947,7 +1946,7 @@ export function PracticeDashboardMockup() {
     >
       {/* The page's title, with Start practicing beside it on a wide
           screen; narrow, Practice is in the bar pinned to the bottom (D of
-          https://claude.ai/artifact/My1kLD9LpjNwCKsDrejseh). */}
+          a side-by-side). */}
       {/* The heading is an instruction with a line of help, like the book
           upload steps, picked from what the page shows
           (lib/practiceHeading.ts). */}
@@ -2197,9 +2196,8 @@ export function PracticeDashboardMockup() {
               measureBar()
               openDrawerFromBar()
             }}
-            // B of https://claude.ai/artifact/3WcfhJoJXhAaH7v1cM3SU7: a pull
-            // tab that says what it opens, with the list's count; lit for a
-            // moment when a piece goes in.
+            // B of a side-by-side: a pull tab that says what it opens, with the
+            // list's count; lit for a moment when a piece goes in.
             className={`absolute bottom-[calc(100%-1px)] left-1/2 flex h-[30px] -translate-x-1/2 cursor-pointer touch-none items-center gap-1.5 rounded-t-[10px] border border-b-0 px-3.5 text-sm font-medium whitespace-nowrap text-ink transition-colors duration-300 ${
               nudge ? 'border-accent bg-accent-soft' : 'border-border bg-paper-raised'
             } ${
@@ -2265,7 +2263,7 @@ export function PracticeDashboardMockup() {
           )}
           {/* The summary over a big Start practicing, the same button as the
               wide layout's beside the heading, always in reach (B of
-              https://claude.ai/artifact/MSPHTmHYy3SgPawwjNn1Ln). */}
+              a side-by-side). */}
           <span className="max-w-full min-w-0 truncate text-sm text-ink-soft">{barSummary}</span>
           {list.length > 0 && (
             <Link

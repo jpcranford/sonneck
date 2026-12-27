@@ -21,8 +21,7 @@ const thumbnailMaxSide = 1200
 
 // thumbnailGrays is how many grey levels a black-and-white thumbnail keeps:
 // indistinguishable from 256 on sheet music, and a third the size of the
-// full-color PNG pdftoppm writes (picked from a side-by-side,
-// https://claude.ai/artifact/Xymx5Vu9daB6XV2HMT7A3L, option 2).
+// full-color PNG pdftoppm writes (picked from a side-by-side, option 2).
 const thumbnailGrays = 16
 
 // shrinkThumbnail rewrites the PNG at path in place: scaled down to

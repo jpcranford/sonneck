@@ -78,8 +78,7 @@ export const BookContextMenu = forwardRef<ContextMenuHandle, BookContextMenuProp
           items={[
             // Each item is left out without its permission; with none,
             // ContextMenu doesn't open at all. Add to Binder adds the whole
-            // book, live (3A of
-            // https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD).
+            // book, live (3A of a side-by-side).
             ...(canCreate
               ? [
                   {

@@ -244,8 +244,7 @@ export function BinderPage() {
         gridCardSize="compact"
         header={header}
         toolbarInline
-        // Once the title scrolls away (E of
-        // https://claude.ai/artifact/MoNLXB71oevDTUUQ4TZ73m): the binder's kind,
+        // Once the title scrolls away (E of a side-by-side): the binder's kind,
         // name and count over the stuck toolbar, with Pin and Edit Binder.
         stuckHeader={
           <>
@@ -392,9 +391,8 @@ function BinderTitle({ binder }: { binder: Binder }) {
         {binder.name}
       </h1>
       <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-sm text-ink-soft">
-        {/* The kind leads the line (A of
-            https://claude.ai/artifact/5JNNjZxnu2sfXJDJXDtTV8): its icon and
-            name, then what's in it. */}
+        {/* The kind leads the line (A of a side-by-side): its icon and name,
+            then what's in it. */}
         <span className="flex items-center gap-1.5">
           <Icon size={15} className="shrink-0" />
           {smart ? 'Smart binder' : 'Manual binder'}

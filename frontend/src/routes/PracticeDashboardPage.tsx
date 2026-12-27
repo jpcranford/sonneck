@@ -68,9 +68,8 @@ import { useTapNotScroll } from '../hooks/useTapNotScroll'
 import { libraryByStatusKeys, PRACTICING_KEYS } from '../lib/practiceStatusLink'
 
 // The Practice Dashboard (/practice), the sidebar's Practice. Ported from
-// routes/PracticeDashboardMockup.tsx (layout A3 of
-// https://claude.ai/artifact/AadkReodCUoqEqNqS8Acjn, boxes from
-// https://claude.ai/artifact/SFrqyBdvMYGjLY6hLpR3Bg):
+// routes/PracticeDashboardMockup.tsx (layout A3 of a side-by-side, boxes from
+// another):
 // - Left, scrolling: gigs under 4 weeks away (countdown cards), then the
 //   shelves — Currently Practicing, Other Recently Played, Recently Added,
 //   Favorites, Want to Learn, Learned — each from GET
@@ -367,9 +366,8 @@ function WeekBox({
           <p className="mt-3 text-sm text-ink-soft">Practiced {done} of the last 7 days</p>
         </>
       ) : (
-        // W3 of https://claude.ai/artifact/SFrqyBdvMYGjLY6hLpR3Bg: the
-        // days, how many are done and how many to go, and a bar toward the
-        // target that stays full once it's met.
+        // W3 of a side-by-side: the days, how many are done and how many to go,
+        // and a bar toward the target that stays full once it's met.
         <>
           <div className="flex w-full min-w-0 items-center gap-1.5">
             {days.map((d) => (
@@ -1033,11 +1031,10 @@ function PracticeDashboard() {
 
   const onList = useMemo(() => new Set(list.map((e) => e.piece.id)), [list])
 
-  // ---- With the list in a drawer (B, E and F of
-  // https://claude.ai/artifact/3WcfhJoJXhAaH7v1cM3SU7): adding a piece says
-  // where it went — a small page flies from the card's + into the tab (not
-  // with Reduce Motion, nor from a menu or a gig's +N), the tab lights up,
-  // and a message offers to show the list.
+  // ---- With the list in a drawer (B, E and F of a side-by-side): adding a
+  // piece says where it went — a small page flies from the card's + into the
+  // tab (not with Reduce Motion, nor from a menu or a gig's +N), the tab lights
+  // up, and a message offers to show the list.
   const tabRef = useRef<HTMLButtonElement>(null)
   const [fly, setFly] = useState<{ key: number; from: DOMRect; to: DOMRect } | null>(null)
   const [nudge, setNudge] = useState(0)
@@ -1630,7 +1627,7 @@ function PracticeDashboard() {
           doesn't shift. Beside it on a wide screen, a big Start practicing
           plays the Practice List (only with something on it); narrow,
           Practice is in the bar pinned to the bottom (D of
-          https://claude.ai/artifact/My1kLD9LpjNwCKsDrejseh). */}
+          a side-by-side). */}
       <div className="flex items-center gap-4">
         <div className="flex min-h-14 min-w-0 flex-1 flex-col gap-1">
           {heading && (
@@ -1863,7 +1860,7 @@ function PracticeDashboard() {
           )}
           {/* The summary over a big Start practicing, the same button as the
               wide layout's beside the heading, always in reach (B of
-              https://claude.ai/artifact/MSPHTmHYy3SgPawwjNn1Ln). */}
+              a side-by-side). */}
           <span className="max-w-full min-w-0 truncate text-sm text-ink-soft">{barSummary}</span>
           {list.length > 0 && (
             <Link

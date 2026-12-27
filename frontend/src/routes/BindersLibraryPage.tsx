@@ -26,12 +26,11 @@ import { binderMenuItems } from '../lib/collectionMenus'
 import { counted } from '../lib/localeFormat'
 
 // The Binders library (/binders), ported from /mockup/binders-library: a
-// plain page like the Setlists library's (frame A of
-// https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr) — the title and New
-// Binder, then Pinned (your order, with Reorder) over All binders (last
-// opened first). Cards are a fan of each binder's first three pages with no
-// frame (H of https://claude.ai/artifact/6w77QQte4Bhy3XSGt3FFAd), tinted and
-// outlined on hover (F of https://claude.ai/artifact/HvjtasfRhJ7NL8B1nzEwUS).
+// plain page like the Setlists library's (frame A of a side-by-side) — the
+// title and New Binder, then Pinned (your order, with Reorder) over All binders
+// (last opened first). Cards are a fan of each binder's first three pages with
+// no frame (H of a side-by-side), tinted and outlined on hover (F of a
+// side-by-side).
 
 const GRID_CLASS =
   'grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]'
@@ -44,8 +43,7 @@ interface BinderActions {
 
 // The card's fan: three of the binder's pieces picked at random, fanned,
 // sized in shares of the card's width. An empty binder shows the fan as
-// dashed outlines with a line on how it fills (B of
-// https://claude.ai/artifact/TTB3b4rK8uaVvAunFozPK9).
+// dashed outlines with a line on how it fills (B of a side-by-side).
 function FannedPages({ binder }: { binder: Binder }) {
   const version = useThumbnailVersion()
   const covers = binder.covers.slice(0, 3)

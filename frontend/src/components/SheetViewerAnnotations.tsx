@@ -155,8 +155,8 @@ export function TextMarks({
   )
 }
 
-// Select's look (2 of https://claude.ai/artifact/JY84LH3NnTLwv3T7MKYcZh): a
-// soft accent glow on each selected mark.
+// Select's look (2 of a side-by-side): a soft accent glow on each selected
+// mark.
 const SELECTED_TEXT_GLOW =
   '0 0 0.15em color-mix(in srgb, var(--color-accent) 60%, transparent), 0 0 0.35em color-mix(in srgb, var(--color-accent) 45%, transparent)'
 
@@ -287,7 +287,7 @@ export function PageMarks({
 // never edited in place, so the same mark always looks the same.
 const MARKS_W = 1000
 // Ghost marks: warm grey at 12% on every page look (tuned in the ghost
-// playground, https://claude.ai/artifact/Sjh9udhJz2mLTLuZf2CrSS).
+// playground).
 const GHOST_OPACITY = 0.12
 const MarkShape = memo(function MarkShape({
   mark: m,

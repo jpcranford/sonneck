@@ -6,16 +6,15 @@ import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { LETTER } from '../lib/pageSize'
 import { runningOrderLayout } from '../lib/runningOrder'
 
-// A Setlists library card's picture: its running order (B of
-// https://claude.ai/artifact/RBbreoRDYFASgRrnqjpaEi; mockup:
-// SetlistsLibraryMockup.tsx). The first seven entries left to right in
-// program order, the opener in front, overlapping more as the program
-// grows, then +N. Every page keeps its own shape at one size, the same
-// diagonal as a letter page's (lib/runningOrder.ts), standing on one line;
-// each starts a share of its own width after the last, so a wide page
-// covers no more of the next than a narrow one. A custom entry shows as its Set PDF stand-in page
-// (a diamond and its name in italics). Sized in shares of the card's 3:2
-// box, so it fills a narrow card as it does a wide one.
+// A Setlists library card's picture: its running order (B of a side-by-side;
+// mockup: SetlistsLibraryMockup.tsx). The first seven entries left to right in
+// program order, the opener in front, overlapping more as the program grows,
+// then +N. Every page keeps its own shape at one size, the same diagonal as a
+// letter page's (lib/runningOrder.ts), standing on one line; each starts a
+// share of its own width after the last, so a wide page covers no more of the
+// next than a narrow one. A custom entry shows as its Set PDF stand-in page (a
+// diamond and its name in italics). Sized in shares of the card's 3:2 box, so
+// it fills a narrow card as it does a wide one.
 
 export function SetlistRunningOrder({
   pages,

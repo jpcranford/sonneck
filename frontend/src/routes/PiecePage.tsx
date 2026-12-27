@@ -777,11 +777,10 @@ export function PiecePage() {
                 that component's own top comment for why it's a portal).
                 Hidden entirely, not shown faint, without the `create`
                 permission — setlists are the one thing it covers. */}
-            {/* Add to Binder (1A of
-                https://claude.ai/artifact/RFV1bwvJwPRWLJfPbBYt1x): right
-                before Add to Setlist, both "organize this piece" actions.
-                Green while the piece is in any binder, as the setlist button
-                is for an upcoming set. Hidden without `create`, like it. */}
+            {/* Add to Binder (1A of a side-by-side): right before Add to
+                Setlist, both "organize this piece" actions. Green while the
+                piece is in any binder, as the setlist button is for an upcoming
+                set. Hidden without `create`, like it. */}
             {canCreate && (
               <div>
                 <button
@@ -813,11 +812,9 @@ export function PiecePage() {
                 {/* It also shows whether the piece is in an upcoming set
                     (one that isn't archived; undated sets count): its
                     calendar-plus turns into a green calendar-check, as the
-                    Practice List and heart icons turn green when on
-                    (option A of a side-by-side,
-                    https://claude.ai/artifact/LHvR41GDAtnmKMsvSRXmNs). It
-                    replaced a separate calendar indicator in the title
-                    row. */}
+                    Practice List and heart icons turn green when on (option A
+                    of a side-by-side). It replaced a separate calendar
+                    indicator in the title row. */}
                 <button
                   ref={addToSetlistButtonRef}
                   type="button"
@@ -1267,12 +1264,11 @@ export function PiecePage() {
               <h1 className="font-display text-3xl font-medium text-ink">{piece.title}</h1>
               <div className="mt-1 flex shrink-0 items-center gap-3">
                 {/* The Practice List, first in this row, before the setlist
-                      indicator and the heart (placement C of a
-                      side-by-side, https://claude.ai/artifact/So7jd1j9CrFsetgXYGRwv6):
-                      a one-tap toggle that shows whether the piece is on
-                      it, filled like the heart when it is (the sidebar's
-                      Practice List icon). Needs `practice`, like the
-                      viewer; a piece is on the list once at most. */}
+                      indicator and the heart (placement C of a side-by-side): a
+                      one-tap toggle that shows whether the piece is on it, filled
+                      like the heart when it is (the sidebar's Practice List
+                      icon). Needs `practice`, like the viewer; a piece is on the
+                      list once at most. */}
                 {canPractice && (
                   <button
                     type="button"
@@ -1391,16 +1387,14 @@ export function PiecePage() {
                   middle-click and right-click "open in new tab" work for
                   free. */}
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              {/* The practice status pill opens the piece menu's status
-                  strip (option B of a side-by-side,
-                  https://claude.ai/artifact/3JqvB76wr5EoxjBevAcPiT): one tap
-                  picks a status, tapping the current one clears it. With no
-                  status, a dashed "Set practice status" pill stands in (2A
-                  of https://claude.ai/artifact/7vuZLEwTwgDzPYrSWwTozN), and
-                  under the strip a "Show all … pieces" link keeps the
-                  pill's old job, the Library filtered to that status.
-                  Without `practice` it stays that plain link (or nothing,
-                  with no status). */}
+              {/* The practice status pill opens the piece menu's status strip
+                  (option B of a side-by-side): one tap picks a status, tapping
+                  the current one clears it. With no status, a dashed "Set
+                  practice status" pill stands in (2A of a side-by-side), and
+                  under the strip a "Show all … pieces" link keeps the pill's
+                  old job, the Library filtered to that status. Without
+                  `practice` it stays that plain link (or nothing, with no
+                  status). */}
               {canPractice ? (
                 <div ref={statusRef} className="relative">
                   <button

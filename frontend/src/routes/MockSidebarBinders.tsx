@@ -22,13 +22,12 @@ import {
 } from './mockBinders'
 import { binderMenuItems } from '../lib/collectionMenus'
 
-// The sidebar's Binders section (1A of https://claude.ai/artifact/LVW5icSbCvpMUE8JsjURos,
-// with the later switch and cap): under Upcoming Sets, at most 5 binders,
-// either "Pinned first" (your pins in your order, then the rest by last
-// opened) or "Only pinned". The heading's ⋯ holds New Binder…, Reorder
-// Pinned…, View All Binders and the switch. On the collapsed rail it's one
-// Binders button with a flyout of the same list (rail option C). Shared by
-// the sidebar and phone drawer mockups.
+// The sidebar's Binders section (1A of a side-by-side, with the later switch
+// and cap): under Upcoming Sets, at most 5 binders, either "Pinned first" (your
+// pins in your order, then the rest by last opened) or "Only pinned". The
+// heading's ⋯ holds New Binder…, Reorder Pinned…, View All Binders and the
+// switch. On the collapsed rail it's one Binders button with a flyout of the
+// same list (rail option C). Shared by the sidebar and phone drawer mockups.
 
 function KindIcon({ binder, size = 16 }: { binder: MockBinder; size?: number }) {
   const Icon = binder.smart ? SmartBinderIcon : BinderIcon

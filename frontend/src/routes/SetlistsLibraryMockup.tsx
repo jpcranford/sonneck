@@ -34,20 +34,19 @@ import { EmptyState } from '../components/EmptyState'
 // name already anticipated for the eventual real page, Phase 15's own
 // `SetlistsLibraryPage.tsx`.
 //
-// A real correction against the Phase 4 artifact itself, caught on review
-// (https://claude.ai/artifact/QoFEcqEqDY6Q2qKnfCzAbs): Option C's own
-// cards are a **compact grid** (`grid-template-columns: repeat(auto-fill,
-// minmax(210px, 1fr))`), not the horizontal list rows this file first
-// shipped with — fixed below to match. Two further details pulled directly
-// from that same artifact rather than re-derived from the decision text
-// alone: an upcoming setlist's date row shows *both* the absolute and
+// A real correction against the Phase 4 artifact itself, caught on review:
+// Option C's own cards are a **compact grid** (`grid-template-columns:
+// repeat(auto-fill, minmax(210px, 1fr))`), not the horizontal list rows this
+// file first shipped with — fixed below to match. Two further details pulled
+// directly from that same artifact rather than re-derived from the decision
+// text alone: an upcoming setlist's date row shows *both* the absolute and
 // relative date together ("October 4, 2026 • in 3 weeks" — matching
-// SetlistDetailsMockup.tsx's own header, which already does this), a
-// past-dated one shows the bare absolute date alone (no "N weeks ago" —
-// the artifact's own two archived examples do this); and *every* card in
-// the Archived section carries the "Archived" badge unconditionally, not
-// only the manually-archived-while-still-upcoming case this file
-// originally special-cased it for.
+// SetlistDetailsMockup.tsx's own header, which already does this), a past-dated
+// one shows the bare absolute date alone (no "N weeks ago" — the artifact's own
+// two archived examples do this); and *every* card in the Archived section
+// carries the "Archived" badge unconditionally, not only the
+// manually-archived-while-still-upcoming case this file originally
+// special-cased it for.
 //
 // Nested inside the real <AppShell/>, same convention as
 // SetlistDetailsMockup.tsx/PieceDetailsSample.tsx/AddToSetlistMockup.tsx.
@@ -152,12 +151,11 @@ function archiveDirectionFor(setlist: MockSetlist): ArchiveDirection {
   return setlist.archived ? 'unarchive' : 'archive'
 }
 
-// The card's picture: its running order (B of
-// https://claude.ai/artifact/RBbreoRDYFASgRrnqjpaEi). Every entry left to
-// right in program order, one height, each at its own page shape, the
-// opener in front and overlapping more as the program grows; up to seven,
-// then +N. A custom entry shows as its Set PDF stand-in page (a diamond and
-// its name in italics). Sized in shares of the card's 3:2 box.
+// The card's picture: its running order (B of a side-by-side). Every entry left
+// to right in program order, one height, each at its own page shape, the opener
+// in front and overlapping more as the program grows; up to seven, then +N. A
+// custom entry shows as its Set PDF stand-in page (a diamond and its name in
+// italics). Sized in shares of the card's 3:2 box.
 type ProgramEntry =
   { kind: 'piece'; seed: number; landscape?: boolean } | { kind: 'custom'; name: string }
 
@@ -532,10 +530,9 @@ export function SetlistsLibraryMockup() {
         </button>
       </div>
 
-      {/* Empty states (B of https://claude.ai/artifact/WugkU9bJV7qPu98g5Xr4Fi):
-          with no setlists, one for the page and no sections; otherwise an
-          empty Active says so, and a section with nothing in it (Archived)
-          isn't shown. */}
+      {/* Empty states (B of a side-by-side): with no setlists, one for the page
+          and no sections; otherwise an empty Active says so, and a section with
+          nothing in it (Archived) isn't shown. */}
       {shown.length === 0 ? (
         <EmptyState
           title="No setlists yet"

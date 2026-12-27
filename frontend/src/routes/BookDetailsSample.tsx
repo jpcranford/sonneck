@@ -687,8 +687,8 @@ export function BookDetailsSample() {
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [filenameExpanded, setFilenameExpanded] = useState(false)
-  // Add to Binder (3A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD):
-  // the binders this book itself is added to (none, to start).
+  // Add to Binder (3A of a side-by-side): the binders this book itself is added
+  // to (none, to start).
   const [addToBinderOpen, setAddToBinderOpen] = useState(false)
   const [bookIn, setBookIn] = useState<string[]>([])
   const [pins] = usePinnedBinders()

@@ -92,12 +92,11 @@ export const layerLabelColor = (layer: number, look: PageLook) =>
 // any screen size. The eraser's is the width of its reach; its L is about
 // 28pt across on an iPad in landscape.
 //
-// The pen and eraser have four: a smaller S under what were S, M and L,
-// which moved up a step to M, L and XL keeping their numbers
-// (https://claude.ai/artifact/6xe2m4JqWWz6W376tZhb4y). A saved mark keeps
-// its own number, never a letter, so no mark changed; each device's
-// remembered letters moved up with them (lib/sheetViewerToolMemory.ts).
-// The highlighter and text keep their three.
+// The pen and eraser have four: a smaller S under what were S, M and L, which
+// moved up a step to M, L and XL keeping their numbers. A saved mark keeps its
+// own number, never a letter, so no mark changed; each device's remembered
+// letters moved up with them (lib/sheetViewerToolMemory.ts). The highlighter
+// and text keep their three.
 export type Size = 'S' | 'M' | 'L' | 'XL'
 export const SIZES: Record<Tool, Partial<Record<Size, number>>> = {
   pen: { S: 0.15, M: 0.25, L: 0.39, XL: 0.58 },

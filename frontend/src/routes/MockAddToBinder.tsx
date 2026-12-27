@@ -160,9 +160,8 @@ export function AddToBinderPicker({
                   <span className="text-xs text-ink-soft">Added via its book</span>
                 )}
               </span>
-              {/* The kind, faint at the row's end (6A of
-                  https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD), so the box sits
-                  right beside the name as in Add to Setlist. */}
+              {/* The kind, faint at the row's end (6A of a side-by-side), so
+                  the box sits right beside the name as in Add to Setlist. */}
               <Icon size={15} className="shrink-0 text-ink-faint" />
             </button>
           )
@@ -182,12 +181,12 @@ export function AddToBinderPicker({
   )
 }
 
-// Add to Binder on a book (3A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD):
-// Book Details' toolbar and the Books library's card menu. A box is ticked
-// only when the book itself is in that binder, so the box always means the
-// book; a binder holding some of its pieces another way says how many, and
-// stays unticked. Ticking adds the whole book, live: every piece in it, now
-// and later. New Binder… makes a manual binder holding the book.
+// Add to Binder on a book (3A of a side-by-side): Book Details' toolbar and the
+// Books library's card menu. A box is ticked only when the book itself is in
+// that binder, so the box always means the book; a binder holding some of its
+// pieces another way says how many, and stays unticked. Ticking adds the whole
+// book, live: every piece in it, now and later. New Binder… makes a manual
+// binder holding the book.
 export function AddBookToBinderPicker({
   book,
   binders,
@@ -338,9 +337,8 @@ export function AddBookToBinderPicker({
                   </span>
                 )}
               </span>
-              {/* The kind, faint at the row's end (6A of
-                  https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD), so the box sits
-                  right beside the name as in Add to Setlist. */}
+              {/* The kind, faint at the row's end (6A of a side-by-side), so
+                  the box sits right beside the name as in Add to Setlist. */}
               <Icon size={15} className="shrink-0 text-ink-faint" />
             </button>
           )

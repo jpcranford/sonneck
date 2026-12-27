@@ -1,9 +1,8 @@
 import type { MarkPoint, PageBox } from './sheetViewerMarks'
 
-// Trim Margins (Piece Preparation's second step, designed on
-// https://claude.ai/artifact/3mpmGQfJggWhAUPXV5nNVg): each page's trim
-// frame as a share of the page, and how trimmed pages are laid out. No
-// markup, so the viewer and its mockup share it.
+// Trim Margins (Piece Preparation's second step, designed in a side-by-side):
+// each page's trim frame as a share of the page, and how trimmed pages are laid
+// out. No markup, so the viewer and its mockup share it.
 
 /** A page's trim frame, as shares of the page (like a mark's box). */
 export type TrimBox = PageBox

@@ -327,10 +327,9 @@ export function SetlistPage() {
     queryFn: () => getSetlistProgram(setlistId),
   })
   const [copyToast, setCopyToast] = useState<{ x: number; y: number } | null>(null)
-  // Copy program as image (design F of
-  // https://claude.ai/artifact/8Z7qPoVzws8L5SZih6WkAW): the server draws
-  // the PNG. Copying an image needs a secure connection, so over plain HTTP
-  // (and wherever the browser refuses) it's saved instead.
+  // Copy program as image (design F of a side-by-side): the server draws the
+  // PNG. Copying an image needs a secure connection, so over plain HTTP (and
+  // wherever the browser refuses) it's saved instead.
   const imageCopyable = canCopyImage()
   function handleCopyProgramImage(event: MouseEvent) {
     const { clientX: x, clientY: y } = event

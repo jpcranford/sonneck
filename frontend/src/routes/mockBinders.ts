@@ -280,10 +280,9 @@ export function standingIn(b: MockBinder, p: MockPiece): BinderStanding {
 
 // Add to Binder's checkbox: unticking a piece the search found hides it
 // there; ticking a hidden one shows it again; otherwise it adds or takes back.
-// A piece in through its book (4C of
-// https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD) shows an empty box: a
-// click adds it individually, so it stays if the book goes; unticking that
-// puts it back to being in through its book.
+// A piece in through its book (4C of a side-by-side) shows an empty box: a
+// click adds it individually, so it stays if the book goes; unticking that puts
+// it back to being in through its book.
 export function toggledStanding(
   s: BinderStanding,
   smartMatch: boolean,

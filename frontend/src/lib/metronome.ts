@@ -1,6 +1,6 @@
 // The Sheet Viewer's metronome: its numbers, the beat levels, tap tempo and
-// the click engine. No markup, so the viewer and its mockup share it.
-// Designed on https://claude.ai/artifact/FqYsh6YjuaqHNeFBzmuqZD (option A5).
+// the click engine. No markup, so the viewer and its mockup share it. Designed
+// in a side-by-side (option A5).
 
 export const METRONOME_MIN_BPM = 30
 export const METRONOME_MAX_BPM = 300

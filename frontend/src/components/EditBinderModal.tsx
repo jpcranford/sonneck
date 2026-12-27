@@ -48,13 +48,12 @@ import { counted, nounFor } from '../lib/localeFormat'
 // Details mockup's EditBinderWindow, /mockup/binder-details): the name; for a
 // smart binder its saved search as the Library's own chips (each with ×) and
 // "Edit search and filters…", which opens the search and the Filter Drawer's
-// sections in place; "Individually added" — books added whole first (1A of
-// https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD), then pieces — with an
-// "Add a piece or book" field; the hidden pieces with Show. A removal or a Show waits, struck through with
-// Undo, until Save. New Binder starts with a Smart / Manual choice (5A of
-// https://claude.ai/artifact/95HDjYDaLumEyZdUM64kHr) that `newKind` presets
-// when the split button's caret picked a kind. Nothing is saved until Save
-// (or Create); Shift+Enter saves too.
+// sections in place; "Individually added" — books added whole first (1A of a
+// side-by-side), then pieces — with an "Add a piece or book" field; the hidden
+// pieces with Show. A removal or a Show waits, struck through with Undo, until
+// Save. New Binder starts with a Smart / Manual choice (5A of a side-by-side)
+// that `newKind` presets when the split button's caret picked a kind. Nothing
+// is saved until Save (or Create); Shift+Enter saves too.
 export function EditBinderModal({
   open,
   binder,
@@ -785,8 +784,8 @@ function AddPieceField({
     enabled: debounced !== '',
     placeholderData: keepPreviousData,
   })
-  // Books on top (2A of https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD):
-  // up to two matching books, then pieces, in one list.
+  // Books on top (2A of a side-by-side): up to two matching books, then pieces,
+  // in one list.
   const { data: bookData } = useQuery({
     queryKey: ['books', 'binder-add', debounced],
     queryFn: () => listBooks({ query: debounced, limit: 4 }),

@@ -3,13 +3,12 @@ import type { PageMeasure } from './pageMeasure'
 import { commonSize } from './pageMeasure'
 import { counted } from './localeFormat'
 
-// Even Out Pages (Piece Preparation's third step; S1 and M3 of
-// https://claude.ai/artifact/8Y17Ajmff4JToSMJCPzgFc): each page rotated level
-// and its notes measured, by the automatic buttons (lib/pageMeasure.ts) or
-// by hand (the sliders, or lib/sheetViewerStaffRuler.ts' ruler). Until Slice
-// & Reflow, measuring only evens out note sizes across pages (a scan whose
-// pages came out at different sizes). No markup, so the viewer and its
-// mockup share it.
+// Even Out Pages (Piece Preparation's third step; S1 and M3 of a side-by-side):
+// each page rotated level and its notes measured, by the automatic buttons
+// (lib/pageMeasure.ts) or by hand (the sliders, or
+// lib/sheetViewerStaffRuler.ts' ruler). Until Slice & Reflow, measuring only
+// evens out note sizes across pages (a scan whose pages came out at different
+// sizes). No markup, so the viewer and its mockup share it.
 
 /** Each rotated page's rotation in degrees, clockwise when positive, as in
  * CSS; a page that isn't rotated has none. */

@@ -683,8 +683,8 @@ export function PieceDetailsSample() {
   const [favorite, setFavorite] = useState(piece.favorite)
   const [onPracticeList, setOnPracticeList] = useState(false)
   const [addToSetlistOpen, setAddToSetlistOpen] = useState(false)
-  // Add to Binder (1A of https://claude.ai/artifact/RFV1bwvJwPRWLJfPbBYt1x):
-  // this piece is the binder fixture's piece 1 (Album für die Jugend).
+  // Add to Binder (1A of a side-by-side): this piece is the binder fixture's
+  // piece 1 (Album für die Jugend).
   const [addToBinderOpen, setAddToBinderOpen] = useState(false)
   const [pins] = usePinnedBinders()
   const [binderStandings, setBinderStandings] = useState<Record<string, BinderStanding>>(() => {
@@ -919,8 +919,7 @@ export function PieceDetailsSample() {
             {/* It also shows whether the piece is in an upcoming set (one
                 that isn't archived; undated sets count): its calendar-plus
                 turns into a green calendar-check, as the Practice List and
-                heart icons turn green when on (option A of a side-by-side,
-                https://claude.ai/artifact/LHvR41GDAtnmKMsvSRXmNs). It
+                heart icons turn green when on (option A of a side-by-side). It
                 replaced a separate calendar indicator in the title row. */}
             <button
               type="button"
@@ -1285,11 +1284,10 @@ export function PieceDetailsSample() {
             <h1 className="font-display text-3xl font-medium text-ink">{piece.title}</h1>
             <div className="mt-1 flex shrink-0 items-center gap-3">
               {/* The Practice List, first in this row, before the setlist
-                    indicator and the heart (placement C of a
-                    side-by-side, https://claude.ai/artifact/So7jd1j9CrFsetgXYGRwv6):
-                    a one-tap toggle that shows whether the piece is on it,
-                    filled like the heart when it is (the sidebar's Practice
-                    List icon). Hidden without `practice` in the real page. */}
+                    indicator and the heart (placement C of a side-by-side): a
+                    one-tap toggle that shows whether the piece is on it, filled
+                    like the heart when it is (the sidebar's Practice List
+                    icon). Hidden without `practice` in the real page. */}
               <button
                 type="button"
                 onClick={() => setOnPracticeList(!onPracticeList)}
@@ -1346,12 +1344,10 @@ export function PieceDetailsSample() {
 
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {/* The practice status pill opens the piece menu's status strip
-                (option B of a side-by-side,
-                https://claude.ai/artifact/3JqvB76wr5EoxjBevAcPiT): one tap
-                picks a status, tapping the current one clears it (1A of
-                https://claude.ai/artifact/7vuZLEwTwgDzPYrSWwTozN, the strip
-                saying so while you point at it). With no status, a dashed
-                "Set practice status" pill stands in (2A). */}
+                (option B of a side-by-side): one tap picks a status, tapping
+                the current one clears it (1A of a side-by-side, the strip
+                saying so while you point at it). With no status, a dashed "Set
+                practice status" pill stands in (2A). */}
             <div ref={statusRef} className="relative">
               <button
                 type="button"

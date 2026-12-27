@@ -8,12 +8,11 @@ import (
 	"codeberg.org/go-pdf/fpdf"
 )
 
-// The program as an image (Setlist Details' "Copy program as image",
-// design F of https://claude.ai/artifact/8Z7qPoVzws8L5SZih6WkAW): the
-// contents page without page numbers, inside the cover's thin double
-// frame, on white in the print colors. Drawn as a one-page PDF exactly as
-// tall as the program, 540pt wide, which the handler renders at 144ppi into
-// a PNG 1080 pixels wide. The values are the design's (the frontend
+// The program as an image (Setlist Details' "Copy program as image", design F
+// of a side-by-side): the contents page without page numbers, inside the
+// cover's thin double frame, on white in the print colors. Drawn as a one-page
+// PDF exactly as tall as the program, 540pt wide, which the handler renders at
+// 144ppi into a PNG 1080 pixels wide. The values are the design's (the frontend
 // mockup's ProgramImagePreview carries the same numbers at 540px).
 const (
 	piWidth        = 540.0

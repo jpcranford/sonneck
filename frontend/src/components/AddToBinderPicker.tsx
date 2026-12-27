@@ -228,9 +228,9 @@ export function AddToBinderPicker({
                 {s === 'matched' && (
                   <span className="text-xs text-ink-soft">Found by its search</span>
                 )}
-                {/* In through a book the binder holds: an empty box (4C of
-                    https://claude.ai/artifact/C8dxKce6gUHgRDU33QoAWD); a
-                    click adds it individually, and the line goes. */}
+                {/* In through a book the binder holds: an empty box (4C of a
+                    side-by-side); a click adds it individually, and the line
+                    goes. */}
                 {s === 'viaBook' && (
                   <span className="text-xs text-ink-soft">Added via its book</span>
                 )}

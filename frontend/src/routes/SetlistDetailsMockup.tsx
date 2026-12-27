@@ -51,9 +51,7 @@ import { counted, nounFor } from '../lib/localeFormat'
 // Setlists design pass, Phase 6 — the real Setlist Details page (§13),
 // built against the approved Phase 2 layout (Option B, "Stats dashboard")
 // and Phase 3 rough-in artifacts, both re-read in full before writing this
-// file rather than working from memory of them:
-//   https://claude.ai/code/artifact/f719cdf2-84ce-46dc-ad2c-e0e8fb0d0fc0
-//   https://claude.ai/code/artifact/f222054f-53be-442a-9a89-173a051c795f
+// file rather than working from memory of them.
 //
 // Nested inside the real <AppShell/> (App.tsx's normal AppShell-nested
 // mockup block, alongside PieceDetailsSample.tsx/AddToSetlistMockup.tsx) —
@@ -85,16 +83,15 @@ import { counted, nounFor } from '../lib/localeFormat'
 //
 // The Program section originally rendered as a literal <table> at desktop
 // widths, with a separate compact-list rendering below `md:` — replaced,
-// direct instruction, with ONE unified list (no <table> at any width) after
-// a 9-option comparison Artifact ("Program Section Redesigns":
-// https://claude.ai/code/artifact/a5dbb57d-995d-4e6c-86c4-9df3efc882f5)
-// explored ways to make the section read less like a spreadsheet. Option F
-// won — a direct desktop scale-up of the mobile list's own already-shipped
-// row shape, chosen specifically so the whole page uses one consistent
-// idiom across every width instead of two unrelated ones. The row markup
-// below needed no width-dependent changes to work at desktop scale: it's
-// already a flex layout that simply has more room to breathe once the
-// container is wider, truncating only when content genuinely doesn't fit.
+// direct instruction, with ONE unified list (no <table> at any width) after a
+// 9-option comparison Artifact ("Program Section Redesigns") explored ways to
+// make the section read less like a spreadsheet. Option F won — a direct
+// desktop scale-up of the mobile list's own already-shipped row shape, chosen
+// specifically so the whole page uses one consistent idiom across every width
+// instead of two unrelated ones. The row markup below needed no width-dependent
+// changes to work at desktop scale: it's already a flex layout that simply has
+// more room to breathe once the container is wider, truncating only when
+// content genuinely doesn't fit.
 //
 // "Duplicate setlist" (header icon button, IconCopy) — direct instruction,
 // added after this phase was first marked done. Opens a real modal (Title/

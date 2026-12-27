@@ -4,10 +4,9 @@ import { Slider } from './Slider'
 import { RULER_MAX, RULER_MIN } from '../lib/sheetViewerStaffRuler'
 import { ROTATION_MAX, ROTATION_STEP, rotationLabel } from '../lib/sheetViewerEvenOut'
 
-// Even Out Pages' by-hand panel and level lines (M3 of
-// https://claude.ai/artifact/8Y17Ajmff4JToSMJCPzgFc), shared by the viewer
-// and its mockup. The panel adjusts the page on screen: how far it's
-// rotated, and how large its staves are (the ruler on the page does the
+// Even Out Pages' by-hand panel and level lines (M3 of a side-by-side), shared
+// by the viewer and its mockup. The panel adjusts the page on screen: how far
+// it's rotated, and how large its staves are (the ruler on the page does the
 // same). It stays open while you turn pages and while the ruler is dragged.
 
 const HIT =

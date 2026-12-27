@@ -1,10 +1,9 @@
-// User Settings › Sheet Viewer › Move pieces to Learning (D of
-// https://claude.ai/artifact/Tn6CBafXyNUELkKSoorCRE): how much practice
-// moves a piece with no status, or Want to Learn, to Learning by itself, as
-// named levels, each spelled out as the current rule. Shared with
-// /mockup/user-settings. The rules themselves are the server's
-// (internal/repo's learningPaceMet); keep the wording in step. Weeks are
-// rolling, counted back from the day just practiced.
+// User Settings › Sheet Viewer › Move pieces to Learning (D of a side-by-side):
+// how much practice moves a piece with no status, or Want to Learn, to Learning
+// by itself, as named levels, each spelled out as the current rule. Shared with
+// /mockup/user-settings. The rules themselves are the server's (internal/repo's
+// learningPaceMet); keep the wording in step. Weeks are rolling, counted back
+// from the day just practiced.
 
 export const LEARNING_PACES = [
   { key: 'off', label: 'Off', rule: 'off. Pieces change status only when you set it.' },

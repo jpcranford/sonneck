@@ -4,11 +4,10 @@ import {
   GARAMOND_FLEURON_VIEWBOX,
 } from '../lib/garamondFleuron'
 
-// "Copy program as image" (design F of
-// https://claude.ai/artifact/8Z7qPoVzws8L5SZih6WkAW): the Set PDF's
-// contents page without page numbers, inside its cover's thin double frame,
-// on white in its print colors. The real image is drawn by the server at
-// 1080px wide; this is the Setlist Details mockup's stand-in, at half that.
+// "Copy program as image" (design F of a side-by-side): the Set PDF's contents
+// page without page numbers, inside its cover's thin double frame, on white in
+// its print colors. The real image is drawn by the server at 1080px wide; this
+// is the Setlist Details mockup's stand-in, at half that.
 
 /** One program line: a numbered entry (a piece, or a custom entry counted
  * as music) or another custom entry, unnumbered and italic. */

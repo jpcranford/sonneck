@@ -374,9 +374,8 @@ export function FilterFacets({
         ))}
       </FacetSection>
 
-      {/* Pages (design A of https://claude.ai/artifact/2uohZcztpi3ajke7bsZCrP):
-          shown pages, 1 to 12+, with how many pieces the range holds
-          under every other filter. */}
+      {/* Pages (design A of a side-by-side): shown pages, 1 to 12+, with how
+          many pieces the range holds under every other filter. */}
       <FacetSection title="Pages">
         <PageRangeSlider
           value={filters.pages}
@@ -758,7 +757,7 @@ export function MockLibraryView({
   header?: ReactNode
   /** With toolbarInline, the toolbar sticks to the top as the page scrolls,
    * and this row shows above it once it has (Binder Details' mini header, E of
-   * https://claude.ai/artifact/MoNLXB71oevDTUUQ4TZ73m). */
+   * a side-by-side). */
   stuckHeader?: ReactNode
   // Shown when `universe` itself is empty.
   emptyAll?: EmptyMessage
