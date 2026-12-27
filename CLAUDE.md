@@ -657,7 +657,7 @@ SQLite FTS5, not a separate search engine like Bleve (design doc §2's own reaso
 |---|---|
 | Language | TypeScript — types mirror the backend's `{data}`/`{error}` contract |
 | Data fetching | TanStack Query for all API calls, not ad-hoc `useEffect`/`useState` |
-| Forms | react-hook-form, **light** client-side validation only (required fields, plausible ranges) — the backend stays sole authority; don't maintain a mirrored validation schema |
+| Forms | react-hook-form for a form that fills in a whole record (Edit Piece/Book/Person, New book, New person, the upload steps); a small window of a few fields (Edit Role, Edit Entry, Save as binder, sign-in, first launch), settings, and list editors (Edit Setlist, Edit Binder) keep their own state. Either way, **light** client-side validation only (required fields, plausible ranges) — the backend stays sole authority; don't maintain a mirrored validation schema |
 | Styling | Tailwind CSS, palette/type/spacing as theme tokens |
 | Routing | React Router — wizard steps are real routes |
 | Icons | Tabler Icons (`@tabler/icons-react`, the scoped package) — import by name, never `import *` |
