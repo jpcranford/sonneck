@@ -23,6 +23,7 @@ import { Radio } from '../components/Radio'
 import { SingleSelect } from '../components/SingleSelect'
 import { Toggle } from '../components/Toggle'
 import { useMockupTitle } from '../lib/useMockupTitle'
+import { copyToClipboard } from '../lib/clipboard'
 import { confirmAction } from '../lib/dialogs'
 import { counted, nounFor } from '../lib/localeFormat'
 
@@ -958,9 +959,7 @@ export function AdminSettingsMockup() {
                     </span>
                     <button
                       type="button"
-                      onClick={() =>
-                        void navigator.clipboard?.writeText(`http://${NATIVE_LAN_ADDRESSES[0]}`)
-                      }
+                      onClick={() => void copyToClipboard(`http://${NATIVE_LAN_ADDRESSES[0]}`)}
                       className="flex shrink-0 cursor-pointer items-center gap-1 text-xs text-ink-soft hover:text-ink"
                     >
                       <IconCopy size={14} />

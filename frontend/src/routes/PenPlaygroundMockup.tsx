@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { getStroke } from 'perfect-freehand'
+import { copyToClipboard } from '../lib/clipboard'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import {
   STROKE_TUNING,
@@ -275,17 +276,13 @@ export function PenPlaygroundMockup() {
     </g>
   )
 
-  // Over plain HTTP (the iPad on the local network) there's no clipboard,
-  // so the numbers are also shown, selectable, under the buttons.
+  // The numbers are also shown, selectable, under the buttons, in case the
+  // browser refuses the copy.
   const settingsText = JSON.stringify(tuning, null, 2)
   async function copySettings() {
-    try {
-      await navigator.clipboard.writeText(settingsText)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1500)
-    } catch {
-      // Select the text below instead.
-    }
+    if (!(await copyToClipboard(settingsText))) return
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
   }
 
   return (
