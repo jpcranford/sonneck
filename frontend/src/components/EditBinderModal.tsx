@@ -452,12 +452,12 @@ export function EditBinderModal({
               <MoreMenu
                 items={[
                   {
-                    label: 'Convert to manual binder…',
+                    label: 'Convert to manual binder',
                     icon: <IconArrowsExchange size={16} className="text-ink-soft" />,
                     run: () => void convertToManual(),
                   },
                   {
-                    label: 'Delete binder…',
+                    label: 'Delete binder',
                     icon: <IconTrash size={16} />,
                     danger: true,
                     run: () => onDelete?.(),
