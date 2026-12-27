@@ -3,6 +3,7 @@ import { IconMinus, IconPlus, IconWand, IconX } from '@tabler/icons-react'
 import { Slider } from './Slider'
 import { RULER_MAX, RULER_MIN } from '../lib/sheetViewerStaffRuler'
 import { ROTATION_MAX, ROTATION_STEP, rotationLabel } from '../lib/sheetViewerEvenOut'
+import { layerColor, type PageLook } from '../lib/sheetViewerTools'
 
 // Even Out Pages' by-hand panel and level lines (M3 of a side-by-side), shared
 // by the viewer and its mockup. The panel adjusts the page on screen: how far
@@ -199,15 +200,16 @@ export function EvenOutPanel({
   )
 }
 
-/** Level lines across the page, shown while it's being rotated. */
-export function LevelLines({ show }: { show: boolean }) {
+/** Level lines across the page, shown while it's being rotated: in the pen's
+ *  red for how the page looks, since the theme's red goes pale on a dimmed page
+ *  and dark on an inverted one. */
+export function LevelLines({ show, look }: { show: boolean; look: PageLook }) {
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${show ? 'opacity-60' : 'opacity-0'}`}
+      className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${show ? 'opacity-80' : 'opacity-0'}`}
       style={{
-        backgroundImage:
-          'repeating-linear-gradient(to bottom, transparent 0 calc(5% - 1px), var(--color-danger) calc(5% - 1px) 5%)',
+        backgroundImage: `repeating-linear-gradient(to bottom, transparent 0 calc(5% - 1px), ${layerColor(0, look)} calc(5% - 1px) 5%)`,
       }}
     />
   )

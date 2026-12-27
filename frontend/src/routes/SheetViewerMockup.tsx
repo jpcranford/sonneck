@@ -5061,7 +5061,7 @@ export function SheetViewerMockup() {
           )}
           {evening && n === evenPage && (
             <>
-              <LevelLines show={leveling} />
+              <LevelLines show={leveling} look={pageLook} />
               <StaffRulerOverlay
                 ruler={shownRuler}
                 onChange={changeRuler}

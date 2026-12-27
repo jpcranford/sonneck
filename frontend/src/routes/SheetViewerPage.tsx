@@ -6250,7 +6250,7 @@ function SheetViewer({
               the sharp page. */}
           {evening && p === shown[0] && (
             <>
-              <LevelLines show={leveling} />
+              <LevelLines show={leveling} look={pageLook} />
               <StaffRulerOverlay
                 ruler={shownRuler}
                 onChange={changeRuler}
