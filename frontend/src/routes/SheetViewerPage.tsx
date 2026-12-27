@@ -6269,6 +6269,8 @@ function SheetViewer({
                 ruler={shownRuler}
                 onChange={changeRuler}
                 src={pageUrl(p)}
+                filter={scoreFilter}
+                onDark={pageLook === 'dark'}
                 rotation={rotation?.deg}
               />
             </>

@@ -541,7 +541,7 @@
   --color-accent-soft: #e3e9e0;
   /* Hover on a control sitting on an accent-soft surface (the Sheet Viewer's Annotate toolbar): a lighter step of that tint, not the grey paper-hover. */
   --color-accent-soft-hover: #f1f4ef;
-  /* Accent that reads on dark or accent-filled surfaces: the autofill highlight ring, progress stripes. */
+  /* Accent that reads on dark or accent-filled surfaces: the autofill highlight ring, progress stripes, the staff ruler's lines on an inverted page. */
   --color-accent-on-dark: #86a67f;
   /* Completed steps in a step indicator, quieter than the current step (accent). */
   --color-accent-muted: #86a67f;

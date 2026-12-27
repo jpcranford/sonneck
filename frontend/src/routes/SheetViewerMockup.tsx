@@ -5082,6 +5082,8 @@ export function SheetViewerMockup() {
                 ruler={shownRuler}
                 onChange={changeRuler}
                 src={getPieceThumbnailUrl(activeId, n)}
+                filter={scoreFilter}
+                onDark={pageLook === 'dark'}
                 rotation={rotation?.deg}
               />
             </>

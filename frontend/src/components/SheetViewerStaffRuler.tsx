@@ -20,12 +20,18 @@ export function StaffRulerOverlay({
   ruler,
   onChange,
   src,
+  filter,
+  onDark,
   rotation = 0,
 }: {
   ruler: StaffRuler
   onChange: (ruler: StaffRuler) => void
   /** The page's image, for the magnifier. */
   src: string
+  /** The page's look (theme and photo filters), for the magnifier too. */
+  filter: string
+  /** The page is inverted (light notes on black): the lines take a lighter green. */
+  onDark: boolean
   /** How far the page under it is rotated (Even Out Pages), in degrees. */
   rotation?: number
 }) {
@@ -127,11 +133,13 @@ export function StaffRulerOverlay({
           height: pct(ruler.height),
         }}
       >
-        <span className="absolute inset-0 bg-accent-fill/10" />
+        <span
+          className={`absolute inset-0 ${onDark ? 'bg-accent-on-dark/10' : 'bg-accent-fill/10'}`}
+        />
         {lines.map((i) => (
           <span
             key={i}
-            className="absolute inset-x-0 h-0.5 -translate-y-1/2 bg-accent-fill/85"
+            className={`absolute inset-x-0 h-0.5 -translate-y-1/2 ${onDark ? 'bg-accent-on-dark/85' : 'bg-accent-fill/85'}`}
             style={{ top: pct(i / 4) }}
           />
         ))}
@@ -150,7 +158,7 @@ export function StaffRulerOverlay({
       </div>
       {loupe && (
         <div
-          className="absolute overflow-hidden rounded-full border-[3px] border-white bg-white shadow-[0_4px_14px_rgb(0_0_0/0.35)]"
+          className="absolute overflow-hidden rounded-full border-[3px] border-white shadow-[0_4px_14px_rgb(0_0_0/0.35)]"
           style={{
             width: LOUPE,
             height: LOUPE,
@@ -158,18 +166,22 @@ export function StaffRulerOverlay({
             top: loupe.y - LOUPE / 2 - (loupe.y > LOUPE + 40 ? 110 : -110),
           }}
         >
-          {/* The whole page at the magnifier's size, rotated as the page is. */}
-          <span
-            className="absolute bg-size-[100%_100%] bg-no-repeat"
-            style={{
-              width: loupe.width * LOUPE_ZOOM,
-              height: loupe.height * LOUPE_ZOOM,
-              left: LOUPE / 2 - loupe.x * LOUPE_ZOOM,
-              top: LOUPE / 2 - loupe.y * LOUPE_ZOOM,
-              backgroundImage: `url(${src})`,
-              rotate: rotation ? `${rotation}deg` : undefined,
-            }}
-          />
+          {/* The whole page at the magnifier's size, rotated as the page is,
+              on white as the page is, with the page's own look. The clip is
+              on the filtered element, so only what shows is filtered. */}
+          <span className="absolute inset-0 overflow-hidden bg-white" style={{ filter }}>
+            <span
+              className="absolute bg-size-[100%_100%] bg-no-repeat"
+              style={{
+                width: loupe.width * LOUPE_ZOOM,
+                height: loupe.height * LOUPE_ZOOM,
+                left: LOUPE / 2 - loupe.x * LOUPE_ZOOM,
+                top: LOUPE / 2 - loupe.y * LOUPE_ZOOM,
+                backgroundImage: `url(${src})`,
+                rotate: rotation ? `${rotation}deg` : undefined,
+              }}
+            />
+          </span>
           <svg width={LOUPE} height={LOUPE} className="absolute inset-0" aria-hidden="true">
             {lines.map((i) => {
               const y =
@@ -183,7 +195,7 @@ export function StaffRulerOverlay({
                   x2={LOUPE}
                   y1={y}
                   y2={y}
-                  className="stroke-accent-fill"
+                  className={onDark ? 'stroke-accent-on-dark' : 'stroke-accent-fill'}
                   strokeWidth={1.5}
                   opacity={0.8}
                 />
