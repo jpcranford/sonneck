@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { IconCheck, IconChevronDown } from '@tabler/icons-react'
 import { InheritedNote } from './InheritedNote'
+import { useShortcutBlocker } from '../lib/shortcuts'
 
 // A single value from a small fixed option list (Sheet Type, Practice
 // Status) — same custom-styled trigger/panel treatment as TagComboBox for
@@ -63,6 +64,8 @@ export function SingleSelect({
   fitOptions?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  // Page shortcuts pause while it's open, and full screen's Esc leaves it be.
+  useShortcutBlocker(open)
   const triggerRef = useRef<HTMLButtonElement>(null)
   // Which option row ArrowUp/Down move between and Enter would pick — set
   // to the currently selected option (or 0) whenever the menu opens, same
@@ -90,6 +93,14 @@ export function SingleSelect({
   // handleKeyDown, adapted for a fixed option list with no text input to
   // type into.
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    // Esc closes the open list and stops there: the window around the field
+    // would otherwise take it too, and close with what was typed in it.
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+      return
+    }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       if (!open) openMenu()
@@ -145,7 +156,13 @@ export function SingleSelect({
         <button
           ref={triggerRef}
           type="button"
-          onClick={() => (open ? setOpen(false) : openMenu())}
+          onClick={(event) => {
+            // Safari doesn't focus a button on a click, and the list's keys
+            // and closing both go by its focus.
+            event.currentTarget.focus()
+            if (open) setOpen(false)
+            else openMenu()
+          }}
           onKeyDown={handleKeyDown}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           aria-label={label ? undefined : ariaLabel}

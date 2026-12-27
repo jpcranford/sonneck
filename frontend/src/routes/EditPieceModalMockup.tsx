@@ -820,6 +820,14 @@ function SingleSelect({
   // handleKeyDown, adapted for a fixed option list with no text input to
   // type into.
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    // Esc closes the open list and stops there: the window around the field
+    // would otherwise take it too, and close with what was typed in it.
+    if (event.key === 'Escape' && open) {
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+      return
+    }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       if (!open) openMenu()
@@ -866,9 +874,17 @@ function SingleSelect({
         <button
           ref={triggerRef}
           type="button"
-          onClick={() => (open ? setOpen(false) : openMenu())}
+          onClick={(event) => {
+            // Safari doesn't focus a button on a click, and the list's keys
+            // and closing both go by its focus.
+            event.currentTarget.focus()
+            if (open) setOpen(false)
+            else openMenu()
+          }}
           onKeyDown={handleKeyDown}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
           className="flex w-full cursor-pointer items-center justify-between rounded-md border border-border bg-paper-raised px-3 py-2 text-left text-ink focus:outline focus:outline-2 focus:outline-accent focus:outline-offset-2"
         >
           <span className={value ? '' : 'text-ink-placeholder'}>

@@ -563,6 +563,7 @@ export function EditSetlistModal({
 
   // Standing dropdown-keyboard-nav rule (CLAUDE.md > Frontend): ArrowUp/
   // ArrowDown wrap at both ends, Enter picks the highlighted result.
+  const addPieceButtonRef = useRef<HTMLButtonElement>(null)
   function onPieceSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -580,7 +581,12 @@ export function EditSetlistModal({
       const target = pieceResults[searchHighlight]
       if (target) selectPiece(target)
     } else if (event.key === 'Escape') {
+      // Only the search closes, not the window with it; the focus goes back
+      // to the button that opened it.
+      event.preventDefault()
+      event.stopPropagation()
       closeAddRow()
+      addPieceButtonRef.current?.focus()
     }
   }
 
@@ -1420,6 +1426,7 @@ export function EditSetlistModal({
                   "the bottom has disappeared"). */}
                   <button
                     type="button"
+                    ref={addPieceButtonRef}
                     onClick={() => selectAddMode('search')}
                     className={`relative flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-tl-md border-t border-r border-l border-border px-3 py-2 text-sm font-medium transition-colors ${
                       addRowMode === 'buttons' ? 'rounded-bl-md border-b' : ''
