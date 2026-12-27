@@ -117,7 +117,7 @@ sonneck/
 ├── cmd/sonneck-desktop/  # The macOS/Windows desktop app (Wails): the same server in a native window, plus its installers' files under build/
 ├── docker/sonneck.sh     # The image's `sonneck` command: makes the library folder PUID:PGID's, then runs the binary as that user
 ├── internal/
-│   ├── annotpdf/         # Download PDF + Annotations: Sheet Viewer marks written into a piece's PDF as real annotations (pdfcpu)
+│   ├── annotpdf/         # Download PDF + annotations: Sheet Viewer marks written into a piece's PDF as real annotations (pdfcpu)
 │   ├── api/              # {data}/{error} response envelope, shared field validation
 │   ├── applog/           # The rolling log in DATA_DIR/logs, one file a day
 │   ├── auth/             # Session tokens, password hashing (multi-user support)
@@ -144,7 +144,7 @@ sonneck/
 │   ├── richtext/         # The Markdown + :shortcode: subset Sonneck's generated PDFs draw (shared by setlistpdf and annotpdf)
 │   ├── searchfold/       # Folds accents, case, quotes and "&" for the People and Books searches
 │   ├── setlistduration/  # A setlist's running time — the one Go copy of the rule
-│   ├── setlistpdf/       # Download Set PDF: cover, table of contents, stand-in pages and colophon, merged with each piece's own pages
+│   ├── setlistpdf/       # Download set PDF: cover, table of contents, stand-in pages and colophon, merged with each piece's own pages
 │   ├── storage/          # File storage on disk (originals, extracted pieces)
 │   ├── testutil/         # Shared test fixtures (e.g. minimal valid PDFs)
 │   ├── webui/            # Embeds the built frontend (//go:embed) for the single-binary/Docker deployment — see the Docker section below
@@ -307,7 +307,7 @@ Piece/book descriptions and a piece's own notes support a small set of `:shortco
 
 ## Annotated PDF downloads
 
-Download PDF + Annotations (`internal/annotpdf`) redraws each Sheet Viewer mark the way the viewer draws it, so a few things are copies that have to stay in step:
+Download PDF + annotations (`internal/annotpdf`) redraws each Sheet Viewer mark the way the viewer draws it, so a few things are copies that have to stay in step:
 
 - **Stroke shapes**: `freehand.go` is a Go port of [perfect-freehand](https://github.com/steveruizok/perfect-freehand) (MIT), the library the viewer draws strokes with. `TestGetStrokeMatchesPerfectFreehand` checks it against outlines the JavaScript library produced. After updating perfect-freehand in `frontend/package.json`, regenerate them from the repo root and rerun the test:
   ```sh
