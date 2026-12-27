@@ -24,7 +24,6 @@ export function Toggle({
   label,
   id,
   disabled,
-  title,
   row,
   className = '',
 }: {
@@ -33,7 +32,6 @@ export function Toggle({
   label: ReactNode
   id?: string
   disabled?: boolean
-  title?: string
   row?: boolean
   className?: string
 }) {
@@ -67,7 +65,6 @@ export function Toggle({
     return (
       <div
         className={`flex items-center gap-3 ${disabled ? 'opacity-50' : 'cursor-pointer'} ${className}`}
-        title={title}
         onClick={(event) => {
           if (event.target === event.currentTarget) toggle()
         }}
@@ -78,10 +75,7 @@ export function Toggle({
     )
   }
   return (
-    <div
-      className={`flex items-center gap-2 ${disabled ? 'opacity-50' : ''} ${className}`}
-      title={title}
-    >
+    <div className={`flex items-center gap-2 ${disabled ? 'opacity-50' : ''} ${className}`}>
       {switchButton}
       {labelSpan}
     </div>

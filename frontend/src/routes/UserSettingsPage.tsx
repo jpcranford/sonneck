@@ -362,10 +362,7 @@ function EditableUserList({
           <IconCircleDashedPlus size={22} />
         </button>
       ) : (
-        <div
-          className="mt-3 flex w-full items-center justify-center gap-2"
-          title={`Adding a new ${noun} is coming soon`}
-        >
+        <div className="mt-3 flex w-full items-center justify-center gap-2">
           <IconCircleDashedPlus size={22} className="text-ink-fainter" />
           <span className="rounded-full bg-ink-soft px-1.5 py-px text-[0.6rem] tracking-wide text-paper uppercase">
             Soon
@@ -694,7 +691,6 @@ export function UserSettingsPage() {
                 label=""
                 id="paginated-views"
                 disabled
-                title="Coming soon — nothing in the app reads this yet"
               />
             }
           />
