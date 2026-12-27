@@ -89,6 +89,7 @@ func (s *Server) handleUploadBook(w http.ResponseWriter, r *http.Request) {
 			s.writeError(w, err)
 			return
 		}
+		s.drawBookPagesAhead(existing.ID, pageCount)
 		api.WriteData(w, http.StatusOK, map[string]any{"book": resp, "pageCount": pageCount})
 		return
 	}
@@ -127,6 +128,7 @@ func (s *Server) handleUploadBook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.drawBookPagesAhead(resp.ID, pageCount)
 	api.WriteData(w, http.StatusCreated, map[string]any{"book": resp, "pageCount": pageCount})
 }
 
@@ -731,7 +733,7 @@ func (s *Server) handleBookPageThumbnail(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	thumbPath, err := s.cachedThumbnail(r.Context(), *b.FilePath, page, ThumbnailDPI, fmt.Sprintf("book-%d-page-%d", id, page))
+	thumbPath, err := s.cachedThumbnail(r.Context(), *b.FilePath, page, ThumbnailDPI, bookThumbKey(id, page))
 	if err != nil {
 		s.writeError(w, err)
 		return
@@ -806,7 +808,7 @@ func (s *Server) handleGetBookCover(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if b.FilePath != nil {
-		thumbPath, err := s.cachedThumbnail(r.Context(), *b.FilePath, 1, ThumbnailDPI, fmt.Sprintf("book-%d-page-1", id))
+		thumbPath, err := s.cachedThumbnail(r.Context(), *b.FilePath, 1, ThumbnailDPI, bookThumbKey(id, 1))
 		if err != nil {
 			s.writeError(w, err)
 			return

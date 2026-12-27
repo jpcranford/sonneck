@@ -157,6 +157,12 @@ func CountPiecesForBook(ctx context.Context, q Queryer, bookID int64) (int, erro
 	return count, err
 }
 
+// BookIDsShowingFirstPage lists the books whose cover is their own file's
+// first page: they have a file and no uploaded cover image.
+func BookIDsShowingFirstPage(ctx context.Context, q Queryer) ([]int64, error) {
+	return listIDs(ctx, q, `SELECT id FROM books WHERE file_path IS NOT NULL AND cover_image_hash IS NULL ORDER BY id`)
+}
+
 // PieceIDsForBook lists every piece belonging to a book, used to fan out
 // pieces_fts resyncs after a book edit (design doc §16).
 func PieceIDsForBook(ctx context.Context, q Queryer, bookID int64) ([]int64, error) {

@@ -217,9 +217,10 @@ func (s *Server) thumbnailFormatMarker() string {
 }
 
 // prepareThumbnailCache runs as the server starts. Thumbnails cached in an
-// older format (pdf.ThumbnailFormat) are cleared, each redrawing the next
-// time it's shown, and the redraw stamp moves so browsers fetch the new
-// ones instead of their cached copies; abandoned temp files are removed.
+// older format (pdf.ThumbnailFormat) are cleared, to be redrawn in the
+// background (drawMissingAhead) or when next shown, whichever comes first,
+// and the redraw stamp moves so browsers fetch the new ones instead of their
+// cached copies; abandoned temp files are removed.
 // Best effort: a failure is logged, never fatal.
 func (s *Server) prepareThumbnailCache() {
 	if s.Cfg == nil || s.Cfg.DataDir == "" {
@@ -248,7 +249,7 @@ func (s *Server) prepareThumbnailCache() {
 			if err := s.markThumbnailsRedrawn(); err != nil {
 				s.logThumbnailCacheError(err)
 			}
-			s.logInfo("thumbnails cleared for their new format; each redraws when next shown", "format", pdf.ThumbnailFormat, "cleared", cleared)
+			s.logInfo("thumbnails cleared for their new format; they redraw in the background", "format", pdf.ThumbnailFormat, "cleared", cleared)
 		}
 	}
 	if removed, err := removeAbandonedThumbnailTemps(cacheDir, time.Now()); err != nil {
@@ -398,7 +399,7 @@ func (s *Server) RegenerateThumbnails(ctx context.Context) (int, error) {
 			return count, err
 		}
 		for page := 1; page <= p.PageCount; page++ {
-			cacheKey := fmt.Sprintf("piece-%d-page-%d", p.ID, page)
+			cacheKey := pieceThumbKey(p.ID, page)
 			if _, err := s.regenerateThumbnail(ctx, p.FilePath, page, ThumbnailDPI, cacheKey); err != nil {
 				return count, fmt.Errorf("piece %d page %d: %w", p.ID, page, err)
 			}
@@ -441,7 +442,7 @@ func (s *Server) RegeneratePieceThumbnails(ctx context.Context, ids []int64) (in
 			}
 		}
 		for page := 1; page <= p.PageCount; page++ {
-			cacheKey := fmt.Sprintf("piece-%d-page-%d", p.ID, page)
+			cacheKey := pieceThumbKey(p.ID, page)
 			if _, err := s.regenerateThumbnail(ctx, p.FilePath, page, ThumbnailDPI, cacheKey); err != nil {
 				return count, fmt.Errorf("piece %d page %d: %w", p.ID, page, err)
 			}

@@ -150,7 +150,12 @@ func DeletePiece(ctx context.Context, q Queryer, id int64) error {
 // piece in the library (e.g. RegenerateThumbnails), mirroring the same
 // "SELECT id, then process each" shape RebuildSearchIndex uses.
 func AllPieceIDs(ctx context.Context, q Queryer) ([]int64, error) {
-	rows, err := q.QueryContext(ctx, `SELECT id FROM pieces ORDER BY id`)
+	return listIDs(ctx, q, `SELECT id FROM pieces ORDER BY id`)
+}
+
+// listIDs runs a query returning one id per row.
+func listIDs(ctx context.Context, q Queryer, query string) ([]int64, error) {
+	rows, err := q.QueryContext(ctx, query)
 	if err != nil {
 		return nil, err
 	}

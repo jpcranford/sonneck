@@ -67,6 +67,11 @@ type Config struct {
 	// into internal/pdf's three functions by every call site in
 	// internal/handlers.
 	PDFBinDir string
+	// DrawThumbnailsAhead has the server draw thumbnails in the background
+	// before they're first shown (internal/handlers/thumbsahead.go). Not a
+	// setting: Load always turns it on, and a Config built by hand (a test's)
+	// leaves it off, so nothing is drawn behind a test's back.
+	DrawThumbnailsAhead bool
 	// AuthMethod (multi-user support) — "" if unset, meaning the choice
 	// made through the first-time launch flow (persisted in
 	// server_settings, see repo.GetServerSettings) governs instead. When
@@ -267,6 +272,8 @@ func Load() (*Config, error) {
 		CitationFormat: getEnv("CITATION_FORMAT", defaultCitationFormat),
 		AuthMethod:     getEnv("AUTH_METHOD", ""),
 		PDFBinDir:      getEnv("PDF_BIN_DIR", ""),
+
+		DrawThumbnailsAhead: true,
 	}
 	cfg.BackupDir = getEnv("BACKUP_DIR", cfg.DataDir+"/backups")
 	// LogsDir has no env override, unlike BackupDir — it's always a fixed

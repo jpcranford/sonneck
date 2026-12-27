@@ -7,7 +7,9 @@
  * server keeps drawing a dropped thumbnail and caches it anyway.
  *
  * Safari ignores this: WebKit finishes an image's download whatever is done
- * to the element, so there the next page still waits.
+ * to the element, so there the next page waits until one arrives. That's
+ * only noticeable while the server is still drawing them, which it mostly
+ * does ahead of time (internal/handlers/thumbsahead.go).
  *
  * Checked a moment later, and only if the image is really off the page:
  * React's StrictMode (in development) runs this cleanup once on a

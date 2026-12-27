@@ -260,6 +260,8 @@ func (s *Server) handleConfirmImport(w http.ResponseWriter, r *http.Request) {
 		s.Logger.Error("failed to purge stale book page thumbnails after import", "error", err, "bookId", bookID)
 	}
 
+	s.drawPiecesAhead(createdIDs...)
+
 	responses := make([]*api.PieceResponse, 0, len(createdIDs))
 	for _, id := range createdIDs {
 		p, err := repo.GetPieceByID(r.Context(), s.DB, id)

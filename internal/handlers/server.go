@@ -56,6 +56,9 @@ type Server struct {
 	// thumbs joins concurrent requests for the same not-yet-rendered
 	// thumbnail into one render (cachedThumbnail).
 	thumbs singleflight.Group
+	// ahead draws thumbnails in the background before they're first shown
+	// (thumbsahead.go).
+	ahead thumbsAhead
 
 	// OIDCAuth is nil unless the resolved auth method is genuinely "oidc" —
 	// mirrors BackupScheduler's own "nil in
@@ -83,6 +86,12 @@ type Server struct {
 // since it does a real network call (OIDC
 // discovery) that config.Load() itself deliberately never makes.
 func New(db *sql.DB, cfg *config.Config, logger *slog.Logger, frontend fs.FS, scheduler *backup.Scheduler, buildSHA, buildDate, buildVersion, buildTarget string, oidcAuth OIDCAuthenticator, native *NativeOptions) http.Handler {
+	return newServer(db, cfg, logger, frontend, scheduler, buildSHA, buildDate, buildVersion, buildTarget, oidcAuth, native).root
+}
+
+// newServer is New, returning the Server itself for a test that needs more
+// than its handler.
+func newServer(db *sql.DB, cfg *config.Config, logger *slog.Logger, frontend fs.FS, scheduler *backup.Scheduler, buildSHA, buildDate, buildVersion, buildTarget string, oidcAuth OIDCAuthenticator, native *NativeOptions) *Server {
 	s := &Server{
 		DB: db, Cfg: cfg, Logger: logger,
 		BackupScheduler: scheduler, BuildSHA: buildSHA, BuildDate: buildDate, BuildVersion: buildVersion,
@@ -92,6 +101,7 @@ func New(db *sql.DB, cfg *config.Config, logger *slog.Logger, frontend fs.FS, sc
 		Native:          native,
 	}
 	s.prepareThumbnailCache()
+	s.drawMissingAhead()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.handleHealthz)
@@ -313,7 +323,7 @@ func New(db *sql.DB, cfg *config.Config, logger *slog.Logger, frontend fs.FS, sc
 	// so a panic anywhere — including inside auth resolution itself — still
 	// gets the standard 500 envelope, not a bare connection reset).
 	s.root = recoverMiddleware(authMiddleware(mux, db, cfg), logger)
-	return s.root
+	return s
 }
 
 // spaHandler serves the embedded frontend build. A request path that

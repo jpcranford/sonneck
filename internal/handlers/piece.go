@@ -101,6 +101,7 @@ func (s *Server) handleCreatePiece(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.drawPiecesAhead(resp.ID)
 	api.WriteData(w, http.StatusCreated, resp)
 }
 
@@ -499,7 +500,7 @@ func (s *Server) handlePieceThumbnail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	thumbPath, err := s.cachedThumbnail(r.Context(), p.FilePath, page, ThumbnailDPI, fmt.Sprintf("piece-%d-page-%d", id, page))
+	thumbPath, err := s.cachedThumbnail(r.Context(), p.FilePath, page, ThumbnailDPI, pieceThumbKey(id, page))
 	if err != nil {
 		s.writeError(w, err)
 		return
@@ -641,6 +642,7 @@ func (s *Server) handleReplacePieceFile(w http.ResponseWriter, r *http.Request) 
 
 	s.Logger.Info("piece file replaced", "pieceId", id, "oldFileHash", oldFileHash, "newFileHash", newHash)
 
+	s.drawPiecesAhead(resp.ID)
 	api.WriteData(w, http.StatusOK, resp)
 }
 
@@ -700,6 +702,7 @@ func (s *Server) handleSetPieceThumbnailPage(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	s.drawPiecesAhead(resp.ID)
 	api.WriteData(w, http.StatusOK, resp)
 }
 
@@ -756,6 +759,7 @@ func (s *Server) handleSetPieceSkippedPages(w http.ResponseWriter, r *http.Reque
 		s.writeError(w, err)
 		return
 	}
+	s.drawPiecesAhead(resp.ID)
 	api.WriteData(w, http.StatusOK, resp)
 }
 
