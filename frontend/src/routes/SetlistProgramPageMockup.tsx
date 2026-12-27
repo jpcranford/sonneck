@@ -660,7 +660,7 @@ export function SetlistProgramPageMockup() {
       <div className="flex flex-col gap-16 py-4">
         {/* Cover */}
         <section className="flex flex-col items-center gap-3">
-          <h2 className="font-display text-xl text-ink">Cover Page</h2>
+          <h2 className="font-display text-xl font-medium text-ink">Cover Page</h2>
           <PageShell ratio={shape.ratio} className="bg-white">
             <div
               className="absolute"
@@ -739,7 +739,7 @@ export function SetlistProgramPageMockup() {
             title column; the Cabin parenthetical at 9pt; dot leaders on
             the baseline, stopping 3pt short of the page number. */}
         <section className="relative flex flex-col items-center gap-3">
-          <h2 className="font-display text-xl text-ink">Table of Contents</h2>
+          <h2 className="font-display text-xl font-medium text-ink">Table of Contents</h2>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-ink-soft">Program:</span>
             {TOC_PROGRAMS.map((p) => (
@@ -773,7 +773,7 @@ export function SetlistProgramPageMockup() {
 
         {/* Generated program page */}
         <section className="flex flex-col items-center gap-3">
-          <h2 className="font-display text-xl text-ink">Generated Program Page</h2>
+          <h2 className="font-display text-xl font-medium text-ink">Generated Program Page</h2>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-medium text-ink-soft">Preview entry:</span>
             {ENTRIES.map((e) => (
@@ -895,7 +895,7 @@ export function SetlistProgramPageMockup() {
 
         {/* Colophon */}
         <section className="flex flex-col items-center gap-3">
-          <h2 className="font-display text-xl text-ink">Colophon Page</h2>
+          <h2 className="font-display text-xl font-medium text-ink">Colophon Page</h2>
           {/* The locked design, in true points (drawColophon draws the same
               values): set at the foot of the last page, where a book's
               colophon goes, sitting on the 72pt bottom margin. */}
