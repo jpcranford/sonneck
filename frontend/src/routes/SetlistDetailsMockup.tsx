@@ -687,19 +687,16 @@ export function SetlistDetailsMockup() {
 
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Reference sample — <span className="font-medium text-ink">Setlist Details</span> (design doc
-        §13, Phase 6). Built against the approved Option B (“Stats dashboard”) layout and Phase 3’s
-        rough-in decisions. Play set (moved above the description, direct instruction) is inert —
-        its own dependency, the Sheet Viewer’s core playback, isn’t built yet; Download set PDF,
-        right next to it, is a literal port of PieceDetailsSample.tsx’s own Download PDF
-        split-button/“+ Annotations” dropdown, relabeled for the whole set. Edit setlist, Edit
-        Program, Archive, Duplicate, and Delete are genuinely interactive — Edit setlist and Edit
-        Program both open EditSetlistMockup.tsx’s own real modal, landed on its “Setlist
-        Details”/“Program Order” tab respectively (the full-fold decision — there’s no separate Edit
-        Program modal anymore), Edit setlist also reachable via the “E” key (same shortcut
-        PiecePage.tsx/BookDetailsPage.tsx/PersonDetailsPage.tsx already use), and Delete reuses the
-        identical confirm dialog those two pages’ own icon-only Delete buttons already use — each
-        row can also be removed via its own right-click menu (no standalone button — too easy to hit
-        by accident).
+        §13), in the “Stats dashboard” layout (option B of a side-by-side). Play set opens the Sheet
+        Viewer mockup on this set; Download set PDF, right next to it, is a port of
+        PieceDetailsSample.tsx’s own Download PDF split button, relabeled for the whole set. Edit
+        setlist, Edit program, Archive, Duplicate, and Delete are genuinely interactive — Edit
+        setlist and Edit program both open EditSetlistMockup.tsx’s own modal, landed on its “Setlist
+        details”/“Program order” tab respectively, Edit setlist also reachable via the “E” key (same
+        shortcut PiecePage.tsx/BookDetailsPage.tsx/PersonDetailsPage.tsx already use), and Delete
+        reuses the identical confirm dialog those pages’ own Delete buttons use. Each row can also
+        be removed via its own right-click menu (no standalone button — too easy to hit by
+        accident).
       </div>
 
       {/* Preview switch: flips straight between the regular and archived

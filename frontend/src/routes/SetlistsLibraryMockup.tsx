@@ -483,16 +483,13 @@ export function SetlistsLibraryMockup() {
 
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Reference sample — <span className="font-medium text-ink">Setlists Library</span> (design
-        doc §13, Phase 12, was “Setlist Archive” — renamed, since Active is most of what’s here, not
-        just an archive) — built against Phase 4’s approved artifact (Option C: one unified page,
-        sectioned by scroll, no toggle, no separate route), a compact card grid per that artifact’s
-        own chosen layout. Every card’s own right-click menu is real (decision 19’s own “Duplicate”
-        forward note, plus Archive/Unarchive — which genuinely moves a card between sections — and a
-        real Delete). “New Setlist”/“Edit Setlist” open the same real{' '}
-        <span className="font-mono">EditSetlistModal</span> Setlist Details already uses, in its
-        create/edit states — saving is a no-op close there, same posture as everywhere else this
-        modal is demoed. Cards link to the one Setlist Details mockup that actually exists,
-        regardless of which card you click.
+        doc §13) — one page in two sections, Active and Archived (option C of a side-by-side: no
+        toggle, no separate route), as a compact card grid. Every card’s own right-click menu is
+        real, Archive/Unarchive genuinely moving a card between sections. “New setlist” and “Edit
+        setlist…” open the same <span className="font-mono">EditSetlistModal</span> Setlist Details
+        already uses, in its create/edit states — saving is a no-op close there, same posture as
+        everywhere else this modal is demoed. Cards link to the one Setlist Details mockup that
+        actually exists, regardless of which card you click.
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span>Library:</span>
           {(

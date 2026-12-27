@@ -315,14 +315,14 @@ export function EditEntryMockup() {
 
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Reference sample — <span className="font-medium text-ink">Edit Entry modal</span> (design
-        doc §13, Phase 11, decision 16) — a single custom entry’s own name/duration/“Count as
-        music”/role/description (Role shows only while counted as music), reached from a custom
-        entry’s right-click “Edit Entry” item on the Setlist Details page. Carries the exact same
-        field set as the Edit Setlist modal’s own Program Order tab uses for its inline “edit an
-        existing custom entry” form (EditSetlistMockup.tsx) — deliberately duplicated, not shared,
-        since that form exists for editing while already reordering/adding others, and this one is
-        the fast single-entry path from a right-click. A piece entry’s own “Edit Entry” opens the
-        role-and-description modal instead (EditRoleMockup.tsx).
+        doc §13) — a single custom entry’s own name/duration/“Count as music”/role/description (Role
+        shows only while counted as music), reached from a custom entry’s right-click “Edit entry…”
+        item on the Setlist Details page. Carries the exact same field set as the Edit Setlist
+        modal’s own “Program order” tab uses for its inline “edit an existing custom entry” form
+        (EditSetlistMockup.tsx) — deliberately duplicated, not shared, since that form exists for
+        editing while already reordering/adding others, and this one is the fast single-entry path
+        from a right-click. A piece entry’s own “Edit entry…” opens the role-and-description modal
+        instead (EditRoleMockup.tsx).
       </div>
 
       <div className="flex flex-wrap gap-2">

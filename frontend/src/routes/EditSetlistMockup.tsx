@@ -1664,14 +1664,12 @@ export function EditSetlistMockup() {
 
       <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
         Reference sample — <span className="font-medium text-ink">Edit Setlist modal</span> (design
-        doc §13, Phase 10, decision 23) — the full fold: the former Edit Program modal no longer
-        exists as its own mockup, and “Program Order” here is that file’s own body, copied wholesale
-        and unchanged. “Setlist Details” is the other tab — name/gig date/description. Doubles as
-        the New Setlist create state — “Open New Setlist” opens the same modal blank, with an empty
-        Program. “Open on Program Tab” demonstrates the Setlist Details page’s own “Edit Program”
-        button, which opens this same modal pre-landed on the Program Order tab instead of Setlist
-        Details. Whole-setlist delete lives on the Setlist Details page itself (an icon-only button,
-        same treatment as Piece/Book Details), not in this modal.
+        doc §13) — one modal with two tabs: “Setlist details” (name/gig date/description) and
+        “Program order”. Doubles as the New Setlist create state — “Open New Setlist” opens the same
+        modal blank, with an empty program. “Open on Program Tab” demonstrates the Setlist Details
+        page’s own “Edit program” button, which opens this same modal on its “Program order” tab.
+        Whole-setlist delete lives on the Setlist Details page itself (an icon-only button, same
+        treatment as Piece/Book Details), not in this modal.
       </div>
 
       <div className="flex flex-wrap gap-2">
