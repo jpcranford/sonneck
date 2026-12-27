@@ -326,7 +326,7 @@ function UserMenuButton({
                 type="button"
                 onClick={() => setOpen(false)}
                 role="menuitem"
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[0.85rem] text-[#e2a29a] hover:bg-[rgba(226,162,154,0.12)]"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[0.85rem] text-sidebar-danger hover:bg-sidebar-menu-hover"
               >
                 <IconLogout size={16} />
                 Log out

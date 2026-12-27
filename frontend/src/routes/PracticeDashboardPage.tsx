@@ -1953,7 +1953,7 @@ function PracticeDashboard() {
                     }
                   : { bottom: -OVERSHOOT }
               }
-              className={`absolute inset-x-0 flex max-h-[calc(85%+120px)] flex-col rounded-t-2xl bg-paper-raised shadow-[0_-8px_24px_rgba(28,24,21,0.18)] transition-[translate,visibility] duration-200 ease-out ${
+              className={`absolute inset-x-0 flex max-h-[calc(85%+120px)] flex-col rounded-t-2xl bg-paper-raised shadow-2xl transition-[translate,visibility] duration-200 ease-out ${
                 drawerShown ? 'translate-y-0' : `translate-y-full ${drag ? '' : 'invisible'}`
               }`}
             >

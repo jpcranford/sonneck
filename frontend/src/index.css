@@ -532,6 +532,8 @@
   --color-sidebar-hover: #1f1916;
   /* Hover on an item inside the sidebar's menus (account menu, Upcoming Sets' ⋯), which sit on sidebar-panel. */
   --color-sidebar-menu-hover: #3b312d;
+  /* Log out in the account menu: a soft red that reads on sidebar-panel. */
+  --color-sidebar-danger: #e2a29a;
 
   /* Primary buttons, links, selected states, per-user pills' text. */
   --color-accent: #3f5c3f;
@@ -690,6 +692,7 @@ body:has(#app-scroll-container) .titlebar-drag-strip {
   --color-sidebar-border: #463c36;
   --color-sidebar-hover: #1f1916;
   --color-sidebar-menu-hover: #3b312d;
+  --color-sidebar-danger: #e2a29a;
 
   --color-accent: #9dbd94;
   --color-accent-soft: #24301f;

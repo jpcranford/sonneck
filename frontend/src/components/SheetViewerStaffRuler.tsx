@@ -98,6 +98,9 @@ export function StaffRulerOverlay({
   }
 
   const lines = [0, 1, 2, 3, 4]
+  // The handles' and the magnifier's shadows are fixed on purpose, not the
+  // theme's: over a white page its light shadows are too faint to show where
+  // a white circle ends.
   const handle = (part: 'top' | 'bottom') => (
     <span
       data-hit
