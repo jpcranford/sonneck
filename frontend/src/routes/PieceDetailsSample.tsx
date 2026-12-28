@@ -70,6 +70,7 @@ import { ManagePagesWindow } from './ManagePagesMockup'
 import { EDIT_PIECE_KEYS, useShortcutBlocker, useShortcuts } from '../lib/shortcuts'
 import { useDropToUploadBlocker } from '../lib/dropToUploadBlock'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
+import { formatDuration } from '../lib/duration'
 
 // ---------------------------------------------------------------------
 // REFERENCE SAMPLE — unlinked from nav, not wired to the API. Ported
@@ -531,13 +532,6 @@ function PageLightbox({
   )
 }
 
-function formatDuration(seconds: number | null): string | null {
-  if (seconds == null) return null
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, {
     year: 'numeric',
@@ -873,10 +867,8 @@ export function PieceDetailsSample() {
             <span data-hit aria-hidden="true" className="hit-area" />
             <IconDice5 size={18} />
           </button>
-          {/* Add to Setlist (decision 2) — one of this feature's three
-              add-to-setlist entry points (the others: the Library
-              grid/list card's own context menu, and the Setlist page's
-              own bulk "Add pieces" picker). A direct correction, same
+          {/* Add to Setlist — one of three ways in (the others: every
+              piece menu, and Edit setlist's own piece search). A direct correction, same
               round: moved here — the top toolbar, not the lower
               Play/Download button row — since this action is about the
               piece as a whole, the same category as Delete/Edit right next
@@ -1066,7 +1058,7 @@ export function PieceDetailsSample() {
             ref={rowRef}
             className="flex flex-wrap items-center justify-center gap-2 touch:gap-3"
           >
-            {/* Play (Sheet Viewer Phase 6): solid accent as the page's
+            {/* Play: solid accent as the page's
                 primary action; opens the Sheet Viewer mockup. Adding the
                 piece to the Practice List is the list icon in the
                 title row. Hidden without the
@@ -1566,7 +1558,7 @@ export function PieceDetailsSample() {
                   : `pp.\u00A0${piece.sourcePageStart}–${piece.sourcePageEnd}`}
               </DetailRow>
             )}
-            {formatDuration(piece.duration) && (
+            {piece.duration != null && (
               <DetailRow label="Duration">{formatDuration(piece.duration)}</DetailRow>
             )}
 
@@ -1725,7 +1717,7 @@ export function PieceDetailsSample() {
                 <DetailRow small tight label="Last updated">
                   {formatDate(piece.updatedAt)}
                 </DetailRow>
-                {/* Sheet Viewer plan, Phase 6: the last day this piece was
+                {/* The last day this piece was
                     marked practiced in the Sheet Viewer — a calendar day
                     in the viewer's own time zone, so formatted as a
                     date-only value. Left out entirely while practice

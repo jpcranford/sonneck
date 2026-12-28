@@ -47,39 +47,21 @@ import { estimateTotal } from '../lib/setlistEstimate'
 import { confirmRemoveCustomEntry, confirmRemovePieceEntry } from '../lib/confirmRemoveEntry'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted, nounFor } from '../lib/localeFormat'
+import { formatDuration } from '../lib/duration'
 
-// Setlists design pass, Phase 6 — the real Setlist Details page (§13),
-// built against the approved Phase 2 layout (Option B, "Stats dashboard")
-// and Phase 3 rough-in artifacts, both re-read in full before writing this
-// file rather than working from memory of them.
+// The Setlist Details page (§13), in the "Stats dashboard" layout (option B
+// of a side-by-side).
 //
 // Nested inside the real <AppShell/> (App.tsx's normal AppShell-nested
 // mockup block, alongside PieceDetailsSample.tsx/AddToSetlistMockup.tsx) —
 // this page's own content needs the real sidebar/topbar around it, unlike
 // SidebarMockup.tsx, which replaces that shell.
 //
-// Two deliberate departures from what the Phase 2 artifact's markup still
-// shows, both because the plan moved on past that snapshot before this
-// phase started:
-// - No standalone "Delete setlist" header button — decision 1's own later
-//   correction ("further correction, same round") moved whole-setlist
-//   deletion into the still-unbuilt Edit Setlist modal (Phase 7), the same
-//   place reordering already lives. The artifact's header row still shows
-//   one; this file doesn't.
-// - The gig date renders as a relative label ("in 3 weeks"), not the
-//   artifact's spelled-out "October 4, 2026" — decision 10 explicitly
-//   extends the sidebar's own relative-date treatment to this page too
-//   ("wherever a gig date is shown there"). The absolute date is kept as a
-//   native `title` tooltip on that same row so it's not lost, not shown.
-//
 // The header date icon is a plain `IconCalendar` (passive display), not a
-// repeat of any of the three already-locked calendar icons — `IconCalendarPlus`
-// happens to be what the Phase 2 artifact's own date row used, but that
-// reads as an accidental copy-paste from its "Add Entries" button rather
-// than a real decision (Phase 2 was a layout-only pass; icon choice was
-// never that phase's question). Reusing it here for a non-actionable
-// display would blur the "three distinct calendar icons, three distinct
-// jobs" precedent this feature otherwise holds to.
+// repeat of any of the three already-locked calendar icons: reusing
+// `IconCalendarPlus` here for a non-actionable display would blur the "three
+// distinct calendar icons, three distinct jobs" precedent this feature
+// otherwise holds to.
 //
 // The Program section originally rendered as a literal <table> at desktop
 // widths, with a separate compact-list rendering below `md:` — replaced,
@@ -93,16 +75,14 @@ import { counted, nounFor } from '../lib/localeFormat'
 // more room to breathe once the container is wider, truncating only when
 // content genuinely doesn't fit.
 //
-// "Duplicate setlist" (header icon button, IconCopy) — direct instruction,
-// added after this phase was first marked done. Opens a real modal (Title/
-// Gig date, both optional) rather than an InfoTooltip-inert placeholder,
-// same posture as Archive: the modal itself is genuinely interactive even
-// though there's no backend yet. Unlike Archive, there's no local state for
-// it to toggle — this fixture only ever renders the one setlist — so submit
-// just closes the modal; real "create the copy and route to its own new
-// Setlist Details page" behavior is a build-phase concern. A forward note
-// is in the plan to add the same action to the Setlist Library's own
-// right-click menu once that page gets mocked up (Phase 12).
+// "Duplicate setlist" (header icon button, IconCopy) — direct instruction.
+// Opens a real modal (Title/ Gig date, both optional) rather than an
+// InfoTooltip-inert placeholder, same posture as Archive: the modal itself is
+// genuinely interactive even though there's no backend yet. Unlike Archive,
+// there's no local state for it to toggle — this fixture only ever renders the
+// one setlist — so submit just closes the modal; real "create the copy and
+// route to its own new Setlist Details page" behavior is the real page's. The
+// Setlists library's own right-click menu has the same action.
 
 // durationSeconds is optional on both entry kinds — Piece.duration is a
 // plain, nullable, directly user-entered field (CLAUDE.md's own "Computed
@@ -139,12 +119,10 @@ interface SetlistCustomEntry {
 
 type SetlistEntry = SetlistPieceEntry | SetlistCustomEntry
 
-// Seven rows, not the Phase 2 artifact's original six — "Congregational
-// Response" is added specifically to demonstrate decision 8's own resolved
-// illustration in full: a custom entry with its "Count as music" toggle on
-// (from the not-yet-built Edit Setlist modal) takes a real number right
-// alongside the pieces around it, not just the common dash case the other
-// two custom rows show. Order matches that resolved example exactly.
+// "Congregational Response" is here specifically to show a custom entry with
+// its "Count as music" toggle on (from the Edit Setlist modal): it takes a real
+// number right alongside the pieces around it, not just the common dash case
+// the other two custom rows show. Order matches that resolved example exactly.
 /** Mockup copy of components/TimeText.tsx: a time in the app's figures
  * (`time-figures`), its colons raised 0.09em onto the figures' middle. */
 function TimeText({ text, className = '' }: { text: string; className?: string }) {
@@ -231,12 +209,6 @@ const INITIAL_ENTRIES: SetlistEntry[] = [
 const DESCRIPTION =
   'Our regular Sunday service, followed by a fellowship reception in the parish hall. *Please note*: the organ’s swell pedal is still being serviced, so dynamics will lean quieter than usual this week.'
 
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-
 // Deliberate deviation from the app's standing p./pp. abbreviation here,
 // direct instruction — this Program list spells "page"/"pages" out in full
 // rather than abbreviating.
@@ -251,9 +223,9 @@ function formatHeaderDate(iso: string): string {
   return formatDateOnly(iso, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 }
 
-// Running count of "counts as music" entries (decision 8) — a piece entry
-// always counts, a custom entry only when its own toggle is on. Purely a
-// function of the current entry list/order, never a stored field.
+// Running count of "counts as music" entries — a piece entry always counts, a
+// custom entry only when its own toggle is on. Purely a function of the current
+// entry list/order, never a stored field.
 function computeDisplayNumbers(entries: SetlistEntry[]): (number | null)[] {
   let n = 0
   return entries.map((entry) => {
@@ -324,17 +296,15 @@ function buildProgramCopy(
   return { markdown: md.join('\n') + '\n', text: pt.join('\n') + '\n' }
 }
 
-// Each entry's own right-click menu (decision 11: "Edit Piece"/"Remove from
-// Setlist" for a piece entry, "Edit Entry"/"Remove from Setlist" for a
-// custom one — no divider either way, matching PieceContextMenu.tsx's own
-// real precedent). "Edit Entry" is real as of Phase 11 (EditEntryMockup.tsx)
-// — "Edit Piece" stays inert (opening the real EditPieceModal for a fixture
+// Each entry's own right-click menu. "Edit entry…" opens a working window
+// (EditRoleMockup.tsx for a piece, EditEntryMockup.tsx for a custom entry) —
+// "Edit piece…" stays inert (opening the real EditPieceModal for a fixture
 // piece is out of this mockup's own scope, same posture every other inert
-// action on this page takes for a dependency it doesn't actually have).
-// A piece entry also gets "Edit Entry" (its role and description), opening
-// EditRoleMockup.tsx's modal, and — as every
-// piece's menu in the library has (PieceContextMenu.tsx) — Add to / Remove
-// from Practice List, under the practice status strip (the menu's header).
+// action on this page takes for a dependency it doesn't actually have). A piece
+// entry also gets "Edit Entry" (its role and description), opening
+// EditRoleMockup.tsx's modal, and — as every piece's menu in the library has
+// (PieceContextMenu.tsx) — Add to / Remove from Practice List, under the
+// practice status strip (the menu's header).
 function getEntryMenuItems(
   entry: SetlistEntry,
   onRemove: (id: string) => void,
@@ -514,10 +484,10 @@ export function SetlistDetailsMockup() {
     setEntries((current) => current.filter((e) => e.id !== id))
   }
 
-  // The custom entry currently open in EditEntryModal (Phase 11), or null
-  // when closed — driving the modal's own `open` directly off this rather
-  // than a separate boolean, so there's never a state where the modal is
-  // open but has no entry to edit.
+  // The custom entry currently open in EditEntryModal, or null when closed —
+  // driving the modal's own `open` directly off this rather than a separate
+  // boolean, so there's never a state where the modal is open but has no entry
+  // to edit.
   const [editingEntry, setEditingEntry] = useState<SetlistCustomEntry | null>(null)
   // The piece entry currently open in EditRoleModal, or null.
   const [editingRoleEntry, setEditingRoleEntry] = useState<SetlistPieceEntry | null>(null)
@@ -539,10 +509,9 @@ export function SetlistDetailsMockup() {
   }
 
   // EditEntryModal's own field is named `description`, matching the Edit
-  // Setlist modal's Program tab (decision 22's rename) — this page's own
-  // entry shape still carries the older `note` name (decision 22's own
-  // "worth reconciling... at build time" note, not yet done in mockups).
-  // Translated at this one boundary rather than renaming either side.
+  // Setlist modal's Program tab — this page's own entry shape still carries the
+  // older `note` name. Translated at this one boundary rather than renaming
+  // either side.
   function saveEntryEdit(values: EditEntryValues) {
     if (!editingEntry) return
     const id = editingEntry.id
@@ -610,18 +579,18 @@ export function SetlistDetailsMockup() {
   }
 
   // Same real, hard-delete-with-confirm pattern as PiecePage.tsx/
-  // BookDetailsPage.tsx's own icon-only Delete button — the shared
-  // confirm dialog (lib/dialogs.ts), matching this app's standing
-  // convention that a genuinely destructive whole-record delete lives on
-  // the entity's own Details page (or its library right-click menu), never
-  // inside its Edit modal (confirmed by reading PieceContextMenu.tsx/
-  // BookContextMenu.tsx directly). A direct correction, this round — the
-  // Edit Setlist modal (decision 1) originally put whole-setlist delete in
-  // its own footer instead; moved here to actually match the rest of the
-  // app. Real delete-then-navigate-back-to-the-Setlist-Library behavior is
-  // a build-phase concern — this fixture only ever renders the one
-  // setlist, so there's nowhere else to navigate to yet (same posture
-  // confirmDuplicate above already takes).
+  // BookDetailsPage.tsx's own icon-only Delete button — the shared confirm
+  // dialog (lib/dialogs.ts), matching this app's standing convention that a
+  // genuinely destructive whole-record delete lives on the entity's own Details
+  // page (or its library right-click menu), never inside its Edit modal
+  // (confirmed by reading PieceContextMenu.tsx/ BookContextMenu.tsx directly).
+  // A direct correction, this round — the Edit Setlist modal originally put
+  // whole-setlist delete in its own footer instead; moved here to actually
+  // match the rest of the app. Real
+  // delete-then-navigate-back-to-the-Setlist-Library behavior is a build-phase
+  // concern — this fixture only ever renders the one setlist, so there's
+  // nowhere else to navigate to yet (same posture confirmDuplicate above
+  // already takes).
   function handleDelete() {
     void confirmAction({
       title: `Delete “${setlist.name}”?`,
@@ -796,7 +765,7 @@ export function SetlistDetailsMockup() {
           not always from the same one. Same fix ported to
           `PieceDetailsSample.tsx` and the real `PiecePage.tsx`. */}
       <div ref={menuRowRef} className="flex flex-wrap items-center gap-2 touch:gap-3">
-        {/* Play Set (Sheet Viewer Phase 6): opens the viewer on this set,
+        {/* Play set: opens the viewer on this set,
             in its order, for that session only — custom entries get
             placeholder pages. The caret adds every piece to the Practice
             List (custom entries skipped, pieces already there left as
@@ -956,7 +925,7 @@ export function SetlistDetailsMockup() {
           text-[0.88rem] text-ink-soft, then a flex-wrap dt/dd row of
           all-caps label/value fields, same exact classes. Values here are
           the same Entries/Approx. duration/Total pages the Program list's
-          own sum row (decision 20) already carries — this doesn't touch
+          own sum row already carries — this doesn't touch
           that row, both now show the same totals. Chosen from a live
           2-option switcher (Current vs. this), since deleted. */}
       <div>
@@ -1013,15 +982,10 @@ export function SetlistDetailsMockup() {
       <div className="mx-auto w-full max-w-xl">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-lg font-medium text-ink">Program</h3>
-          {/* Real now that the full fold (decision 23) is live — opens the
-            same EditSetlistModal as the header's own "Edit setlist" button,
-            landed on its "Program Order" tab instead of "Setlist Details."
-            Relabeled from "Add Entries" (its own name while this depended
-            on a still-unbuilt separate Edit program modal) to "Edit
-            Program," matching that tab's own name, since the real action
-            now covers reorder/edit/remove too, not just adding — a real
-            forward note left in the plan when this was first built as
-            inert, now resolved. `IconListDetails`, not `IconCalendarPlus`
+          {/* Opens the same EditSetlistModal as the header's own "Edit
+            setlist" button, landed on its "Program order" tab instead of
+            "Setlist details". "Edit program", not "Add entries": it covers
+            reorder/edit/remove too, not just adding. `IconListDetails`, not `IconCalendarPlus`
             (that icon is reserved for genuinely "add to a setlist" actions
             elsewhere — the grid/list context-menu item, the Setlist
             Library's own bulk add — not this one, which is broader). */}
@@ -1299,7 +1263,7 @@ export function SetlistDetailsMockup() {
         onSave={() => {}}
       />
 
-      {/* Phase 11 — a custom entry's own right-click "Edit Entry" item
+      {/* A custom entry's own right-click "Edit entry…" item
           (getEntryMenuItems above) opens this real, working modal for that
           one entry — `open` is driven directly off `editingEntry` being
           non-null rather than a separate boolean, so there's no state

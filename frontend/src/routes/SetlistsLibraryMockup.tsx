@@ -19,49 +19,43 @@ import { confirmAction } from '../lib/dialogs'
 import { useShortcuts } from '../lib/shortcuts'
 import { setlistMenuItems } from '../lib/collectionMenus'
 import { counted } from '../lib/localeFormat'
+import { formatDuration } from '../lib/duration'
 import { EmptyState } from '../components/EmptyState'
 
-// Setlists design pass, Phase 12 — the setlists browse page (§13), built
-// against Phase 4's approved artifact: Option C, one unified `/setlists`
-// route with "Active"/"Archived" as two headed sections reached purely by
-// scrolling, no toggle and no separate route (decision 12).
+// The setlists browse page (§13), option C of a side-by-side: one unified
+// `/setlists` route with "Active"/"Archived" as two headed sections reached
+// purely by scrolling, no toggle and no separate route.
 //
 // Named "Setlists Library" (file/route/component, was "Setlist Archive"),
 // not "Archive" — direct correction: this page is not solely an archive,
 // it's the general browse-everything-you-have surface (Active is most of
 // it), matching this app's own established "[Thing] Library" naming for a
-// browse-all-records page (Piece/Books/People Library) — and the exact
-// name already anticipated for the eventual real page, Phase 15's own
+// browse-all-records page (Piece/Books/People Library), as the real page's
 // `SetlistsLibraryPage.tsx`.
 //
-// A real correction against the Phase 4 artifact itself, caught on review:
 // Option C's own cards are a **compact grid** (`grid-template-columns:
-// repeat(auto-fill, minmax(210px, 1fr))`), not the horizontal list rows this
-// file first shipped with — fixed below to match. Two further details pulled
-// directly from that same artifact rather than re-derived from the decision
-// text alone: an upcoming setlist's date row shows *both* the absolute and
-// relative date together ("October 4, 2026 • in 3 weeks" — matching
-// SetlistDetailsMockup.tsx's own header, which already does this), a past-dated
-// one shows the bare absolute date alone (no "N weeks ago" — the artifact's own
-// two archived examples do this); and *every* card in the Archived section
-// carries the "Archived" badge unconditionally, not only the
-// manually-archived-while-still-upcoming case this file originally
-// special-cased it for.
+// repeat(auto-fill, minmax(210px, 1fr))`), not horizontal list rows. Two
+// further details come from that same design: an upcoming setlist's date row
+// shows *both* the absolute and relative date together ("October 4, 2026 • in 3
+// weeks" — matching SetlistDetailsMockup.tsx's own header, which already does
+// this), a past-dated one shows the bare absolute date alone (no "N weeks
+// ago"); and *every* card in the Archived section carries the "Archived" badge,
+// not only one archived by hand while still upcoming.
 //
 // Nested inside the real <AppShell/>, same convention as
 // SetlistDetailsMockup.tsx/PieceDetailsSample.tsx/AddToSetlistMockup.tsx.
 //
-// The shared ALL_MOCK_SETLISTS fixture (lib/setlistsMockupFixture.ts)
-// gained real fields for this page specifically — entryCount/
-// totalDurationSeconds/totalPages, and the explicit `archived` flag
-// (decision 3's manual half) — plus a 9th entry with no gigDate at all
-// (CLAUDE.md's own "verify empty states" standing rule: a setlist can
-// exist with nothing scheduled yet, a real nullable case, not a corner
-// case to special-case away). Copied into local state on mount so
-// Archive/Unarchive and Delete below can genuinely mutate it — unlike
-// Setlist Details' own Duplicate/Delete confirms (both no-ops there, since
-// a single-setlist detail page has nowhere to visibly reflect the result),
-// this page IS a list, so a real toggle/removal has an obvious effect to
+// The shared ALL_MOCK_SETLISTS fixture (lib/setlistsMockupFixture.ts) gained
+// real fields for this page specifically — entryCount/
+// totalDurationSeconds/totalPages, and the explicit `archived` flag (archived
+// by hand, as opposed to its date having passed) — plus a 9th entry with no
+// gigDate at all (CLAUDE.md's own "verify empty states" standing rule: a
+// setlist can exist with nothing scheduled yet, a real nullable case, not a
+// corner case to special-case away). Copied into local state on mount so
+// Archive/Unarchive and Delete below can genuinely mutate it — unlike Setlist
+// Details' own Duplicate/Delete confirms (both no-ops there, since a
+// single-setlist detail page has nowhere to visibly reflect the result), this
+// page IS a list, so a real toggle/removal has an obvious effect to
 // demonstrate.
 
 /** Mockup copy of components/TimeText.tsx: a time in the app's figures
@@ -79,16 +73,8 @@ function TimeText({ text, className = '' }: { text: string; className?: string }
   )
 }
 
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-
 // Full month name, matching SetlistDetailsMockup.tsx's own header exactly
-// (not the Phase 4 artifact's own abbreviated "Oct 4, 2026" sketch) — this
-// feature's own real precedent, once one exists, wins over an earlier
-// comparison artifact's rougher styling.
+// (not an abbreviated "Oct 4, 2026").
 function formatAbsoluteDate(iso: string): string {
   return formatDateOnly(iso, { year: 'numeric', month: 'long', day: 'numeric' })
 }
@@ -135,16 +121,15 @@ function sortArchivedSetlists(setlists: MockSetlist[]): MockSetlist[] {
 
 type ArchiveDirection = 'archive' | 'unarchive' | null
 
-// Whether Archive/Unarchive is even a meaningful action for this setlist —
-// a setlist archived purely because its gigDate already passed has nothing
-// for the toggle to undo (the event already happened); only a still-
-// upcoming setlist (active, or manually archived ahead of its own date)
-// gets the action offered at all. Mirrors decision 14's confirm-gated
-// mechanism (a real Modal, not an instant toggle) for consistency with
-// Setlist Details' own Archive/Unarchive action. Also doubles as "is this
-// setlist upcoming" for the date row below — a relative date only renders
-// alongside the absolute one when there's still something to be relative
-// *to*.
+// Whether Archive/Unarchive is even a meaningful action for this setlist — a
+// setlist archived purely because its gigDate already passed has nothing for
+// the toggle to undo (the event already happened); only a still- upcoming
+// setlist (active, or manually archived ahead of its own date) gets the action
+// offered at all. A confirm-gated mechanism (a real Modal, not an instant
+// toggle) for consistency with Setlist Details' own Archive/Unarchive action.
+// Also doubles as "is this setlist upcoming" for the date row below — a
+// relative date only renders alongside the absolute one when there's still
+// something to be relative *to*.
 function archiveDirectionFor(setlist: MockSetlist): ArchiveDirection {
   const upcoming = !setlist.gigDate || setlist.gigDate >= todayDateOnly()
   if (!upcoming) return null
@@ -372,8 +357,7 @@ function SetlistCard({
   )
 }
 
-// Matches the Phase 4 artifact's own `.setlist-grid` exactly: a compact
-// grid, not a list — `repeat(auto-fill, minmax(210px, 1fr))` so cards
+// A compact grid, not a list — `repeat(auto-fill, minmax(210px, 1fr))` so cards
 // shrink to fit a narrow container down to one column, and multiply out to
 // however many fit at 210px+ each, rather than a fixed column count.
 function SetlistGrid({
@@ -571,9 +555,8 @@ export function SetlistsLibraryMockup() {
       )}
 
       {/* Archive/Unarchive confirm — its own Modal rather than the shared
-          confirm dialog, matching decision 14's own reasoning exactly
-          (reversible, not destructive — the shared red-button dialog is
-          reserved for hard deletes). Copy and button label both mirror
+          confirm dialog (reversible, not destructive — the shared
+          red-button dialog is reserved for hard deletes). Copy and button label both mirror
           SetlistDetailsMockup.tsx's own identical modal verbatim. */}
       <Modal
         open={archiveTarget !== null}
@@ -677,7 +660,7 @@ export function SetlistsLibraryMockup() {
         </div>
       </Modal>
 
-      {/* New Setlist — decision 3a: the same EditSetlistModal doubles as
+      {/* New Setlist — the same EditSetlistModal doubles as
           the create-state modal, unmodified. */}
       <EditSetlistModal
         open={newSetlistOpen}

@@ -29,6 +29,7 @@ import { isMultilineField } from '../lib/multilineField'
 import { MarkdownHint } from '../components/MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
 import { counted } from '../lib/localeFormat'
+import { formatDuration, secondsToMMSS } from '../lib/duration'
 
 // Built without a side-by-side first (a fairly conventional
 // name/gig-date/description form plus delete left little to compare), from
@@ -304,12 +305,6 @@ const INITIAL_PROGRAM_ENTRIES: ProgramEntry[] = [
   { id: 'e7', kind: 'custom', title: 'Postlude Improvisation', durationSeconds: 300 },
 ]
 
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-
 function parseDurationInput(value: string): number | undefined {
   const match = value.trim().match(/^(\d+):(\d{2})$/)
   if (!match) return undefined
@@ -321,8 +316,7 @@ type SetlistModalTab = 'details' | 'program'
 interface EditSetlistModalProps {
   open: boolean
   onClose: () => void
-  // 'create' is decision 3a's "doubles as the New Setlist modal" state —
-  // blank fields, an empty Program.
+  // 'create' is the New Setlist window: blank fields, an empty Program.
   mode: 'create' | 'edit'
   // Which tab this modal lands on *the next time it opens* — not just a
   // one-time initial value read once at mount. This component's own
@@ -374,8 +368,8 @@ export function EditSetlistModal({
   const [gigDate, setGigDate] = useState(initialGigDate)
   const [description, setDescription] = useState(initialDescription)
 
-  // Create mode starts with an empty Program (decision 3a) — nothing to
-  // copy in, since the setlist doesn't exist yet.
+  // Create mode starts with an empty Program — nothing to copy in, since the
+  // setlist doesn't exist yet.
   const [programEntries, setProgramEntries] = useState<ProgramEntry[]>(() =>
     mode === 'create' ? [] : INITIAL_PROGRAM_ENTRIES,
   )
@@ -529,14 +523,13 @@ export function EditSetlistModal({
     setAddRowMode('buttons')
   }
 
-  // Selecting a result always appends a new instance (decision 4 —
-  // duplicates allowed on purpose, so re-picking an already-in-program
-  // piece is never blocked). The search stays open afterward rather than
-  // collapsing back to the two buttons, so adding several pieces in a row
-  // doesn't need "+ Piece" pressed again each time — only the query/
-  // highlight reset, back to "Recently edited," and the input gets focus
-  // back for the next pick. Explicit dismissal (the × on the input,
-  // Escape, or the corner × once back on "buttons") is still the only
+  // Selecting a result always appends a new instance (duplicates are allowed on
+  // purpose, so re-picking an already-in-program piece is never blocked). The
+  // search stays open afterward rather than collapsing back to the two buttons,
+  // so adding several pieces in a row doesn't need "+ Piece" pressed again each
+  // time — only the query/ highlight reset, back to "Recently edited," and the
+  // input gets focus back for the next pick. Explicit dismissal (the × on the
+  // input, Escape, or the corner × once back on "buttons") is still the only
   // thing that actually closes it.
   function selectPiece(piece: ProgramLibraryPiece) {
     setProgramEntries((current) => [
@@ -605,7 +598,7 @@ export function EditSetlistModal({
     if (addRowMode !== 'buttons') closeAddRow()
     setEditingEntryId(entry.id)
     setCustomName(entry.title)
-    setCustomDuration(entry.durationSeconds != null ? formatDuration(entry.durationSeconds) : '')
+    setCustomDuration(entry.durationSeconds != null ? secondsToMMSS(entry.durationSeconds) : '')
     setCustomDescription(entry.description ?? '')
     setCustomCountsAsMusic(entry.countsAsMusic ?? false)
     setCustomRole(entry.role ?? '')
@@ -1200,8 +1193,7 @@ export function EditSetlistModal({
         }
       >
         <div onKeyDown={handleFormKeyDown}>
-          {/* Setlist Details — name/gig date/description (decision 1's
-          remaining scope), styled to match EditBookModal/EditPieceModal's
+          {/* Setlist details — name/gig date/description, styled to match EditBookModal/EditPieceModal's
           own real field conventions (`text-sm text-ink-soft` labels,
           `px-3 py-2` inputs on `bg-paper-raised`). Both tab panels stay
           mounted at all times (`hidden`, not a conditional unmount) —

@@ -7,25 +7,17 @@ import { useMockupTitle } from '../lib/useMockupTitle'
 import { isMultilineField } from '../lib/multilineField'
 import { MarkdownHint } from '../components/MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
+import { secondsToMMSS } from '../lib/duration'
 
-// Setlists design pass, Phase 11 — the Edit Entry modal (decision 16),
-// reached from a custom entry's own right-click "Edit Entry" item on the
-// Setlist Details page (decision 11), not nested inside the Edit Setlist
-// modal (EditSetlistMockup.tsx). Decision 22 (Phase 8's own build)
-// absorbed three of this modal's four original fields into the Edit
-// Program tab's own inline custom-entry form (name/duration/description,
-// the last upgraded there to real Markdown) plus the "Count as music"
-// toggle (added in Round 4) — leaving this phase's own scope genuinely
-// open for a while (see the plan's own decision 22 note). Direct
-// instruction resolved it: build this as its own real standalone modal
-// after all, carrying the exact same field set Edit Program's inline
-// "edit an existing custom entry" form already has (name, duration, the
-// "Count as music" toggle, description) — not just the toggle alone, and
-// not folded into Edit Program's own form. The two now genuinely
-// duplicate the same four fields in two different places on purpose: this
-// modal is the fast, single-entry path from a right-click on the Setlist
-// Details page itself; Edit Program's own inline form stays for editing an
-// entry while already reordering/adding others.
+// The Edit Entry modal, reached from a custom entry's own right-click "Edit
+// entry…" item on the Setlist Details page, not nested inside the Edit
+// Setlist modal (EditSetlistMockup.tsx). It's a real standalone modal by
+// direct instruction, carrying the exact same field set as that modal's own
+// inline "edit an existing custom entry" form (name, duration, the "Count as
+// music" toggle, role, description). The two duplicate the same fields in
+// two different places on purpose: this modal is the fast, single-entry path
+// from a right-click on the Setlist Details page itself; the inline form
+// stays for editing an entry while already reordering/adding others.
 //
 // Field styling here is the app's standard top-level-modal convention
 // (`px-3 py-2` inputs, `text-sm text-ink-soft` labels — EditBookModal.tsx/
@@ -35,12 +27,6 @@ import { assumedDurationHint } from '../lib/setlistEstimate'
 // beside the "+ Piece" search bar inside a bordered card in a scrolling
 // list; this modal's fields ARE the whole modal body, the same shape as
 // every other top-level Edit modal in this app, not a nested block.
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
 
 function parseDurationInput(value: string): number | undefined {
   const match = value.trim().match(/^(\d+):(\d{2})$/)
@@ -86,7 +72,7 @@ export function EditEntryModal({
 }: EditEntryModalProps) {
   const [name, setName] = useState(initialName)
   const [duration, setDuration] = useState(
-    initialDurationSeconds != null ? formatDuration(initialDurationSeconds) : '',
+    initialDurationSeconds != null ? secondsToMMSS(initialDurationSeconds) : '',
   )
   const [description, setDescription] = useState(initialDescription)
   const [countsAsMusic, setCountsAsMusic] = useState(initialCountsAsMusic)
@@ -97,7 +83,7 @@ export function EditEntryModal({
     if (!open) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: this modal's own instance persists across open/close (the caller toggles `open`, doesn't conditionally render this component), so the fields have to re-sync to whichever entry is being edited on every open, not just once at mount — same posture EditSetlistModal's own `initialTab` sync effect takes for the identical reason.
     setName(initialName)
-    setDuration(initialDurationSeconds != null ? formatDuration(initialDurationSeconds) : '')
+    setDuration(initialDurationSeconds != null ? secondsToMMSS(initialDurationSeconds) : '')
     setDescription(initialDescription)
     setCountsAsMusic(initialCountsAsMusic)
     setRole(initialRole)

@@ -71,6 +71,7 @@ import { confirmRemoveCustomEntry, confirmRemovePieceEntry } from '../lib/confir
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted, nounFor } from '../lib/localeFormat'
 import { atLeast } from '../lib/minDuration'
+import { formatDuration } from '../lib/duration'
 
 // The real Setlist Details page (§13) — built against SetlistDetailsMockup.tsx
 // (the approved mockup) and EditSetlistModal.tsx/ EditEntryModal.tsx (the real
@@ -88,12 +89,6 @@ import { atLeast } from '../lib/minDuration'
 // - "Duplicate setlist" genuinely creates a new setlist (same name-suffix/
 //   gig-date behavior as the mockup's own modal) and copies every entry
 //   into it in order, then navigates to the new setlist's own page.
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
 
 // Deliberate deviation from the app's standing p./pp. abbreviation here,
 // matching the approved mockup — this Program list spells "page"/"pages"

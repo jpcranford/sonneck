@@ -9,6 +9,8 @@
 // labeled an estimate ("Est.", "~", "estimated") rather than an
 // approximation.
 
+import { secondsToMMSS } from './duration'
+
 export const ASSUMED_MUSIC_SECONDS = 150
 export const ASSUMED_ENTRY_SECONDS = 90
 
@@ -40,6 +42,5 @@ export function estimateTotal(entries: EstimateEntry[]): DurationEstimate {
 /** The length assumed for an entry left blank, as a duration field's hint
  * ("2:30" counted as music, "1:30" otherwise) — what the totals will use. */
 export function assumedDurationHint(isMusic: boolean): string {
-  const s = isMusic ? ASSUMED_MUSIC_SECONDS : ASSUMED_ENTRY_SECONDS
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  return secondsToMMSS(isMusic ? ASSUMED_MUSIC_SECONDS : ASSUMED_ENTRY_SECONDS)
 }

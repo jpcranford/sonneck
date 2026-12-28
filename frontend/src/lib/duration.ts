@@ -1,8 +1,15 @@
-// Shared mm:ss <-> seconds conversion for Piece.duration (stored server-side
-// as an integer of seconds, shown/entered in the UI as mm:ss — CLAUDE.md >
-// Frontend > Computed fields). Used by both the Piece Details page's read-only
-// display and the Edit Piece Menu's manual duration input.
+// Durations are stored as whole seconds. Shown, they read as formatDuration
+// writes them; in a field they're typed as mm:ss, however long.
 
+/** A duration as shown: "4:25", or "1:28:05" from an hour, as the Set PDF
+ *  writes it (formatDuration, internal/setlistpdf). */
+export function formatDuration(seconds: number): string {
+  if (seconds < 3600) return secondsToMMSS(seconds)
+  return `${Math.floor(seconds / 3600)}:${secondsToMMSS(seconds % 3600).padStart(5, '0')}`
+}
+
+/** A duration as a field holds it: minutes and seconds only ("88:05"), the
+ *  form mmssToSeconds reads back. */
 export function secondsToMMSS(seconds: number): string {
   const mm = Math.floor(seconds / 60)
   const ss = seconds % 60

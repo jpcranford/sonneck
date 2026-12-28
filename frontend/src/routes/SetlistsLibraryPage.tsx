@@ -23,18 +23,13 @@ import { useToday } from '../hooks/useToday'
 import { duplicateSetlist, toggleSetlistArchived } from '../lib/setlistActions'
 import { setlistMenuItems } from '../lib/collectionMenus'
 import { counted } from '../lib/localeFormat'
+import { formatDuration } from '../lib/duration'
 
-// The real Setlists Library page (§13, decision 12) — built against
-// SetlistsLibraryMockup.tsx (the approved Phase 12 mockup: one unified
-// page, "Active"/"Archived" as two headed sections reached by scrolling,
-// no toggle, a compact auto-fill card grid). Replaces the ComingSoon stub
-// that previously scaffolded this route.
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
+// The real Setlists Library page (§13) — built against
+// SetlistsLibraryMockup.tsx (the approved mockup: one unified page,
+// "Active"/"Archived" as two headed sections reached by scrolling, no toggle, a
+// compact auto-fill card grid). Replaces the ComingSoon stub that previously
+// scaffolded this route.
 
 function formatAbsoluteDate(iso: string): string {
   return formatDateOnly(iso, { year: 'numeric', month: 'long', day: 'numeric' })
@@ -88,7 +83,7 @@ type ArchiveDirection = 'archive' | 'unarchive' | null
 // for the toggle to undo. Only a still-upcoming setlist (active, or
 // manually archived ahead of its own date) gets the action offered at all
 // — mirrors SetlistPage.tsx's own Archive/Unarchive confirm-gated
-// mechanism (decision 14) for consistency.
+// mechanism for consistency.
 function archiveDirectionFor(setlist: Setlist, today: string): ArchiveDirection {
   const upcoming = !setlist.gigDate || setlist.gigDate >= today
   if (!upcoming) return null

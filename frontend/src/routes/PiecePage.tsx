@@ -83,7 +83,7 @@ import { BinderCheckIcon, BinderPlusIcon } from '../components/BinderIcons'
 import { getBinderStandings } from '../api/binders'
 import { ApiError } from '../api/client'
 import { pieceToWriteRequest } from '../lib/pieceToWriteRequest'
-import { secondsToMMSS } from '../lib/duration'
+import { formatDuration } from '../lib/duration'
 import { EditBookModal } from '../components/EditBookModal'
 import { EditPieceModal } from '../components/EditPieceModal'
 import { InfoTooltip } from '../components/InfoTooltip'
@@ -115,11 +115,6 @@ function validateReplacementFile(file: File): string | null {
   if (!file.name.toLowerCase().endsWith('.pdf')) return 'Only PDF files are supported.'
   if (file.size > MAX_UPLOAD_BYTES) return 'File exceeds the 500 MB upload limit.'
   return null
-}
-
-function formatDuration(seconds: number | null): string | null {
-  if (seconds == null) return null
-  return secondsToMMSS(seconds)
 }
 
 function formatDate(iso: string): string {
@@ -764,10 +759,8 @@ export function PiecePage() {
               <HitArea />
               <IconDice5 size={18} />
             </button>
-            {/* Add to Setlist (decision 2) — one of this feature's three
-                add-to-setlist entry points (the others: the Library
-                grid/list card's own context menu, and the Setlist page's
-                own bulk "Add pieces" picker, not built yet). Positioned
+            {/* Add to Setlist — one of three ways in (the others: every
+                piece menu, and Edit setlist's own piece search). Positioned
                 immediately to the left of Edit Piece — both are "editing/
                 organizing the piece" actions, grouped with no divider
                 between them, same as the approved mockup
@@ -1647,7 +1640,7 @@ export function PiecePage() {
                     : `pp. ${piece.sourcePageStart}–${piece.sourcePageEnd}`}
                 </DetailRow>
               )}
-              {formatDuration(piece.duration) && (
+              {piece.duration != null && (
                 <DetailRow label="Duration">{formatDuration(piece.duration)}</DetailRow>
               )}
 

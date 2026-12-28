@@ -265,6 +265,7 @@ import {
 } from '../lib/metronome'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
 import { counted } from '../lib/localeFormat'
+import { formatDuration } from '../lib/duration'
 
 /** Keeps the picked tool's circle in view in a tools row that scrolls
  * sideways (narrow screens). Scrolls that row only, never the page:
@@ -281,16 +282,15 @@ function keepCircleInRow(el: HTMLElement | null) {
   else if (c.right > r.right) row.scrollLeft += c.right - r.right
 }
 
-// The Sheet Viewer (design doc §13; plan phases in memory): a full-screen
-// mode for reading a piece — the score, and a toolbar that's always there.
-// Built from /mockup/sheet-viewer (SheetViewerMockup.tsx), which stays the
-// design's reference. Phases 9–10 of its plan: real pages, turning (tap
-// zones, swipes, pedal keys, debounced), the clock, photo filters and the
-// edge margin, and Info — your notes, practice status and the piece's
+// The Sheet Viewer (design doc §13): a full-screen mode for reading a piece —
+// the score, and a toolbar that's always there. Built from /mockup/sheet-viewer
+// (SheetViewerMockup.tsx), which stays the design's reference. Real pages,
+// turning (tap zones, swipes, pedal keys, debounced), the clock, photo filters
+// and the edge margin, and Info — your notes, practice status and the piece's
 // details — with the notes bar. Settings are saved: the clock's per account,
-// the page's look and the notes bar per piece. Annotate (phase 18): pen,
-// highlighter, text and eraser, in six colors that can be hidden per piece,
-// with undo across the session, each account's marks saved page by page.
+// the page's look and the notes bar per piece. Annotate: pen, highlighter, text
+// and eraser, in six colors that can be hidden per piece, with undo across the
+// session, each account's marks saved page by page.
 //
 // Every control's hit area is 48×48: a 48px button around a smaller drawn
 // face. Each carries data-hit for frontend/scripts/check-hit-areas.mjs.
@@ -356,11 +356,6 @@ const PRACTICED_MS = 30_000
 // in Annotate.
 const EMPTY_NOTES =
   'Nothing yet. Big picture notes go here: what to remember about this piece, or a log of how practice is going. Markings on the music can be made in Annotate mode.'
-
-function formatDuration(seconds: number) {
-  const m = Math.floor(seconds / 60)
-  return `${m}:${String(seconds % 60).padStart(2, '0')}`
-}
 // The notes bar shows the first line, Markdown and all.
 function firstLine(markdown: string) {
   return (markdown.split('\n').find((l) => l.trim()) ?? '').trim()
@@ -2354,7 +2349,7 @@ function SheetViewer({
     setReady((r) => Object.fromEntries(Object.entries(r).filter(([url]) => keep.has(url))))
   }
 
-  // Annotate (plan phases 11–18, built from the mockup). The mode, the
+  // Annotate (built from the mockup). The mode, the
   // tools and the undo history belong to the session (useAnnotationSession),
   // so they carry on into the next item. Marks are the account's own, saved
   // a page at a time; hidden colors are kept per piece. A custom setlist

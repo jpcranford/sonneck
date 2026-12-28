@@ -12,25 +12,18 @@ import { isMultilineField } from '../lib/multilineField'
 import { MarkdownHint } from './MarkdownHint'
 import { assumedDurationHint } from '../lib/setlistEstimate'
 import { atLeast } from '../lib/minDuration'
+import { secondsToMMSS } from '../lib/duration'
 
-// Real port of EditEntryMockup.tsx's own exported EditEntryModal (Setlists
-// design pass, Phase 11 mockup approved; this is Phase 15's real build) — a
-// single custom entry's own name/duration/"Count as music"/role/description,
-// reached from that entry's own right-click "Edit Entry" item on the
-// Setlist Details page (decision 11). Deliberately duplicates the same
-// fields the real EditSetlistModal's own Program Order tab already
-// edits inline — that form exists for editing while already reordering/
-// adding others; this one is the fast single-entry path from a right-click.
-// A piece entry's own "Edit Entry" opens EditRoleModal.tsx instead (role and
-// description only). The role, as on a piece, is for entries counted as
-// music: its field shows only then, and saving an entry not counted as music
-// clears it.
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
+// Real port of EditEntryMockup.tsx's own exported EditEntryModal — a single
+// custom entry's own name/duration/"Count as music"/role/description, reached
+// from that entry's own right-click "Edit entry…" item on the Setlist Details
+// page. Deliberately duplicates the same fields the real EditSetlistModal's own
+// Program Order tab already edits inline — that form exists for editing while
+// already reordering/ adding others; this one is the fast single-entry path
+// from a right-click. A piece entry's own "Edit Entry" opens EditRoleModal.tsx
+// instead (role and description only). The role, as on a piece, is for entries
+// counted as music: its field shows only then, and saving an entry not counted
+// as music clears it.
 
 function parseDurationInput(value: string): number | undefined {
   const match = value.trim().match(/^(\d+):(\d{2})$/)
@@ -62,7 +55,7 @@ export function EditEntryModal({ open, onClose, setlistId, entry }: EditEntryMod
     // eslint-disable-next-line react-hooks/set-state-in-effect -- deliberate: this modal's own instance persists across open/close, so the fields have to re-sync to whichever entry is being edited on every open, not just once at mount — same posture EditSetlistModal's own initialTab sync effect takes for the identical reason.
     setName(entry.customName ?? '')
     setDuration(
-      entry.customDurationSeconds != null ? formatDuration(entry.customDurationSeconds) : '',
+      entry.customDurationSeconds != null ? secondsToMMSS(entry.customDurationSeconds) : '',
     )
     setDescription(entry.description ?? '')
     setCountsAsMusic(entry.customCountsAsMusic)
@@ -86,7 +79,7 @@ export function EditEntryModal({ open, onClose, setlistId, entry }: EditEntryMod
       }
       setName(current.customName ?? '')
       setDuration(
-        current.customDurationSeconds != null ? formatDuration(current.customDurationSeconds) : '',
+        current.customDurationSeconds != null ? secondsToMMSS(current.customDurationSeconds) : '',
       )
       setDescription(current.description ?? '')
       setCountsAsMusic(current.customCountsAsMusic)

@@ -201,6 +201,7 @@ import {
   type Subdivision,
 } from '../lib/metronome'
 import { counted } from '../lib/localeFormat'
+import { formatDuration } from '../lib/duration'
 
 /** Keeps the picked tool's circle in view in a tools row that scrolls
  * sideways (narrow screens). Scrolls that row only, never the page:
@@ -217,23 +218,19 @@ function keepCircleInRow(el: HTMLElement | null) {
   else if (c.right > r.right) row.scrollLeft += c.right - r.right
 }
 
-// Sheet Viewer, Phase 2 of its plan: the mode's working page — score and
-// toolbar — with no annotations and no new backend. Built from the Phase 1
-// picks: a top bar in every orientation; Annotate swaps in a tinted toolbar of
-// tools; the ‹ n / N › page cyclers sit in the same spot in both modes;
-// Annotate opens with no tool, and tapping the picked tool again puts it down;
-// side-thirds tap zones; the clock in the toolbar, its icon following its mode;
-// the theory reference's icon is the clef. Notes and practice status will live
-// in the Info drawer (Phases 3–4); photo filters are Phase 5; the annotation
-// tools here are placeholders until Phase 11.
+// The Sheet Viewer's design reference, the real viewer's counterpart
+// (SheetViewerPage.tsx): the score and its toolbar, a top bar in every
+// orientation. Annotate swaps in a tinted toolbar of tools; the ‹ n / N › page
+// cyclers sit in the same spot in both modes; the side thirds are tap zones;
+// the clock's icon follows its mode; the theory reference's icon is the clef.
+// Nothing here is saved to the library.
 //
 // Pages are the selected piece's real page images from the existing
-// thumbnail endpoint (read-only) — the mode's own full-resolution pages
-// come with the Phase 9 rendering core.
+// thumbnail endpoint (read-only); the real viewer has full-resolution ones.
 //
-// Every control's hit area is 48×48 (Phase 0): a 48px button around a
-// smaller drawn face. Each carries data-hit for
-// frontend/scripts/check-hit-areas.mjs, which measures them.
+// Every control's hit area is 48×48: a 48px button around a smaller drawn face.
+// Each carries data-hit for frontend/scripts/check-hit-areas.mjs, which
+// measures them.
 
 const HIT =
   'relative flex h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center group-data-[hits=true]/sv:outline group-data-[hits=true]/sv:outline-1 group-data-[hits=true]/sv:-outline-offset-1 group-data-[hits=true]/sv:outline-dashed group-data-[hits=true]/sv:outline-danger'
@@ -277,15 +274,14 @@ const SELECT_PAD_PX = 8
 // The action bar goes under the selection when less room than this is
 // above it on the page.
 const SELECT_BAR_ROOM_PX = 72
-// The annotation palette (Phases 11–13): six colors, each its own layer.
-// Each is tuned so a mark reads as well where it crosses a note as on blank
-// paper, which lands on nearly the same value on a white page and on Dark
-// Mode Scores — one set for both — and a little deeper on the dark theme's
-// dimmed page. Ink is the exception: it's for correcting the print, so it
-// stays close to (not quite) the printed ink, and on an inverted page it's
-// that ink as the page's own invert shows it. Yellow is the highlighter's;
-// it sits behind the notes, multiplied on light pages and screened on dark
-// ones.
+// The annotation palette: six colors, each its own layer. Each is tuned so a
+// mark reads as well where it crosses a note as on blank paper, which lands on
+// nearly the same value on a white page and on Dark Mode Scores — one set for
+// both — and a little deeper on the dark theme's dimmed page. Ink is the
+// exception: it's for correcting the print, so it stays close to (not quite)
+// the printed ink, and on an inverted page it's that ink as the page's own
+// invert shows it. Yellow is the highlighter's; it sits behind the notes,
+// multiplied on light pages and screened on dark ones.
 const LAYER_COLORS: { name: string; light: string; dim: string; dark: string }[] = [
   { name: 'Red', light: '#d73d2d', dim: '#c43426', dark: '#d63a2a' },
   { name: 'Yellow', light: '#f2c12e', dim: '#f2c12e', dark: '#f2c12e' },
@@ -437,7 +433,7 @@ const UNDO_WAIT_MS = 10_000
 // Shown when the picked piece has no notes of its own yet.
 const EXAMPLE_NOTES =
   '**Big picture:** keep it moving; the middle section is a waltz, not a ballad.\nOct 12 — first time through at tempo. Left hand still heavy in the bridge.'
-// Phase 3: notes are broad strokes and practice-log entries; markings on the
+// Notes are broad strokes and practice-log entries; markings on the
 // music itself belong in Annotate.
 const EMPTY_NOTES =
   'Nothing yet. Big picture notes go here: what to remember about this piece, or a log of how practice is going. Markings on the music can be made in Annotate mode.'
@@ -458,7 +454,7 @@ const QUEUE_WIDTH = 380
 // on it (30s; no longer also needing its last page reached, user 2026-10-27).
 const PRACTICED_MS = 30_000
 
-// A setlist's custom entries (Phase 6): each gets a placeholder page in the
+// A setlist's custom entries: each gets a placeholder page in the
 // session, drawn like the Setlist PDF's Generated Program Page. Fixtures.
 interface CustomEntry {
   name: string
@@ -496,9 +492,9 @@ const METRONOME_SHOW: [MetronomeShow, string][] = [
   ['icon', 'Icon only'],
 ]
 
-// Photo controls (Phase 5): discrete steps, never live-dragged values.
-// The Display panel's settings, per piece: the page layout (more pages on
-// bigger screens) and the photo filters.
+// Photo controls: discrete steps, never live-dragged values. The Display
+// panel's settings, per piece: the page layout (more pages on bigger screens)
+// and the photo filters.
 interface Photo {
   brightness: number
   contrast: number
@@ -535,11 +531,6 @@ const MOCKUP_PICKS = [159, 29, 157, 144, 10, 61, 3, 129]
 const PHOTO_STEP = 10
 const PHOTO_MIN = 50
 const PHOTO_MAX = 150
-
-function formatDuration(seconds: number) {
-  const m = Math.floor(seconds / 60)
-  return `${m}:${String(seconds % 60).padStart(2, '0')}`
-}
 // The notes bar shows the first line, Markdown and all.
 function firstLine(markdown: string) {
   return (markdown.split('\n').find((l) => l.trim()) ?? '').trim()
@@ -1320,8 +1311,8 @@ export function SheetViewerMockup() {
   const custom = customKey ? CUSTOM_ENTRIES[customKey] : null
   const pageCount = custom ? 1 : (piece?.pageCount ?? 1)
 
-  // Practice List (Phase 6). Mockup fixtures from the library's newest
-  // multi-page pieces; nothing is written.
+  // Practice List. Mockup fixtures from the library's newest multi-page pieces;
+  // nothing is written.
   type SessionKind = 'piece' | 'list' | 'setlist'
   const [sessionKind, setSessionKind] = useState<SessionKind>(() =>
     from === 'list' ? 'list' : from === 'setlist' ? 'setlist' : 'piece',
@@ -1502,17 +1493,17 @@ export function SheetViewerMockup() {
     | 'style'
     | null
   >(null)
-  // Phase 11 trial: color layers hidden (kept per piece in the real thing),
-  // and the page image's shape, so the marks can be laid over it.
+  // Color layers hidden (kept per piece in the real thing), and the page
+  // image's shape, so the marks can be laid over it.
   const [hiddenLayers, setHiddenLayers] = useState<number[]>([])
-  // Phase 15: every page's marks, by "pieceId:page" (a page not yet touched
-  // shows its sample marks), the stroke being drawn, where the eraser is,
-  // and the session's undo history.
+  // Every page's marks, by "pieceId:page" (a page not yet touched shows its
+  // sample marks), the stroke being drawn, where the eraser is, and the
+  // session's undo history.
   const [marksByPage, setMarksByPage] = useState<Record<string, Mark[]>>({})
   const [live, setLive] = useState<StrokeMark | null>(null)
   const [eraserAt, setEraserAt] = useState<[number, number] | null>(null)
-  // Phase 17: the text box open for typing, how far the page is lifted to
-  // keep it clear of the keyboard, and a text mark being dragged.
+  // The text box open for typing, how far the page is lifted to keep it clear
+  // of the keyboard, and a text mark being dragged.
   const [textEdit, setTextEdit] = useState<TextEdit | null>(null)
   const [lift, setLift] = useState(0)
   const [textDrag, setTextDrag] = useState<{ id: string; dx: number; dy: number } | null>(null)
@@ -1565,8 +1556,8 @@ export function SheetViewerMockup() {
       document.documentElement.dataset.theme = initialTheme
     }
   }, [theme, initialTheme])
-  // Info (Phases 3–4). Everything here is local to the mockup: edits,
-  // statuses and the bar's on/off are kept per piece but never written.
+  // Info. Everything here is local to the mockup: edits, statuses and the bar's
+  // on/off are kept per piece but never written.
   const [notesOverride, setNotesOverride] = useState<Record<number, string>>({})
   const [statusOverride, setStatusOverride] = useState<Record<number, string | null>>({})
   // The favorite heart beside the title in About this piece (option B of a
@@ -1759,9 +1750,9 @@ export function SheetViewerMockup() {
   // Moving to another piece (or leaving) stops it; the next piece's own
   // tempo is ready to start.
   useEffect(() => () => metroEngine.current?.stop(), [activeId, customKey])
-  // Phase 5: with Dark Mode Scores on, the page is already inverted, so
-  // Invert shows as on and locked, and the user's own invert is set aside
-  // (not cleared) until Dark Mode Scores is off again.
+  // With Dark Mode Scores on, the page is already inverted, so Invert shows as
+  // on and locked, and the user's own invert is set aside (not cleared) until
+  // Dark Mode Scores is off again.
   const invertHidden = theme === 'dark' && darkScores
   // The theme's own treatment sits underneath, never shown as a setting
   // (plan): the dark theme's 85% dim, or Dark Mode Scores' invert — then
@@ -1774,10 +1765,10 @@ export function SheetViewerMockup() {
       photo.brightness !== 100 ? `brightness(${photo.brightness / 100})` : '',
       photo.contrast !== 100 ? `contrast(${photo.contrast / 100})` : '',
       photo.grayscale ? 'grayscale(1)' : '',
-      // A full invert, deliberately unlike Dark Mode Scores' invert(0.95):
-      // a light-theme Invert reaches true black, where Dark Mode Scores
-      // stops at near-black (#0d0d0d). Kept as is for now (user, Phase 5);
-      // matching the two is an open question for later.
+      // A full invert, deliberately unlike Dark Mode Scores' invert(0.95): a
+      // light-theme Invert reaches true black, where Dark Mode Scores stops at
+      // near-black (#0d0d0d). Kept as is for now; matching the two is an open
+      // question for later.
       photo.invert && !invertHidden ? 'invert(1) hue-rotate(180deg)' : '',
     ]
       .filter(Boolean)
@@ -2642,7 +2633,7 @@ export function SheetViewerMockup() {
     down.current = null
   }
 
-  // Marking (Phase 15). Strokes go through perfect-freehand
+  // Marking. Strokes go through perfect-freehand
   // (lib/sheetViewerMarks.ts) with an Apple Pencil's real pressure, or
   // pressure simulated from speed for a finger or mouse. Every point is a
   // share of the page, so marks keep their place at any size.
@@ -3030,12 +3021,12 @@ export function SheetViewerMockup() {
     setSelection({ key: pageKey, ids: added.map((m) => m.id), boxes })
   }
 
-  // Text marks (Phase 17). One text field stays mounted while the Text tool
-  // is picked, so a tap can move it into place and focus it inside the tap
-  // itself: iPad Safari raises the keyboard only for a focus made in the
-  // user's own gesture. Return starts a new line; a tap anywhere else, or
-  // another tool, finishes the box; a box finished empty adds nothing (or,
-  // when editing, removes the mark). Each finished box is one undo step.
+  // Text marks. One text field stays mounted while the Text tool is picked, so
+  // a tap can move it into place and focus it inside the tap itself: iPad
+  // Safari raises the keyboard only for a focus made in the user's own gesture.
+  // Return starts a new line; a tap anywhere else, or another tool, finishes
+  // the box; a box finished empty adds nothing (or, when editing, removes the
+  // mark). Each finished box is one undo step.
   const textFieldRef = useRef<HTMLTextAreaElement>(null)
   const textWrapRef = useRef<HTMLDivElement>(null)
   function openTextBox(edit: TextEdit) {
@@ -3908,7 +3899,7 @@ export function SheetViewerMockup() {
                   Dark Mode Scores already inverts the pages.
                 </p>
               )}
-              {/* Phase 5 (option A): the edge margin lives here, not on its own
+              {/* The edge margin lives here (option A of a side-by-side), not on its own
             toolbar button. */}
               {switchRow('Edge margin', margin, (v) => setPhoto({ margin: v }), trimView)}
               {trimView && (
@@ -3932,7 +3923,7 @@ export function SheetViewerMockup() {
     : ''
 
   // A dot on Practice Notes whenever the piece has notes and the panel is
-  // closed (Phase 3's dot, moved here from Info with the notes).
+  // closed.
   const notesDot = (
     <span
       className={`pointer-events-none absolute top-[11px] right-[11px] size-[9px] rounded-full bg-accent-fill ring-2 ${mode === 'annotate' ? 'ring-accent-soft' : 'ring-paper'}`}
@@ -4133,7 +4124,7 @@ export function SheetViewerMockup() {
   // Practice Notes: your practice status first, then your notes.
   const notesBody = (
     <div className="flex flex-col gap-5 px-5 pt-3 pb-5">
-      {/* Phase 7: the real PracticeStatusStrip's design at 48pt — your own
+      {/* The real PracticeStatusStrip's design at 48pt — your own
           statuses in practice order (a status with no icon shows its
           initial), raised tiles whose border turns green on hover, the
           current one filled; the label line names the hovered or focused
@@ -4269,7 +4260,7 @@ export function SheetViewerMockup() {
                 Example notes: this piece has none of its own.
               </p>
             )}
-            {/* On its own row under the notes (Phase 4 review), in the
+            {/* On its own row under the notes, in the
                 switch-row style: the label lined up with the notes' text
                 (the card's 1px border + 16px padding), the switch at the
                 card's right edge. */}
@@ -4312,7 +4303,7 @@ export function SheetViewerMockup() {
     </div>
   )
 
-  // Phase 3: a card hanging from the title on tablets and desktop, a bottom sheet
+  // A card hanging from the title on tablets and desktop, a bottom sheet
   // on phones. Portaled, over the backdrop — so a tap on the score closes
   // Info first rather than turning the page.
   const infoStyle = useAnchoredPanel(infoAnchorRef, infoOpen && tier !== 'phone', 'below', {
@@ -4448,9 +4439,9 @@ export function SheetViewerMockup() {
       METRONOME_WIDTH,
     )
 
-  // The queue (Phase 6): a card under its button (a bottom sheet on phones),
-  // like Info. The Practice List can be reordered and trimmed here; a
-  // setlist's queue is jump-only (its order is the real program).
+  // The queue: a card under its button (a bottom sheet on phones), like Info.
+  // The Practice List can be reordered and trimmed here; a setlist's queue is
+  // jump-only (its order is the real program).
   const editableQueue = sessionKind === 'list'
   const queueStyle = useAnchoredPanel(
     queueAnchorRef,
@@ -6093,8 +6084,8 @@ export function SheetViewerMockup() {
             </>
           ) : (
             /* Three columns, the outer two equal, so the cyclers in the
-               middle sit at exactly the same spot in Play and Annotate
-               (Phase 1). With no cyclers (lonePage), Play's title takes
+               middle sit at exactly the same spot in Play and Annotate.
+               With no cyclers (lonePage), Play's title takes
                all the room the tools on the right leave. */
             <div
               className={`grid h-14 items-center px-1 ${
@@ -6265,7 +6256,7 @@ export function SheetViewerMockup() {
           )}
         </div>
         {showZones && (mode === 'play' || !tool) && <ZoneOverlay />}
-        {/* The notes bar (Phase 3): your notes' first line over the top of
+        {/* The notes bar: your notes' first line over the top of
             the page; tap it for Practice Notes, ✕ hides it for this piece
             (Practice Notes' "Show practice notes as banner" brings it back).
             Its own taps never turn. */}
@@ -6443,8 +6434,8 @@ export function SheetViewerMockup() {
                 }))}
                 value={activeId === null ? '' : String(activeId)}
                 onChange={(v) => {
-                  // Play on a piece: one on your Practice List opens the
-                  // list at it; any other opens just that piece (Phase 6).
+                  // Play on a piece: one on your Practice List opens the list at it; any
+                  // other opens just that piece.
                   setSessionKind(practiceList.includes(Number(v)) ? 'list' : 'piece')
                   setPieceId(Number(v))
                   setPage(1)
@@ -6565,7 +6556,7 @@ export function SheetViewerMockup() {
   )
 }
 
-// A custom setlist entry's stand-in page in a setlist session (Phase 6): the
+// A custom setlist entry's stand-in page in a setlist session: the
 // Setlist PDF's Generated Program Page (SetlistProgramPageMockup.tsx,
 // drawProgramPage), drawn the same way at a Letter page's proportions —
 // sized in real points against the page's width (1pt = PAGE_WIDTH / 612).
@@ -6611,8 +6602,8 @@ function describeChange(change: MarkChange) {
   return added.tool === 'highlighter' ? 'highlight' : 'pen stroke'
 }
 
-// An open text box (Phase 17): a new one (original null) or an existing
-// text mark being edited, which is hidden while its box is open.
+// An open text box: a new one (original null) or an existing text mark being
+// edited, which is hidden while its box is open.
 type TextEdit = {
   key: string
   x: number

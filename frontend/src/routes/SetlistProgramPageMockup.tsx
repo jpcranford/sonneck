@@ -12,6 +12,7 @@ import { CONTENT_MAX_W } from '../lib/layout'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { estimateTotal, type DurationEstimate } from '../lib/setlistEstimate'
 import { counted } from '../lib/localeFormat'
+import { formatDuration } from '../lib/duration'
 
 // Reference sample for every generated page in the Setlists "Download Set
 // PDF" export (design doc §13) — the four locked directions, chosen from a
@@ -166,14 +167,6 @@ function shortKey(name: string): string {
   return match[1].charAt(0).toUpperCase() + match[1].slice(1) + (match[2] === 'minor' ? 'm' : '')
 }
 
-// A row's own duration: m:ss, or h:mm:ss from an hour up.
-function formatRowDuration(seconds: number): string {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = String(seconds % 60).padStart(2, '0')
-  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
-}
-
 // A key sequence, joined the way the app joins one everywhere else
 // (Piece Details, library card pills, Setlist Details): a regular-weight ›,
 // lighter than the keys, with a little space each side — for print the
@@ -253,7 +246,7 @@ function tocRows(program: TocProgram, tocPages: number): TocRow[] {
       music: counts,
       role: e.role,
       keys: (e.keys ?? []).map(shortKey),
-      duration: e.seconds ? formatRowDuration(e.seconds) : undefined,
+      duration: e.seconds ? formatDuration(e.seconds) : undefined,
       page: start,
     }
   })

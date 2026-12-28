@@ -46,19 +46,17 @@ import { assumedDurationHint } from '../lib/setlistEstimate'
 import { shownRange } from '../lib/sheetViewerSpreads'
 import { counted } from '../lib/localeFormat'
 import { atLeast } from '../lib/minDuration'
+import { formatDuration, secondsToMMSS } from '../lib/duration'
 
-// Real port of EditSetlistMockup.tsx's own exported EditSetlistModal
-// (Setlists design pass, Phase 10 mockup approved, decision 23's full
-// fold; this is Phase 15's real build) — a single modal with two tabs
-// ("Setlist Details" / "Program Order"), doubling as the New Setlist
-// create state (decision 3a). Exported for reuse across SetlistPage.tsx
-// (both its "Edit setlist"/"E" shortcut and its Program section's own
-// "Edit Program" button open this same instance, landed on a different
-// tab) and SetlistsLibraryPage.tsx (its own "New Setlist"/"Edit Setlist"
-// actions).
+// Real port of EditSetlistMockup.tsx's own exported EditSetlistModal — a single
+// modal with two tabs ("Setlist details" / "Program order"), doubling as the
+// New Setlist create state. Exported for reuse across SetlistPage.tsx (both its
+// "Edit setlist"/"E" shortcut and its Program section's own "Edit Program"
+// button open this same instance, landed on a different tab) and
+// SetlistsLibraryPage.tsx (its own "New Setlist"/"Edit Setlist" actions).
 //
-// Whole-setlist delete does NOT live here (decision 1's own final call,
-// confirmed against PieceContextMenu.tsx/BookContextMenu.tsx/PiecePage.tsx/
+// Whole-setlist delete does NOT live here (as for every other record; see
+// PieceContextMenu.tsx/BookContextMenu.tsx/PiecePage.tsx/
 // BookDetailsPage.tsx) — it's an icon-only button on SetlistPage.tsx's own
 // header, behind the shared confirm dialog, never inside this modal.
 //
@@ -80,12 +78,6 @@ import { atLeast } from '../lib/minDuration'
 // own small Save in its inline role or custom-entry card: on an entry
 // already in the setlist it writes that entry at once; on one added in
 // this window it only updates the copy, which Save Setlist then creates.
-
-function formatDuration(seconds: number): string {
-  const m = Math.floor(seconds / 60)
-  const s = seconds % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-}
 
 function parseDurationInput(value: string): number | undefined {
   const match = value.trim().match(/^(\d+):(\d{2})$/)
@@ -175,8 +167,8 @@ type SetlistModalTab = 'details' | 'program'
 interface EditSetlistModalProps {
   open: boolean
   onClose: () => void
-  // 'create' is decision 3a's "doubles as the New Setlist modal" state —
-  // blank fields, no Program tab content yet.
+  // 'create' is the New Setlist window: blank fields, no Program tab
+  // content yet.
   mode: 'create' | 'edit'
   // Required when mode === 'edit'.
   setlistId?: number
@@ -415,8 +407,8 @@ export function EditSetlistModal({
     setAddRowMode('buttons')
   }
 
-  // Selecting a result always appends a new instance (decision 4 —
-  // duplicates allowed on purpose). The search stays open afterward so
+  // Selecting a result always appends a new instance (duplicates are
+  // allowed on purpose: a reprise, an encore). The search stays open afterward so
   // several pieces can be added in a row — only the query/highlight reset.
   function selectPiece(piece: Piece) {
     const id = nextDraftId.current--
@@ -474,7 +466,7 @@ export function EditSetlistModal({
     setEditingEntryId(entry.id)
     setCustomName(entry.customName ?? '')
     setCustomDuration(
-      entry.customDurationSeconds != null ? formatDuration(entry.customDurationSeconds) : '',
+      entry.customDurationSeconds != null ? secondsToMMSS(entry.customDurationSeconds) : '',
     )
     setCustomDescription(entry.description ?? '')
     setCustomCountsAsMusic(entry.customCountsAsMusic)
