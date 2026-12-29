@@ -2161,9 +2161,13 @@ function SheetViewer({
   // Turn win over User Settings' defaults. `page` is the first page on screen.
   const layoutPages = practice.pages ?? settings?.sheetViewerPages ?? 'auto'
   const layoutTurn = practice.turn ?? settings?.sheetViewerTurn ?? 'spread'
-  // The piece's page shape, from its first drawing (they're drawn at the
-  // size it decides, so it can't wait for the page on screen).
-  const [fitAspect, setFitAspect] = useState(8.5 / 11)
+  // The piece's page shape (Letter's until it's known), from the first page
+  // on screen to be drawn, and kept from then on. Every page is laid out by
+  // it, so it must never follow the later ones: a scan's pages differ a
+  // little in shape, and each one drawn would resize them all, redrawing
+  // them, and so change it again, without end.
+  const [pieceShape, setPieceShape] = useState<number | null>(null)
+  const fitAspect = pieceShape ?? 8.5 / 11
   // Trimmed (unless you show the original pages), every shown page is drawn
   // at the one scale the frames' extent sets — the widest frame's width,
   // the tallest's height — each frame centered in its cell; pages fit and
@@ -6357,7 +6361,8 @@ function SheetViewer({
                 delay={sliding && !shown.includes(p) ? SLIDE_SETTLE_MS : 0}
                 onReady={(drawing) => {
                   setReady((r) => ({ ...r, [url]: drawing }))
-                  setFitAspect(Number(drawing.dataset.aspect) || 8.5 / 11)
+                  if (p === shown[0])
+                    setPieceShape((shape) => shape ?? (Number(drawing.dataset.aspect) || null))
                 }}
                 onError={() => setFailed((f) => ({ ...f, [url]: true }))}
               />

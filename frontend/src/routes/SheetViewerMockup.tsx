@@ -1417,7 +1417,10 @@ export function SheetViewerMockup() {
     sizes: NO_NOTE_SIZES,
   }
   const noteSizes = evenOut.sizes
-  const [pageAspect, setPageAspect] = useState(8.5 / 11)
+  // The piece's page shape, from the first of its pages to load, and kept: a
+  // scan's pages differ a little, and following each would resize them all.
+  const [pieceShape, setPieceShape] = useState<{ piece: number; aspect: number } | null>(null)
+  const pageAspect = pieceShape && pieceShape.piece === activeId ? pieceShape.aspect : 8.5 / 11
   // The page's height in millimeters, for the staff size: a thumbnail is
   // drawn at 100 pixels to the inch.
   const [pageMm, setPageMm] = useState(279.4)
@@ -5076,7 +5079,10 @@ export function SheetViewerMockup() {
           onLoad={(event) => {
             const img = event.currentTarget
             if (img.naturalWidth) {
-              setPageAspect(img.naturalWidth / img.naturalHeight)
+              const aspect = img.naturalWidth / img.naturalHeight
+              setPieceShape((shape) =>
+                shape?.piece === activeId ? shape : { piece: activeId, aspect },
+              )
               setPageMm((img.naturalHeight / 100) * 25.4)
             }
             pageShown(key)
