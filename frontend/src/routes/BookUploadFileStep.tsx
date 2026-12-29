@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { IconArrowLeft, IconCloudUpload, IconAlertTriangle } from '@tabler/icons-react'
+import { useNavigate } from 'react-router-dom'
 import { uploadBook } from '../api/books'
 import { ApiError } from '../api/client'
 import type { Book } from '../api/types'
@@ -38,6 +39,7 @@ export function BookUploadFileStep({ initialFile, onBack, onUploaded }: BookUplo
   const [dragOver, setDragOver] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const pendingSizeRef = useRef(0)
+  const navigate = useNavigate()
 
   const uploadMutation = useMutation({
     mutationFn: (file: File) => {
@@ -45,7 +47,12 @@ export function BookUploadFileStep({ initialFile, onBack, onUploaded }: BookUplo
       pendingSizeRef.current = file.size
       return uploadBook(file, setProgress)
     },
-    onSuccess: ({ book, pageCount }) => onUploaded(book, pageCount, pendingSizeRef.current),
+    onSuccess: ({ book, pageCount, imported }) => {
+      // Already in the library: its page, as a piece uploaded twice opens
+      // its own.
+      if (imported) navigate(`/books/${book.id}`, { state: { backLabel: 'Upload' } })
+      else onUploaded(book, pageCount, pendingSizeRef.current)
+    },
   })
 
   function beginUpload(file: File) {

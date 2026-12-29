@@ -121,6 +121,14 @@ export function deleteBook(id: number): Promise<{ deleted: boolean; id: number }
   return apiDelete(`/api/books/${id}`)
 }
 
+// Cancels an upload that was never finished, removing its book. The server
+// refuses (409) a book that has pieces, so this can't delete one that's in
+// the library, however out of date what the browser remembers is. Anything
+// that drops an upload or a draft uses this, never deleteBook.
+export function cancelBookUpload(id: number): Promise<{ deleted: boolean; id: number }> {
+  return apiDelete(`/api/books/${id}/upload`)
+}
+
 export function getBookPageThumbnailUrl(bookId: number, page: number): string {
   return `/api/books/${bookId}/pages/${page}/thumbnail`
 }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { IconBook2, IconCheck } from '@tabler/icons-react'
-import { deleteBook, getBook } from '../api/books'
+import { cancelBookUpload, getBook } from '../api/books'
+import { searchPieces } from '../api/pieces'
 import { ApiError } from '../api/client'
 import type { Book, Piece as ApiPiece, Tag } from '../api/types'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
@@ -223,9 +224,16 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
   useEffect(() => {
     if (!initialDraft) return
     let cancelled = false
-    getBook(initialDraft.bookId)
-      .then((fetchedBook) => {
+    Promise.all([getBook(initialDraft.bookId), searchPieces({ sourceBookId: initialDraft.bookId })])
+      .then(([fetchedBook, bookPieces]) => {
         if (cancelled) return
+        // Its import was finished somewhere else (another device or tab), so
+        // the draft is left over: nothing to resume.
+        if (bookPieces.length > 0) {
+          clearWizardDraft()
+          setResuming(false)
+          return
+        }
         restoredForBookIdRef.current = initialDraft.bookId
         setBook(fetchedBook)
         setPageCount(initialDraft.pageCount)
@@ -349,19 +357,23 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
   // the 'about'/'split'/'titles'/'confirm' steps below, never 'file': by
   // the time any of those renders, handleUploaded has already run and
   // `book` is a real, server-side row with an uploaded PDF, which is
-  // exactly the state this needs to clean up. DELETE /api/books/{id}
-  // already cascade-deletes the book's file (and, as of the same change
-  // that added this button, its cached page thumbnails too — see
-  // purgeBookPageThumbnails in internal/handlers/helpers.go); no pieces
-  // exist yet at this stage of the wizard for it to also delete.
+  // exactly the state this needs to clean up: its file and cached page
+  // thumbnails go with it. Never deleteBook, which takes a book's pieces
+  // too: a book that turns out to be finished (imported meanwhile in another
+  // tab, say) is refused by the server, and opened instead.
+  const navigate = useNavigate()
   const cancelUploadMutation = useMutation({
-    mutationFn: () => deleteBook(book!.id),
+    mutationFn: () => cancelBookUpload(book!.id),
     onSuccess: () => {
       clearWizardDraft()
       onExit()
     },
     onError: (error) => {
       showAlert(error instanceof ApiError ? error.message : 'Could not cancel this upload.')
+      if (error instanceof ApiError && error.status === 409) {
+        clearWizardDraft()
+        navigate(`/books/${book!.id}`, { state: { backLabel: 'Upload' } })
+      }
     },
   })
 

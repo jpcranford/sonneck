@@ -10,7 +10,7 @@ import {
   IconFileTypePdf,
   IconX,
 } from '@tabler/icons-react'
-import { deleteBook, getBook } from '../api/books'
+import { cancelBookUpload, getBook } from '../api/books'
 import { ApiError } from '../api/client'
 import { hasPermission, useAuth } from '../lib/AuthContext'
 import { setPendingUpload } from '../lib/pendingUpload'
@@ -247,15 +247,16 @@ export function DropToUpload() {
     handOff('book')
   }
 
-  // Same as the wizard's own Cancel: the draft's uploaded book (it has no
-  // pieces yet) is deleted along with the draft, then the dropped book
-  // carries on. A book that's already gone just clears the stale draft.
+  // Same as the wizard's own Cancel: the draft's unfinished book is deleted
+  // along with the draft, then the dropped book carries on. One already gone
+  // (404), or finished on another device and so in the library (409: kept),
+  // just clears the stale draft.
   async function deleteDraft() {
     if (!draft) return
     try {
-      await deleteBook(draft.bookId)
+      await cancelBookUpload(draft.bookId)
     } catch (error) {
-      if (!(error instanceof ApiError && error.status === 404)) throw error
+      if (!(error instanceof ApiError && [404, 409].includes(error.status))) throw error
     }
   }
   const deleteDraftMutation = useMutation({

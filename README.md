@@ -170,8 +170,11 @@ This backs up the **database only**. The `library/` folder (original book PDFs a
 
 **Restore:**
 1. Stop the server.
-2. Replace `$DATA_DIR/db/sonneck.sqlite` with the desired backup file (e.g. `cp $DATA_DIR/backups/sonneck-2026-08-01.sqlite $DATA_DIR/db/sonneck.sqlite`).
-3. Start the server again.
+2. Move everything in `$DATA_DIR/db/` somewhere safe: `sonneck.sqlite`, and `sonneck.sqlite-wal` and `sonneck.sqlite-shm` if they're there. The `-wal` file holds your most recent changes, so keep the three together, and never leave an old one beside a restored database: it would be read as part of it.
+3. Copy the backup you want into its place (e.g. `cp $DATA_DIR/backups/sonneck-2026-08-01.sqlite $DATA_DIR/db/sonneck.sqlite`). On Docker, make sure it belongs to the same user as the rest of the folder.
+4. Start the server again.
+
+This takes your whole library back to when the backup was made, so anything you've done since is only in the files you set aside.
 
 **Logs:** Every log line (the same structured JSON that goes to stdout/`docker logs`) is also written to `$DATA_DIR/logs/sonneck-YYYY-MM-DD.log`, one file per day. Old log files are pruned on the same schedule and to the same `BACKUP_RETENTION_DAYS` window as backups.
 

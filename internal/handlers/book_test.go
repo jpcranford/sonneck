@@ -41,6 +41,99 @@ func TestUploadBook_DedupesOnHashMatch(t *testing.T) {
 	}
 }
 
+// importTwoPieces finishes the import of a 4-page book.
+func importTwoPieces(t *testing.T, h http.Handler, bookID int64) []pieceResponse {
+	t.Helper()
+	var result struct {
+		Pieces []pieceResponse `json:"pieces"`
+	}
+	decodeData(t, doJSON(t, h, http.MethodPost, apiBooksURL(bookID)+"/confirm-import", map[string]any{
+		"ranges": []map[string]any{{"start": 1, "end": 2}, {"start": 3, "end": 4}},
+		"pieces": []map[string]any{
+			{"title": "First", "composers": []string{"Someone"}},
+			{"title": "Second", "composers": []string{"Someone"}},
+		},
+	}), &result)
+	return result.Pieces
+}
+
+// Uploading a book again says whether it's finished, so the app opens it
+// instead of starting the wizard over it; one never imported carries on.
+func TestUploadBook_SaysWhetherItIsImported(t *testing.T) {
+	h := newTestServer(t)
+	bookID, _ := uploadBook(t, h, "book.pdf", 4)
+	path := t.TempDir() + "/again.pdf"
+	writeFixturePDF(t, path, 4)
+	content := readAll(t, path)
+	again := func() bool {
+		var result struct {
+			Imported *bool `json:"imported"`
+		}
+		decodeData(t, recordRequest(h, multipartUpload(t, "/api/books", "again.pdf", content)), &result)
+		if result.Imported == nil {
+			t.Fatal("the response doesn't say whether the book is imported")
+		}
+		return *result.Imported
+	}
+	if again() {
+		t.Error("a book with no pieces yet: imported = true, want false")
+	}
+	importTwoPieces(t, h, bookID)
+	if !again() {
+		t.Error("a book with pieces: imported = false, want true")
+	}
+}
+
+// Cancelling an upload must never delete a book that's in the library, whatever
+// the browser believes: this once took a finished book, its pieces and files.
+func TestCancelBookUpload_NeverDeletesAnImportedBook(t *testing.T) {
+	h, dataDir, _ := newTestServerWithDataDir(t)
+	bookID, _ := uploadBook(t, h, "book.pdf", 4)
+	pieces := importTwoPieces(t, h, bookID)
+	files := func() (names []string) {
+		for _, dir := range []string{"books", "pieces"} {
+			entries, err := os.ReadDir(filepath.Join(dataDir, "library", dir))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, e := range entries {
+				names = append(names, dir+"/"+e.Name())
+			}
+		}
+		return names
+	}
+	before := files()
+
+	if rec := doJSON(t, h, http.MethodDelete, apiBooksURL(bookID)+"/upload", nil); rec.Code != http.StatusConflict {
+		t.Fatalf("cancel on an imported book: status %d, want 409; body %s", rec.Code, rec.Body.String())
+	}
+	if rec := doJSON(t, h, http.MethodGet, apiBooksURL(bookID), nil); rec.Code != http.StatusOK {
+		t.Errorf("the book: status %d, want 200", rec.Code)
+	}
+	for _, p := range pieces {
+		if rec := doJSON(t, h, http.MethodGet, apiPiecesURL(p.ID), nil); rec.Code != http.StatusOK {
+			t.Errorf("piece %d: status %d, want 200", p.ID, rec.Code)
+		}
+	}
+	if after := files(); len(before) == 0 || strings.Join(before, " ") != strings.Join(after, " ") {
+		t.Errorf("library files changed: %v, then %v", before, after)
+	}
+}
+
+func TestCancelBookUpload_RemovesAnUnfinishedOne(t *testing.T) {
+	h, dataDir, _ := newTestServerWithDataDir(t)
+	bookID, _ := uploadBook(t, h, "book.pdf", 4)
+	if rec := doJSON(t, h, http.MethodDelete, apiBooksURL(bookID)+"/upload", nil); rec.Code != http.StatusOK {
+		t.Fatalf("cancel: status %d, body %s", rec.Code, rec.Body.String())
+	}
+	if rec := doJSON(t, h, http.MethodGet, apiBooksURL(bookID), nil); rec.Code != http.StatusNotFound {
+		t.Errorf("the book after cancelling: status %d, want 404", rec.Code)
+	}
+	if entries, _ := os.ReadDir(filepath.Join(dataDir, "library", "books")); len(entries) != 0 {
+		t.Errorf("%d files left in library/books, want none", len(entries))
+	}
+}
+
 // TestUpdateBook_ResyncsSearchForInheritingPieces locks in, via the actual
 // HTTP layer, what an earlier manual smoke test verified by hand: editing
 // a book's composer must update search results for every piece that

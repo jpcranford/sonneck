@@ -13,7 +13,7 @@ Everything Sonneck does, in more detail than the [README](../README.md#features)
 ### Uploading
 - Upload a single piece, or a whole book as one PDF. You can drop a file onto any page of the app.
 - **The book splitter** shows every page of a book. Tap the page each piece starts on, skip the ones you don't need, and name the pieces. Two pieces can share a page. If you stop halfway, your progress is waiting when you come back.
-- Upload a file you already have and Sonneck opens the existing piece instead of making a copy.
+- Upload a file you already have and Sonneck opens the existing piece or book instead of making a copy.
 - Found a better scan? **Replace file** swaps the PDF and keeps the piece's details, notes, and markings.
 
 ### Metadata

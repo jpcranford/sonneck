@@ -89,8 +89,18 @@ func (s *Server) handleUploadBook(w http.ResponseWriter, r *http.Request) {
 			s.writeError(w, err)
 			return
 		}
-		s.drawBookPagesAhead(existing.ID, pageCount)
-		api.WriteData(w, http.StatusOK, map[string]any{"book": resp, "pageCount": pageCount})
+		pieces, err := repo.CountPiecesForBook(r.Context(), s.DB, existing.ID)
+		if err != nil {
+			s.writeError(w, err)
+			return
+		}
+		// A book with pieces is finished and in the library: the app opens
+		// it. One without is an upload that was never imported, which the
+		// wizard picks up again, so it needs its pages drawn.
+		if pieces == 0 {
+			s.drawBookPagesAhead(existing.ID, pageCount)
+		}
+		api.WriteData(w, http.StatusOK, map[string]any{"book": resp, "pageCount": pageCount, "imported": pieces > 0})
 		return
 	}
 
@@ -129,7 +139,7 @@ func (s *Server) handleUploadBook(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.drawBookPagesAhead(resp.ID, pageCount)
-	api.WriteData(w, http.StatusCreated, map[string]any{"book": resp, "pageCount": pageCount})
+	api.WriteData(w, http.StatusCreated, map[string]any{"book": resp, "pageCount": pageCount, "imported": false})
 }
 
 // handleCreateBookManual is the Books library view's "New Book" button —
@@ -601,6 +611,23 @@ func (s *Server) handleUpdateBook(w http.ResponseWriter, r *http.Request) {
 // piece in the same batch would make an already-deleted piece's file look
 // "still referenced" and wrongly survive the cleanup.
 func (s *Server) handleDeleteBook(w http.ResponseWriter, r *http.Request) {
+	s.deleteBook(w, r, false)
+}
+
+// handleCancelBookUpload deletes a book whose import was never finished: the
+// upload wizard's Cancel, and Drop to Upload's "Delete draft". It refuses a
+// book that has pieces. The browser decides which book to cancel from what it
+// remembers (its own upload, or a draft kept in localStorage), and that can be
+// a finished book: one uploaded a second time, or a draft whose import was
+// completed on another device. Deleting it would take every piece with it.
+func (s *Server) handleCancelBookUpload(w http.ResponseWriter, r *http.Request) {
+	s.deleteBook(w, r, true)
+}
+
+// errBookImported refuses to cancel the upload of a book that has pieces.
+var errBookImported = errors.New("book already imported")
+
+func (s *Server) deleteBook(w http.ResponseWriter, r *http.Request, unfinishedOnly bool) {
 	if _, ok := s.requirePermission(w, r, models.PermissionDelete); !ok {
 		return
 	}
@@ -624,6 +651,9 @@ func (s *Server) handleDeleteBook(w http.ResponseWriter, r *http.Request) {
 		pieceIDs, err := repo.PieceIDsForBook(r.Context(), tx, id)
 		if err != nil {
 			return err
+		}
+		if unfinishedOnly && len(pieceIDs) > 0 {
+			return errBookImported
 		}
 
 		pieces := make([]*models.Piece, 0, len(pieceIDs))
@@ -658,6 +688,10 @@ func (s *Server) handleDeleteBook(w http.ResponseWriter, r *http.Request) {
 
 		return repo.DeleteBook(r.Context(), tx, id)
 	})
+	if errors.Is(err, errBookImported) {
+		api.WriteError(w, http.StatusConflict, api.CodeConflict, "This book is already in your library, so nothing was deleted.")
+		return
+	}
 	if err != nil {
 		s.writeError(w, err)
 		return
@@ -697,8 +731,12 @@ func (s *Server) handleDeleteBook(w http.ResponseWriter, r *http.Request) {
 	if book.FileHash != nil {
 		fileHash = *book.FileHash
 	}
+	reason := "direct delete (cascade)"
+	if unfinishedOnly {
+		reason = "upload cancelled"
+	}
 	s.Logger.Info("book deleted", "bookId", book.ID, "fileHash", fileHash, "bookTitle", book.BookTitle,
-		"pieceCount", len(deletedPieces), "reason", "direct delete (cascade)")
+		"pieceCount", len(deletedPieces), "reason", reason)
 
 	api.WriteData(w, http.StatusOK, map[string]any{"deleted": true, "id": id})
 }

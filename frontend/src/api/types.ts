@@ -387,6 +387,9 @@ export interface BookWriteRequest {
 export interface UploadBookResult {
   book: Book
   pageCount: number
+  /** The file was uploaded before and its book is finished (it has pieces):
+   * open it, never start the wizard over it. */
+  imported: boolean
 }
 
 export interface ConfirmImportRequest {
@@ -402,8 +405,8 @@ export interface ConfirmImportResult {
 /** GET /api/setlists' own per-row shape (internal/api/setlist.go's
  * SetlistSummaryResponse) — every total is computed server-side at read
  * time, never stored (design doc §13). effectiveArchived is the one to
- * actually branch UI on (decision 3's asymmetric-resolution rule, same
- * posture as the Public Domain Badge's own copyrightStatus.effective) —
+ * actually branch UI on (worked out on every read, never written back, like
+ * the Public Domain Badge's own copyrightStatus.effective) —
  * archived is the raw explicit flag alone. */
 export interface Setlist {
   id: number
@@ -456,7 +459,7 @@ export interface SetlistPieceSummary {
 /** One row of a Setlist's own ordered "entries" (SetlistEntryResponse) —
  * either a real piece reference (kind: 'piece', piece set) or a freeform
  * custom row (kind: 'custom', customName set). displayNumber is computed
- * fresh on every read (decision 8) — null for a non-counting entry (the
+ * fresh on every read — null for a non-counting entry (the
  * common custom-entry case), never a stored/editable field. */
 export interface SetlistEntry {
   id: number
@@ -509,7 +512,7 @@ export interface SetlistEntryInput {
  * Piece Details) and the Add to Setlist picker's own checked-state/remove
  * flow both need — entryId is what DELETE /api/setlists/{id}/entries/{entryId}
  * needs to address a removal, since a piece can legitimately repeat within
- * one setlist (decision 4) and there's no other way to name "this piece's
+ * one setlist and there's no other way to name "this piece's
  * row in this setlist." */
 export interface PieceSetlistMembership {
   pieceId: number
