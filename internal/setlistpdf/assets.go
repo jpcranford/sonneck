@@ -48,16 +48,18 @@ var fontCabinBoldItalic []byte
 // release (steinbergmedia/bravura's BravuraText.otf, v1.482, matching the
 // web font's own embedded version string exactly — confirmed live via
 // GitHub's release API) rather than converting the already-woff2-packaged
-// derivative, using the identical 26-codepoint unicode-range the web
-// @font-face already documents (index.css). fpdf's TTF parser requires
+// derivative, using the unicode-range the web @font-face already documents
+// (index.css). fpdf's TTF parser requires
 // real TrueType glyph outlines (a `glyf`/`loca` table pair) — Bravura
 // ships CFF/PostScript outlines only (confirmed: no .ttf exists in any
 // recent upstream release), so the subset was converted CFF->TrueType via
 // fonttools' cu2qu-based otf2ttf after subsetting, not before — subsetting
 // first keeps the conversion's cubic-to-quadratic curve-fitting work
-// scoped to only the 26 glyphs this app actually uses. Then padded to
+// scoped to only the glyphs this app actually uses. Then padded to
 // 0.08em of side bearing per glyph by frontend/scripts/pad-bravura-subset.py,
-// the same as the web subset (CONTRIBUTING.md > Music symbol shortcodes).
+// the same as the web subset; the notes and rests are added to both by
+// frontend/scripts/add-note-glyphs.py (CONTRIBUTING.md > Music symbol
+// shortcodes).
 //
 //go:embed assets/fonts/BravuraText-subset.ttf
 var fontBravuraText []byte

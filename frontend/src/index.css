@@ -411,13 +411,13 @@
    piece notes (see frontend/src/lib/musicEmoji.ts for the shortcode list,
    frontend/src/components/MarkdownText.tsx for where font-music actually
    gets applied). Self-hosted, but *not* the full ~3MB release file —
-   subsetted with fonttools (pyftsubset) down to exactly the 26 codepoints
+   subsetted with fonttools (pyftsubset) down to exactly the codepoints
    this app supports plus the `liga`/`ccmp` GSUB features that touch only
    those codepoints (Bravura Text's own built-in dynamics ligatures, e.g.
    two "p" glyphs in a row shaping into "pp" — harmless bonus behavior
    given how these are actually inserted here, see below, but worth
    keeping since the font ships it "for free" once liga/ccmp are
-   retained). Result is 8KB, not ~3MB. unicode-range is what keeps this
+   retained). Result is 9KB, not ~3MB. unicode-range is what keeps this
    font scoped to only these codepoints — everywhere else in a
    MarkdownText block, text still renders in the normal font-music
    fallback (Cabin) rather than hitting Bravura Text's own .notdef/tofu
@@ -437,7 +437,12 @@
    dynamics overhang to the left), which crowds a symbol set inline with
    text ("E♭"); this subset has been padded to 0.08em of clear space on
    each side by frontend/scripts/pad-bravura-subset.py — rerun it after
-   any re-subset (CONTRIBUTING.md > Music symbol shortcodes). */
+   any re-subset (CONTRIBUTING.md > Music symbol shortcodes).
+   The notes and rests (U+E4E5-E4F5, U+ECA2-ECA9, U+F8D0-F8D4) are drawn in
+   by frontend/scripts/add-note-glyphs.py at 1.5 times upstream's size: at its
+   own, a half note's stem all but disappears in 14px text. U+F8D0-F8D4 are
+   this font's own (dotted notes, beamed pairs). U+2669-266C are left out on
+   purpose: a pasted note keeps the look it has always had, on a score too. */
 @font-face {
   font-family: 'Bravura Text';
   font-style: normal;
@@ -446,7 +451,8 @@
   src: url('./assets/fonts/bravura-text-subset.woff2') format('woff2');
   unicode-range:
     U+266D-266F, U+E045-E048, U+E050, U+E05C, U+E062, U+E520-E522, U+E52B-E52D, U+E52F, U+EC62,
-    U+ED60-ED64, U+1D11E, U+1D121, U+1D122;
+    U+ED60-ED64, U+1D11E, U+1D121, U+1D122, U+E4E5-E4E7, U+E4F4-E4F5, U+ECA2-ECA3, U+ECA5, U+ECA7,
+    U+ECA9, U+F8D0-F8D4;
 }
 
 /* Design tokens. Tailwind v4's CSS-first config: these become usable as

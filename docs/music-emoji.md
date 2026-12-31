@@ -27,6 +27,21 @@ A code is only recognized if it's one of the ones listed here — anything else 
 | <img src="music-emoji-images/treble.png" alt="treble" height="36"> | `:treble:` | Treble clef | U+E050 |
 | <img src="music-emoji-images/alto.png" alt="alto" height="36"> | `:alto:` | Alto clef | U+E05C |
 | <img src="music-emoji-images/bass.png" alt="bass" height="36"> | `:bass:` | Bass clef | U+E062 |
+| <img src="music-emoji-images/whole.png" alt="whole" height="36"> | `:whole:` `:semibreve:` `:w:` | Whole note (semibreve) | U+ECA2 |
+| <img src="music-emoji-images/half.png" alt="half" height="36"> | `:half:` `:minim:` `:h:` | Half note (minim) | U+ECA3 |
+| <img src="music-emoji-images/quarter.png" alt="quarter" height="36"> | `:quarter:` `:crotchet:` `:q:` | Quarter note (crotchet) | U+ECA5 |
+| <img src="music-emoji-images/eighth.png" alt="eighth" height="36"> | `:eighth:` `:quaver:` `:e:` | Eighth note (quaver) | U+ECA7 |
+| <img src="music-emoji-images/sixteenth.png" alt="sixteenth" height="36"> | `:sixteenth:` `:semiquaver:` `:x:` | Sixteenth note (semiquaver) | U+ECA9 |
+| <img src="music-emoji-images/dottedhalf.png" alt="dottedhalf" height="36"> | `:dottedhalf:` `:dottedminim:` `:h.:` | Dotted half note (dotted minim) | U+F8D0 |
+| <img src="music-emoji-images/dottedquarter.png" alt="dottedquarter" height="36"> | `:dottedquarter:` `:dottedcrotchet:` `:q.:` | Dotted quarter note (dotted crotchet) | U+F8D1 |
+| <img src="music-emoji-images/dottedeighth.png" alt="dottedeighth" height="36"> | `:dottedeighth:` `:dottedquaver:` `:e.:` | Dotted eighth note (dotted quaver) | U+F8D2 |
+| <img src="music-emoji-images/wholerest.png" alt="wholerest" height="36"> | `:wholerest:` `:semibreverest:` `:wr:` | Whole rest (semibreve rest) | U+E4F4 |
+| <img src="music-emoji-images/halfrest.png" alt="halfrest" height="36"> | `:halfrest:` `:minimrest:` `:hr:` | Half rest (minim rest) | U+E4F5 |
+| <img src="music-emoji-images/quarterrest.png" alt="quarterrest" height="36"> | `:quarterrest:` `:crotchetrest:` `:qr:` | Quarter rest (crotchet rest) | U+E4E5 |
+| <img src="music-emoji-images/eighthrest.png" alt="eighthrest" height="36"> | `:eighthrest:` `:quaverrest:` `:er:` | Eighth rest (quaver rest) | U+E4E6 |
+| <img src="music-emoji-images/sixteenthrest.png" alt="sixteenthrest" height="36"> | `:sixteenthrest:` `:semiquaverrest:` `:xr:` | Sixteenth rest (semiquaver rest) | U+E4E7 |
+| <img src="music-emoji-images/eighths.png" alt="eighths" height="36"> | `:eighths:` `:quavers:` `:ee:` | Two beamed eighth notes (quavers) | U+F8D3 |
+| <img src="music-emoji-images/sixteenths.png" alt="sixteenths" height="36"> | `:sixteenths:` `:semiquavers:` `:xx:` | Two beamed sixteenth notes (semiquavers) | U+F8D4 |
 | <img src="music-emoji-images/glasses.png" alt="glasses" height="36"> | `:glasses:` `:look:` | Glasses (the most important symbol of all) | U+EC62 |
 
 ### Technical notes

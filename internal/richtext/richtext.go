@@ -16,8 +16,7 @@ import (
 // map exactly (codepoint-for-codepoint, ported by hand since there's no
 // shared source of truth between the Go and TS sides) — the same
 // :shortcode: -> Bravura Text glyph substitution MarkdownText makes on
-// the web. Keep this in sync with that file if
-// the shortcode list ever changes.
+// the web. TestShortcodesMatchFrontend fails if the two differ.
 var Shortcodes = map[string]rune{
 	"piano": 0xE520, "p": 0xE520,
 	"mezzo": 0xE521, "m": 0xE521,
@@ -39,6 +38,21 @@ var Shortcodes = map[string]rune{
 	"alto":    0xE05C,
 	"bass":    0xE062,
 	"glasses": 0xEC62, "look": 0xEC62,
+	"whole": 0xECA2, "semibreve": 0xECA2, "w": 0xECA2,
+	"half": 0xECA3, "minim": 0xECA3, "h": 0xECA3,
+	"quarter": 0xECA5, "crotchet": 0xECA5, "q": 0xECA5,
+	"eighth": 0xECA7, "quaver": 0xECA7, "e": 0xECA7,
+	"sixteenth": 0xECA9, "semiquaver": 0xECA9, "x": 0xECA9,
+	"dottedhalf": 0xF8D0, "dottedminim": 0xF8D0, "h.": 0xF8D0,
+	"dottedquarter": 0xF8D1, "dottedcrotchet": 0xF8D1, "q.": 0xF8D1,
+	"dottedeighth": 0xF8D2, "dottedquaver": 0xF8D2, "e.": 0xF8D2,
+	"wholerest": 0xE4F4, "semibreverest": 0xE4F4, "wr": 0xE4F4,
+	"halfrest": 0xE4F5, "minimrest": 0xE4F5, "hr": 0xE4F5,
+	"quarterrest": 0xE4E5, "crotchetrest": 0xE4E5, "qr": 0xE4E5,
+	"eighthrest": 0xE4E6, "quaverrest": 0xE4E6, "er": 0xE4E6,
+	"sixteenthrest": 0xE4E7, "semiquaverrest": 0xE4E7, "xr": 0xE4E7,
+	"eighths": 0xF8D3, "quavers": 0xF8D3, "ee": 0xF8D3,
+	"sixteenths": 0xF8D4, "semiquavers": 0xF8D4, "xx": 0xF8D4,
 }
 
 // emphasis matches a **bold** or *italic*/_italic_ span. Resolved as

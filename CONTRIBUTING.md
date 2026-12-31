@@ -290,7 +290,7 @@ Beyond the split-logic requirement above, comprehensive frontend test coverage i
 Piece/book descriptions and a piece's own notes support a small set of `:shortcode:` music symbols (`:forte:`, `:flat:`, `:segno:`, …), documented for end users in [`docs/music-emoji.md`](docs/music-emoji.md). If you're changing that feature:
 
 - The single source of truth for the shortcode → character mapping is `MUSIC_SHORTCODES` in `frontend/src/lib/musicEmoji.ts`. `docs/music-emoji.md`'s table is a hand-maintained mirror of it for humans — if the map changes, update that table to match; nothing regenerates the table text itself.
-- The PDFs Sonneck draws (Setlist PDF, annotated downloads) carry a Go copy of the same map, `Shortcodes` in `internal/richtext/richtext.go`, kept in step by hand.
+- The PDFs Sonneck draws (Setlist PDF, annotated downloads) carry a Go copy of the same map, `Shortcodes` in `internal/richtext/richtext.go`. Change both: `TestShortcodesMatchFrontend` fails if they differ.
 - The table's preview images (`docs/music-emoji-images/*.png`) *are* generated — regenerate them any time the shortcode list or the font subset changes, rather than hand-editing:
   ```sh
   cd frontend
@@ -304,6 +304,12 @@ Piece/book descriptions and a piece's own notes support a small set of `:shortco
   python3 -m venv .venv && .venv/bin/pip install fonttools brotli
   .venv/bin/python frontend/scripts/pad-bravura-subset.py frontend/src/assets/fonts/bravura-text-subset.woff2 internal/setlistpdf/assets/fonts/BravuraText-subset.ttf
   ```
+- The **notes and rests** aren't subset from upstream: `frontend/scripts/add-note-glyphs.py` draws them into both files from the full `BravuraText.otf`, at 1.5 times its size so they read in body text, and joins the dotted ones into a single symbol. Run it after re-subsetting and padding, or after changing its list (it's safe to run again), then regenerate the preview images:
+  ```sh
+  .venv/bin/python frontend/scripts/add-note-glyphs.py <BravuraText.otf> frontend/src/assets/fonts/bravura-text-subset.woff2 internal/setlistpdf/assets/fonts/BravuraText-subset.ttf
+  ```
+  - A new one also needs its codepoint in the `@font-face`'s `unicode-range` (`frontend/src/index.css`), or the web app shows a blank box.
+  - Leave the standard ♩ ♪ ♫ ♬ (U+2669–U+266C) out of that range: someone may have pasted one into a mark on a score, and saved marks must never change their look. The beamed pairs use codepoints of our own instead.
 - A few symbols also have a second, non-inserted Unicode codepoint that the `Bravura Text` `@font-face` (`frontend/src/index.css`) is *also* the preferred font for, so pasting or typing the character directly (not via a shortcode) still renders correctly: `flat`/`natural`/`sharp` each additionally cover their SMuFL "alternate code" form (U+ED60–U+ED62), and `treble`/`alto`/`bass` each additionally cover the standard Unicode musical-symbol codepoint (U+1D11E, U+1D121, U+1D122). See that `@font-face`'s `unicode-range` for the exact list.
 
 ## Annotated PDF downloads

@@ -46,4 +46,18 @@ describe('remarkMusicEmoji', () => {
     expect(render(':##:')).toBe(MUSIC_SHORTCODES.doublesharp)
     expect(render(':#:')).toBe(MUSIC_SHORTCODES.sharp)
   })
+
+  it('draws the same note for its American, British and short names', () => {
+    expect(render(':crotchet: :q:')).toBe(render(':quarter: :quarter:'))
+    expect(render(':dottedminim: :h.:')).toBe(render(':dottedhalf: :dottedhalf:'))
+    expect(render(':semiquaverrest: :xr:')).toBe(render(':sixteenthrest: :sixteenthrest:'))
+  })
+
+  it('leaves a time alone', () => {
+    expect(render('The solo is at 1:16:05')).toBe('The solo is at 1:16:05')
+  })
+
+  it('leaves a pasted note as it is', () => {
+    expect(render('Swing the \u266B')).toBe('Swing the \u266B')
+  })
 })

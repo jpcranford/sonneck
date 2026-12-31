@@ -20,7 +20,7 @@ Everything Sonneck does, in more detail than the [README](../README.md#features)
 - Record keys (more than one, for a piece that modulates), instruments, sheet type, opus number, publisher, year, duration, a description, and your own tags.
 - **IMSLP autofill.** Give a piece or book its IMSLP number, and Sonneck looks up the composer, opus number, year, and publisher. It only fills in blank fields, so it never overwrites what you've typed.
 - **Citations.** Each piece has a ready-made citation to copy in one click. It only includes the fields you've filled in.
-- Descriptions and practice notes support [Markdown](https://www.tomarkdown.org/guides/markdown-tutorial-for-beginners), plus shortcodes for music symbols, like `:mf:` for mezzo-forte. The [music symbol list](music-emoji.md) has them all.
+- Descriptions and practice notes support [Markdown](https://www.tomarkdown.org/guides/markdown-tutorial-for-beginners), plus shortcodes for music symbols, like `:mf:` for mezzo-forte or `:quarter:` (or `:crotchet:`) for a quarter note. The [music symbol list](music-emoji.md) has them all.
 
 ### Books and their pieces
 - Set a book's composer, publisher, and year once, and every piece inside inherits them. You only fill in the pieces that are different.
