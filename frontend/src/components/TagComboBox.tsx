@@ -132,9 +132,11 @@ export function TagComboBox({
         ? filterOption(o, query)
         : normalizeForSearch(o.name).includes(normalizeForSearch(query)),
     )
-  const exactMatch = options.some(
-    (o) => normalizeForSearch(o.name) === normalizeForSearch(query.trim()),
-  )
+  const typedName = (t: Tag) => normalizeForSearch(t.name) === normalizeForSearch(query)
+  // Typed again: one that's new isn't among the options, so without this it
+  // was offered as new a second time, and the field held it twice.
+  const alreadyAdded = !allowDuplicates && query.trim() !== '' && selected.some(typedName)
+  const exactMatch = alreadyAdded || options.some(typedName)
   // Same slice(0, 6) the dropdown itself renders — keyboard nav has to walk
   // exactly the rows actually on screen, not the full unfiltered match set.
   const visibleOptions = filtered.slice(0, 6)
@@ -187,7 +189,13 @@ export function TagComboBox({
       setOpen(true)
       return
     }
-    if (!open || menuItemCount === 0) return
+    if (!open) return
+    if (menuItemCount === 0) {
+      // "Already added": nothing to pick, and Enter mustn't submit the form
+      // around the field instead.
+      if (event.key === 'Enter' && !event.shiftKey && alreadyAdded) event.preventDefault()
+      return
+    }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       setHighlightedIndex((i) => (i + 1) % menuItemCount)
@@ -411,6 +419,9 @@ export function TagComboBox({
                 >
                   {newOptionLabel ?? 'New tag'}: “{query.trim()}”
                 </button>
+              )}
+              {menuItemCount === 0 && alreadyAdded && (
+                <p className="px-3 py-2 text-sm text-ink-muted italic">Already added</p>
               )}
             </div>,
             document.body,

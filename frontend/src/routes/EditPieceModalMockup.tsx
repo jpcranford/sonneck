@@ -519,7 +519,9 @@ function TagComboBox({
             .replace(/\s+/g, '')
             .includes(query.toLowerCase().replace(/\s+/g, '')),
     )
-  const exactMatch = options.some((o) => o.name.toLowerCase() === query.trim().toLowerCase())
+  const typedName = (t: TagOption) => t.name.toLowerCase() === query.trim().toLowerCase()
+  const alreadyAdded = !allowDuplicates && query.trim() !== '' && selected.some(typedName)
+  const exactMatch = alreadyAdded || options.some(typedName)
   // Same slice(0, 6) the dropdown itself renders — keyboard nav has to walk
   // exactly the rows actually on screen, not the full unfiltered match set.
   const visibleOptions = filtered.slice(0, 6)
@@ -557,7 +559,11 @@ function TagComboBox({
       setOpen(true)
       return
     }
-    if (!open || menuItemCount === 0) return
+    if (!open) return
+    if (menuItemCount === 0) {
+      if (event.key === 'Enter' && !event.shiftKey && alreadyAdded) event.preventDefault()
+      return
+    }
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       setHighlightedIndex((i) => (i + 1) % menuItemCount)
@@ -741,6 +747,9 @@ function TagComboBox({
               >
                 New tag: “{query.trim()}”
               </button>
+            )}
+            {menuItemCount === 0 && alreadyAdded && (
+              <p className="px-3 py-2 text-sm text-ink-muted italic">Already added</p>
             )}
           </div>
         )}

@@ -2,6 +2,7 @@ package repo_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/jpcranford/sonneck/internal/models"
@@ -312,5 +313,68 @@ func TestCountPersonCredits(t *testing.T) {
 	want := repo.PersonCredits{Pieces: 3, Composed: 2, Arranged: 2, Books: 1}
 	if got != want {
 		t.Errorf("CountPersonCredits = %+v, want %+v", got, want)
+	}
+}
+
+// A piece or book holds each person, instrument and tag once. A list that
+// names one twice (the same new name typed twice into a field) used to break
+// the tables' primary keys, which came back as "internal error".
+func TestRepeatedPeopleAndTags_SavedOnce(t *testing.T) {
+	ctx := context.Background()
+	dbConn := newTestDB(t)
+	id := func(got int64, err error) int64 {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+
+	piece := id(repo.CreatePiece(ctx, dbConn, &models.Piece{Title: "Twice", FilePath: "/data/library/pieces/twice.pdf", FileHash: "twice"}))
+	book := id(repo.CreateBook(ctx, dbConn, &models.Book{BookTitle: "Twice"}))
+	zed := id(repo.FindOrCreatePerson(ctx, dbConn, "Zed"))
+	amy := id(repo.FindOrCreatePerson(ctx, dbConn, "Amy"))
+	organ := id(repo.FindOrCreateInstrument(ctx, dbConn, "Organ"))
+	tag := id(repo.FindOrCreateUserTag(ctx, dbConn, 1, "Christmas"))
+
+	for _, tc := range []struct {
+		name, query string
+		owner       int64
+		set         func() error
+		want        []int64
+	}{
+		{"piece composers", `SELECT person_id FROM piece_composers WHERE piece_id = ? ORDER BY position`, piece,
+			func() error { return repo.SetPieceComposers(ctx, dbConn, piece, []int64{zed, amy, zed}) }, []int64{zed, amy}},
+		{"book arrangers", `SELECT person_id FROM book_arrangers WHERE book_id = ? ORDER BY position`, book,
+			func() error { return repo.SetBookArrangers(ctx, dbConn, book, []int64{zed, zed, amy}) }, []int64{zed, amy}},
+		{"piece instruments", `SELECT instrument_id FROM piece_instruments WHERE piece_id = ?`, piece,
+			func() error { return repo.SetPieceInstruments(ctx, dbConn, piece, []int64{organ, organ}) }, []int64{organ}},
+		{"book instruments", `SELECT instrument_id FROM book_instruments WHERE book_id = ?`, book,
+			func() error { return repo.SetBookInstruments(ctx, dbConn, book, []int64{organ, organ}) }, []int64{organ}},
+		{"piece tags", `SELECT tag_id FROM piece_user_tags WHERE piece_id = ?`, piece,
+			func() error { return repo.SetPieceUserTags(ctx, dbConn, piece, 1, []int64{tag, tag}) }, []int64{tag}},
+		{"book tags", `SELECT tag_id FROM book_user_tags WHERE book_id = ?`, book,
+			func() error { return repo.SetBookUserTags(ctx, dbConn, book, 1, []int64{tag, tag}) }, []int64{tag}},
+	} {
+		if err := tc.set(); err != nil {
+			t.Errorf("%s: %v", tc.name, err)
+			continue
+		}
+		rows, err := dbConn.QueryContext(ctx, tc.query, tc.owner)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []int64
+		for rows.Next() {
+			var v int64
+			if err := rows.Scan(&v); err != nil {
+				t.Fatal(err)
+			}
+			got = append(got, v)
+		}
+		rows.Close()
+		if !slices.Equal(got, tc.want) {
+			t.Errorf("%s = %v, want %v", tc.name, got, tc.want)
+		}
 	}
 }

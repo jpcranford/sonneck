@@ -109,7 +109,7 @@ func SetPieceUserTags(ctx context.Context, q Queryer, pieceID, ownerUserID int64
 	); err != nil {
 		return err
 	}
-	for _, tagID := range tagIDs {
+	for _, tagID := range uniqueIDs(tagIDs) {
 		if _, err := q.ExecContext(ctx,
 			`INSERT INTO piece_user_tags (piece_id, tag_id) VALUES (?, ?)`, pieceID, tagID,
 		); err != nil {
@@ -168,11 +168,27 @@ func SetBookInstruments(ctx context.Context, q Queryer, bookID int64, instrument
 	return replaceJoinRows(ctx, q, "book_instruments", "book_id", "instrument_id", bookID, instrumentIDs)
 }
 
+// uniqueIDs drops every id after its first appearance, keeping the order. A
+// piece or book holds each person, instrument and tag once, and a list that
+// names one twice (two typed names that turn out to be the same) means just
+// that. Not for keys, which can repeat.
+func uniqueIDs(ids []int64) []int64 {
+	seen := make(map[int64]bool, len(ids))
+	unique := make([]int64, 0, len(ids))
+	for _, id := range ids {
+		if !seen[id] {
+			seen[id] = true
+			unique = append(unique, id)
+		}
+	}
+	return unique
+}
+
 func replaceJoinRows(ctx context.Context, q Queryer, table, ownerCol, tagCol string, ownerID int64, tagIDs []int64) error {
 	if _, err := q.ExecContext(ctx, `DELETE FROM `+table+` WHERE `+ownerCol+` = ?`, ownerID); err != nil {
 		return err
 	}
-	for _, tagID := range tagIDs {
+	for _, tagID := range uniqueIDs(tagIDs) {
 		if _, err := q.ExecContext(ctx,
 			`INSERT INTO `+table+` (`+ownerCol+`, `+tagCol+`) VALUES (?, ?)`,
 			ownerID, tagID,

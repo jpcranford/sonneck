@@ -253,7 +253,7 @@ func setOrderedPersonRows(ctx context.Context, q Queryer, table, ownerCol string
 	if _, err := q.ExecContext(ctx, `DELETE FROM `+table+` WHERE `+ownerCol+` = ?`, ownerID); err != nil {
 		return err
 	}
-	for position, personID := range personIDs {
+	for position, personID := range uniqueIDs(personIDs) {
 		if _, err := q.ExecContext(ctx,
 			`INSERT INTO `+table+` (`+ownerCol+`, person_id, position) VALUES (?, ?, ?)`,
 			ownerID, personID, position,
