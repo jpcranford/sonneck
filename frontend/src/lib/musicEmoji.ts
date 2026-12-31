@@ -92,12 +92,12 @@ export const MUSIC_SHORTCODES: Record<string, string> = {
   sixteenthrest: '\uE4E7',
   semiquaverrest: '\uE4E7',
   xr: '\uE4E7',
-  eighths: '\uF8D3',
-  quavers: '\uF8D3',
-  ee: '\uF8D3',
-  sixteenths: '\uF8D4',
-  semiquavers: '\uF8D4',
-  xx: '\uF8D4',
+  eighths: '\u266B',
+  quavers: '\u266B',
+  ee: '\u266B',
+  sixteenths: '\u266C',
+  semiquavers: '\u266C',
+  xx: '\u266C',
 }
 
 // Longest-first purely so alternation never has to backtrack to find the

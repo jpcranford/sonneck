@@ -6,6 +6,8 @@ On top of that, Sonneck also supports a small set of shortcode codes, styled aft
 
 A code is only recognized if it's one of the ones listed here — anything else (`:shrug:`, `:tada:`, etc.) is left as plain text. A code shown inside a code span or code block (`` `:forte:` ``) is also left as plain text, so it can still be used as a literal example.
 
+The standard note characters (♩ ♪ ♫ ♬) work too: paste one in, and it looks the same as its code.
+
 | Preview | Shortcode(s) | Description | Codepoint |
 |:---:|---|---|---|
 | <img src="music-emoji-images/piano.png" alt="piano" height="36"> | `:piano:` `:p:` | Dynamic marking — Piano | U+E520 |
@@ -40,8 +42,8 @@ A code is only recognized if it's one of the ones listed here — anything else 
 | <img src="music-emoji-images/quarterrest.png" alt="quarterrest" height="36"> | `:quarterrest:` `:crotchetrest:` `:qr:` | Quarter rest (crotchet rest) | U+E4E5 |
 | <img src="music-emoji-images/eighthrest.png" alt="eighthrest" height="36"> | `:eighthrest:` `:quaverrest:` `:er:` | Eighth rest (quaver rest) | U+E4E6 |
 | <img src="music-emoji-images/sixteenthrest.png" alt="sixteenthrest" height="36"> | `:sixteenthrest:` `:semiquaverrest:` `:xr:` | Sixteenth rest (semiquaver rest) | U+E4E7 |
-| <img src="music-emoji-images/eighths.png" alt="eighths" height="36"> | `:eighths:` `:quavers:` `:ee:` | Two beamed eighth notes (quavers) | U+F8D3 |
-| <img src="music-emoji-images/sixteenths.png" alt="sixteenths" height="36"> | `:sixteenths:` `:semiquavers:` `:xx:` | Two beamed sixteenth notes (semiquavers) | U+F8D4 |
+| <img src="music-emoji-images/eighths.png" alt="eighths" height="36"> | `:eighths:` `:quavers:` `:ee:` | Two beamed eighth notes (quavers) | U+266B |
+| <img src="music-emoji-images/sixteenths.png" alt="sixteenths" height="36"> | `:sixteenths:` `:semiquavers:` `:xx:` | Two beamed sixteenth notes (semiquavers) | U+266C |
 | <img src="music-emoji-images/glasses.png" alt="glasses" height="36"> | `:glasses:` `:look:` | Glasses (the most important symbol of all) | U+EC62 |
 
 ### Technical notes

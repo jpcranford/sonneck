@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"codeberg.org/go-pdf/fpdf"
+
+	"github.com/jpcranford/sonneck/internal/richtext"
 )
 
 func newTestPDF() *fpdf.Fpdf {
@@ -79,6 +81,22 @@ func TestMusicSymbolsFallBackToBravura(t *testing.T) {
 		pdf.SetFont(fontSymbol, "", 12)
 		if want := pdf.GetStringWidth("♭"); math.Abs(adv[1]-want) > 1e-9 {
 			t.Errorf("%s: flat advance %.3f, want Bravura's %.3f", family, adv[1], want)
+		}
+	}
+}
+
+// Every shortcode's symbol, and the standard note characters somebody may
+// paste in instead, must be in the PDFs' own copy of the font: a missing one
+// prints as an empty box.
+func TestMusicSymbolsAllDrawable(t *testing.T) {
+	for code, r := range richtext.Shortcodes {
+		if !CanDraw(string(r)) {
+			t.Errorf(":%s: (U+%04X) has no glyph", code, r)
+		}
+	}
+	for _, r := range "♩♪♫♬" {
+		if !CanDraw(string(r)) {
+			t.Errorf("%c (U+%04X) has no glyph", r, r)
 		}
 	}
 }

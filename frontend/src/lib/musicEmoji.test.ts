@@ -57,7 +57,7 @@ describe('remarkMusicEmoji', () => {
     expect(render('The solo is at 1:16:05')).toBe('The solo is at 1:16:05')
   })
 
-  it('leaves a pasted note as it is', () => {
-    expect(render('Swing the \u266B')).toBe('Swing the \u266B')
+  it('draws a pair as the character people paste', () => {
+    expect(render('Swing the :eighths:')).toBe('Swing the \u266B')
   })
 })

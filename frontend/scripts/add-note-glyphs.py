@@ -9,10 +9,10 @@ used the way upstream has them:
   stem all but disappears in 14px text.
 - The dotted notes are a note and an augmentation dot joined into one symbol,
   since a shortcode stands for a single character.
-- The dotted notes and beamed pairs get codepoints of our own (U+F8D0-F8D4,
-  which neither SMuFL nor Bravura uses). The pairs have standard ones, U+266B
-  and U+266C, but taking those over would change how a symbol somebody
-  already pasted into a note or onto a score looks.
+  They get codepoints of our own (U+F8D0-F8D2, which neither SMuFL nor
+  Bravura uses).
+- The standard note characters (U+2669-266C) are the same symbols, so one
+  that's pasted in matches one that's typed as a code, in the PDFs too.
 
 Everything already in the fonts is left exactly as it is. Running this again
 redraws the same symbols, so it's safe after a change here, or after
@@ -59,9 +59,12 @@ SYMBOLS = {
     0xE4E5: (0xE4E5, False),  # quarter rest
     0xE4E6: (0xE4E6, False),  # eighth rest
     0xE4E7: (0xE4E7, False),  # sixteenth rest
-    0xF8D3: (0x266B, False),  # beamed eighths
-    0xF8D4: (0x266C, False),  # beamed sixteenths
+    0x266B: (0x266B, False),  # beamed eighths
+    0x266C: (0x266C, False),  # beamed sixteenths
 }
+
+# Another codepoint for a symbol above: the plain quarter and eighth notes.
+ALIASES = {0x2669: 0xECA5, 0x266A: 0xECA7}
 
 
 def ink(glyph_set, name):
@@ -127,6 +130,9 @@ def add_notes(path, upstream):
         font["hmtx"][name] = (advance, left_bearing)
         for table in font["cmap"].tables:
             table.cmap[codepoint] = name
+            for alias, target in ALIASES.items():
+                if target == codepoint:
+                    table.cmap[alias] = name
 
     font.setGlyphOrder(order)
     font.save(path)

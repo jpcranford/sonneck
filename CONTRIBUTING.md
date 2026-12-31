@@ -309,7 +309,7 @@ Piece/book descriptions and a piece's own notes support a small set of `:shortco
   .venv/bin/python frontend/scripts/add-note-glyphs.py <BravuraText.otf> frontend/src/assets/fonts/bravura-text-subset.woff2 internal/setlistpdf/assets/fonts/BravuraText-subset.ttf
   ```
   - A new one also needs its codepoint in the `@font-face`'s `unicode-range` (`frontend/src/index.css`), or the web app shows a blank box.
-  - Leave the standard ♩ ♪ ♫ ♬ (U+2669–U+266C) out of that range: someone may have pasted one into a mark on a score, and saved marks must never change their look. The beamed pairs use codepoints of our own instead.
+  - The standard ♩ ♪ ♫ ♬ (U+2669–U+266C) point at the same symbols, so a pasted one matches its code everywhere.
 - A few symbols also have a second, non-inserted Unicode codepoint that the `Bravura Text` `@font-face` (`frontend/src/index.css`) is *also* the preferred font for, so pasting or typing the character directly (not via a shortcode) still renders correctly: `flat`/`natural`/`sharp` each additionally cover their SMuFL "alternate code" form (U+ED60–U+ED62), and `treble`/`alto`/`bass` each additionally cover the standard Unicode musical-symbol codepoint (U+1D11E, U+1D121, U+1D122). See that `@font-face`'s `unicode-range` for the exact list.
 
 ## Annotated PDF downloads

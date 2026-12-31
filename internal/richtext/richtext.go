@@ -51,8 +51,8 @@ var Shortcodes = map[string]rune{
 	"quarterrest": 0xE4E5, "crotchetrest": 0xE4E5, "qr": 0xE4E5,
 	"eighthrest": 0xE4E6, "quaverrest": 0xE4E6, "er": 0xE4E6,
 	"sixteenthrest": 0xE4E7, "semiquaverrest": 0xE4E7, "xr": 0xE4E7,
-	"eighths": 0xF8D3, "quavers": 0xF8D3, "ee": 0xF8D3,
-	"sixteenths": 0xF8D4, "semiquavers": 0xF8D4, "xx": 0xF8D4,
+	"eighths": 0x266B, "quavers": 0x266B, "ee": 0x266B,
+	"sixteenths": 0x266C, "semiquavers": 0x266C, "xx": 0x266C,
 }
 
 // emphasis matches a **bold** or *italic*/_italic_ span. Resolved as

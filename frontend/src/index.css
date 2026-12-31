@@ -438,11 +438,11 @@
    text ("E♭"); this subset has been padded to 0.08em of clear space on
    each side by frontend/scripts/pad-bravura-subset.py — rerun it after
    any re-subset (CONTRIBUTING.md > Music symbol shortcodes).
-   The notes and rests (U+E4E5-E4F5, U+ECA2-ECA9, U+F8D0-F8D4) are drawn in
-   by frontend/scripts/add-note-glyphs.py at 1.5 times upstream's size: at its
-   own, a half note's stem all but disappears in 14px text. U+F8D0-F8D4 are
-   this font's own (dotted notes, beamed pairs). U+2669-266C are left out on
-   purpose: a pasted note keeps the look it has always had, on a score too. */
+   The notes and rests (U+2669-266C, U+E4E5-E4F5, U+ECA2-ECA9, U+F8D0-F8D2)
+   are drawn in by frontend/scripts/add-note-glyphs.py at 1.5 times upstream's
+   size: at its own, a half note's stem all but disappears in 14px text.
+   U+F8D0-F8D2, the dotted notes, are this font's own. U+2669-266C are the
+   standard note characters, so a pasted one matches a typed code. */
 @font-face {
   font-family: 'Bravura Text';
   font-style: normal;
@@ -450,9 +450,9 @@
   font-display: swap;
   src: url('./assets/fonts/bravura-text-subset.woff2') format('woff2');
   unicode-range:
-    U+266D-266F, U+E045-E048, U+E050, U+E05C, U+E062, U+E520-E522, U+E52B-E52D, U+E52F, U+EC62,
+    U+2669-266F, U+E045-E048, U+E050, U+E05C, U+E062, U+E520-E522, U+E52B-E52D, U+E52F, U+EC62,
     U+ED60-ED64, U+1D11E, U+1D121, U+1D122, U+E4E5-E4E7, U+E4F4-E4F5, U+ECA2-ECA3, U+ECA5, U+ECA7,
-    U+ECA9, U+F8D0-F8D4;
+    U+ECA9, U+F8D0-F8D2;
 }
 
 /* Design tokens. Tailwind v4's CSS-first config: these become usable as
