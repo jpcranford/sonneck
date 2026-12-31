@@ -35,6 +35,7 @@ import { BinderCheckIcon, BinderPlusIcon } from './MockBinderIcons'
 import { AddBookToBinderPicker } from './MockAddToBinder'
 import { BINDERS, bindersInOrder, bookByKey, usePinnedBinders } from './mockBinders'
 import { counted } from '../lib/localeFormat'
+import { splitLastWord } from '../lib/splitLastWord'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Book Details page, kept as a standing design reference
@@ -279,6 +280,10 @@ function pieceComposer(piece: SamplePiece): string | null {
 // falls back to the book's, same treatment as pieceComposer.
 function pieceArranger(piece: SamplePiece): string | null {
   return piece.arranger || sampleBook.arranger
+}
+
+function bookPieceTitle(piece: SamplePiece): string {
+  return piece.workOpusNumber ? `${piece.title} (${piece.workOpusNumber})` : piece.title
 }
 
 // Academic "p."/"pp." convention: singular "p." for one page, "pp." for a
@@ -535,14 +540,17 @@ function PieceList({ pieces }: { pieces: SamplePiece[] }) {
           >
             <div className="text-sm font-medium tabular-nums text-ink">{pageRangeLabel(piece)}</div>
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
-                {piece.title}
-                {piece.workOpusNumber ? ` (${piece.workOpusNumber})` : ''}
-                {piece.favorite && (
-                  <span className="text-accent" title="Favorite">
-                    <IconHeartFilled size={13} />
-                  </span>
-                )}
+              <p className="font-display text-sm font-medium text-ink">
+                {splitLastWord(bookPieceTitle(piece))[0]}
+                {/* The heart shares a box with the title's last word, so it stays beside it when the title wraps. */}
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  {splitLastWord(bookPieceTitle(piece))[1]}
+                  {piece.favorite && (
+                    <span className="text-accent" title="Favorite">
+                      <IconHeartFilled size={13} />
+                    </span>
+                  )}
+                </span>
               </p>
               <p className="mt-0.5 text-xs text-ink-soft">{pieceMetaLine(piece)}</p>
               <PiecePills piece={piece} />

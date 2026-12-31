@@ -37,6 +37,7 @@ import { confirmAction } from '../lib/dialogs'
 import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted } from '../lib/localeFormat'
+import { splitLastWord } from '../lib/splitLastWord'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP for the Person Details page — one real page with two
@@ -660,14 +661,18 @@ function WorkList({
                   {yearWrittenLabel(work.yearWritten)}
                 </div>
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
-                    {workTitle(work)}
-                    {work.favorite && (
-                      <span className="text-accent" title="Favorite">
-                        <IconHeartFilled size={13} />
-                      </span>
-                    )}
-                    <RoleBadge role={work.role} />
+                  <p className="font-display text-sm font-medium text-ink">
+                    {splitLastWord(workTitle(work))[0]}
+                    {/* The heart and badge share a box with the title's last word, so they stay beside it when the title wraps. */}
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      {splitLastWord(workTitle(work))[1]}
+                      {work.favorite && (
+                        <span className="text-accent" title="Favorite">
+                          <IconHeartFilled size={13} />
+                        </span>
+                      )}
+                      <RoleBadge role={work.role} />
+                    </span>
                   </p>
                   <p className="mt-0.5 text-xs text-ink-soft">{workMetaLine(work)}</p>
                   <TagPills

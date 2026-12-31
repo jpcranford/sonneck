@@ -48,6 +48,7 @@ import { EditBookModal } from '../components/EditBookModal'
 import { MarkdownText } from '../components/MarkdownText'
 import { PersonNameLinks } from '../components/PersonNameLinks'
 import { PieceContextMenu } from '../components/PieceContextMenu'
+import { TitleWithMarks } from '../components/TitleWithMarks'
 import { TagPills } from '../components/TagPills'
 import { confirmAction, showAlert } from '../lib/dialogs'
 import { ViewModeToggle } from '../components/ViewModeToggle'
@@ -265,14 +266,15 @@ function PieceList({ pieces }: { pieces: Piece[] }) {
                   {pageRangeLabel(piece)}
                 </div>
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
-                    {piece.title}
-                    {piece.workOpusNumber.value ? ` (${piece.workOpusNumber.value})` : ''}
-                    {piece.favorite && (
-                      <span className="text-accent" title="Favorite">
-                        <IconHeartFilled size={13} />
-                      </span>
-                    )}
+                  <p className="font-display text-sm font-medium text-ink">
+                    <TitleWithMarks
+                      title={
+                        piece.workOpusNumber.value
+                          ? `${piece.title} (${piece.workOpusNumber.value})`
+                          : piece.title
+                      }
+                      favorite={piece.favorite}
+                    />
                   </p>
                   <p className="mt-0.5 text-xs text-ink-soft">{pieceMetaLine(piece)}</p>
                   {/* sheetType/instruments only shown when they're this piece's

@@ -35,6 +35,7 @@ import { MarkdownText } from '../components/MarkdownText'
 import { Modal } from '../components/Modal'
 import { TagComboBox } from '../components/TagComboBox'
 import { TagPills } from '../components/TagPills'
+import { TitleWithMarks } from '../components/TitleWithMarks'
 import { joinNames, personCreditPart } from '../lib/joinNames'
 import { CONTENT_MAX_W } from '../lib/layout'
 import { PALETTE } from '../lib/pieceSplitLogic'
@@ -197,8 +198,7 @@ function sortWorks(pieces: Piece[]): Piece[] {
 // Only the Arranger role is called out — Composer is the expected/default
 // credit on a composer's own Details page, so "as Composer" on every row
 // would just be noise; only the exception is worth a badge.
-function RoleBadge({ role }: { role: 'Composer' | 'Arranger' }) {
-  if (role !== 'Arranger') return null
+function ArrangerBadge() {
   return (
     <span className="shrink-0 rounded-full bg-badge px-2 py-0.5 font-sans text-[0.65rem] font-medium text-ink-soft">
       as arranger
@@ -289,14 +289,12 @@ function WorkList({ pieces, personId }: { pieces: Piece[]; personId: number }) {
                   {yearWrittenLabel(piece)}
                 </div>
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-1.5 font-display text-sm font-medium text-ink">
-                    {workTitle(piece)}
-                    {piece.favorite && (
-                      <span className="text-accent" title="Favorite">
-                        <IconHeartFilled size={13} />
-                      </span>
-                    )}
-                    <RoleBadge role={roleFor(piece, personId)} />
+                  <p className="font-display text-sm font-medium text-ink">
+                    <TitleWithMarks
+                      title={workTitle(piece)}
+                      favorite={piece.favorite}
+                      badge={roleFor(piece, personId) === 'Arranger' && <ArrangerBadge />}
+                    />
                   </p>
                   <p className="mt-0.5 text-xs text-ink-soft">{workMetaLine(piece)}</p>
                   {/* Effective values, inherited from the book included — unlike
