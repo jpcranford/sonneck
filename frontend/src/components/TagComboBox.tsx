@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { IconArrowRight, IconX } from '@tabler/icons-react'
 import type { Tag } from '../api/types'
 import { normalizeForSearch } from '../lib/normalizeForSearch'
+import { sameTag } from '../lib/sameTag'
 import { InheritedNote } from './InheritedNote'
 import { useAnchoredPanel } from '../hooks/useAnchorRect'
 
@@ -117,13 +118,15 @@ export function TagComboBox({
   const wrapperRef = useRef<HTMLDivElement>(null)
   // Stable, decrementing negative IDs for on-the-fly "new tag" entries —
   // avoids calling an impure function like Date.now() from a component.
+  // Unique within this field only: two fields' new tags can share one, so
+  // compare tags with sameTag (lib/sameTag.ts), never by id alone.
   // These are placeholder client-side IDs only; the real ID the backend
   // assigns (via findOrCreate) is looked up by name on submit, not carried
   // through this negative ID.
   const nextNewTagId = useRef(-1)
 
   const filtered = options
-    .filter((o) => allowDuplicates || !selected.some((s) => s.id === o.id))
+    .filter((o) => allowDuplicates || !selected.some((s) => sameTag(s, o)))
     .filter((o) =>
       filterOption
         ? filterOption(o, query)
@@ -386,7 +389,7 @@ export function TagComboBox({
             >
               {visibleOptions.map((opt, index) => (
                 <button
-                  key={opt.id}
+                  key={`${opt.id}-${opt.name}`}
                   type="button"
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => selectOption(opt)}

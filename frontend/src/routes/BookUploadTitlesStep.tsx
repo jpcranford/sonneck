@@ -37,7 +37,7 @@ import {
   autosizeTextareas,
   preventTextareaNewline,
 } from '../lib/autosizeTextarea'
-import { normalizeForSearch } from '../lib/normalizeForSearch'
+import { sameTag, withNewTags } from '../lib/sameTag'
 import type { Piece } from '../lib/pieceSplitLogic'
 import { nameCase, titleCase } from '../lib/textCase'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
@@ -791,19 +791,17 @@ export function BookUploadTitlesStep({
   // would reintroduce exactly the class of regression that comment
   // describes). The setter's own functional-updater form bails out to the
   // same prior array reference whenever nothing new was actually added.
-  const [locallyCreatedPeople, setLocallyCreatedPeople] = useState<Tag[]>([])
+  //
+  // Starts with the ones already in the fields: this step is built again on
+  // the way back from Confirm, and when a draft is reopened.
+  const [locallyCreatedPeople, setLocallyCreatedPeople] = useState<Tag[]>(() =>
+    withNewTags(
+      [],
+      pieceFields.flatMap((p) => [...p.composer, ...p.arranger]),
+    ),
+  )
   const registerNewPeople = useCallback((tags: Tag[]) => {
-    const newOnes = tags.filter((t) => t.id < 0)
-    if (newOnes.length === 0) return
-    setLocallyCreatedPeople((prev) => {
-      let next = prev
-      for (const tag of newOnes) {
-        if (!next.some((t) => normalizeForSearch(t.name) === normalizeForSearch(tag.name))) {
-          next = next === prev ? [...prev, tag] : [...next, tag]
-        }
-      }
-      return next
-    })
+    setLocallyCreatedPeople((prev) => withNewTags(prev, tags))
   }, [])
 
   // The merged list every row's own Composer/Arranger actually renders
@@ -816,10 +814,7 @@ export function BookUploadTitlesStep({
   const allPeopleOptions = useMemo(
     () => [
       ...peopleOptions,
-      ...locallyCreatedPeople.filter(
-        (v) =>
-          !peopleOptions.some((o) => normalizeForSearch(o.name) === normalizeForSearch(v.name)),
-      ),
+      ...locallyCreatedPeople.filter((v) => !peopleOptions.some((o) => sameTag(o, v))),
     ],
     [peopleOptions, locallyCreatedPeople],
   )

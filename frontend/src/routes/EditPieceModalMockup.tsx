@@ -27,6 +27,7 @@ import { Toggle } from '../components/Toggle'
 import { PageCycleControl } from '../components/PageCycleControl'
 import { SingleSelect } from '../components/SingleSelect'
 import { matchesKeyQuery } from '../lib/keySearch'
+import { sameTag } from '../lib/sameTag'
 import { useMockupTitle } from '../lib/useMockupTitle'
 import { COPYRIGHT_BADGE_META } from '../lib/copyrightBadge'
 import type { CopyrightStatus } from '../api/types'
@@ -506,7 +507,7 @@ function TagComboBox({
   const nextNewTagId = useRef(-1)
 
   const filtered = options
-    .filter((o) => allowDuplicates || !selected.some((s) => s.id === o.id))
+    .filter((o) => allowDuplicates || !selected.some((s) => sameTag(s, o)))
     .filter((o) =>
       filterOption
         ? filterOption(o, query)

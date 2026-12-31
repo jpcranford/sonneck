@@ -18,7 +18,7 @@ import {
   autosizeTextareas,
   preventTextareaNewline,
 } from '../lib/autosizeTextarea'
-import { normalizeForSearch } from '../lib/normalizeForSearch'
+import { sameTag, withNewTags } from '../lib/sameTag'
 import { nameCase, titleCase } from '../lib/textCase'
 import { confirmAction } from '../lib/dialogs'
 import { useDropToUploadBlocker } from '../lib/dropToUploadBlock'
@@ -602,23 +602,11 @@ export function UploadBookTitlesMockup() {
   // value and a plain state update, no useMemo/useCallback needed.
   const [locallyCreatedPeople, setLocallyCreatedPeople] = useState<Tag[]>([])
   function registerNewPeople(tags: Tag[]) {
-    const newOnes = tags.filter((t) => t.id < 0)
-    if (newOnes.length === 0) return
-    setLocallyCreatedPeople((prev) => {
-      let next = prev
-      for (const tag of newOnes) {
-        if (!next.some((t) => normalizeForSearch(t.name) === normalizeForSearch(tag.name))) {
-          next = next === prev ? [...prev, tag] : [...next, tag]
-        }
-      }
-      return next
-    })
+    setLocallyCreatedPeople((prev) => withNewTags(prev, tags))
   }
   const allPeopleOptions = [
     ...PEOPLE_OPTIONS,
-    ...locallyCreatedPeople.filter(
-      (v) => !PEOPLE_OPTIONS.some((o) => normalizeForSearch(o.name) === normalizeForSearch(v.name)),
-    ),
+    ...locallyCreatedPeople.filter((v) => !PEOPLE_OPTIONS.some((o) => sameTag(o, v))),
   ]
 
   // Bulk-cleans every row in one pass — titleCase for Title, nameCase for
