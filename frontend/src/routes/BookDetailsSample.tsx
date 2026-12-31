@@ -36,6 +36,7 @@ import { AddBookToBinderPicker } from './MockAddToBinder'
 import { BINDERS, bindersInOrder, bookByKey, usePinnedBinders } from './mockBinders'
 import { counted } from '../lib/localeFormat'
 import { splitLastWord } from '../lib/splitLastWord'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP — Book Details page, kept as a standing design reference
@@ -1062,7 +1063,7 @@ export function BookDetailsSample() {
 
               {sampleBook.description && (
                 <div className="mt-3.5 max-w-[60ch] text-sm text-ink-soft">
-                  <MarkdownText>{sampleBook.description}</MarkdownText>
+                  <MarkdownText className={DESCRIPTION_TEXT}>{sampleBook.description}</MarkdownText>
                 </div>
               )}
 

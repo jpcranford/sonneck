@@ -105,6 +105,7 @@ import { EDIT_PIECE_KEYS, useShortcuts } from '../lib/shortcuts'
 import { usePageVersion, useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { cancelImageOnUnmount } from '../lib/cancelImageOnUnmount'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // Mirrors UploadPage's own cap (backend's MaxUploadBytes) — same reasoning
 // as there: reject an oversized file instantly rather than after a slow
@@ -1696,7 +1697,9 @@ export function PiecePage() {
                   {piece.description.inherited && <InheritedNote />}
                 </span>
                 <div className="text-sm text-ink">
-                  <MarkdownText>{piece.description.value}</MarkdownText>
+                  <MarkdownText className={DESCRIPTION_TEXT}>
+                    {piece.description.value}
+                  </MarkdownText>
                 </div>
               </div>
             )}

@@ -58,6 +58,7 @@ import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { useMeasuredWidth } from '../hooks/useMeasuredWidth'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted, plural } from '../lib/localeFormat'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // Book Details page — no design-doc spec (new ground, same as the Books
 // library view before it). Built from the "Book Details — Consolidated
@@ -976,7 +977,7 @@ export function BookDetailsPage() {
 
                 {book.description && (
                   <div className="mt-3.5 max-w-[60ch] text-sm text-ink-soft">
-                    <MarkdownText>{book.description}</MarkdownText>
+                    <MarkdownText className={DESCRIPTION_TEXT}>{book.description}</MarkdownText>
                   </div>
                 )}
 

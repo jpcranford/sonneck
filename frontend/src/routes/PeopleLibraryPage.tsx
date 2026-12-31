@@ -30,6 +30,7 @@ import { EmptyState } from '../components/EmptyState'
 import { noMatchMessage } from '../lib/emptyMessages'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 import { counted } from '../lib/localeFormat'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // The real People Library (/people) — composer/arranger overhaul, Stage B.
 // Real build of PeopleLibrarySample.tsx (/mockup/people-library, kept as a
@@ -140,7 +141,7 @@ function PersonListRow({ person }: { person: Person }) {
             )}
           </p>
           {person.bio && (
-            <MarkdownText className="mt-0.5 line-clamp-2 text-sm text-ink-soft">
+            <MarkdownText className={`mt-0.5 line-clamp-2 text-ink-soft ${DESCRIPTION_TEXT}`}>
               {bioExcerpt(person.bio)}
             </MarkdownText>
           )}

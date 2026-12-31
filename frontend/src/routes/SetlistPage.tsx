@@ -72,6 +72,7 @@ import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsTo
 import { counted, nounFor } from '../lib/localeFormat'
 import { atLeast } from '../lib/minDuration'
 import { formatDuration } from '../lib/duration'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // The real Setlist Details page (§13) — built against SetlistDetailsMockup.tsx
 // (the approved mockup) and EditSetlistModal.tsx/ EditEntryModal.tsx (the real
@@ -810,7 +811,7 @@ export function SetlistPage() {
           <div>
             {setlist.description && (
               <div className="max-w-[60ch] text-[0.88rem] text-ink-soft">
-                <MarkdownText>{setlist.description}</MarkdownText>
+                <MarkdownText className={DESCRIPTION_TEXT}>{setlist.description}</MarkdownText>
               </div>
             )}
             <div className="mt-3.5 flex flex-wrap gap-x-8 gap-y-3">

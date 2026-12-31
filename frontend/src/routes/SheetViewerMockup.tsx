@@ -202,6 +202,7 @@ import {
 } from '../lib/metronome'
 import { counted } from '../lib/localeFormat'
 import { formatDuration } from '../lib/duration'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 /** Keeps the picked tool's circle in view in a tools row that scrolls
  * sideways (narrow screens). Scrolls that row only, never the page:
@@ -4092,7 +4093,7 @@ export function SheetViewerMockup() {
                 ref={setDescEl}
                 className={`text-sm leading-relaxed select-text ${descOpen ? '' : 'line-clamp-3'}`}
               >
-                <MarkdownText>{piece.description.value}</MarkdownText>
+                <MarkdownText className={DESCRIPTION_TEXT}>{piece.description.value}</MarkdownText>
               </div>
               {(descClipped || descOpen) && (
                 <button

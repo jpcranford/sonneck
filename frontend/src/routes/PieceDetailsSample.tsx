@@ -71,6 +71,7 @@ import { EDIT_PIECE_KEYS, useShortcutBlocker, useShortcuts } from '../lib/shortc
 import { useDropToUploadBlocker } from '../lib/dropToUploadBlock'
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { formatDuration } from '../lib/duration'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // ---------------------------------------------------------------------
 // REFERENCE SAMPLE — unlinked from nav, not wired to the API. Ported
@@ -1606,7 +1607,7 @@ export function PieceDetailsSample() {
                 {piece.description.inherited && <InheritedNote />}
               </span>
               <div className="text-sm text-ink">
-                <MarkdownText>{piece.description.value}</MarkdownText>
+                <MarkdownText className={DESCRIPTION_TEXT}>{piece.description.value}</MarkdownText>
               </div>
             </div>
           )}

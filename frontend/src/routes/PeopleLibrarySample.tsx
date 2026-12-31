@@ -38,6 +38,7 @@ import { noMatchMessage } from '../lib/emptyMessages'
 import { useShortcutBlocker, useShortcuts, FILTERS_KEY } from '../lib/shortcuts'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 import { counted } from '../lib/localeFormat'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 import { MatchCount } from '../components/MatchCount'
 
 // ---------------------------------------------------------------------
@@ -410,7 +411,7 @@ function PersonListRow({ person, onDelete }: { person: MockPerson; onDelete: () 
             )}
           </p>
           {person.bio && (
-            <MarkdownText className="mt-0.5 line-clamp-2 text-sm text-ink-soft">
+            <MarkdownText className={`mt-0.5 line-clamp-2 text-ink-soft ${DESCRIPTION_TEXT}`}>
               {bioExcerpt(person.bio)}
             </MarkdownText>
           )}

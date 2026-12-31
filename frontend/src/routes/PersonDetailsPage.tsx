@@ -51,6 +51,7 @@ import { useThumbnailVersion } from '../hooks/useThumbnailVersion'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted } from '../lib/localeFormat'
 import { atLeast } from '../lib/minDuration'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // The real Person Details page (/people/:id) — composer/arranger overhaul,
 // Stage B. Real build of PersonDetailsSample.tsx (/mockup/person-details,
@@ -686,7 +687,7 @@ export function PersonDetailsPage() {
 
                 {person.bio && (
                   <div className="max-w-[60ch] text-sm text-ink-soft">
-                    <MarkdownText>{person.bio}</MarkdownText>
+                    <MarkdownText className={DESCRIPTION_TEXT}>{person.bio}</MarkdownText>
                   </div>
                 )}
 

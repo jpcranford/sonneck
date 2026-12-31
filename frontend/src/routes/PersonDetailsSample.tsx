@@ -38,6 +38,7 @@ import { EDIT_WINDOW_KEYS, useShortcuts } from '../lib/shortcuts'
 import { PHONE_BUTTON, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted } from '../lib/localeFormat'
 import { splitLastWord } from '../lib/splitLastWord'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP for the Person Details page — one real page with two
@@ -1246,7 +1247,7 @@ export function PersonDetailsSample() {
             </div>
 
             <div className="max-w-[60ch] text-sm text-ink-soft">
-              <MarkdownText>{MOCK_PERSON.bio}</MarkdownText>
+              <MarkdownText className={DESCRIPTION_TEXT}>{MOCK_PERSON.bio}</MarkdownText>
             </div>
 
             {MOCK_BOOK_CREDITS.length > 0 && (

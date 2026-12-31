@@ -48,6 +48,7 @@ import { confirmRemoveCustomEntry, confirmRemovePieceEntry } from '../lib/confir
 import { PHONE_BUTTON, PHONE_CARET, PHONE_SQUARE_BUTTON } from '../lib/detailsToolbar'
 import { counted, nounFor } from '../lib/localeFormat'
 import { formatDuration } from '../lib/duration'
+import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 
 // The Setlist Details page (§13), in the "Stats dashboard" layout (option B
 // of a side-by-side).
@@ -930,7 +931,7 @@ export function SetlistDetailsMockup() {
           2-option switcher (Current vs. this), since deleted. */}
       <div>
         <div className="max-w-[60ch] text-[0.88rem] text-ink-soft">
-          <MarkdownText>{DESCRIPTION}</MarkdownText>
+          <MarkdownText className={DESCRIPTION_TEXT}>{DESCRIPTION}</MarkdownText>
         </div>
         <div className="mt-3.5 flex flex-wrap gap-x-8 gap-y-3">
           <div className="min-w-0 break-words">
