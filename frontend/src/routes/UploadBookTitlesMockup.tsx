@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import {
@@ -272,11 +273,8 @@ function PieceThumb({
 // sidesteps this entirely: a fixed-position descendant never contributes
 // to an ancestor's scrollable content, regardless of size or position,
 // the same reason PageLightbox.tsx and Modal.tsx's own backdrops (also
-// fixed) never hit this. No portal needed — a fixed descendant only gets
-// trapped by an ancestor establishing its own containing block
-// (transform/filter/perspective, the exact bug BookUploadAboutStep.tsx's
-// lightbox hit from a sticky ancestor, fixed earlier), and nothing
-// between this component and the document root does that here either.
+// fixed) never hit this. Portaled to <body> as well, since its row's
+// content-visibility would otherwise cut it off at the row's edges.
 //
 // Position is computed in two passes, both before the browser's first
 // paint of the popup (useLayoutEffect, not useEffect): the popup mounts
@@ -352,13 +350,15 @@ function HoverPagePreview({ piece, onPreview }: { piece: PieceFixture; onPreview
           on top of the two the position fix already needs, for a purely
           cosmetic touch — not worth the extra fragility this component
           has already shown once. */}
-      {hovering && pos && (
-        <div
-          ref={popupRef}
-          style={{ border: `2px solid ${piece.color}`, top: pos.top, left: pos.left }}
-          className="pointer-events-none fixed z-20 overflow-hidden rounded-md shadow-xl"
-        >
-          {/* max-w/max-h (not a fixed width) — a full-page image at 420px
+      {hovering &&
+        pos &&
+        createPortal(
+          <div
+            ref={popupRef}
+            style={{ border: `2px solid ${piece.color}`, top: pos.top, left: pos.left }}
+            className="pointer-events-none fixed z-20 overflow-hidden rounded-md shadow-xl"
+          >
+            {/* max-w/max-h (not a fixed width) — a full-page image at 420px
               wide can render taller than a short viewport, which the
               position clamp above can reposition around but never fully
               avoid clipping once the popup is simply taller than the
@@ -369,13 +369,14 @@ function HoverPagePreview({ piece, onPreview }: { piece: PieceFixture; onPreview
               way lets the SVG's own viewBox scale it down proportionally
               when needed, so the popup is always small enough to fit
               before the position clamp ever runs. */}
-          <PieceThumb
-            title={piece.title}
-            page={piece.start + PAGE_OFFSET}
-            className="block h-auto w-auto max-h-[calc(100dvh-16px)] max-w-[420px]"
-          />
-        </div>
-      )}
+            <PieceThumb
+              title={piece.title}
+              page={piece.start + PAGE_OFFSET}
+              className="block h-auto w-auto max-h-[calc(100dvh-16px)] max-w-[420px]"
+            />
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
@@ -559,8 +560,17 @@ export function UploadBookTitlesMockup() {
   // sized once, all together, when the rows appear — and again when the
   // layout switches between desktop and mobile rows — rather than each row
   // sizing itself (see lib/autosizeTextarea.ts for why that froze Safari).
+  // And once more when the font has loaded: the first time can come before it.
   useLayoutEffect(() => {
-    autosizeTextareas(formRef.current?.querySelectorAll('textarea') ?? [])
+    const sizeTitles = () => autosizeTextareas(formRef.current?.querySelectorAll('textarea') ?? [])
+    sizeTitles()
+    let mounted = true
+    void document.fonts.ready.then(() => {
+      if (mounted) sizeTitles()
+    })
+    return () => {
+      mounted = false
+    }
   }, [isDesktop])
 
   async function handleCancelUpload() {
@@ -794,7 +804,7 @@ export function UploadBookTitlesMockup() {
               return (
                 <div
                   key={piece.start}
-                  className={`flex gap-3.5 px-3 py-3 ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
+                  className={`flex gap-3.5 px-3 py-3 [contain-intrinsic-height:auto_142px] [content-visibility:auto] ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
                 >
                   {/* Sized to the fields' visible edges: the top lines up with the tops of
                       the letters in "Title" (pt-[4.5px]), and the caption's baseline sits on
@@ -937,7 +947,7 @@ export function UploadBookTitlesMockup() {
               return (
                 <div
                   key={piece.start}
-                  className={`flex items-start gap-3.5 px-4 py-3.5 ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
+                  className={`flex items-start gap-3.5 px-4 py-3.5 [contain-intrinsic-height:auto_222px] [content-visibility:auto] ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
                 >
                   {/* Piece label sits under the thumbnail, same stacked
                       media column as the desktop layout — it used to

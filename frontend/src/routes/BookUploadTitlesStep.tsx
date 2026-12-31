@@ -1,6 +1,7 @@
 import {
   memo,
   useCallback,
+  useDeferredValue,
   useEffect,
   useId,
   useLayoutEffect,
@@ -19,6 +20,7 @@ import {
   type UseFormRegister,
   type UseFormTrigger,
 } from 'react-hook-form'
+import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   IconAlertTriangle,
@@ -255,12 +257,9 @@ function useIsDesktop() {
 // 2. position: fixed removes the popup from any ancestor's scrollable
 //    content entirely, regardless of size or position — the same reason
 //    PageLightbox.tsx and Modal.tsx's own backdrops (also fixed) never
-//    hit this class of bug. No portal needed to get that guarantee here:
-//    a fixed-position descendant only gets trapped by an *ancestor*
-//    establishing its own containing block (transform/filter/perspective
-//    — the exact bug BookUploadAboutStep.tsx's lightbox hit from a
-//    sticky ancestor, fixed earlier), and nothing between this component
-//    and the document root does that.
+//    hit this class of bug. It's portaled to <body> as well: its row's
+//    content-visibility (see DesktopPieceRow) would otherwise cut it off at
+//    the row's edges and place it against the row instead of the screen.
 //
 // Position is computed in two passes, both before the browser's first
 // paint of the popup (useLayoutEffect, not useEffect): the popup mounts
@@ -354,13 +353,15 @@ function HoverPagePreview({
           would mean a *third* render pass on top of the two the position
           fix already needs, for a purely cosmetic touch — not worth the
           extra fragility this component has already shown once. */}
-      {hovering && pos && (
-        <div
-          ref={popupRef}
-          style={{ border: `2px solid ${piece.color}`, top: pos.top, left: pos.left }}
-          className="pointer-events-none fixed z-20 overflow-hidden rounded-md shadow-xl"
-        >
-          {/* max-w/max-h (not a fixed width) — a full-page image at 420px
+      {hovering &&
+        pos &&
+        createPortal(
+          <div
+            ref={popupRef}
+            style={{ border: `2px solid ${piece.color}`, top: pos.top, left: pos.left }}
+            className="pointer-events-none fixed z-20 overflow-hidden rounded-md shadow-xl"
+          >
+            {/* max-w/max-h (not a fixed width) — a full-page image at 420px
               wide can render taller than a short viewport, which the
               position clamp below can reposition around but never fully
               avoid clipping once the popup is simply taller than the
@@ -374,13 +375,14 @@ function HoverPagePreview({
               *always* small enough to fit before the position clamp ever
               runs, so that clamp never hits its old "bottom has to win,
               something clips" case. */}
-          <img
-            src={getBookPageThumbnailUrl(bookId, piece.start)}
-            alt=""
-            className="score-page block h-auto w-auto max-h-[calc(100dvh-16px)] max-w-[420px]"
-          />
-        </div>
-      )}
+            <img
+              src={getBookPageThumbnailUrl(bookId, piece.start)}
+              alt=""
+              className="score-page block h-auto w-auto max-h-[calc(100dvh-16px)] max-w-[420px]"
+            />
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
@@ -405,6 +407,14 @@ function HoverPagePreview({
 // `formState.errors`. Now an edit to row 173 only re-renders row 173 —
 // see PieceRowProps' own comment above for what has to stay reference-
 // stable for the memo to actually take effect.
+//
+// content-visibility on each row does the same for layout: Safari laid out
+// every row again for any change inside one, even a color (about 250ms with
+// 183 pieces, several times over for one Tab), and now only that row. Rows
+// off the screen aren't laid out at all until they're near it;
+// contain-intrinsic-height is the height an ordinary one takes meanwhile,
+// less its padding. It also clips the row, so nothing in it may reach
+// outside: lists and the page preview are portaled to <body>.
 const DesktopPieceRow = memo(function DesktopPieceRow({
   control,
   index,
@@ -432,7 +442,9 @@ const DesktopPieceRow = memo(function DesktopPieceRow({
   const arrangerError = errors.pieces?.[index]?.arranger
 
   return (
-    <div className={`flex gap-3.5 px-3 py-3 ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}>
+    <div
+      className={`flex gap-3.5 px-3 py-3 [contain-intrinsic-height:auto_142px] [content-visibility:auto] ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
+    >
       {/* Sized to the fields' visible edges: the top lines up with the tops of
           the letters in "Title" (pt-[4.5px]), and the caption's baseline sits on
           the composer field's bottom edge (-mb-[3.5px], which also keeps this
@@ -580,7 +592,7 @@ const MobilePieceRow = memo(function MobilePieceRow({
 
   return (
     <div
-      className={`flex items-start gap-3.5 px-4 py-3.5 ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
+      className={`flex items-start gap-3.5 px-4 py-3.5 [contain-intrinsic-height:auto_222px] [content-visibility:auto] ${index % 2 === 0 ? 'bg-paper-sunken' : ''}`}
     >
       {/* Piece label sits under the thumbnail, same stacked media column
           as the desktop layout. */}
@@ -746,8 +758,18 @@ export function BookUploadTitlesStep({
   // sized once, all together, when the rows appear — and again when the
   // layout switches between desktop and mobile rows — rather than each row
   // sizing itself (see lib/autosizeTextarea.ts for why that froze Safari).
+  // And once more when the font has loaded: on a reopened draft the first
+  // time can come before it, and measure the titles in the stand-in font.
   useLayoutEffect(() => {
-    autosizeTextareas(formRef.current?.querySelectorAll('textarea') ?? [])
+    const sizeTitles = () => autosizeTextareas(formRef.current?.querySelectorAll('textarea') ?? [])
+    sizeTitles()
+    let mounted = true
+    void document.fonts.ready.then(() => {
+      if (mounted) sizeTitles()
+    })
+    return () => {
+      mounted = false
+    }
   }, [isDesktop])
   const { register, control, handleSubmit, getValues, setValue, trigger, watch } =
     useForm<FormValues>({ defaultValues: { pieces: pieceFields } })
@@ -818,6 +840,9 @@ export function BookUploadTitlesStep({
     ],
     [peopleOptions, locallyCreatedPeople],
   )
+  // A new person redraws every row, for the lists to offer them. Deferred, so
+  // that happens in between key presses instead of holding the next one up.
+  const rowPeopleOptions = useDeferredValue(allPeopleOptions)
 
   // Autosaves to the wizard's lifted pieceFields on every field edit, not
   // just on Back/Next — previously, closing the tab or
@@ -1029,7 +1054,7 @@ export function BookUploadTitlesStep({
                 showComposerField={showComposerField}
                 showArrangerField={showArrangerField}
                 requireComposerOrArranger={requireComposerOrArranger}
-                peopleOptions={allPeopleOptions}
+                peopleOptions={rowPeopleOptions}
                 register={register}
                 getValues={getValues}
                 trigger={trigger}
@@ -1054,7 +1079,7 @@ export function BookUploadTitlesStep({
                 showComposerField={showComposerField}
                 showArrangerField={showArrangerField}
                 requireComposerOrArranger={requireComposerOrArranger}
-                peopleOptions={allPeopleOptions}
+                peopleOptions={rowPeopleOptions}
                 register={register}
                 getValues={getValues}
                 trigger={trigger}

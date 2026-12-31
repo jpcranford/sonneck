@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { IconArrowRight, IconX } from '@tabler/icons-react'
 import type { Tag } from '../api/types'
@@ -12,6 +12,11 @@ import { useAnchoredPanel } from '../hooks/useAnchorRect'
 // substring filter only — a caller with its own filterOption (e.g. the
 // Key(s) picker's matchesKeyQuery) already handles its own matching
 // semantics and isn't touched by this.
+
+// Only one field's list is ever open. Each closes a moment after its field
+// loses the focus (the timer below), but on a busy page that moment can
+// stretch, and tabbing through left several lists up at once.
+let closeOpenList: (() => void) | null = null
 
 // The real §15 tag-input pattern: typeahead filter against existing
 // options, a "New tag: '‹input›'" option to create on the fly (resolved
@@ -125,18 +130,32 @@ export function TagComboBox({
   // through this negative ID.
   const nextNewTagId = useRef(-1)
 
-  const filtered = options
-    .filter((o) => allowDuplicates || !selected.some((s) => sameTag(s, o)))
-    .filter((o) =>
-      filterOption
-        ? filterOption(o, query)
-        : normalizeForSearch(o.name).includes(normalizeForSearch(query)),
-    )
-  const typedName = (t: Tag) => normalizeForSearch(t.name) === normalizeForSearch(query)
+  useLayoutEffect(() => {
+    if (!open) return
+    const close = () => setOpen(false)
+    closeOpenList?.()
+    closeOpenList = close
+    return () => {
+      if (closeOpenList === close) closeOpenList = null
+    }
+  }, [open])
+
+  const typed = normalizeForSearch(query)
+  // Worked out only while the list is open: the naming step of a long book
+  // has hundreds of these fields, all drawn again when a new person joins
+  // the options.
+  const filtered = open
+    ? options
+        .filter((o) => allowDuplicates || !selected.some((s) => sameTag(s, o)))
+        .filter((o) =>
+          filterOption ? filterOption(o, query) : normalizeForSearch(o.name).includes(typed),
+        )
+    : []
+  const typedName = (t: Tag) => normalizeForSearch(t.name) === typed
   // Typed again: one that's new isn't among the options, so without this it
   // was offered as new a second time, and the field held it twice.
   const alreadyAdded = !allowDuplicates && query.trim() !== '' && selected.some(typedName)
-  const exactMatch = alreadyAdded || options.some(typedName)
+  const exactMatch = alreadyAdded || (open && options.some(typedName))
   // Same slice(0, 6) the dropdown itself renders — keyboard nav has to walk
   // exactly the rows actually on screen, not the full unfiltered match set.
   const visibleOptions = filtered.slice(0, 6)
