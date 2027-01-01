@@ -37,7 +37,7 @@ interface ListBooksParams {
    * a book directly crediting this person as composer or arranger (no
    * inheritance to consider, Book is the top of that hierarchy). */
   personId?: number
-  sort?: 'dateAdded' | 'title' | 'composer' | 'yearPublished'
+  sort?: 'dateAdded' | 'title' | 'composer' | 'yearPublished' | 'pieceCount'
   dir?: 'asc' | 'desc'
   /** Paging: the server returns 50 books unless asked otherwise. */
   limit?: number

@@ -28,7 +28,7 @@ import { EmptyState } from '../components/EmptyState'
 import { noMatchMessage } from '../lib/emptyMessages'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 
-type BookSortField = 'dateAdded' | 'title' | 'composer' | 'yearPublished'
+type BookSortField = 'dateAdded' | 'title' | 'composer' | 'yearPublished' | 'pieceCount'
 
 // Books per request (the server's own default).
 const PAGE_SIZE = 50
@@ -38,6 +38,7 @@ const SORT_FIELDS: SortFieldOption<BookSortField>[] = [
   { value: 'title', label: 'Title' },
   { value: 'composer', label: 'Composer' },
   { value: 'yearPublished', label: 'Year published' },
+  { value: 'pieceCount', label: 'Piece count' },
 ]
 
 const DIRECTION_LABEL: Record<BookSortField, Record<SortDirection, string>> = {
@@ -45,6 +46,7 @@ const DIRECTION_LABEL: Record<BookSortField, Record<SortDirection, string>> = {
   title: { asc: 'A to Z', desc: 'Z to A' },
   composer: { asc: 'A to Z', desc: 'Z to A' },
   yearPublished: { asc: 'Earliest first', desc: 'Latest first' },
+  pieceCount: { asc: 'Fewest first', desc: 'Most first' },
 }
 
 // Books library view (design doc §3's Book data model gets its own

@@ -250,6 +250,9 @@ var bookSortColumns = map[string]sortColumnFunc{
 		const expr = `leading_year(year_published)`
 		return "(" + expr + " IS NULL) ASC, " + expr + " " + dir
 	},
+	// The number each card shows (repo.CountPiecesForBook); a book with no
+	// pieces counts as 0.
+	"pieceCount": simpleSortColumn(`(SELECT COUNT(*) FROM pieces WHERE source_book_id = books.id)`),
 }
 
 // handleListBooks is the Books library view's browse/search (mirrors

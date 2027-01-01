@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -392,6 +393,45 @@ func TestListBooks_SortsByTitleAndComposer(t *testing.T) {
 	decodeData(t, doJSON(t, h, http.MethodGet, "/api/books?sort=composer&dir=asc", nil), &byComposer)
 	if len(byComposer) != 2 || byComposer[0].ID != apple.ID || byComposer[1].ID != zebra.ID {
 		t.Errorf("sort=composer&dir=asc returned %+v, want [Apple/Aardvark, Zebra/Yellowman]", byComposer)
+	}
+}
+
+// The order has to follow the count each card shows, with an empty book as
+// 0, and equal counts newest first either way.
+func TestListBooks_SortsByPieceCount(t *testing.T) {
+	h, db := newTestServerWithDB(t)
+	want := map[string]int{"Two": 2, "None": 0, "Ten": 10, "Also two": 2}
+	for _, title := range []string{"Two", "None", "Ten", "Also two"} {
+		var book bookResponse
+		decodeData(t, doJSON(t, h, http.MethodPost, "/api/books/manual", map[string]any{
+			"bookTitle": title, "publisher": "Test",
+		}), &book)
+		for range want[title] {
+			if _, err := db.Exec(`INSERT INTO pieces (title, file_path, file_hash, source_book_id) VALUES ('P', 'p.pdf', 'h', ?)`, book.ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	for dir, order := range map[string][]string{
+		"desc": {"Ten", "Also two", "Two", "None"},
+		"asc":  {"None", "Also two", "Two", "Ten"},
+	} {
+		var books []struct {
+			BookTitle  string `json:"bookTitle"`
+			PieceCount int    `json:"pieceCount"`
+		}
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/books?sort=pieceCount&dir="+dir, nil), &books)
+		var got []string
+		for _, b := range books {
+			got = append(got, b.BookTitle)
+			if b.PieceCount != want[b.BookTitle] {
+				t.Errorf("%s: pieceCount = %d, want %d", b.BookTitle, b.PieceCount, want[b.BookTitle])
+			}
+		}
+		if !slices.Equal(got, order) {
+			t.Errorf("dir=%s: got %v, want %v", dir, got, order)
+		}
 	}
 }
 

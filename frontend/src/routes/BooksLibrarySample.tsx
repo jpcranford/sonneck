@@ -424,8 +424,8 @@ function BookCatalogRow({ book }: { book: MockBook }) {
 // tags, Favorite, or Practice Status, since those are piece-only fields
 // (design doc §3's Naming/architecture note) — so there's no "Show only"
 // boolean-toggle section the way Pieces' drawer has one; every section
-// here is a real multi-select facet. Sort gets a fourth field Pieces
-// doesn't have, Year Written, since Book carries that as a real field.
+// here is a real multi-select facet. Sort has one field Pieces
+// doesn't, Piece count.
 // ---------------------------------------------------------------------
 
 function distinctBookValues<K extends 'sheetType'>(field: K): string[] {
@@ -728,7 +728,13 @@ function BookFilterDrawer({
   )
 }
 
-const BOOK_SORT_FIELDS = ['Date added', 'Title', 'Composer', 'Year published'] as const
+const BOOK_SORT_FIELDS = [
+  'Date added',
+  'Title',
+  'Composer',
+  'Year published',
+  'Piece count',
+] as const
 type BookSortField = (typeof BOOK_SORT_FIELDS)[number]
 type SortDirection = 'asc' | 'desc'
 
@@ -737,6 +743,7 @@ const BOOK_DIRECTION_LABEL: Record<BookSortField, Record<SortDirection, string>>
   Title: { asc: 'A to Z', desc: 'Z to A' },
   Composer: { asc: 'A to Z', desc: 'Z to A' },
   'Year published': { asc: 'Earliest first', desc: 'Latest first' },
+  'Piece count': { asc: 'Fewest first', desc: 'Most first' },
 }
 
 // One fused, segmented button — same as PieceLibrarySample.tsx's own
@@ -859,7 +866,8 @@ function sortBooks(books: MockBook[], field: BookSortField, direction: SortDirec
       if (!b.yearWritten) return -1
       return a.yearWritten.localeCompare(b.yearWritten)
     })
-  } else sorted.sort((a, b) => a.id - b.id)
+  } else if (field === 'Piece count') sorted.sort((a, b) => a.pieceCount - b.pieceCount)
+  else sorted.sort((a, b) => a.id - b.id)
   if (direction === 'desc') sorted.reverse()
   return sorted
 }
