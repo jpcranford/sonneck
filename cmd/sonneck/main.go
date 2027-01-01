@@ -5,10 +5,14 @@ import (
 	"database/sql"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
+	"syscall"
+	"time"
 
 	"github.com/jpcranford/sonneck/internal/applog"
 	"github.com/jpcranford/sonneck/internal/backup"
@@ -192,10 +196,44 @@ func main() {
 		os.Exit(1)
 	}
 	logger.Info("starting server", "address", ln.Addr().String())
-	if err := http.Serve(ln, handler); err != nil {
+
+	// Ctrl+C, or what `docker stop` sends. A second one ends it at once.
+	ctx, stopListening := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	context.AfterFunc(ctx, func() {
+		logger.Info("stopping server")
+		stopListening()
+	})
+	if err := serve(ctx, ln, handler, stopWait); err != nil {
 		logger.Error("server stopped", "error", err)
 		os.Exit(1)
 	}
+}
+
+// stopWait is how long requests still running get to finish once the server
+// is told to stop. Docker kills a container 10 seconds after asking.
+const stopWait = 5 * time.Second
+
+// serve answers requests until ctx is done, gives the ones still running
+// wait to finish, then returns, so main's deferred cleanup runs. That's what
+// closes the database: SQLite then merges its -wal file (the latest changes)
+// into sonneck.sqlite, which is whole by itself after a normal stop. An error
+// means the server stopped without being told to.
+func serve(ctx context.Context, ln net.Listener, handler http.Handler, wait time.Duration) error {
+	srv := &http.Server{Handler: handler}
+	failed := make(chan error, 1)
+	go func() { failed <- srv.Serve(ln) }()
+	select {
+	case err := <-failed:
+		return err
+	case <-ctx.Done():
+	}
+
+	waitCtx, cancel := context.WithTimeout(context.Background(), wait)
+	defer cancel()
+	if err := srv.Shutdown(waitCtx); err != nil {
+		_ = srv.Close() // out of time: cut off what's left
+	}
+	return nil
 }
 
 func runSubcommand(name string, conn *sql.DB, cfg *config.Config, logger *slog.Logger) {

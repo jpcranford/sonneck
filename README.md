@@ -170,7 +170,7 @@ This backs up the **database only**. The `library/` folder (original book PDFs a
 
 **Restore:**
 1. Stop the server.
-2. Move everything in `$DATA_DIR/db/` somewhere safe: `sonneck.sqlite`, and `sonneck.sqlite-wal` and `sonneck.sqlite-shm` if they're there. The `-wal` file holds your most recent changes, so keep the three together, and never leave an old one beside a restored database: it would be read as part of it.
+2. Move everything in `$DATA_DIR/db/` somewhere safe. After a normal stop, that's just `sonneck.sqlite`. After a crash or power cut (or with Sonneck 0.11.1 and earlier), there's also a `sonneck.sqlite-wal`, which holds your most recent changes, and a `sonneck.sqlite-shm`. Keep the three together, and never leave an old `-wal` beside a restored database: it would be read as part of it.
 3. Copy the backup you want into its place (e.g. `cp $DATA_DIR/backups/sonneck-2026-08-01.sqlite $DATA_DIR/db/sonneck.sqlite`). On Docker, make sure it belongs to the same user as the rest of the folder.
 4. Start the server again.
 
