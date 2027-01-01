@@ -1,19 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { IconBook2, IconCheck } from '@tabler/icons-react'
 import { cancelBookUpload, getBook } from '../api/books'
 import { searchPieces } from '../api/pieces'
 import { ApiError } from '../api/client'
-import type { Book, Piece as ApiPiece, Tag } from '../api/types'
-import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import type { Book, Piece as ApiPiece } from '../api/types'
+import { fieldsForPieces, reconcilePieceFields, type PieceFields } from '../lib/pieceFields'
 import { joinNames } from '../lib/joinNames'
-import { computeLayout, type PageAssignments, type Piece } from '../lib/pieceSplitLogic'
+import { computeLayout, type PageAssignments } from '../lib/pieceSplitLogic'
 import { scrollAppContentToTop } from '../lib/scrollContainer'
 import {
   clearWizardDraft,
   loadWizardDraft,
   saveWizardDraft,
+  type WizardDraftData,
   type WizardDraftStep,
 } from '../lib/useWizardDraft'
 import { BookUploadFileStep } from './BookUploadFileStep'
@@ -108,26 +109,6 @@ function ImportSuccessScreen({
   )
 }
 
-type PieceFields = { title: string; composer: Tag[]; arranger: Tag[] }
-
-// Carries a piece's already-typed fields across a Split-step revision —
-// matched by (start, end) against oldPieces, not by array position, so a
-// piece that's genuinely unchanged (same page range, just shifted to a
-// different index because a split elsewhere added/removed a piece) keeps
-// what was already typed for it. Only a piece whose own range doesn't
-// exist in oldPieces at all (new, or its own boundary actually moved)
-// starts blank.
-function reconcilePieceFields(
-  newPieces: Piece[],
-  oldPieces: { start: number; end: number }[],
-  oldFields: PieceFields[],
-): PieceFields[] {
-  return newPieces.map((piece) => {
-    const oldIndex = oldPieces.findIndex((p) => p.start === piece.start && p.end === piece.end)
-    return oldIndex !== -1 ? oldFields[oldIndex] : { title: '', composer: [], arranger: [] }
-  })
-}
-
 interface BookUploadWizardProps {
   /** A file dropped elsewhere in the app, uploaded straight away (passed
    * through to BookUploadFileStep). */
@@ -185,15 +166,13 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
       double: new Set(draft.pageAssignments.double),
     }
     setPageAssignments(restored)
-    setPieceFields(draft.pieceFields)
+    const layout = computeLayout(restored, draft.pageCount)
+    setPieceFields(fieldsForPieces(layout, draft.pieceFields))
     // Keeps the reconciliation ref aligned with what's actually being
     // restored — without this, the *first* Split-step revision after a
     // restore would compare against whatever pre-restore layout (likely
     // empty) happened to be in the ref, and reset every field.
-    pieceFieldsPiecesRef.current = computeLayout(restored, draft.pageCount).map((p) => ({
-      start: p.start,
-      end: p.end,
-    }))
+    pieceFieldsPiecesRef.current = layout.map((p) => ({ start: p.start, end: p.end }))
     setPageOffset(draft.pageOffset)
     // Approximation, not exact: a page that was touched and cycled back to
     // fully "normal" wouldn't appear in any of these sets, so it would be
@@ -276,25 +255,6 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
     }
   }, [book])
 
-  // Debounced separately from pieceFields itself — the Titles step
-  // (BookUploadTitlesStep.tsx) already flushes pieceFields immediately on
-  // every blur/tag-pick (a hard guarantee independent of its own 300ms
-  // keystroke-debounce, per that file's own comment), which is correct
-  // and cheap as a plain state update. But this effect's own
-  // saveWizardDraft call is a *synchronous* JSON.stringify +
-  // localStorage.setItem of the whole draft — with 200+ pieces, doing
-  // that on every single flush (not just every keystroke, every blur and
-  // every composer/arranger pick) is what actually made the step "slow to
-  // a crawl": each edit forced a full-draft serialize/write on the main
-  // thread, growing more expensive as more pieces accumulate real title/
-  // composer/arranger content. Debouncing just the localStorage write
-  // (not the React state, which stays immediate for Back-navigation
-  // correctness) coalesces a burst of edits into one write — same
-  // "recovery convenience, not a hard guarantee" tradeoff this file's own
-  // 300ms watch()-debounce already accepts, just extended to cover the
-  // disk write too.
-  const debouncedPieceFields = useDebouncedValue(pieceFields, 500)
-
   // Memoized specifically so BookUploadTitlesStep's memoized per-row
   // components (DesktopPieceRow/MobilePieceRow) can actually bail out of
   // re-rendering on an unrelated row's edit — pageAssignments/pageCount
@@ -312,9 +272,29 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
     [pageAssignments, pageCount],
   )
 
+  // The draft still to be written, or null. Saving waits for a pause in the
+  // edits: it serializes the whole draft on the main thread, and doing that on
+  // every edit of a 200-piece book slowed the naming step to a crawl. It's
+  // always one snapshot of everything, never a mix of new and waiting parts:
+  // the piece names alone used to wait, so reopening a draft first saved it
+  // with none, and a reload in that half second lost them all.
+  const unsavedDraftRef = useRef<WizardDraftData | null>(null)
+  const saveDraftNow = useCallback(() => {
+    if (unsavedDraftRef.current) saveWizardDraft(unsavedDraftRef.current)
+    unsavedDraftRef.current = null
+  }, [])
+  // Once the book is imported or cancelled, nothing may bring its draft back:
+  // the naming step's own autosave can still be on its way.
+  const draftDroppedRef = useRef(false)
+  const dropDraft = useCallback(() => {
+    draftDroppedRef.current = true
+    unsavedDraftRef.current = null
+    clearWizardDraft()
+  }, [])
+
   useEffect(() => {
-    if (!book || step === 'file') return
-    saveWizardDraft({
+    if (!book || step === 'file' || draftDroppedRef.current) return
+    unsavedDraftRef.current = {
       bookId: book.id,
       step,
       pageCount,
@@ -325,10 +305,27 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
         single: [...(pageAssignments.single ?? [])],
         double: [...(pageAssignments.double ?? [])],
       },
-      pieceFields: debouncedPieceFields,
+      pieceFields,
       pageOffset,
-    })
-  }, [book, step, pageCount, pageAssignments, debouncedPieceFields, pageOffset])
+    }
+    const timer = setTimeout(saveDraftNow, 500)
+    return () => clearTimeout(timer)
+  }, [book, step, pageCount, pageAssignments, pieceFields, pageOffset, saveDraftNow])
+
+  // Leaving before the pause is up: the page closing, reloading or going to
+  // the background, or another page of the app.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') saveDraftNow()
+    }
+    window.addEventListener('pagehide', saveDraftNow)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.removeEventListener('pagehide', saveDraftNow)
+      document.removeEventListener('visibilitychange', onHide)
+      saveDraftNow()
+    }
+  }, [saveDraftNow])
 
   function handleUploaded(uploadedBook: Book, uploadedPageCount: number, size: number) {
     setBook(uploadedBook)
@@ -341,6 +338,7 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
     // the same book (hash-deduped server-side, same id returned), the
     // restore effect above will pick its draft back up right after this.
     setPageAssignments(EMPTY_ASSIGNMENTS)
+    draftDroppedRef.current = false
     setPieceFields([])
     pieceFieldsPiecesRef.current = []
     setPageOffset(0)
@@ -349,7 +347,7 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
   }
 
   function handleImported(pieces: ApiPiece[]) {
-    clearWizardDraft()
+    dropDraft()
     setImportedPieces(pieces)
   }
 
@@ -365,13 +363,13 @@ export function BookUploadWizard({ initialFile, onExit }: BookUploadWizardProps)
   const cancelUploadMutation = useMutation({
     mutationFn: () => cancelBookUpload(book!.id),
     onSuccess: () => {
-      clearWizardDraft()
+      dropDraft()
       onExit()
     },
     onError: (error) => {
       showAlert(error instanceof ApiError ? error.message : 'Could not cancel this upload.')
       if (error instanceof ApiError && error.status === 409) {
-        clearWizardDraft()
+        dropDraft()
         navigate(`/books/${book!.id}`, { state: { backLabel: 'Upload' } })
       }
     },
