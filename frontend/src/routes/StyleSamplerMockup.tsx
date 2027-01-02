@@ -23,6 +23,7 @@ import { Checkbox } from '../components/Checkbox'
 import { Radio } from '../components/Radio'
 import { Slider } from '../components/Slider'
 import { PageRangeSlider } from '../components/PageRangeSlider'
+import { PieceCountSlider } from '../components/PieceCountSlider'
 import { ViewModeToggle, type ViewMode } from '../components/ViewModeToggle'
 import { TimeText } from '../components/TimeText'
 import { EmptyState } from '../components/EmptyState'
@@ -48,6 +49,7 @@ import {
 } from '../lib/styleSampler'
 import { counted } from '../lib/localeFormat'
 import type { PageRange } from '../lib/pageRange'
+import type { CountRange } from '../lib/rangeStops'
 
 // A reference of the app's visual style as it stands, for prototyping
 // against (dark mode first). Unlike every other mockup it is almost never
@@ -787,6 +789,7 @@ function LiveComponents({ disabled }: { disabled: boolean }) {
   const [radio, setRadio] = useState('singlepass')
   const [zoom, setZoom] = useState(140)
   const [pages, setPages] = useState<PageRange>({ min: 3, max: 8 })
+  const [pieces, setPieces] = useState<CountRange>({ min: 3, max: 10 })
   const [view, setView] = useState<ViewMode>('grid')
 
   return (
@@ -900,6 +903,10 @@ function LiveComponents({ disabled }: { disabled: boolean }) {
           />
           <p className="mt-2 font-mono text-xs text-ink-soft">PageRangeSlider (Pages filter)</p>
           <PageRangeSlider value={pages} onChange={setPages} count={42} />
+          <p className="mt-2 font-mono text-xs text-ink-soft">
+            PieceCountSlider (Piece count filter)
+          </p>
+          <PieceCountSlider value={pieces} onChange={setPieces} count={12} of="book" />
         </div>
         <div className="flex flex-col gap-2">
           <p className="font-mono text-xs text-ink-soft">TimeText (time-figures)</p>

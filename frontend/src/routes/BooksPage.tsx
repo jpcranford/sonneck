@@ -17,6 +17,7 @@ import {
   activeBookFilterCount,
   bookFilterApiParams,
   setDimensionState,
+  type BookFacetField,
   type BookFilterState,
   type TriState,
 } from '../lib/bookFilterState'
@@ -27,6 +28,7 @@ import { useViewPreference } from '../lib/useViewPreference'
 import { EmptyState } from '../components/EmptyState'
 import { noMatchMessage } from '../lib/emptyMessages'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
+import { pieceCountText } from '../lib/pieceCount'
 
 type BookSortField = 'dateAdded' | 'title' | 'composer' | 'yearPublished' | 'pieceCount'
 
@@ -143,12 +145,12 @@ export function BooksPage() {
 
   const activeCount = activeBookFilterCount(drawerFilters)
 
-  function clearDrawerFilter(field: keyof BookFilterState, value: string) {
+  function clearDrawerFilter(field: BookFacetField, value: string) {
     setDrawerFilters((f) => ({ ...f, [field]: setDimensionState(f[field], value, 'neutral') }))
   }
 
   const pillEntries: {
-    field: keyof BookFilterState
+    field: BookFacetField
     value: string
     label: string
     state: TriState
@@ -177,7 +179,7 @@ export function BooksPage() {
   // with how many books match (every match: GET /api/books/count runs the
   // list's own query). Under 'books', so a save that refreshes the list
   // refreshes the count; the last number stays up while a new one loads.
-  const showFilterRow = pillEntries.length > 0 || debouncedQuery.trim() !== ''
+  const showFilterRow = activeCount > 0 || debouncedQuery.trim() !== ''
   const { data: matchCount } = useQuery({
     queryKey: ['books', 'count', { query: debouncedQuery, ...debouncedDrawerFilters }],
     queryFn: () =>
@@ -233,7 +235,22 @@ export function BooksPage() {
                 </span>
               )
             })}
-            {pillEntries.length > 0 && (
+            {drawerFilters.pieces && (
+              <span
+                className={`flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-3 text-xs font-medium ${filterChipClass('catalog', false)}`}
+              >
+                {pieceCountText(drawerFilters.pieces, 'Any number')}
+                <button
+                  type="button"
+                  onClick={() => setDrawerFilters((f) => ({ ...f, pieces: null }))}
+                  aria-label="Remove piece count filter"
+                  className={`flex size-4 cursor-pointer items-center justify-center rounded-full opacity-75 hover:opacity-100 ${filterChipRemoveClass('catalog', false)}`}
+                >
+                  <IconX size={11} />
+                </button>
+              </span>
+            )}
+            {activeCount > 0 && (
               <button
                 type="button"
                 onClick={() => setDrawerFilters(EMPTY_BOOK_FILTERS)}

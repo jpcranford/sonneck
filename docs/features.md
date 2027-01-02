@@ -45,6 +45,7 @@ A small badge shows whether a piece is Public Domain, Likely Public Domain, Poss
 ### Filters and views
 - Filter by key, instrument, sheet type, practice status, your tags, and more. Each one can include or exclude.
 - Filter by length with a two-ended pages slider, for when you need something short.
+- Filter books and people by how many pieces they have. People with only a piece or two stay out of the way until you search or filter.
 - The number of matches updates as you go.
 - Grid view fits the most pieces on screen. List view shows the most about each one.
 

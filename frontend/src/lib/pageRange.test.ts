@@ -3,11 +3,12 @@ import {
   ANY_PAGES,
   PAGES_TOP,
   countInPageRange,
+  fromCountRange,
   inPageRange,
   isAnyPages,
   pageRangeParams,
   pageRangeText,
-  parsePageStop,
+  toCountRange,
 } from './pageRange'
 
 describe('pageRangeText', () => {
@@ -55,13 +56,15 @@ describe('countInPageRange', () => {
   })
 })
 
-describe('parsePageStop', () => {
-  it('reads a typed stop, clamped to the scale', () => {
-    expect(parsePageStop(' 8 ')).toBe(8)
-    expect(parsePageStop('12+')).toBe(12)
-    expect(parsePageStop('40')).toBe(PAGES_TOP)
-    expect(parsePageStop('0')).toBe(1)
-    expect(parsePageStop('abc')).toBeNull()
-    expect(parsePageStop('')).toBeNull()
+describe('the shared slider’s range', () => {
+  it('has no upper limit at the top stop, both ways', () => {
+    expect(toCountRange({ min: 3, max: PAGES_TOP })).toEqual({ min: 3, max: null })
+    expect(toCountRange({ min: 3, max: 8 })).toEqual({ min: 3, max: 8 })
+    expect(fromCountRange({ min: 3, max: null })).toEqual({ min: 3, max: PAGES_TOP })
+  })
+  it('keeps a typed number on the scale', () => {
+    expect(fromCountRange({ min: 40, max: null })).toEqual({ min: PAGES_TOP, max: PAGES_TOP })
+    expect(fromCountRange({ min: 0, max: 0 })).toEqual({ min: 1, max: 1 })
+    expect(fromCountRange({ min: 1, max: 40 })).toEqual(ANY_PAGES)
   })
 })

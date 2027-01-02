@@ -8,11 +8,13 @@ import {
 } from '../lib/bookFilterState'
 import { FILTERS_KEY } from '../lib/shortcuts'
 import { useEscapeToClose } from '../hooks/useEscapeToClose'
+import { ANY_PIECE_COUNT, booksInRange, pieceCountPick } from '../lib/pieceCount'
+import { PieceCountSlider } from './PieceCountSlider'
 
 // Real build of BooksLibrarySample.tsx's own BookFilterDrawer — same
 // system as PieceFilterDrawer.tsx, adjusted for Books' own (much lighter)
-// filter facets: Your Tags (your own tags on books), Sheet Type and
-// Instrument — no Key/Favorite/Practice Status (those are piece-only
+// filter facets: Your Tags (your own tags on books), Sheet Type, Piece
+// count and Instrument — no Key/Favorite/Practice Status (those are piece-only
 // fields, design doc §3's Naming/architecture note), so there's no "Show
 // only" boolean section the way Pieces' drawer has one. BookFilterState/EMPTY_BOOK_FILTERS/
 // activeBookFilterCount live in lib/bookFilterState.ts, not here
@@ -121,6 +123,7 @@ export function BookFilterDrawer({
   onClear: () => void
 }) {
   useEscapeToClose(open, onClose, FILTERS_KEY)
+  const pieces = filters.pieces ?? ANY_PIECE_COUNT
   return (
     <>
       <div
@@ -195,6 +198,18 @@ export function BookFilterDrawer({
                   ))}
                 </FacetSection>
               )}
+
+              {/* Scale B of a side-by-side, above Instrument. */}
+              <FacetSection title="Piece count">
+                <PieceCountSlider
+                  value={pieces}
+                  onChange={(next) =>
+                    onChange({ ...filters, pieces: pieceCountPick(next, ANY_PIECE_COUNT) })
+                  }
+                  count={booksInRange(facets.pieceCounts, pieces)}
+                  of="book"
+                />
+              </FacetSection>
 
               {facets.instruments.length > 0 && (
                 <FacetSection title="Instrument">

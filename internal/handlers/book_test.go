@@ -396,22 +396,35 @@ func TestListBooks_SortsByTitleAndComposer(t *testing.T) {
 	}
 }
 
-// The order has to follow the count each card shows, with an empty book as
-// 0, and equal counts newest first either way.
-func TestListBooks_SortsByPieceCount(t *testing.T) {
+type bookWithPieces struct {
+	title  string
+	pieces int
+}
+
+// newBooksWithPieces makes a library of books holding these numbers of
+// pieces, in order, each titled as given.
+func newBooksWithPieces(t *testing.T, books ...bookWithPieces) http.Handler {
+	t.Helper()
 	h, db := newTestServerWithDB(t)
-	want := map[string]int{"Two": 2, "None": 0, "Ten": 10, "Also two": 2}
-	for _, title := range []string{"Two", "None", "Ten", "Also two"} {
+	for _, b := range books {
 		var book bookResponse
 		decodeData(t, doJSON(t, h, http.MethodPost, "/api/books/manual", map[string]any{
-			"bookTitle": title, "publisher": "Test",
+			"bookTitle": b.title, "publisher": "Test",
 		}), &book)
-		for range want[title] {
+		for range b.pieces {
 			if _, err := db.Exec(`INSERT INTO pieces (title, file_path, file_hash, source_book_id) VALUES ('P', 'p.pdf', 'h', ?)`, book.ID); err != nil {
 				t.Fatal(err)
 			}
 		}
 	}
+	return h
+}
+
+// The order has to follow the count each card shows, with an empty book as
+// 0, and equal counts newest first either way.
+func TestListBooks_SortsByPieceCount(t *testing.T) {
+	h := newBooksWithPieces(t, bookWithPieces{"Two", 2}, bookWithPieces{"None", 0}, bookWithPieces{"Ten", 10}, bookWithPieces{"Also two", 2})
+	want := map[string]int{"Two": 2, "None": 0, "Ten": 10, "Also two": 2}
 
 	for dir, order := range map[string][]string{
 		"desc": {"Ten", "Also two", "Two", "None"},
@@ -431,6 +444,66 @@ func TestListBooks_SortsByPieceCount(t *testing.T) {
 		}
 		if !slices.Equal(got, order) {
 			t.Errorf("dir=%s: got %v, want %v", dir, got, order)
+		}
+	}
+}
+
+// minPieces/maxPieces narrow the list, its count and the other filters'
+// counts, and the filter's own counts cover every book the rest match.
+func TestListBooks_FiltersByPieceCount(t *testing.T) {
+	h := newBooksWithPieces(t, bookWithPieces{"Empty", 0}, bookWithPieces{"One", 1}, bookWithPieces{"Three", 3}, bookWithPieces{"Twelve", 12}, bookWithPieces{"Also three", 3})
+
+	for query, want := range map[string][]string{
+		"":                          {"Also three", "Empty", "One", "Three", "Twelve"},
+		"minPieces=3":               {"Also three", "Three", "Twelve"},
+		"maxPieces=1":               {"Empty", "One"},
+		"maxPieces=0":               {"Empty"},
+		"minPieces=1&maxPieces=3":   {"Also three", "One", "Three"},
+		"minPieces=13":              nil,
+		"minPieces=3&query=three":   {"Also three", "Three"},
+		"minPieces=3&query=twleve":  {"Twelve"}, // the typo tier, within the range
+		"maxPieces=3&query=twelve":  nil,
+		"minPieces=0&maxPieces=500": {"Also three", "Empty", "One", "Three", "Twelve"},
+	} {
+		var books []bookResponse
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/books?sort=title&dir=asc&"+query, nil), &books)
+		var got []string
+		for _, b := range books {
+			got = append(got, b.BookTitle)
+		}
+		slices.Sort(got)
+		if !slices.Equal(got, want) {
+			t.Errorf("%q: got %v, want %v", query, got, want)
+		}
+		var count struct {
+			Total int `json:"total"`
+		}
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/books/count?"+query, nil), &count)
+		if count.Total != len(want) {
+			t.Errorf("%q: count %d, want %d", query, count.Total, len(want))
+		}
+	}
+
+	type pieceCount struct{ Pieces, Count int }
+	for query, want := range map[string][]pieceCount{
+		"":                        {{0, 1}, {1, 1}, {3, 2}, {12, 1}},
+		"minPieces=3&maxPieces=3": {{0, 1}, {1, 1}, {3, 2}, {12, 1}}, // never its own range
+		"query=three":             {{3, 2}},
+	} {
+		var facets struct {
+			PieceCounts []pieceCount `json:"pieceCounts"`
+		}
+		decodeData(t, doJSON(t, h, http.MethodGet, "/api/books/facets?"+query, nil), &facets)
+		if !slices.Equal(facets.PieceCounts, want) {
+			t.Errorf("facets %q: got %v, want %v", query, facets.PieceCounts, want)
+		}
+	}
+
+	for _, query := range []string{"minPieces=-1", "maxPieces=lots"} {
+		for _, path := range []string{"/api/books", "/api/books/count", "/api/books/facets"} {
+			if rec := doJSON(t, h, http.MethodGet, path+"?"+query, nil); rec.Code != http.StatusBadRequest {
+				t.Errorf("%s?%s: status %d, want 400", path, query, rec.Code)
+			}
 		}
 	}
 }

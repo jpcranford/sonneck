@@ -1,3 +1,6 @@
+import { pieceCountParams } from './pieceCount'
+import type { CountRange } from './rangeStops'
+
 // Split out of BookFilterDrawer.tsx (react-refresh/only-export-components —
 // see lib/navItems.ts for the established precedent, CLAUDE.md > Frontend's
 // "React lint gotchas" note).
@@ -15,12 +18,18 @@ export interface BookFilterState {
   instrumentId: Record<string, TriState>
   /** Your tags on the book. */
   userTagId: Record<string, TriState>
+  /** The Piece count slider; null while it covers every count. */
+  pieces: CountRange | null
 }
+
+/** The filters made of values to include or exclude. */
+export type BookFacetField = Exclude<keyof BookFilterState, 'pieces'>
 
 export const EMPTY_BOOK_FILTERS: BookFilterState = {
   sheetTypeId: {},
   instrumentId: {},
   userTagId: {},
+  pieces: null,
 }
 
 export function dimensionState(map: Record<string, TriState>, value: string): TriState {
@@ -42,7 +51,8 @@ export function activeBookFilterCount(f: BookFilterState): number {
   return (
     Object.keys(f.sheetTypeId).length +
     Object.keys(f.instrumentId).length +
-    Object.keys(f.userTagId).length
+    Object.keys(f.userTagId).length +
+    (f.pieces ? 1 : 0)
   )
 }
 
@@ -74,5 +84,6 @@ export function bookFilterApiParams(f: BookFilterState) {
     excludeSheetTypeId: sheetType.exclude,
     instrumentId: instrument.include,
     excludeInstrumentId: instrument.exclude,
+    ...pieceCountParams(f.pieces),
   }
 }

@@ -21,9 +21,7 @@ import {
   IconTrash,
   IconX,
 } from '@tabler/icons-react'
-import { Checkbox } from '../components/Checkbox'
 import { ContextMenu } from '../components/ContextMenu'
-import { InfoIconTooltip } from '../components/InfoIconTooltip'
 import { Modal } from '../components/Modal'
 import { PALETTE } from '../lib/pieceSplitLogic'
 import { useMockupTitle } from '../lib/useMockupTitle'
@@ -40,12 +38,15 @@ import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 import { counted } from '../lib/localeFormat'
 import { DESCRIPTION_TEXT } from '../lib/descriptionText'
 import { MatchCount } from '../components/MatchCount'
+import { PieceCountSlider } from '../components/PieceCountSlider'
+import { ANY_PIECE_COUNT, peopleResting, pieceCountPick, pieceCountText } from '../lib/pieceCount'
+import { inRange, type CountRange } from '../lib/rangeStops'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP for the People Library page — same toolbar/grid/list/
 // Filter-Drawer/Sort shell as PieceLibrarySample.tsx/BooksLibrarySample.tsx
 // — the genuinely new part is the Person card itself (oval thumbnail)
-// and the "Show all composers" default filter. Not wired to the API;
+// and the Piece count slider, which rests on 3 or more. Not wired to the API;
 // cards aren't real links (fixture data only, same as every other
 // Sample mockup in this app).
 // ---------------------------------------------------------------------
@@ -70,7 +71,7 @@ interface MockPerson {
 // this whole design/mockup arc — birthYear added on top, since both
 // years (not just death) belong on a Person. The last four (≤2 pieces,
 // no years — standing in for a generic/placeholder arranger entry) are
-// what "Show all composers" reveals.
+// who the resting Piece count slider leaves out.
 const MOCK_PEOPLE: MockPerson[] = [
   {
     id: 1,
@@ -433,11 +434,9 @@ function PersonListRow({ person, onDelete }: { person: MockPerson; onDelete: () 
 }
 
 // ---------------------------------------------------------------------
-// Filter drawer — "Show only" is the one section this library needs
-// (design doc's own filter drawer convention, PieceFilterDrawer.tsx):
-// "Show all composers" plus an info button explaining the default >2-
-// piece threshold, exactly as specced. No relational facets the way
-// Piece/Book have (Key/Instrument/Sheet Type don't apply to a Person).
+// Filter drawer: Piece count (P4 of a side-by-side), Musical era and
+// Century. No relational facets the way Piece/Book have (Key/Instrument/
+// Sheet Type don't apply to a Person).
 // ---------------------------------------------------------------------
 
 // Three-way segmented control, ported from
@@ -445,11 +444,7 @@ function PersonListRow({ person, onDelete }: { person: MockPerson; onDelete: () 
 // PieceLibrarySample.tsx's own comment on TriState/dimensionState/
 // setDimensionState for the full reasoning, unchanged here —
 // exclude/neutral/include per facet value, replacing the old plain
-// checkbox. Era/Century both get it (genuine per-person categorical
-// facets); `showAll` does not — it's a display-mode threshold override
-// ("show people below the normal >2-piece cutoff too"), not an
-// include/exclude filter over some attribute a person either has or
-// doesn't, so a tri-state reading of it wouldn't mean anything. Century
+// checkbox. Century
 // keys are stored as strings (`Record<string, TriState>`, not
 // `Record<number, TriState>`) purely so this can reuse the exact same
 // dimensionState/setDimensionState helpers Piece/Books already use —
@@ -472,11 +467,13 @@ function setDimensionState(
 }
 
 interface PersonFilterState {
-  showAll: boolean
+  /** The Piece count slider once it's been moved; null while it rests
+   * (peopleResting), on 3 or more or, in a search or filter, on everyone. */
+  pieces: CountRange | null
   era: Record<string, TriState>
   centuries: Record<string, TriState>
 }
-const EMPTY_PERSON_FILTERS: PersonFilterState = { showAll: false, era: {}, centuries: {} }
+const EMPTY_PERSON_FILTERS: PersonFilterState = { pieces: null, era: {}, centuries: {} }
 
 // Musical era: a coarse, single-bucket classification (Baroque/Classical/
 // Romantic/Modern/Contemporary — the standard music-history convention),
@@ -538,20 +535,53 @@ function ordinal(n: number): string {
 function distinctEras(): Era[] {
   return ERA_ORDER.filter((era) => MOCK_PEOPLE.some((p) => getEra(p) === era))
 }
-function countEra(era: Era): number {
-  return MOCK_PEOPLE.filter((p) => getEra(p) === era).length
-}
 function distinctCenturies(): number[] {
   const values = new Set<number>()
   MOCK_PEOPLE.forEach((p) => getCenturies(p).forEach((c) => values.add(c)))
   return [...values].sort((a, b) => a - b)
 }
-function countCentury(c: number): number {
-  return MOCK_PEOPLE.filter((p) => getCenturies(p).includes(c)).length
+function passesEra(p: MockPerson, f: PersonFilterState): boolean {
+  const era = getEra(p)
+  const entries = Object.entries(f.era)
+  if (era !== null && entries.some(([v, s]) => s === 'exclude' && v === era)) return false
+  const included = entries.filter(([, s]) => s === 'include').map(([v]) => v)
+  return included.length === 0 || (era !== null && included.includes(era))
+}
+function passesCentury(p: MockPerson, f: PersonFilterState): boolean {
+  const personCenturies = getCenturies(p).map(String)
+  const entries = Object.entries(f.centuries)
+  if (entries.some(([v, s]) => s === 'exclude' && personCenturies.includes(v))) return false
+  const included = entries.filter(([, s]) => s === 'include').map(([v]) => v)
+  return included.length === 0 || included.some((c) => personCenturies.includes(c))
+}
+function nameMatches(p: MockPerson, query: string): boolean {
+  return p.name.toLowerCase().includes(query.trim().toLowerCase())
+}
+// Everything but the section's own filter, so a count is what picking that
+// value gives. Piece count is left out while the slider rests, since picking
+// anything opens it to everyone.
+function peopleMatchExcept(
+  people: MockPerson[],
+  f: PersonFilterState,
+  exclude: keyof PersonFilterState,
+  query: string,
+): MockPerson[] {
+  return people.filter(
+    (p) =>
+      nameMatches(p, query) &&
+      (exclude === 'era' || passesEra(p, f)) &&
+      (exclude === 'centuries' || passesCentury(p, f)) &&
+      (exclude === 'pieces' || f.pieces === null || inRange(p.pieceCount, f.pieces)),
+  )
+}
+
+// Whether a search, era or century is on: what opens the resting slider up.
+function isNarrowed(f: PersonFilterState, query: string): boolean {
+  return query.trim() !== '' || Object.keys(f.era).length + Object.keys(f.centuries).length > 0
 }
 
 function activePersonFilterCount(f: PersonFilterState): number {
-  return (f.showAll ? 1 : 0) + Object.keys(f.era).length + Object.keys(f.centuries).length
+  return (f.pieces ? 1 : 0) + Object.keys(f.era).length + Object.keys(f.centuries).length
 }
 
 function FacetSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -641,16 +671,26 @@ function PersonTriStateControl({
 
 function PersonFilterDrawer({
   open,
+  people,
   filters,
+  query,
   onChange,
   onClose,
 }: {
   open: boolean
+  people: MockPerson[]
   filters: PersonFilterState
+  query: string
   onChange: (next: PersonFilterState) => void
   onClose: () => void
 }) {
   useEscapeToClose(open, onClose, FILTERS_KEY)
+  const resting = peopleResting(isNarrowed(filters, query))
+  const pieces = filters.pieces ?? resting
+  const setPieces = (next: CountRange) =>
+    onChange({ ...filters, pieces: pieceCountPick(next, resting) })
+  const inEra = peopleMatchExcept(people, filters, 'era', query)
+  const inCentury = peopleMatchExcept(people, filters, 'centuries', query)
   return (
     <>
       <div
@@ -686,20 +726,30 @@ function PersonFilterDrawer({
         </p>
 
         <div className="flex-1 overflow-y-auto px-4 py-2">
-          <FacetSection title="Show only">
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-1 py-1.5 text-sm text-ink hover:bg-paper-hover">
-              <Checkbox
-                checked={filters.showAll}
-                onChange={() => onChange({ ...filters, showAll: !filters.showAll })}
-              />
-              <span className="flex flex-1 items-center gap-1.5">
-                Show all composers
-                <InfoIconTooltip
-                  message="By default, only people credited on more than 2 pieces are shown, so one-off arrangers and duplicate/misspelled entries from older data don’t clutter this list. Check this to see everyone."
-                  ariaLabel="What does this mean?"
-                />
-              </span>
-            </label>
+          <FacetSection title="Piece count">
+            <PieceCountSlider
+              value={pieces}
+              onChange={setPieces}
+              count={
+                peopleMatchExcept(people, filters, 'pieces', query).filter((p) =>
+                  inRange(p.pieceCount, pieces),
+                ).length
+              }
+              of="person"
+            />
+            <p className="mt-2 text-xs text-ink-muted italic">
+              Starts at 3, so one-off names don’t crowd the list. Searching or filtering includes
+              everyone.
+            </p>
+            {pieceCountPick(pieces, ANY_PIECE_COUNT) && (
+              <button
+                type="button"
+                onClick={() => setPieces(ANY_PIECE_COUNT)}
+                className="mt-1.5 self-start text-xs text-ink-soft underline decoration-dotted underline-offset-2 hover:text-ink"
+              >
+                Show everyone
+              </button>
+            )}
           </FacetSection>
 
           <FacetSection title="Musical era">
@@ -707,7 +757,7 @@ function PersonFilterDrawer({
               <FacetRow
                 key={era}
                 label={era}
-                count={countEra(era)}
+                count={inEra.filter((p) => getEra(p) === era).length}
                 state={dimensionState(filters.era, era)}
                 onChange={(next) =>
                   onChange({ ...filters, era: setDimensionState(filters.era, era, next) })
@@ -721,7 +771,7 @@ function PersonFilterDrawer({
               <FacetRow
                 key={c}
                 label={`${ordinal(c)} century`}
-                count={countCentury(c)}
+                count={inCentury.filter((p) => getCenturies(p).includes(c)).length}
                 state={dimensionState(filters.centuries, String(c))}
                 onChange={(next) =>
                   onChange({
@@ -1074,8 +1124,8 @@ export function PeopleLibrarySample() {
         name: values.name.trim(),
         birthYear: Number.isFinite(birthYear) ? birthYear : null,
         deathYear: Number.isFinite(deathYear) ? deathYear : null,
-        // A freshly created person has no credits yet, so they'd be
-        // invisible under the default >2-piece filter — same reasoning as
+        // A freshly created person has no credits yet, so they'd be hidden
+        // under the slider's resting 3 or more — same reasoning as
         // NewBookModal's own pieceCount: 0, just made *visible* here
         // rather than hidden, since there'd be no other way to find a
         // just-created entry.
@@ -1092,52 +1142,32 @@ export function PeopleLibrarySample() {
     setPeople((prev) => prev.filter((p) => p.id !== id))
   }
 
-  function passesShowOnly(p: MockPerson): boolean {
-    return filters.showAll || p.pieceCount > 2 || p.id >= 1000
-  }
-  function passesEra(p: MockPerson): boolean {
-    const era = getEra(p)
-    const entries = Object.entries(filters.era)
-    if (era !== null && entries.some(([v, s]) => s === 'exclude' && v === era)) return false
-    const included = entries.filter(([, s]) => s === 'include').map(([v]) => v)
-    return included.length === 0 || (era !== null && included.includes(era))
-  }
-  function passesCentury(p: MockPerson): boolean {
-    const personCenturies = getCenturies(p).map(String)
-    const entries = Object.entries(filters.centuries)
-    if (entries.some(([v, s]) => s === 'exclude' && personCenturies.includes(v))) return false
-    const included = entries.filter(([, s]) => s === 'include').map(([v]) => v)
-    return included.length === 0 || included.some((c) => personCenturies.includes(c))
-  }
-
-  const filtered = people.filter(
-    (p) =>
-      passesShowOnly(p) &&
-      passesEra(p) &&
-      passesCentury(p) &&
-      (!query.trim() || p.name.toLowerCase().includes(query.trim().toLowerCase())),
+  // Until the slider is moved it rests: on 3 or more, or on everyone once
+  // there's a search or another filter. Someone just added here (no pieces
+  // yet) shows either way.
+  const narrowed = isNarrowed(filters, query)
+  const pieces = filters.pieces ?? peopleResting(narrowed)
+  const filtered = peopleMatchExcept(people, filters, 'pieces', query).filter(
+    (p) => inRange(p.pieceCount, pieces) || (filters.pieces === null && p.id >= 1000),
   )
   const sortedPeople = sortPeople(filtered, sortField, sortDirection)
-  // Scoped to the >2-piece default specifically (not era/century) — this
-  // hint exists to explain *that* default, not to summarize every active
-  // filter's effect.
-  const hiddenCount = people.length - people.filter(passesShowOnly).length
+  // Who the resting slider leaves out, for the line above the list.
+  const hiddenCount = narrowed || filters.pieces ? 0 : people.length - filtered.length
+  const activeFilterCount = activePersonFilterCount(filters)
   // Same three cases as the real PeopleLibraryPage.tsx.
-  const narrowing = Object.keys(filters.era).length + Object.keys(filters.centuries).length > 0
   const peopleEmpty =
-    !query.trim() && !narrowing && people.length === 0
+    people.length === 0
       ? {
           title: 'No people yet',
           detail: 'Add someone with New person, or credit them on a piece.',
         }
-      : !query.trim() && !narrowing && hiddenCount > 0
+      : hiddenCount > 0
         ? {
             title: 'Everyone is hidden',
             detail: 'Only people with 3 or more pieces show at first. See Filters.',
           }
-        : noMatchMessage('people', query, narrowing)
+        : noMatchMessage('people', query, activeFilterCount > 0)
 
-  const activeFilterCount = activePersonFilterCount(filters)
   function clearFilterPill(field: 'era' | 'centuries', value: string) {
     setFilters((f) => ({ ...f, [field]: setDimensionState(f[field], value, 'neutral') }))
   }
@@ -1280,11 +1310,9 @@ export function PeopleLibrarySample() {
 
             {/* Shown while any filter or a search is active, opening with
                 how many match (moved up from the line above the list). */}
-            {(pillEntries.length > 0 || query.trim() !== '') && (
+            {(activeFilterCount > 0 || query.trim() !== '') && (
               <div className="flex flex-wrap items-center gap-1.5">
-                <MatchCount count={sortedPeople.length} noun="person">
-                  {!filters.showAll && hiddenCount > 0 && ` • ${hiddenCount} hidden`}
-                </MatchCount>
+                <MatchCount count={sortedPeople.length} noun="person"></MatchCount>
                 {pillEntries.map((entry) => {
                   const excluded = entry.state === 'exclude'
                   return (
@@ -1304,10 +1332,25 @@ export function PeopleLibrarySample() {
                     </span>
                   )
                 })}
-                {pillEntries.length > 0 && (
+                {filters.pieces && (
+                  <span
+                    className={`flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-3 text-xs font-medium ${filterChipClass('catalog', false)}`}
+                  >
+                    {pieceCountText(filters.pieces, 'Everyone')}
+                    <button
+                      type="button"
+                      onClick={() => setFilters((f) => ({ ...f, pieces: null }))}
+                      aria-label="Remove piece count filter"
+                      className={`flex size-4 cursor-pointer items-center justify-center rounded-full opacity-75 hover:opacity-100 ${filterChipRemoveClass('catalog', false)}`}
+                    >
+                      <IconX size={11} />
+                    </button>
+                  </span>
+                )}
+                {activeFilterCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => setFilters((f) => ({ ...f, era: {}, centuries: {} }))}
+                    onClick={() => setFilters(EMPTY_PERSON_FILTERS)}
                     className="cursor-pointer text-xs text-ink-soft underline decoration-dotted underline-offset-2 hover:text-ink"
                   >
                     Clear all
@@ -1323,19 +1366,16 @@ export function PeopleLibrarySample() {
         <div className="rounded-md border border-dashed border-accent/40 bg-accent-soft/40 px-4 py-2 text-sm text-ink-soft">
           Design mockup — <span className="font-medium text-ink">People Library</span>. Search,
           Filters, Sort, grid/list, New Person, and right-click Delete are all genuinely interactive
-          against 17 fixture people. Cards aren’t real links — this mockup keeps its own fixture
+          against 18 fixture people. Cards aren’t real links — this mockup keeps its own fixture
           data separate from the real Person Details page.
         </div>
       </div>
 
       <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
-        {pillEntries.length === 0 && !query.trim() && (
+        {activeFilterCount === 0 && !query.trim() && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">
             {counted(sortedPeople.length, 'person')}
-            {/* Bullet, not an interpunct — CLAUDE.md's own standing dot-
-              separator convention, caught via a broader grep while fixing
-              the same drift on PersonDetailsSample.tsx. */}
-            {!filters.showAll && hiddenCount > 0 && ` • ${hiddenCount} hidden (see Filters)`}
+            {hiddenCount > 0 && ` • ${hiddenCount} hidden (see Filters)`}
           </p>
         )}
 
@@ -1374,6 +1414,8 @@ export function PeopleLibrarySample() {
 
       <PersonFilterDrawer
         open={drawerOpen}
+        people={people}
+        query={query}
         filters={filters}
         onChange={setFilters}
         onClose={() => setDrawerOpen(false)}

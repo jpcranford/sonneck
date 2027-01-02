@@ -93,6 +93,16 @@ type BookFacets struct {
 	Instruments []FacetCount `json:"instruments"`
 	// UserTags: the caller's own tags on books (migration 00044).
 	UserTags []FacetCount `json:"userTags"`
+	// PieceCounts: how many books hold each number of pieces — the Piece
+	// count filter's count line sums them over its range. Every number has
+	// its own entry, however large, since any number can be typed there.
+	PieceCounts []PieceCount `json:"pieceCounts"`
+}
+
+// PieceCount is one entry of BookFacets.PieceCounts.
+type PieceCount struct {
+	Pieces int `json:"pieces"`
+	Count  int `json:"count"`
 }
 
 // pieceTextMatchClause builds the free-text portion of a piece facet
@@ -452,7 +462,11 @@ func buildBookFilterClauses(w http.ResponseWriter, q url.Values) (clauses []name
 		})
 	}
 
-	return clauses, true
+	pieceCount, ok := bookPieceCountClauses(w, q, "b")
+	if !ok {
+		return nil, false
+	}
+	return append(clauses, pieceCount...), true
 }
 
 // b.-qualified throughout (unlike handleListBooks's own unaliased version,
@@ -538,10 +552,18 @@ func (s *Server) handleBookFacets(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	pcWhere, pcArgs := buildWhere("pieces")
+	pieceCounts, err := queryBookPieceCounts(ctx, s.DB, pcWhere, pcArgs)
+	if err != nil {
+		s.writeError(w, err)
+		return
+	}
+
 	api.WriteData(w, http.StatusOK, BookFacets{
 		SheetTypes:  sheetTypes,
 		Instruments: instruments,
 		UserTags:    userTags,
+		PieceCounts: pieceCounts,
 	})
 }
 
@@ -617,6 +639,27 @@ func queryFacetCounts(ctx context.Context, db *sql.DB, query string, args ...any
 			return nil, err
 		}
 		counts = append(counts, fc)
+	}
+	return counts, rows.Err()
+}
+
+// queryBookPieceCounts groups the books matching `where` (every other active
+// filter and the search) by how many pieces they hold.
+func queryBookPieceCounts(ctx context.Context, db *sql.DB, where string, args []any) ([]PieceCount, error) {
+	rows, err := db.QueryContext(ctx, `SELECT `+bookPieceCountSQL("b")+` AS held, COUNT(*) FROM books b`+
+		whereClauseSuffix(where)+`
+		GROUP BY held ORDER BY held`, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	counts := []PieceCount{}
+	for rows.Next() {
+		var c PieceCount
+		if err := rows.Scan(&c.Pieces, &c.Count); err != nil {
+			return nil, err
+		}
+		counts = append(counts, c)
 	}
 	return counts, rows.Err()
 }

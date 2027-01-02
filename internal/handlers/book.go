@@ -10,6 +10,7 @@ import (
 	_ "image/jpeg" // format registration for image.DecodeConfig — handleUploadBookCover
 	_ "image/png"  // format registration for image.DecodeConfig — handleUploadBookCover
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -250,9 +251,34 @@ var bookSortColumns = map[string]sortColumnFunc{
 		const expr = `leading_year(year_published)`
 		return "(" + expr + " IS NULL) ASC, " + expr + " " + dir
 	},
-	// The number each card shows (repo.CountPiecesForBook); a book with no
-	// pieces counts as 0.
-	"pieceCount": simpleSortColumn(`(SELECT COUNT(*) FROM pieces WHERE source_book_id = books.id)`),
+	"pieceCount": simpleSortColumn(bookPieceCountSQL("books")),
+}
+
+// bookPieceCountSQL is how many pieces a book holds, the number its card
+// shows (repo.CountPiecesForBook), 0 with none. `table` is what the query
+// calls the books table.
+func bookPieceCountSQL(table string) string {
+	return "(SELECT COUNT(*) FROM pieces WHERE source_book_id = " + table + ".id)"
+}
+
+// bookPieceCountClauses is the Piece count filter (minPieces/maxPieces, a
+// range with either end optional), shared by the Books list, its count and
+// its filter counts. One clause name for both ends, so the filter's own
+// counts skip the whole range.
+func bookPieceCountClauses(w http.ResponseWriter, q url.Values, table string) (clauses []namedClause, ok bool) {
+	for _, end := range []struct{ param, op string }{{"minPieces", ">="}, {"maxPieces", "<="}} {
+		v := q.Get(end.param)
+		if v == "" {
+			continue
+		}
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
+			api.WriteError(w, http.StatusBadRequest, api.CodeValidationError, end.param+" must be a whole number of pieces, 0 or more")
+			return nil, false
+		}
+		clauses = append(clauses, namedClause{name: "pieces", where: bookPieceCountSQL(table) + " " + end.op + " ?", args: []any{n}})
+	}
+	return clauses, true
 }
 
 // handleListBooks is the Books library view's browse/search (mirrors
@@ -342,6 +368,15 @@ func (s *Server) listBooks(w http.ResponseWriter, r *http.Request, countOnly boo
 	} else if present {
 		where = append(where, "id NOT IN (SELECT book_id FROM book_instruments WHERE instrument_id IN ("+sqlPlaceholders(len(ids))+"))")
 		args = append(args, idsToArgs(ids)...)
+	}
+
+	if clauses, ok := bookPieceCountClauses(w, q, "books"); !ok {
+		return
+	} else {
+		for _, c := range clauses {
+			where = append(where, c.where)
+			args = append(args, c.args...)
+		}
 	}
 
 	// personId: Person Details' own "Also credited directly on N books"

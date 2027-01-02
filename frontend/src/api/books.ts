@@ -33,6 +33,9 @@ interface ListBooksParams {
   /** Your tags on the book. */
   userTagId?: number[]
   excludeUserTagId?: number[]
+  /** How many pieces the book holds, either end optional. */
+  minPieces?: number
+  maxPieces?: number
   /** Person Details' own "Also credited directly on N books" chip strip —
    * a book directly crediting this person as composer or arranger (no
    * inheritance to consider, Book is the top of that hierarchy). */
@@ -73,6 +76,8 @@ export interface BookFacets {
   instruments: FacetCount[]
   /** Your own tags on books. */
   userTags: FacetCount[]
+  /** How many books hold each number of pieces. */
+  pieceCounts: { pieces: number; count: number }[]
 }
 
 /** Same shape as ListBooksParams minus sort/personId (neither is a Filter
@@ -86,6 +91,8 @@ export interface BookFacetsParams {
   excludeInstrumentId?: number[]
   userTagId?: number[]
   excludeUserTagId?: number[]
+  minPieces?: number
+  maxPieces?: number
 }
 
 export function getBookFacets(params: BookFacetsParams = {}): Promise<BookFacets> {

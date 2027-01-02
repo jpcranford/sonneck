@@ -36,6 +36,9 @@ import { useShortcutBlocker, useShortcuts, FILTERS_KEY } from '../lib/shortcuts'
 import { filterChipClass, filterChipRemoveClass } from '../lib/filterChips'
 import { counted } from '../lib/localeFormat'
 import { MatchCount } from '../components/MatchCount'
+import { PieceCountSlider } from '../components/PieceCountSlider'
+import { ANY_PIECE_COUNT, pieceCountPick, pieceCountText } from '../lib/pieceCount'
+import { inRange, type CountRange } from '../lib/rangeStops'
 
 // ---------------------------------------------------------------------
 // DESIGN MOCKUP for the Books Library page. Originally a side-by-side
@@ -491,6 +494,7 @@ function booksMatchExcept(
   if (exclude !== 'sheetType' && !matchesDimension(f.sheetType, b.sheetType)) return false
   if (exclude !== 'instruments' && !matchesTagDimension(f.instruments, b.instruments)) return false
   if (exclude !== 'userTags' && !matchesTagDimension(f.userTags, b.userTags ?? [])) return false
+  if (exclude !== 'pieces' && f.pieces && !inRange(b.pieceCount, f.pieces)) return false
   if (query.trim() && !b.bookTitle.toLowerCase().includes(query.trim().toLowerCase())) return false
   return true
 }
@@ -509,14 +513,24 @@ interface BookFilterState {
   sheetType: Record<string, TriState>
   instruments: Record<string, TriState>
   userTags: Record<string, TriState>
+  /** The Piece count slider; null while it covers every count. */
+  pieces: CountRange | null
 }
-const EMPTY_BOOK_FILTERS: BookFilterState = { sheetType: {}, instruments: {}, userTags: {} }
+// The filters made of chips, one per value.
+type BookFacetField = Exclude<keyof BookFilterState, 'pieces'>
+const EMPTY_BOOK_FILTERS: BookFilterState = {
+  sheetType: {},
+  instruments: {},
+  userTags: {},
+  pieces: null,
+}
 
 function activeBookFilterCount(f: BookFilterState): number {
   return (
     Object.keys(f.sheetType).length +
     Object.keys(f.instruments).length +
-    Object.keys(f.userTags).length
+    Object.keys(f.userTags).length +
+    (f.pieces ? 1 : 0)
   )
 }
 function countUserTag(value: string, f: BookFilterState, query: string): number {
@@ -619,6 +633,7 @@ function BookFacetSection({ title, children }: { title: string; children: React.
 // results/pills/badge count all update the instant a box is checked.
 function BookFilterDrawer({
   open,
+  books,
   filters,
   query,
   onChange,
@@ -626,6 +641,7 @@ function BookFilterDrawer({
   onClear,
 }: {
   open: boolean
+  books: MockBook[]
   filters: BookFilterState
   query: string
   onChange: (next: BookFilterState) => void
@@ -633,6 +649,7 @@ function BookFilterDrawer({
   onClear: () => void
 }) {
   useEscapeToClose(open, onClose, FILTERS_KEY)
+  const pieces = filters.pieces ?? ANY_PIECE_COUNT
   return (
     <>
       <div
@@ -694,6 +711,23 @@ function BookFilterDrawer({
                 }
               />
             ))}
+          </BookFacetSection>
+
+          {/* Scale B of a side-by-side, above Instrument. */}
+          <BookFacetSection title="Piece count">
+            <PieceCountSlider
+              value={pieces}
+              onChange={(next) =>
+                onChange({ ...filters, pieces: pieceCountPick(next, ANY_PIECE_COUNT) })
+              }
+              count={
+                books.filter(
+                  (b) =>
+                    inRange(b.pieceCount, pieces) && booksMatchExcept(b, filters, 'pieces', query),
+                ).length
+              }
+              of="book"
+            />
           </BookFacetSection>
 
           <BookFacetSection title="Instrument">
@@ -1080,10 +1114,10 @@ export function BooksLibrarySample() {
   const sortedBooks = sortBooks(filtered, sortField, sortDirection)
   const activeCount = activeBookFilterCount(appliedFilters)
 
-  function clearAppliedFilter(field: keyof BookFilterState, value: string) {
+  function clearAppliedFilter(field: BookFacetField, value: string) {
     setAppliedFilters((f) => ({ ...f, [field]: setDimensionState(f[field], value, 'neutral') }))
   }
-  const pillEntries: { field: keyof BookFilterState; value: string; state: TriState }[] = [
+  const pillEntries: { field: BookFacetField; value: string; state: TriState }[] = [
     ...Object.entries(appliedFilters.userTags).map(([v, state]) => ({
       field: 'userTags' as const,
       value: v,
@@ -1234,7 +1268,7 @@ export function BooksLibrarySample() {
 
             {/* Shown while any filter or a search is active, opening with
                 how many match (moved up from the line above the list). */}
-            {(pillEntries.length > 0 || query.trim() !== '') && (
+            {(activeCount > 0 || query.trim() !== '') && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <MatchCount count={sortedBooks.length} noun="book"></MatchCount>
                 {pillEntries.map((entry) => {
@@ -1257,7 +1291,22 @@ export function BooksLibrarySample() {
                     </span>
                   )
                 })}
-                {pillEntries.length > 0 && (
+                {appliedFilters.pieces && (
+                  <span
+                    className={`flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-3 text-xs font-medium ${filterChipClass('catalog', false)}`}
+                  >
+                    {pieceCountText(appliedFilters.pieces, 'Any number')}
+                    <button
+                      type="button"
+                      onClick={() => setAppliedFilters((f) => ({ ...f, pieces: null }))}
+                      aria-label="Remove piece count filter"
+                      className={`flex size-4 cursor-pointer items-center justify-center rounded-full opacity-75 hover:opacity-100 ${filterChipRemoveClass('catalog', false)}`}
+                    >
+                      <IconX size={11} />
+                    </button>
+                  </span>
+                )}
+                {activeCount > 0 && (
                   <button
                     type="button"
                     onClick={() => setAppliedFilters(EMPTY_BOOK_FILTERS)}
@@ -1282,7 +1331,7 @@ export function BooksLibrarySample() {
       </div>
 
       <div className={`${WIDE_CONTENT_MAX_W} flex-1 p-4`}>
-        {pillEntries.length === 0 && !query.trim() && (
+        {activeCount === 0 && !query.trim() && (
           <p className="mb-3 text-xs text-ink-soft tabular-nums">
             {counted(sortedBooks.length, 'book')}
           </p>
@@ -1325,6 +1374,7 @@ export function BooksLibrarySample() {
 
       <BookFilterDrawer
         open={drawerOpen}
+        books={books}
         filters={appliedFilters}
         query={query}
         onChange={setAppliedFilters}

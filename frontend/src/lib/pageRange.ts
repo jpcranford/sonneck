@@ -1,4 +1,5 @@
 import { counted } from './localeFormat'
+import type { CountRange } from './rangeStops'
 
 // The piece libraries' Pages filter (design A of a side-by-side, on a 1 to
 // "12+" scale): a range of shown pages — the pages the Sheet Viewer shows,
@@ -19,11 +20,6 @@ export const ANY_PAGES: PageRange = { min: 1, max: PAGES_TOP }
 /** Whether the range filters nothing out (the whole slider). */
 export function isAnyPages(r: PageRange): boolean {
   return r.min <= 1 && r.max >= PAGES_TOP
-}
-
-/** A stop as shown: "12+" at the top. */
-export function pageStopText(n: number): string {
-  return n >= PAGES_TOP ? `${PAGES_TOP}+` : String(n)
 }
 
 /** The range in words, for its filter chip and the drawer: "1 page",
@@ -57,10 +53,14 @@ export function countInPageRange(
   return counts.reduce((n, c) => (inPageRange(c.pages, r) ? n + c.count : n), 0)
 }
 
-/** A typed stop ("8", "12+", " 3 ") as a number within 1–PAGES_TOP, or
- * null when it isn't one. */
-export function parsePageStop(text: string): number | null {
-  const m = /^\s*(\d+)\s*\+?\s*$/.exec(text)
-  if (!m) return null
-  return Math.min(PAGES_TOP, Math.max(1, Number(m[1])))
+/** The range as the shared slider has it (components/RangeSlider.tsx), with
+ * null for no upper limit. */
+export function toCountRange(r: PageRange): CountRange {
+  return { min: r.min, max: r.max >= PAGES_TOP ? null : r.max }
+}
+
+/** And back: a number typed past either end of the scale lands on that end. */
+export function fromCountRange(r: CountRange): PageRange {
+  const onScale = (n: number) => Math.min(PAGES_TOP, Math.max(1, n))
+  return { min: onScale(r.min), max: r.max === null ? PAGES_TOP : onScale(r.max) }
 }

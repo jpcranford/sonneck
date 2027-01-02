@@ -158,7 +158,7 @@ function EmptyStates() {
       </Specimen>
       <Specimen
         where="People — everyone hidden by the default filter"
-        note="Only people with 3 or more pieces show until “Show all composers” is on."
+        note="Only people with 3 or more pieces show until you search, filter or move the Piece count slider."
       >
         <EmptyState
           title="Everyone is hidden"

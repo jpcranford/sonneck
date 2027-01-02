@@ -70,7 +70,10 @@ const SECTIONS: { title: string; mockups: Mockup[] }[] = [
       {
         to: '/mockup/people-library',
         name: 'People Library',
-        note: 'Composer/arranger overhaul — real toolbar/grid/list/Filter Drawer shell (same system as Piece/Books Library) with the oval Person card and the “Show all composers” default (>2-piece) filter. Genuinely interactive against 17 fixture people.',
+        note: 'The People page: the Piece and Books libraries’ toolbar, grid, list and Filter Drawer, with the oval Person card. People with fewer than 3 pieces stay hidden until you search or filter. Interactive against 18 fixture people.',
+        testing: [
+          'The Piece count slider by finger, on an iPad and a phone (the same one is in Books).',
+        ],
       },
       {
         to: '/mockup/setlists-library',
